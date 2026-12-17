@@ -29,6 +29,16 @@ jobs:
         working-directory: app
       - run: flutter test
         working-directory: app
+  standalone:
+    # The settled c1 findings recomputed from the documents' own data with NumPy only, without KAPSAM.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: python3 -W error tools/research/c1_standalone.py
   spreadsheets:
     # Every verification workbook of the library is recalculated in LibreOffice Calc and compared with KAPSAM.
     runs-on: ubuntu-latest

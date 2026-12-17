@@ -16,6 +16,7 @@ they are kept as the evidence behind entries of `docs/research/research-log.md`.
 | `benchmarks/` | comparison with Sandia's Suncal over the library (`suncal_compare.py`; needs `pip install suncal`) | D74 |
 | `joinwords.py` | rejoins glyph-by-glyph PDF text from `pdftotext -bbox` (IUPAC 2024 PDF) | — |
 | `findings_index.py` | writes `docs/research/findings-index.md` from the research log | — |
+| `c1_standalone.py` | recomputes the eleven settled c1 findings from the data printed in the documents, with NumPy only and without calling KAPSAM or reading its library (numerical derivatives, own errors-in-variables fit for F42, own analysis of variance for F101); prints the printed and the recomputed value and the indicators Δy/U and ΔU/U on the unrounded basis; run in CI | F21, F28, F39, F42, F56–F58, F77, F78, F82, F101 |
 
 Usage of the spreadsheet scripts: `python3 -I sheets.py <workbook.xlsx> "<sheet>" <first row> <last row>
 <last column>`. The supplements of 2026-10-27 were plain `.xlsx` files: the password `mupr2026` given in the paper

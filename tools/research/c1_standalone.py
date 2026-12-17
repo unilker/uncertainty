@@ -1,0 +1,418 @@
+"""Standalone recomputation of the eleven settled c1 findings (Table 6 of the article, supplement S8).
+
+    python3 tools/research/c1_standalone.py [--tsv OUT.tsv]
+
+Every finding is recomputed here from the data printed in the document, with NumPy only. The script does not call
+KAPSAM, does not read its library and shares no code with it: the derivatives are numerical (complex step), the
+errors-in-variables fit of F42 and the analysis of variance of F101 are written out below. It prints, for each
+finding, the printed value, the value that follows from the document's own data and the size of the difference on
+two bases:
+
+  dy/U  the change of the reported value, divided by the expanded uncertainty printed in the document (where the
+        document prints a standard uncertainty only, U = 2u; stated in the column "basis");
+  dU/U  the change of the reported (expanded or standard) uncertainty, divided by the printed one.
+
+Both are absolute values, computed from the unrounded values wherever the document prints enough digits. The
+assertions fix the numbers quoted in the article; a failed assertion means that the article and this script
+disagree.
+"""
+import math
+import sys
+
+import numpy as np
+
+SQ3, SQ6 = math.sqrt(3), math.sqrt(6)
+
+
+def rss(values):
+    return math.sqrt(sum(v * v for v in values))
+
+
+def close(a, b, tol):
+    assert abs(a - b) <= tol, (a, b, tol)
+
+
+# --------------------------------------------------------------------------------------------------------------
+def f21():
+    """EA-4/02 M:2022, S13: diameter of a 90 mm ring gauge."""
+    d_s = 40.0007                                      # mm, setting ring (S13.3)
+    obs = [49.99935, 49.99911, 49.99972, 49.99954, 49.99996]  # mm, the five observations of S13.9
+    dl = sum(obs) / len(obs)                           # 49.999 536 mm; the budget S13.10 enters 49.999 55
+    u2_dc = 0.020 ** 2 / 3                             # mm², coaxiality within ±20 µm, rectangular
+    dl_p = 2 * (1 / 90 - 1 / 40) * u2_dc               # mm, Eq. (S13.5): −0.0037 µm; the budget enters +0.000 004 mm
+    d_x = d_s + dl + dl_p
+    printed_sum = 40.0007 + 49.99955 + 0.000004        # 90.000 254 mm, reported as 90.000 3 mm
+    close(dl, 49.999536, 5e-7)
+    close(dl_p * 1e3, -0.003704, 5e-6)
+    close(d_x, 90.000232, 5e-7)
+    U = 0.0009
+    return dict(F="F21", document="EA-4/02 S13", quantity="d_X / mm", printed="90.0003 (sum 90.000 254)",
+                recomputed=f"{d_x:.6f}", dy_over_U=(printed_sum - d_x) / U, dU_over_U=None,
+                basis="unrounded sum of the budget against the data; U = 0.9 µm as printed",
+                rounded=f"0.11 (90.0003 − 90.0002 at the printed digits)")
+
+
+def f28():
+    """NIST TN 1900, Example E4: airspeed from a Pitot tube."""
+    delta, p, t, r_s = 1993.0, 101400.0, 292.8, 287.058      # Pa, Pa, K, J/(kg K)
+    v = math.sqrt(2 * delta * r_s * t / p)
+    close(v, 57.48, 0.005)
+    close(v / math.sqrt(2), 40.64, 0.005)              # the printed value is the stated equation without the factor 2
+    u_rel = 0.5 * rss([0.0125 / 1.993, 1.05 / 101.4, 0.055 / 292.8])
+    close(u_rel * v, 0.348, 0.0005)
+    close(u_rel * v / math.sqrt(2), 0.25, 0.005)
+    U = 2 * 0.25                                       # the document prints u(v) = 0.25 m/s and 95 % intervals ±0.49
+    return dict(F="F28", document="NIST TN 1900 E4", quantity="v / (m/s)", printed="40.64",
+                recomputed=f"{v:.2f}", dy_over_U=(v - 40.64) / U, dU_over_U=None,
+                basis="U = 2 × printed u(v) = 0.50 m/s", rounded="34")
+
+
+def f39():
+    """ISO 21748:2017, C.3: aerobic plate count, flour."""
+    s_R, s_r, s_lab, u_prep = 5.8, 5.3, 5.0, 3.0       # % of log10(count), Tables C.3 and C.4
+    s_L = math.sqrt(s_R ** 2 - s_r ** 2)               # 2.36 %, printed 2.4
+    u = rss([s_L, s_lab, u_prep])                      # 6.29 %
+    u_rounded = rss([2.4, 5.0, 3.0])                   # 6.31 % with the table's rounded s_L
+    close(u, 6.289, 0.0005)
+    close(u_rounded, 6.306, 0.0005)
+    assert round(2 * u, 1) == 12.6 and round(2 * u_rounded, 1) == 12.6
+    return dict(F="F39", document="ISO 21748 C.3", quantity="U(flour) / %", printed="12.8",
+                recomputed=f"{2 * u:.2f} ({2 * u_rounded:.2f} with the rounded s_L)", dy_over_U=None,
+                dU_over_U=(12.8 - 2 * u_rounded) / 12.8, basis="12.8 % against 12.61 %", rounded="0.016")
+
+
+def f42():
+    """ISO 6143:2025, Example 3 (B.2.4): exponential analysis function x = b0 + b1 exp(b2 y)."""
+    x = np.array([1.0006, 1.0010, 1.9995, 3.0018, 3.9982, 4.0043, 4.9981, 5.9961, 7.9974, 7.9995, 9.9980, 10.006])
+    ux = np.array([0.00134, 0.0011, 0.0032, 0.0034, 0.0058, 0.0058, 0.0058, 0.0078, 0.0084, 0.0100, 0.0120, 0.0104])
+    y = np.array([963.7988, 966.2585, 1912.5692, 2846.9306, 3754.9386, 3764.5905, 4647.1511, 5529.9991, 7246.0082,
+                  7240.4767, 8884.6955, 8902.6916])
+    uy = np.array([14, 12.5, 16.8, 11.6, 10.8, 12.1, 14.4, 12.1, 11.9, 10.7, 10.1, 14.1])
+    n = len(x)
+
+    def g(b, yy):
+        return b[0] + b[1] * np.exp(b[2] * yy)
+
+    def residuals(theta):
+        b, yh = theta[:3], theta[3:]
+        return np.concatenate([(g(b, yh) - x) / ux, (yh - y) / uy])
+
+    def jacobian(theta):
+        b, yh = theta[:3], theta[3:]
+        e = np.exp(b[2] * yh)
+        jac = np.zeros((2 * n, 3 + n))
+        jac[:n, 0] = 1 / ux
+        jac[:n, 1] = e / ux
+        jac[:n, 2] = b[1] * yh * e / ux
+        jac[:n, 3:] = np.diag(b[1] * b[2] * e / ux)
+        jac[n:, 3:] = np.diag(1 / uy)
+        return jac
+
+    # start: quadratic polynomial a0 + a1 y + a2 y², matched to the expansion of the exponential
+    a2, a1, a0 = np.polyfit(y, x, 2)
+    b2 = 2 * a2 / a1
+    b1 = a1 / b2
+    theta = np.concatenate([[a0 - b1, b1, b2], y])
+    scale = np.concatenate([[1.0, 1.0, 1e-6], np.full(n, 1.0)])  # b2 is of order 1e-5: scaled for conditioning
+    lam = 1e-3
+    s = float(residuals(theta) @ residuals(theta))
+    while lam < 1e10:                                  # Levenberg–Marquardt; ends when no step improves S
+        r, jac = residuals(theta), jacobian(theta) * scale
+        a, grad = jac.T @ jac, jac.T @ r
+        step = np.linalg.solve(a + lam * np.diag(np.diag(a)), -grad) * scale
+        with np.errstate(over="ignore", invalid="ignore"):                  # a rejected trial step may overflow
+            s_new = float(residuals(theta + step) @ residuals(theta + step))
+        if s_new < s:
+            theta, s, lam = theta + step, s_new, lam / 3
+        else:
+            lam *= 5
+    b = theta[:3]
+    jac = jacobian(theta) * scale
+    cov = np.linalg.inv(jac.T @ jac) * np.outer(scale, scale)
+    cov_b = cov[:3, :3]
+    close(b[0], -47.963, 0.1), close(b[1], 47.969, 0.1), close(b[2], 2.1283e-5, 5e-8)   # parameters as printed
+    close(s, 0.6572, 0.002)                            # S_res as printed
+    u_b = np.sqrt(np.diag(cov_b))
+    close(u_b[0], 3.18, 0.02), close(u_b[1], 3.17, 0.02), close(u_b[2], 1.274e-6, 1e-8)
+    ys, u_ys = 4950.6, 11.0                            # the mixture of Table B.12
+    xs = g(b, ys)
+    e = math.exp(b[2] * ys)
+    grad_b = np.array([1.0, e, b[1] * ys * e])
+    u_x = math.sqrt((b[1] * b[2] * e * u_ys) ** 2 + grad_b @ cov_b @ grad_b)             # Formula (15)
+    close(xs, 5.3357, 0.0006)
+    close(u_x, 0.014246, 0.00005)
+    return dict(F="F42", document="ISO 6143:2025 Example 3", quantity="u(x) / (µmol/mol)", printed="0.013280",
+                recomputed=f"{u_x:.6f}", dy_over_U=None, dU_over_U=(u_x - 0.013280) / 0.013280,
+                basis="standard uncertainties, six printed digits (the printed value is 6.8 % below the recomputed)",
+                rounded="0.073",
+                extra=f"u(b) = {u_b[0]:.3f}, {u_b[1]:.3f}, {u_b[2]:.3e} (printed 8.1404e-2, 7.3965e-2, 3.7068e-11)")
+
+
+def f56():
+    """UKAS M3003 ed. 6, K.5: weighing machine at 200 g."""
+    limits = [0.1 / 2, 0.1 / SQ3, 0.05 / SQ3, 0.05 / SQ3, 0.2 / SQ3, 0.05]   # certificate (k = 2), drift, rounding
+    #                                                   at zero, rounding at load, buoyancy, repeatability; mg
+    column = [0.05, 0.058, 0.029, 0.029, 0.115, 0.05]  # the u_i column as printed in K.5.9
+    u_c, u_col = rss(limits), rss(column)
+    close(u_c, 0.15275, 0.00001)
+    close(u_col, 0.15255, 0.00001)
+    assert round(2 * u_c, 2) == 0.31 and round(2 * u_col, 2) == 0.31
+    return dict(F="F56", document="UKAS M3003 K.5", quantity="U / mg", printed="0.30 (u_c 0.150)",
+                recomputed=f"{2 * u_c:.4f} (u_c {u_c:.4f}; {u_col:.4f} from the rounded u_i column)", dy_over_U=None,
+                dU_over_U=(2 * u_c - 0.300) / 0.300, basis="0.3055 mg against the printed 0.300 mg",
+                rounded="0.033 (0.31 − 0.30 at the printed digits)")
+
+
+def f57():
+    """UKAS M3003 ed. 6, K.3: 30 dB attenuator, mismatch by formula E5 of E.9.5."""
+    gam_g = gam_l = 0.03
+    s11a, s11b, s22a, s22b, s21a, s21b = 0.05, 0.05, 0.05, 0.01, 1.0, 0.31    # K.3.6
+    m_g = gam_g ** 2 * (s11a ** 2 + s11b ** 2)
+    m_l = gam_l ** 2 * (s22a ** 2 + s22b ** 2)
+    m_gl = gam_g ** 2 * gam_l ** 2 * (s21a ** 4 + s21b ** 4)
+    mismatch = 8.686 / math.sqrt(2) * math.sqrt(m_g + m_l + m_gl)            # dB
+    close(mismatch, 0.0170, 0.00005)
+    readings = [30.04, 30.07, 30.03, 30.06]
+    mean = sum(readings) / 4
+    s = math.sqrt(sum((v - mean) ** 2 for v in readings) / 3)
+    others = [s / 2, 0.005 / 2, 0.002 / SQ3, 0.006 / SQ3, 0.01 / SQ6, 0.001 / SQ3]   # K.3.9 without the mismatch
+    u_printed, u_e5 = rss(others + [0.022]), rss(others + [mismatch])
+    close(2 * u_printed, 0.0491, 0.00005)              # the budget as printed is reproduced
+    close(2 * u_e5, 0.0404, 0.00005)
+    return dict(F="F57", document="UKAS M3003 K.3", quantity="U / dB", printed="0.049",
+                recomputed=f"{2 * u_e5:.4f} (mismatch {mismatch:.4f} dB, budget 0.022 dB)", dy_over_U=None,
+                dU_over_U=(2 * u_printed - 2 * u_e5) / (2 * u_printed),
+                basis="0.0491 dB (the budget as printed, unrounded) against 0.0404 dB", rounded="0.18")
+
+
+def f58():
+    """UKAS M3003 ed. 6, K.6: 10 mm gauge block; model term −L(α·Δt + Δα·ΔT)."""
+    nm = 1e6                                           # mm → nm
+    common = [30 / 2, 15 / SQ6, 50 / SQ3, 5 / SQ3, 42 / SQ6, 16.0]           # nm: L_S, drift, comparator, coefficient,
+    #                                                   variation in length, repeatability (K.6.10)
+    u_printed = rss(common + [5.6 / SQ6])              # ±5.6 nm triangular, as in the budget
+    length, alpha = 10.0, 11.5e-6                      # mm, 1/°C
+    u_dt = length * alpha * nm * 0.08 / SQ3            # Δt = ±0.08 °C through L·α = 115 nm/°C
+    u_prod = length * nm * (2e-6 / SQ6) * (0.2 / SQ3)  # second order: L·u(Δα)·u(ΔT)
+    u_first, u_model = rss(common + [u_dt]), rss(common + [u_dt, u_prod])
+    close(u_printed, 40.74, 0.01)                      # printed u_c = 40.7 nm
+    close(u_dt, 5.31, 0.005)
+    close(u_prod, 0.94, 0.005)
+    close(2 * u_first, 82.03, 0.005)
+    close(2 * u_model, 82.06, 0.005)
+    return dict(F="F58", document="UKAS M3003 K.6", quantity="U / nm", printed="81.5",
+                recomputed=f"{2 * u_model:.2f} ({2 * u_first:.2f} without the second-order term)", dy_over_U=None,
+                dU_over_U=(2 * u_model - 81.5) / 81.5, basis="82.06 nm against the printed 81.5 nm", rounded="0.006")
+
+
+def f77():
+    """JCGM GUM-5:2026, Example 15: breaking force of a wire rope."""
+    obs = [10006, 10007, 10005, 10008, 10003, 10005]   # kN
+    n = len(obs)
+    mean = sum(obs) / n
+    s = math.sqrt(sum((v - mean) ** 2 for v in obs) / (n - 1))
+    u_mean, nu = s / math.sqrt(n), n - 1
+    half = [6.8, 8.2, 8.7, 10.2]                       # kN, rectangular corrections
+    u_rect = rss([h / SQ3 for h in half])
+    u_guf = rss([u_rect, u_mean])
+    sd_stated = rss([u_rect, u_mean * math.sqrt(nu / (nu - 2))])              # t with scale u(F̄), as 15.3.1 states
+    sd_single = rss([u_rect, s * math.sqrt(nu / (nu - 2))])                   # t with scale s
+    rng = np.random.default_rng(15)
+    m = 2_000_000
+    f0 = mean + u_mean * rng.standard_t(nu, m)
+    for h in half:
+        f0 -= rng.uniform(-h, h, m)
+    sd_mc = float(f0.std(ddof=1))
+    close(u_guf, 9.91, 0.005)
+    close(sd_stated, 9.93, 0.005)
+    close(sd_mc, sd_stated, 0.03)
+    close(sd_single, 10.14, 0.02)                      # 10.1 kN follows with the scale s
+    return dict(F="F77", document="JCGM GUM-5 Example 15", quantity="MCM s.d. / kN", printed="10.1",
+                recomputed=f"{sd_stated:.2f} (Monte Carlo, 2e6 trials: {sd_mc:.2f})", dy_over_U=None,
+                dU_over_U=(10.1 - sd_stated) / 10.1, basis="standard deviations, three printed digits",
+                rounded="0.017")
+
+
+def f78():
+    """JCGM GUM-5:2026, Example 1: pH by two-point calibration with interpolation in temperature."""
+    e_x, e_s1, e_s2 = -1.875, 6.15, -26.35             # mV
+    ph_s1_t1, ph_s2_t1 = 6.8640, 7.4157                # 25 °C
+    ph_s1_t2, ph_s2_t2 = 6.8796, 7.4323                # 20 °C
+    t_x, t1, t2 = 23.7, 25.0, 20.0
+    w = (e_x - e_s1) / (e_s2 - e_s1)
+    ph_t1 = ph_s1_t1 + (ph_s2_t1 - ph_s1_t1) * w
+    ph_t2 = ph_s1_t2 + (ph_s2_t2 - ph_s1_t2) * w
+    ph_x = ph_t1 + (ph_t2 - ph_t1) * (t_x - t1) / (t2 - t1)
+    close(ph_t1, 7.0002, 0.00005)
+    close(ph_t2, 7.0161, 0.00005)
+    close(ph_x, 7.0043, 0.00005)                       # the document prints this value itself, then reports 7.0109
+    U = 2 * 0.0041                                     # the document prints u(pH_X) = 0.0041 and no U
+    return dict(F="F78", document="JCGM GUM-5 Example 1", quantity="pH_X", printed="7.0109",
+                recomputed=f"{ph_x:.4f}", dy_over_U=(7.0109 - ph_x) / U, dU_over_U=None,
+                basis="U = 2 × printed u = 0.0082 (1.0 with u = 0.0032 for independent inputs)", rounded="0.80")
+
+
+def f82():
+    """JCGM GUM-5:2026, Example 4: gravimetric CO2/N2 mixture; u(y_CO2) by the law of propagation (Table 4.2)."""
+    comp = ["Ar", "CH4", "CO", "CO2", "H2", "H2O", "N2", "O2"]
+    nu = {"Ar": [0, 0, 0, 0, 1], "CH4": [4, 1, 0, 0, 0], "CO": [0, 1, 0, 1, 0], "CO2": [0, 1, 0, 2, 0],
+          "H2": [2, 0, 0, 0, 0], "H2O": [2, 0, 0, 1, 0], "N2": [0, 0, 2, 0, 0], "O2": [0, 0, 0, 2, 0]}   # H C N O Ar
+    atomic = [(1.00784, 1.00811), (12.0096, 12.0116), (14.00643, 14.00728), (15.99903, 15.99977), (39.792, 39.963)]
+    imp1 = {"CH4": (0.10, 0.06), "CO": (0.5, 0.3), "H2O": (1.9, 0.1), "N2": (4.3, 2.1), "O2": (5.3, 2.6)}
+    imp2 = {"Ar": (5.0, 3.0), "CH4": (0.008, 0.005), "CO": (0.015, 0.009), "CO2": (0.010, 0.006),
+            "H2": (0.025, 0.015), "H2O": (0.010, 0.006), "O2": (0.005, 0.003)}         # µmol/mol
+    k1, k2 = list(imp1), list(imp2)
+
+    def model(v):
+        r0, r1, r2 = v[0:3]
+        a = v[3:8]
+        mm = {c: sum(k * a[i] for i, k in enumerate(nu[c])) for c in comp}
+        x1 = dict.fromkeys(comp, 0.0)
+        x2 = dict.fromkeys(comp, 0.0)
+        for c, val in zip(k1, v[8:13]):
+            x1[c] = val * 1e-6
+        for c, val in zip(k2, v[13:20]):
+            x2[c] = val * 1e-6
+        x1["CO2"] = 1 - sum(x1[c] for c in k1)
+        x2["N2"] = 1 - sum(x2[c] for c in k2)
+        mp1 = sum(x1[c] * mm[c] for c in comp)
+        mp2 = sum(x2[c] * mm[c] for c in comp)
+        m1, m2 = r1 - r0, r2 - r1
+        amount = {c: m1 * x1[c] / mp1 + m2 * x2[c] / mp2 for c in comp}
+        total = sum(amount.values())
+        return [1e6 * amount[c] / total for c in comp]
+
+    def propagate(weighings):
+        x0 = [w[0] for w in weighings] + [(lo + hi) / 2 for lo, hi in atomic] \
+            + [v[0] for v in imp1.values()] + [v[0] for v in imp2.values()]
+        u = [w[1] for w in weighings] + [(hi - lo) / math.sqrt(12) for lo, hi in atomic] \
+            + [v[1] for v in imp1.values()] + [v[1] for v in imp2.values()]
+        y = model(x0)
+        var = [0.0] * len(comp)
+        for i in range(len(x0)):                       # complex-step derivative, exact to rounding
+            xc = [complex(v) for v in x0]
+            xc[i] += 1e-30j
+            for j, val in enumerate(model(xc)):
+                var[j] += (val.imag / 1e-30 * u[i]) ** 2
+        return y, [math.sqrt(v) for v in var]
+
+    y, u = propagate([(-152.0243, 0.0005), (93.4951, 0.0008), (717.2740, 0.0007)])    # Table 4.2
+    i_co2, i_n2 = comp.index("CO2"), comp.index("N2")
+    close(y[i_co2], 200345.27, 0.01)
+    close(u[i_co2], 3.96, 0.005)
+    close(u[i_n2], 4.72, 0.005)
+    _, u_2mg = propagate([(-152.0243, 0.002), (93.4951, 0.002), (717.2740, 0.002)])
+    close(u_2mg[i_co2], 4.50, 0.01)                    # the printed 5 would follow with u(r) = 2 mg
+    return dict(F="F82", document="JCGM GUM-5 Example 4", quantity="u(y_CO2) / (µmol/mol)", printed="5",
+                recomputed=f"{u[i_co2]:.2f} (u(y_N2) = {u[i_n2]:.2f}, printed 5)", dy_over_U=None,
+                dU_over_U=(5 - u[i_co2]) / 5, basis="printed to one digit: 0.12 to 0.28 for a printed value in "
+                "[4.5, 5.5)", rounded="0.20")
+
+
+VANADIUM_1994 = [  # ISO 5725-3:1994 Table D.2 (with Cor 1:2001), levels 2–6, (y1, y2 on day 1, y3 on day 2), % V
+    [(0.0382, 0.0388, 0.0385), (0.101, 0.103, 0.102), (0.214, 0.211, 0.21), (0.514, 0.51, 0.513), (0.755, 0.753, 0.751)],
+    [(0.041, 0.041, 0.039), (0.111, 0.111, 0.108), (0.22, 0.22, 0.215), (0.52, 0.54, 0.54), (0.8, 0.755, 0.75)],
+    [(0.039, 0.038, 0.037), (0.108, 0.11, 0.107), (0.213, 0.215, 0.215), (0.5, 0.514, 0.504), (0.738, 0.73, 0.724)],
+    [(0.0374, 0.0361, 0.0382), (0.109, 0.106, 0.104), (0.214, 0.222, 0.201), (0.519, 0.518, 0.518), (0.744, 0.742, 0.732)],
+    [(0.035, 0.037, 0.037), (0.103, 0.103, 0.11), (0.21, 0.21, 0.205), (0.495, 0.5, 0.512), (0.743, 0.753, 0.75)],
+    [(0.0368, 0.0368, 0.0377), (0.106, 0.106, 0.108), (0.232, 0.24, 0.221), (0.526, 0.532, 0.513), (0.733, 0.74, 0.746)],
+    [(0.0376, 0.038, 0.0384), (0.107, 0.105, 0.108), (0.215, 0.215, 0.216), (0.521, 0.519, 0.526), (0.754, 0.756, 0.756)],
+    [(0.0379, 0.0366, 0.0379), (0.108, 0.107, 0.108), (0.193, 0.195, 0.21), (0.507, 0.493, 0.511), (0.732, 0.729, 0.732)],
+    [(0.0365, 0.037, 0.0367), (0.104, 0.106, 0.105), (0.211, 0.205, 0.213), (0.509, 0.515, 0.515), (0.734, 0.738, 0.747)],
+    [(0.037, 0.0375, 0.038), (0.105, 0.11, 0.105), (0.21, 0.22, 0.225), (0.52, 0.52, 0.525), (0.76, 0.76, 0.765)],
+    [(0.038, 0.038, 0.0375), (0.102, 0.102, 0.102), (0.213, 0.211, 0.214), (0.513, 0.516, 0.514), (0.746, 0.748, 0.746)],
+    [(0.039, 0.039, 0.039), (0.101, 0.108, 0.105), (0.208, 0.215, 0.21), (0.509, 0.528, 0.51), (0.758, 0.748, 0.75)],
+    [(0.0375, 0.0375, 0.0375), (0.103, 0.104, 0.108), (0.212, 0.222, 0.215), (0.51, 0.52, 0.505), (0.735, 0.755, 0.75)],
+    [(0.0374, 0.0374, 0.0389), (0.104, 0.106, 0.11), (0.218, 0.218, 0.212), (0.52, 0.528, 0.522), (0.74, 0.735, 0.742)],
+    [(0.0381, 0.0375, 0.0392), (0.109, 0.106, 0.107), (0.214, 0.21, 0.211), (0.51, 0.51, 0.515), (0.749, 0.729, 0.744)],
+    [(0.0373, 0.0377, 0.0397), (0.105, 0.105, 0.104), (0.215, 0.212, 0.218), (0.519, 0.517, 0.531), (0.754, 0.751, 0.759)],
+    [(0.0389, 0.0382, 0.0373), (0.107, 0.108, 0.104), (0.214, 0.21, 0.209), (0.517, 0.515, 0.514), (0.735, 0.728, 0.741)],
+    [(0.0382, 0.038, 0.0374), (0.103, 0.104, 0.103), (0.224, 0.218, 0.217), (0.515, 0.514, 0.517), (0.788, 0.798, 0.787)],
+    [(0.0383, 0.0375, 0.0366), (0.11, 0.109, 0.104), (0.217, 0.215, 0.215), (0.53, 0.525, 0.52), (0.755, 0.745, 0.74)],
+    [(0.037, 0.0408, 0.0369), (0.104, 0.106, 0.107), (0.214, 0.214, 0.203), (0.518, 0.518, 0.481), (0.73, 0.737, 0.658)],
+]
+
+
+def vanadium_2023():
+    """Table J.2 of ISO 5725-3:2023: the 1994 table with the 15 entries in which the 2023 edition differs."""
+    data = [[list(cell) for cell in lab] for lab in VANADIUM_1994]
+    changed = 0
+    for lab in range(7, 21):                           # level 3: the second day-1 result repeats the first
+        cell = data[lab - 1][3 - 2]
+        changed += cell[1] != cell[0]
+        cell[1] = cell[0]
+    data[18 - 1][4 - 2][0] = 0.214                     # level 4, laboratory 18 (1994: 0.224)
+    data[2 - 1][5 - 2][0] = 0.529                      # level 5, laboratory 2 (1994: 0.520)
+    data[3 - 1][5 - 2][0] = 0.599                      # level 5, laboratory 3 (1994: 0.500)
+    assert changed == 12
+    return data
+
+
+def staggered(rows):
+    """ISO 5725-3:2023 Annex C.1: s_r, s_I(T), s_R of a two-factor staggered-nested design."""
+    p = len(rows)
+    lab_means = [sum(r) / 3 for r in rows]
+    grand = sum(lab_means) / p
+    ms0 = 3 * sum((m - grand) ** 2 for m in lab_means) / (p - 1)
+    ms1 = 2 / 3 * sum(((r[0] + r[1]) / 2 - r[2]) ** 2 for r in rows) / p
+    mse = 0.5 * sum((r[0] - r[1]) ** 2 for r in rows) / p
+    var_1 = 0.75 * (ms1 - mse)
+    var_0 = (ms0 - mse - 5 / 3 * var_1) / 3
+    return math.sqrt(mse), math.sqrt(mse + var_1), math.sqrt(mse + var_1 + var_0)
+
+
+def f101():
+    """ISO 5725-3:2023, Tables J.2 and J.5: vanadium in steel."""
+    printed = {3: ([], (1.739, 2.305, 2.650)), 4: ([6, 8], (3.524, 4.710, 4.826)), 5: ([20], (6.237, 6.436, 9.412))}
+    new = vanadium_2023()
+    out = {}
+    for level, (excluded, values) in printed.items():
+        def rows(data):
+            return [data[i][level - 2] for i in range(20) if i + 1 not in excluded]
+        old = [1e3 * v for v in staggered(rows(VANADIUM_1994))]
+        for got, want in zip(old, values):             # Table J.5 follows exactly from the 1994 data
+            close(got, want, 0.0005)
+        out[level] = 1e3 * staggered(rows(new))[0]
+    close(out[3], 0.652, 0.0005)
+    close(out[5], 14.715, 0.0005)
+    return dict(F="F101", document="ISO 5725-3:2023 J.2/J.5", quantity="s_r at level 5 / (% × 10⁻³)",
+                printed="6.237", recomputed=f"{out[5]:.3f} from the 2023 Table J.2; 6.237 from the 1994 data",
+                dy_over_U=None, dU_over_U=None, basis="the data table, not a result, is in error",
+                rounded="—", extra=f"level 3: {out[3]:.3f} against 1.739; level 4: {out[4]:.3f} against 3.524")
+
+
+FINDINGS = [f21, f28, f39, f42, f56, f57, f58, f77, f78, f82, f101]
+
+
+def main():
+    rows = [f() for f in FINDINGS]
+    assert len(rows) == 11
+
+    def num(v):
+        return "—" if v is None else f"{v:.2g}" if abs(v) < 10 else f"{v:.0f}"
+
+    for r in rows:
+        print(f"{r['F']:5s} {r['document']:26s} {r['quantity']}")
+        print(f"      printed    {r['printed']}")
+        print(f"      recomputed {r['recomputed']}")
+        print(f"      dy/U {num(r['dy_over_U'])}   dU/U {num(r['dU_over_U'])}   [{r['basis']}]")
+        if r.get("extra"):
+            print(f"      {r['extra']}")
+    for r in rows:
+        for key in ("dy_over_U", "dU_over_U"):
+            r[key] = None if r[key] is None else abs(r[key])
+    over = [r["F"] for r in rows if max(r["dy_over_U"] or 0, r["dU_over_U"] or 0) > 0.1]
+    print(f"\nmore than 0.1 on the unrounded basis: {', '.join(over)} ({len(over)} of {len(rows)})")
+    assert over == ["F28", "F57", "F78", "F82"], over
+    if "--tsv" in sys.argv:
+        path = sys.argv[sys.argv.index("--tsv") + 1]
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("F\tdocument\tquantity\tprinted\trecomputed\tdy_over_U\tdU_over_U\tbasis\trounded_basis\n")
+            for r in rows:
+                fh.write("\t".join([r["F"], r["document"], r["quantity"], r["printed"], r["recomputed"],
+                                    num(r["dy_over_U"]), num(r["dU_over_U"]), r["basis"], r["rounded"]]) + "\n")
+        print("wrote", path)
+
+
+if __name__ == "__main__":
+    main()
