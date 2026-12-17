@@ -118,7 +118,7 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (119)
+## Decisions (120)
 
 | D | Decision | Session |
 |---|---|---|
@@ -241,3 +241,4 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D117 | The report of `check --report` is a software verification report (2026-12-17). | 2026-12-17 (session 26, continued) — Units in the uncertainty budget; the software verification report |
 | D118 | Monte Carlo correlation coefficients with a t₃ input; the probability that a denominator changes sign (2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
 | D119 | The unit one in the step-by-step explanations; long words in the tables of the PDF reports (2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
+| D120 | Address of the author: postal code 41400, one form everywhere (decision of the author, 2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |

@@ -4278,3 +4278,14 @@ Two defects of presentation found while the reports and the guide were read with
   code of this release: 95.1 % of the lines of `core/`, 85.7 % of all Rust lines, 92.0 % without the command line
   and the three workbook exporters that are tested by the jobs that run the binary. The version number is 0.1.2
   (`Cargo.toml`, `app/pubspec.yaml`, `CITATION.cff`); the release notes are `docs/release/v0.1.2.md`.
+
+**D120. Address of the author: postal code 41400, one form everywhere (decision of the author, 2026-12-17).** The
+address is written from now on as "TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41400 Gebze, Kocaeli,
+Türkiye". The postal code 41470 of D104 is corrected to 41400, and the longer form of D104 with the street address
+(title page, cover letter) is no longer used: the same form stands everywhere. Changed: `CITATION.cff`,
+`.zenodo.json`, the author line of `docs/article/manuscript.md` and `manuscript.tr.md`, the signature of
+`docs/article/cover-letter.md` and `cover-letter.tr.md`, and the title page, the declaration of interests and the
+letterhead written by `tools/research/submission_package.py` and `tools/research/cover_letter_docx.py`. The list of
+strings that `submission_package.py` replaces when it anonymizes a text keeps the earlier form beside the new one,
+for texts written before this date. The address is not part of the program, of its reports or of the application.
+Earlier entries of this log and the archived releases v0.1.0 and v0.1.1 keep the earlier form.

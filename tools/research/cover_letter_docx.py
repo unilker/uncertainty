@@ -46,7 +46,7 @@ def main(src, out, lang="en"):
     r.bold = True
     r.font.color.rgb = NAVY
     r.font.size = Pt(12)
-    for line in ["TÜBİTAK National Metrology Institute (TÜBİTAK UME)", "TÜBİTAK Gebze Yerleşkesi, Barış Mah. Dr. Zeki Acar Cad. No: 1", "41470 Gebze, Kocaeli, Türkiye", "ORCID 0000-0001-5089-4602"]:
+    for line in ["TÜBİTAK National Metrology Institute (TÜBİTAK UME)", "41400 Gebze, Kocaeli, Türkiye", "ORCID 0000-0001-5089-4602"]:
         head.add_run("\n" + line).font.size = Pt(10)
     # KAPSAM_DATE (YYYY-MM-DD) rebuilds a letter with the date it was submitted on.
     today = date.fromisoformat(os.environ["KAPSAM_DATE"]) if os.environ.get("KAPSAM_DATE") else date.today()

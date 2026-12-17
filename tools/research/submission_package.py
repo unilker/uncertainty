@@ -60,6 +60,8 @@ ANON = [
     ("10.5281/zenodo.24118312", WITHHELD), ("10.5281/zenodo.24118311", WITHHELD),
     ("https://github.com/unilker/uncertainty", f"repository link {WITHHELD}"),
     ("github.com/unilker/uncertainty", f"repository link {WITHHELD}"),
+    ("TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41400 Gebze, Kocaeli, Türkiye", "[institute]"),
+    # the postal code written until 2026-12-17 (D120), for texts of that time
     ("TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41470 Gebze, Kocaeli, Türkiye", "[institute]"),
     ("TÜBİTAK National Metrology Institute (TÜBİTAK UME)", "[institute]"),
     ("TÜBİTAK Ulusal Metroloji Enstitüsü (UME), Gebze, Kocaeli, Türkiye", "[institute]"),
@@ -164,8 +166,7 @@ def title_page(out, title, parts):
     doc = Document()
     st = doc.styles["Normal"]
     st.font.name, st.font.size = "Times New Roman", Pt(12)
-    addr = ("TÜBİTAK National Metrology Institute (TÜBİTAK UME), TÜBİTAK Gebze Yerleşkesi, Barış Mah. Dr. Zeki "
-            "Acar Cad. No: 1, 41470 Gebze, Kocaeli, Türkiye")
+    addr = "TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41400 Gebze, Kocaeli, Türkiye"
     doc.sections[0].header.paragraphs[0].text = "Title Page"
     doc.add_heading("Title Page", level=1)
 
@@ -225,7 +226,7 @@ def declaration_of_interest(out, title):
                       "considered as potential competing interests:")
     doc.add_paragraph("Funding: this research did not receive any specific grant from funding agencies in the public, "
                       "commercial, or not-for-profit sectors.")
-    doc.add_paragraph("İlker Ün\nTÜBİTAK National Metrology Institute (TÜBİTAK UME), 41470 Gebze, Kocaeli, Türkiye\n"
+    doc.add_paragraph("İlker Ün\nTÜBİTAK National Metrology Institute (TÜBİTAK UME), 41400 Gebze, Kocaeli, Türkiye\n"
                       f"E-mail: {EMAIL}\nORCID: 0000-0001-5089-4602")
     doc.add_paragraph(f"Date: {DATE.isoformat()}")
     doc.core_properties.author = "İlker Ün"
