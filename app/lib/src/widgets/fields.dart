@@ -4,22 +4,13 @@ import '../app_state.dart';
 import '../format.dart';
 import '../theme.dart';
 
-/// The decoration of a form field. In the earlier design the label is shown
-/// inside the box; in the TÜBİTAK design [Labeled] shows it above the box.
+/// The decoration of a form field. The label is not part of it: [Labeled]
+/// shows it above the box.
 InputDecoration fieldDecoration(String? label, {String? helperText, String? errorText, bool isDense = true, bool alignLabelWithHint = false}) =>
-    InputDecoration(
-      labelText: tubitakDesign ? null : label,
-      helperText: helperText,
-      helperMaxLines: 3,
-      errorText: errorText,
-      isDense: isDense,
-      alignLabelWithHint: alignLabelWithHint,
-    );
+    InputDecoration(helperText: helperText, helperMaxLines: 3, errorText: errorText, isDense: isDense, alignLabelWithHint: alignLabelWithHint);
 
-/// A form field with its label above the box (TÜBİTAK design). The width
-/// grows to the length of the label, so that no label is cut. In the earlier
-/// design the label is inside the box ([fieldDecoration]) and this only sets
-/// the width.
+/// A form field with its label above the box. The width grows to the length
+/// of the label, so that no label is cut.
 class Labeled extends StatelessWidget {
   const Labeled({super.key, required this.label, required this.child, this.width});
   final String? label;
@@ -34,7 +25,7 @@ class Labeled extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = label;
-    if (!tubitakDesign || text == null || text.isEmpty) return width == null ? child : SizedBox(width: width, child: child);
+    if (text == null || text.isEmpty) return width == null ? child : SizedBox(width: width, child: child);
     final style = labelStyle(context);
     var w = width;
     if (w != null) {
@@ -257,21 +248,14 @@ class Section extends StatelessWidget {
       padding: const EdgeInsets.only(top: 16, bottom: 8),
       child: Row(
         children: [
-          if (tubitakDesign) ...[
-            Container(
-              width: 3,
-              height: 18,
-              decoration: BoxDecoration(color: Brand.redBright, borderRadius: BorderRadius.circular(2)),
-            ),
-            const SizedBox(width: 8),
-          ],
+          Container(
+            width: 3,
+            height: 18,
+            decoration: BoxDecoration(color: Brand.redBright, borderRadius: BorderRadius.circular(2)),
+          ),
+          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              title,
-              style: tubitakDesign
-                  ? Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.primary)
-                  : Theme.of(context).textTheme.titleMedium,
-            ),
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.primary)),
           ),
           ?trailing,
         ],

@@ -7,7 +7,7 @@ small C interface (`ffi/`, functions `uc_evaluate`, `uc_validate`,
 Rust core, so the application, the command-line tool and the reports always
 agree.
 
-Features: the 133 validated library examples (search, open, recalculate);
+Features: the 284 validated library examples (search, open, recalculate);
 new measurement models, top-down evaluations, proficiency test rounds
 (ISO 13528), calibrations with uncertainties in both variables (ISO 6143),
 interlaboratory precision experiments (ISO 5725-2), models with several
@@ -55,6 +55,26 @@ The example library is bundled as `assets/library.json`; after changing
 `../library`, run `dart run tool/bundle_library.dart` (the Rust test suite
 fails while the bundle is out of date).
 
+## Appearance
+
+One design on every platform: navy and red (`lib/src/theme.dart`). The layout
+follows the width of the window, not the platform. Below 700 logical pixels
+(`isCompact`: telephones, small tablets held upright) the layout for telephones
+is used: a bar at the bottom of the home screen (Home, Examples, Guide), the
+kinds of project in groups, the calculation started from a bar at the bottom of
+a project, and the tables of the results as lists and cards instead of tables
+scrolled sideways. Wider windows (desktop, tablets, a telephone held sideways)
+keep the desktop layout; below 840 logical pixels (`mediumWidth`: tablets held
+upright) a table of the results that does not fit is rearranged in the same
+way. The widget tests cover these sizes (`test/widget_test.dart`, groups
+*narrow screen* and *tablet*).
+
+The logo is `assets/logo/logo.svg`. `node tools/logo/render_icons.js` (from the
+repository root; needs playwright and ImageMagick) writes from it the logo of
+the interface and the icons of Windows, macOS, iOS and Android, and the mark on
+the launch screens of Android and iOS; change the logo there and run the script
+instead of replacing single files.
+
 ---
 
 Rust motoru üzerinde Flutter uygulaması (masaüstü ve mobil). Arayüz JSON proje
@@ -62,3 +82,11 @@ dosyasını düzenler ve küçük bir C arayüzüyle motora gönderir; tüm hesa
 doğrulanmış Rust çekirdeğinde yapılır. Derleme adımları yukarıdaki tablodadır;
 Linux sürümü derlenmiş ve test edilmiştir; Android APK'sı, Windows paketi, macOS uygulaması ve imzasız iOS
 derlemesi *Package* iş akışıyla üretilir. iOS'un imzalanması ve dağıtımı Apple geliştirici hesabı gerektirir.
+
+Görünüm: her platformda aynı tasarım (lacivert ve kırmızı). Düzen platforma değil pencere genişliğine göre seçilir:
+700 mantıksal pikselden dar ekranlarda (telefonlar, dik tutulan küçük tabletler) telefon düzeni kullanılır (ana
+ekranda alt çubuk, gruplanmış proje türleri, projede altta *Hesapla* çubuğu, sonuç tablolarının liste ve kart
+görünümü); daha geniş pencereler (masaüstü, tabletler) masaüstü düzenini korur ve 840 pikselin altında (dik tutulan
+tabletler) ekrana sığmayan sonuç tabloları aynı biçimde yeniden düzenlenir. Logo tek kaynaktan (`assets/logo/logo.svg`) üretilir: depo kökünde
+`node tools/logo/render_icons.js` arayüz logosunu, Windows, macOS, iOS ve Android simgelerini ve açılış
+ekranlarındaki işareti yazar.

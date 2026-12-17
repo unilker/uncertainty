@@ -1,15 +1,19 @@
-// Colours and theme of the interface.
-//
-// The TÜBİTAK design (navy and red) is used on Windows first; the other
-// platforms keep the earlier blue theme until the design is approved. Build
-// with --dart-define=UC_TUBITAK_DESIGN=true to see it on any platform.
-
-import 'dart:io';
+// Colours and theme of the interface: the TÜBİTAK design (navy and red), the
+// same on every platform. Narrow screens (telephones, small tablets held
+// upright) use the same colours with a layout of their own, chosen by
+// [isCompact].
 
 import 'package:flutter/material.dart';
 
-/// Whether the TÜBİTAK design is used.
-final bool tubitakDesign = Platform.isWindows || const bool.fromEnvironment('UC_TUBITAK_DESIGN');
+/// Width below which the layout for telephones is used. The start page of the wide layout needs about 700 logical
+/// pixels for two columns of cards, so a small tablet held upright (600) also gets the layout for telephones.
+const double compactWidth = 700;
+
+/// Width below which a table that does not fit is rearranged and not scrolled sideways: tablets held upright.
+const double mediumWidth = 840;
+
+/// Whether the screen is as narrow as a telephone held upright.
+bool isCompact(BuildContext context) => MediaQuery.sizeOf(context).width < compactWidth;
 
 /// Brand colours. Red follows CMYK 0/100/100/0 of the UME logo guide; the
 /// navy is the dark blue of the institute's presentations. Replace both with
@@ -26,7 +30,6 @@ abstract final class Brand {
 }
 
 ThemeData lightTheme() {
-  if (!tubitakDesign) return ThemeData(colorSchemeSeed: const Color(0xFF2B6CB0), useMaterial3: true);
   final scheme = ColorScheme.fromSeed(seedColor: Brand.navy).copyWith(
     primary: Brand.navy,
     onPrimary: Colors.white,
@@ -55,9 +58,6 @@ ThemeData lightTheme() {
 }
 
 ThemeData darkTheme() {
-  if (!tubitakDesign) {
-    return ThemeData(colorSchemeSeed: const Color(0xFF2B6CB0), brightness: Brightness.dark, useMaterial3: true);
-  }
   final scheme = ColorScheme.fromSeed(seedColor: Brand.navy, brightness: Brightness.dark).copyWith(
     primary: const Color(0xFFAFC2EE),
     onPrimary: Brand.navyDark,
@@ -151,6 +151,30 @@ ThemeData _common(ColorScheme c, Color background) {
       ),
     ),
     dividerTheme: DividerThemeData(color: c.outlineVariant),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 68,
+      indicatorColor: dark ? c.primaryContainer : Brand.navy,
+      iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(color: states.contains(WidgetState.selected) ? Colors.white : c.onSurfaceVariant)),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => text.labelMedium?.copyWith(
+          color: states.contains(WidgetState.selected) ? c.primary : c.onSurfaceVariant,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+        ),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: c.surface,
+      selectedColor: dark ? c.primaryContainer : Brand.navy,
+      checkmarkColor: Colors.white,
+      side: BorderSide(color: c.outlineVariant),
+      shape: const StadiumBorder(),
+      labelStyle: text.labelLarge?.copyWith(
+        color: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? Colors.white : c.onSurface),
+      ),
+    ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: dark ? c.secondaryContainer : Brand.red, foregroundColor: Colors.white),
     snackBarTheme: SnackBarThemeData(backgroundColor: dark ? c.surfaceContainerHighest : Brand.navyDark),
   );

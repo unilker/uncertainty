@@ -41,7 +41,7 @@ Use the reported value and its standard uncertainty (or U and k) as a normal inp
 The part of the disagreement between laboratories that their stated uncertainties do not explain. Consensus procedures (chapter [10](10-special-evaluations.md#consensus)) estimate it.
 
 **Can I use the program for my accreditation?**
-The program implements the methods of the cited guides and standards and is validated against 286 published examples. Your laboratory still has to validate its use for its own methods (ISO/IEC 17025 7.11): keep your own typical projects with expected values and rerun them after each update (chapter [11](11-reporting.md#validation)).
+The program implements the methods of the cited guides and standards and is validated against 284 published examples. Your laboratory still has to validate its use for its own methods (ISO/IEC 17025 7.11): keep your own typical projects with expected values and rerun them after each update (chapter [11](11-reporting.md#validation)).
 
 **Where are my projects stored?**
 Wherever you save them: **Save** writes a `.json` file. On mobile devices, projects are kept in the documents folder of the app and can be shared.

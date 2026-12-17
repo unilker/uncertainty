@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later draw the launch screen themselves: the icon of the application on the colour given
+         here. The window behind it is plain navy, so that the mark is not drawn a second time at another size. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/brand_navy</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_navy</item>
+    </style>
+</resources>

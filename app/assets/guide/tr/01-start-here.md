@@ -2,7 +2,7 @@
 
 Hoş geldiniz. Bu kılavuz ölçüm belirsizliğini en baştan, sade bir dille anlatır ve her türlü değerlendirmeyi bu programla, **KAPSAM** ile nasıl yapacağınızı gösterir. (Programın adı, [3. bölümde](03-key-words#expanded) tanışacağınız *kapsam faktörü* *k* ve *kapsam aralığından* gelir.) Başlamak için istatistik bilmeniz gerekmez. Belirsizlik bütçeleriyle zaten çalışıyorsanız ilginizi çeken bölümlere doğrudan geçebilirsiniz.
 
-> **İpucu:** Her bölüm her ekrandan açılabilir: ana ekrandaki kitap simgesine ya da bir projedeki **?** simgesine basın; ikincisi o proje türünü anlatan bölümü açar.
+> **İpucu:** Her bölüm her ekrandan açılabilir: ana ekrandaki kitap simgesine (telefonda alttaki çubukta **Kılavuz**) ya da bir projedeki **?** simgesine basın; ikincisi o proje türünü anlatan bölümü açar.
 
 ## Yolunuzu seçin {#paths}
 
@@ -17,7 +17,9 @@ Hoş geldiniz. Bu kılavuz ölçüm belirsizliğini en baştan, sade bir dille a
 **Ana ekranın** iki bölümü var:
 
 - **Yeni bir değerlendirme başlatın**: her değerlendirme türü için bir kart. Bir kart, küçük bir örnekle doldurulmuş yeni bir proje açar; böylece hiçbir zaman boş bir sayfadan başlamazsınız. Doğru kartı seçmek için [8. bölüme](08-choosing-a-project-type) bakın.
-- **Örnek kütüphanesi**: kılavuzlardan, standartlardan ve makalelerden alınmış 286 çözümlü örnek. Her biri yeniden hesaplanmış ve denetlenmiştir. Onları düzeye göre süzebilirsiniz: *Başlangıç*, *Orta* ve *İleri*.
+- **Örnek kütüphanesi**: kılavuzlardan, standartlardan ve makalelerden alınmış 284 çözümlü örnek. Her biri yeniden hesaplanmış ve denetlenmiştir. Onları düzeye göre süzebilirsiniz: *Başlangıç*, *Orta* ve *İleri*.
+
+Telefonda ve dik tutulan küçük tabletlerde bu iki bölüm, ekranın altındaki çubukta yer alan **Ana sayfa** ve **Örnekler** sayfalarıdır; değerlendirme türleri kartlar yerine üç grup hâlinde listelenir.
 
 **Bir proje** sekmeli bir pencerede açılır:
 

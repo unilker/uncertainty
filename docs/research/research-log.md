@@ -4297,3 +4297,67 @@ from the tag; each states version 0.1.2, and the library in each is that of the 
 about two and a half hours after the release, because the notification of the release from GitHub to Zenodo had
 timed out. The manuscript in `docs/article` is the version submitted with release 0.1.1 and keeps its reference to
 that release.
+
+**D122. Interface: one design on every platform, a layout for telephones, one logo (decision of the author,
+2026-12-17).** The application looked different on a telephone than on Windows: the navy and red design and the
+logo were used on Windows only, the other platforms had a blue default theme and the icon of the development kit,
+and the screens were those of the desktop squeezed into the width of a telephone. No calculation, report or
+reference value is concerned; the engine and the library are unchanged.
+
+- *One design.* The navy and red design (`app/lib/src/theme.dart`) is the design on every platform. The earlier
+  blue theme and the build switch `UC_TUBITAK_DESIGN` are removed.
+- *Narrow screens.* Below a width of 600 logical pixels (`isCompact`) the same colours are used with a layout of
+  their own. Home screen: a bar at the bottom with *Home*, *Examples* and *Guide*; the start page has the
+  invitation to the guide, *Open project file* and the eleven kinds of project in three groups (uncertainty
+  evaluation; calibration and conformity; comparisons and quality control) instead of twelve cards of equal size;
+  the example library is a page of its own, with the levels in one line, an icon and the number of examples for
+  each field, and each example with its title, level and method. Project screen: the language is in the menu, which
+  leaves the width to the title, and the calculation is started from a bar at the bottom instead of a floating
+  button that covered the fields. Results: a table of two columns is a list of names and values, a table that fits
+  is shown as it is, and a wider one (the uncertainty budget, the scores of a proficiency test) becomes one card
+  per row with the headings of the columns as names, so that nothing is scrolled sideways. The tables of the guide
+  are wrapped to the width of the screen. Wide windows (desktop, tablets, a telephone held sideways) keep their
+  layout; there the selected level is now navy instead of light red, and the field *pressure* of the library,
+  which had no name in the interface, is *Pressure* / *Basınç*.
+- *One logo.* `tools/logo/render_icons.js` writes the icons of all platforms from `app/assets/logo/logo.svg`:
+  Android (the icon for Android 7 and earlier and an adaptive icon, the mark on the navy of the logo, for later
+  versions), iOS (square and without transparency, as the system cuts the corners itself) and macOS (with the
+  margin of its icons). The launch screens of Android and iOS are navy with the mark instead of white. The icon of
+  Windows and the logo inside the application are unchanged. The Linux bundle has no icon file of its own.
+- *Guide.* Chapter 1 says where the two parts of the home screen and the guide are on a telephone. The guide gave
+  the number of examples as 286, the size of an earlier state of the library; it is 284 (chapters 1, 11 and 12,
+  both languages; `docs/guide/beginner` written again).
+- *Tests.* Two widget tests at 412 × 892 logical pixels: the start page, the library, a calculation and the
+  language menu on a telephone, and all chapters of the guide. The test environment reports every widget that
+  does not fit as an error, so that these tests also guard the layout. The application has 30 tests.
+
+**D123. Interface on tablets: the narrow layout below 700 logical pixels, tables that fit the screen
+(2026-12-17).** The layout of D122 was checked at the sizes of tablets, upright and on the side (600 × 960 to
+1024 × 768 logical pixels, and 1280 × 800 for the desktop), rendered in the test environment with the fonts of the
+development kit, in English and Turkish. Four defects were found and removed; none concerns a calculation.
+
+- *Invitation to the guide.* In the wide layout the text of the banner on the start page was not wrapped: in a
+  window narrower than about 800 logical pixels, which is every tablet of 8 to 11 inches held upright, it ran out
+  of the banner and was cut. It is wrapped now. The defect was that of the desktop layout in a narrow window.
+- *Start page between 600 and 700.* The cards of the wide layout need 686 logical pixels for two columns; from
+  600 to 686 they stood in one column of twelve cards, each as high as on the desktop. The limit of the narrow
+  layout (`compactWidth`) is 700 instead of 600, so that a small tablet held upright has the layout for telephones.
+- *Tables of the results.* In the wide layout a table wider than the window was cut and had to be scrolled
+  sideways; the budget of a model with units has eight or nine columns and did not fit a window of 1024. A table
+  that does not fit is now first drawn with less space between its columns, with which the budget fits 1024. If it
+  still does not fit and the window is narrower than 840 logical pixels (`mediumWidth`: tablets held upright), a
+  table of two columns becomes a list of names and values and a wider one becomes one card per row, two cards side
+  by side; in a wider window it scrolls sideways as before.
+- *Tables of the guide.* They were laid out 1000 logical pixels wide in a column of at most 880, so that their
+  right edge was cut on every platform, the desktop included. They are as wide as the column now and their text is
+  wrapped.
+- *What a tablet gets.* Below 700 logical pixels the layout for telephones, from 700 the desktop layout with the
+  changes above. iPad: the project is built for iPhone and iPad (device family 1,2; iOS 15 or later) with all four
+  orientations, and the icon set has the sizes of the iPad; the package of the workflow is not signed, so that
+  installing it on a device needs a developer account, as on the iPhone. Android: one package for telephones and
+  tablets (arm64, armv7 and x86-64; Android 7.0, API level 24, or later), with no fixed orientation.
+- *Tests.* Four widget tests (group *tablet*): at 744 × 1133 the wide layout, the banner wrapped and nothing in
+  the results that scrolls sideways; at 1024 × 768, with the fonts of the development kit because the fit depends
+  on the real width of the text, the budget as a table with all its columns; at 600 × 960 the layout for
+  telephones; the guide at 744 × 1133 and 1280 × 800 with no table wider than the page. The application has 34
+  tests. As in D122, nothing was tried on a device: the sizes are those of the test environment.
