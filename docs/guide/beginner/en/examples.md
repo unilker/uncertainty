@@ -11623,7 +11623,7 @@ This project has 5 results (output quantities) that are calculated together from
 - **x206** mol/mol: `x206 = R6/(1 + R4 + R6 + R8)`
 - **x207** mol/mol: `x207 = 1/(1 + R4 + R6 + R8)`
 - **x208** mol/mol: `x208 = R8/(1 + R4 + R6 + R8)`
-- **ArPb** 1: `ArPb = (A204*R4 + A206*R6 + A207 + A208*R8)/(1 + R4 + R6 + R8)`
+- **ArPb**: `ArPb = (A204*R4 + A206*R6 + A207 + A208*R8)/(1 + R4 + R6 + R8)`
 
 
 #### Step 2. The input quantities and their uncertainties
@@ -11633,10 +11633,10 @@ The model has 7 inputs. For each one we need a best value (estimate) and a **sta
 1. **R4**: Isotope ratio n(²⁰⁴Pb)/n(²⁰⁷Pb), MC-ICP-MS (U95 % = 0.000 06, k = 2). Best value 0.063 mol/mol with standard uncertainty u = 0.00003 mol/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 2. **R6**: Isotope ratio n(²⁰⁶Pb)/n(²⁰⁷Pb) (U95 % = 0.0004). Best value 1.3314 mol/mol with standard uncertainty u = 0.0002 mol/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 3. **R8**: Isotope ratio n(²⁰⁸Pb)/n(²⁰⁷Pb) (U95 % = 0.0008). Best value 2.5193 mol/mol with standard uncertainty u = 0.0004 mol/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-4. **A204**: Relative atomic mass of ²⁰⁴Pb (AME 2020). Best value 203.97 1 with standard uncertainty u = 0.0000012 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-5. **A206**: Relative atomic mass of ²⁰⁶Pb (AME 2020). Best value 205.97 1 with standard uncertainty u = 0.0000012 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-6. **A207**: Relative atomic mass of ²⁰⁷Pb (AME 2020). Best value 206.98 1 with standard uncertainty u = 0.0000012 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-7. **A208**: Relative atomic mass of ²⁰⁸Pb (AME 2020). Best value 207.976652 1 with standard uncertainty u = 0.0000012 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+4. **A204**: Relative atomic mass of ²⁰⁴Pb (AME 2020). Best value 203.97 with standard uncertainty u = 0.0000012 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+5. **A206**: Relative atomic mass of ²⁰⁶Pb (AME 2020). Best value 205.97 with standard uncertainty u = 0.0000012 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+6. **A207**: Relative atomic mass of ²⁰⁷Pb (AME 2020). Best value 206.98 with standard uncertainty u = 0.0000012 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+7. **A208**: Relative atomic mass of ²⁰⁸Pb (AME 2020). Best value 207.976652 with standard uncertainty u = 0.0000012 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 
 
 #### Step 3. What the program calculates
@@ -12815,9 +12815,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 5.4919 1 with standard uncertainty u = 0.00096 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9934 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9994 1 with standard uncertainty u = 0.0002 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 5.4919 with standard uncertainty u = 0.00096 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9934 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9994 with standard uncertainty u = 0.0002 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of dimethyl sulfone. Best value 94.136 g/mol with standard uncertainty u = 0.005 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of maleic acid. Best value 116.0724 g/mol with standard uncertainty u = 0.0025 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of dimethyl sulfone weighed. Best value 3.5063 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -12872,9 +12872,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.7501 1 with standard uncertainty u = 0.00012 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl terephthalate. Best value 3.9968 1 with standard uncertainty u = 0.0002 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9994 1 with standard uncertainty u = 0.0002 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.7501 with standard uncertainty u = 0.00012 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl terephthalate. Best value 3.9968 with standard uncertainty u = 0.0002 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9994 with standard uncertainty u = 0.0002 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of dimethyl terephthalate. Best value 194.184 g/mol with standard uncertainty u = 0.006 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of maleic acid. Best value 116.072 g/mol with standard uncertainty u = 0.0025 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of dimethyl terephthalate weighed. Best value 20.3108 mg with standard uncertainty u = 0.00337 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -12929,9 +12929,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.7154 1 with standard uncertainty u = 0.00009 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl terephthalate. Best value 5.9988 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.7154 with standard uncertainty u = 0.00009 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl terephthalate. Best value 5.9988 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of dimethyl terephthalate. Best value 194.194 g/mol with standard uncertainty u = 0.008 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of dimethyl sulfone. Best value 94.1284 g/mol with standard uncertainty u = 0.0062 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of dimethyl terephthalate weighed. Best value 8.5689 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -12986,9 +12986,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.1821 1 with standard uncertainty u = 0.00003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9996 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.1821 with standard uncertainty u = 0.00003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9996 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of maleic acid. Best value 116.08 g/mol with standard uncertainty u = 0.004 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of dimethyl sulfone. Best value 94.1284 g/mol with standard uncertainty u = 0.0062 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of maleic acid weighed. Best value 2.3545 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -13045,9 +13045,9 @@ The result cannot be above 1 (a physical bound, e.g. a purity cannot exceed 1). 
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 1.5 1 with standard uncertainty u = 0.00026 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of benzoic acid. Best value 4.999 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of BTMSB-d4. Best value 17.9964 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 1.5 with standard uncertainty u = 0.00026 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of benzoic acid. Best value 4.999 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of BTMSB-d4. Best value 17.9964 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of benzoic acid. Best value 122.123 g/mol with standard uncertainty u = 0.0054 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of BTMSB-d4. Best value 226.502 g/mol with standard uncertainty u = 0.0125 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of benzoic acid weighed. Best value 6.4659 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -13104,9 +13104,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.8173 1 with standard uncertainty u = 0.00011 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of BTMSB-d4. Best value 17.9964 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 0.8173 with standard uncertainty u = 0.00011 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of BTMSB-d4. Best value 17.9964 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of dimethyl sulfone. Best value 94.128 g/mol with standard uncertainty u = 0.007 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of BTMSB-d4. Best value 226.5024 g/mol with standard uncertainty u = 0.0125 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of dimethyl sulfone weighed. Best value 2.6524 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -13161,9 +13161,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 4.5173 1 with standard uncertainty u = 0.00057 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of DSS-d6. Best value 8.9982 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 4.5173 with standard uncertainty u = 0.00057 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of dimethyl sulfone. Best value 5.9988 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of DSS-d6. Best value 8.9982 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of dimethyl sulfone. Best value 94.128 g/mol with standard uncertainty u = 0.0069 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of DSS-d6. Best value 224.3544 g/mol with standard uncertainty u = 0.0081 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of dimethyl sulfone weighed. Best value 3.252 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -13218,9 +13218,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 1.7512 1 with standard uncertainty u = 0.00031 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9996 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of DSS-d6. Best value 8.9982 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 1.7512 with standard uncertainty u = 0.00031 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of maleic acid. Best value 1.9996 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of DSS-d6. Best value 8.9982 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of maleic acid. Best value 116.072 g/mol with standard uncertainty u = 0.004 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of DSS-d6. Best value 224.354 g/mol with standard uncertainty u = 0.0081 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of maleic acid weighed. Best value 5.1383 mg with standard uncertainty u = 0.00124 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
@@ -13275,9 +13275,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 The model has 8 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 1.4313 1 with standard uncertainty u = 0.00032 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **N_A**: Number of ¹H nuclei of the quantified signal of BTMSB-d4. Best value 17.9964 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-3. **N_S**: Number of ¹H nuclei of the quantified signal of benzoic acid. Best value 1.9996 1 with standard uncertainty u = 0.0003 1 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+1. **R**: Integral ratio I_A/I_S (mean of replicates). Best value 1.4313 with standard uncertainty u = 0.00032 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **N_A**: Number of ¹H nuclei of the quantified signal of BTMSB-d4. Best value 17.9964 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+3. **N_S**: Number of ¹H nuclei of the quantified signal of benzoic acid. Best value 1.9996 with standard uncertainty u = 0.0003 (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **M_A**: Molar mass of BTMSB-d4. Best value 226.502 g/mol with standard uncertainty u = 0.013 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 5. **M_S**: Molar mass of benzoic acid. Best value 122.123 g/mol with standard uncertainty u = 0.006 g/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 6. **m_A**: Mass of BTMSB-d4 weighed. Best value 2.2271 mg with standard uncertainty u = 0.00029 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).

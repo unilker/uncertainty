@@ -50,6 +50,8 @@ One line for each input:
 | Contribution | c · u, in the unit of the result | compare the inputs |
 | Share of variance | (c · u)² / u_c², in percent | **the most useful column** |
 
+If at least one input has a unit, a column *Unit* shows the units of the inputs, each sensitivity coefficient is followed by its unit (the unit of the result divided by the unit of the input) and the heading *Contribution* carries the unit of the result.
+
 The share of variance tells you where the uncertainty comes from. If one input has 80 %, that input is where to improve; making a 2 % input ten times better changes almost nothing.
 
 > **Warning:** A sensitivity coefficient of exactly 0 means that, at the estimates you entered, the result does not change with that input to first order. The program then warns you. It can be correct (a correction at a turning point) or a sign of a wrong model; in such cases use the Monte Carlo result or the second-order terms.

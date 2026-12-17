@@ -1,4 +1,7 @@
-# Validation matrix
+# Verification matrix
+
+Earlier entries of the research log call this document the validation matrix; it records the verification of
+the program against published examples (VIM 2.44), not the validation of a laboratory's procedure (VIM 2.45).
 
 Every reference case is an automated test (`cargo test`). A case passes only
 if the engine reproduces the published value within the stated tolerance.

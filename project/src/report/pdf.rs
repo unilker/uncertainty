@@ -346,11 +346,15 @@ impl<'f> Layout<'f> {
         for word in words {
             let ww = self.font(word.bold).width(&word.text, size);
             let sp = if word.space_before { self.regular.width(" ", size) } else { 0.0 };
-            if !lines.last().unwrap().is_empty() && w + sp + ww > width {
-                lines.push(Vec::new());
+            let started = !lines.last().unwrap().is_empty();
+            if (started && w + sp + ww > width) || ww > width {
+                if started {
+                    lines.push(Vec::new());
+                }
                 let mut first = word.clone();
                 first.space_before = false;
-                // A word longer than the line is split by characters.
+                // A word longer than the line is split: after a hyphen where the part that fits has one (the
+                // identifiers of projects), otherwise between characters.
                 let mut rest = first.text.clone();
                 while self.font(first.bold).width(&rest, size) > width && rest.chars().count() > 1 {
                     let mut cut = String::new();
@@ -362,6 +366,9 @@ impl<'f> Layout<'f> {
                     }
                     if cut.is_empty() {
                         break;
+                    }
+                    if let Some(i) = cut.rfind('-').filter(|&i| i > 0) {
+                        cut.truncate(i + 1);
                     }
                     rest = rest[cut.len()..].to_string();
                     lines.last_mut().unwrap().push(Word { text: cut, bold: first.bold, space_before: false });
@@ -752,6 +759,72 @@ mod tests {
         assert!(l.pages.len() >= 3);
         for p in &l.pages {
             assert!(p.iter().any(|op| matches!(op, Op::Text { text, bold: true, .. } if text == "Name")));
+        }
+    }
+
+    #[test]
+    fn a_long_word_stays_in_its_table_cell() {
+        // The first word of a cell that is wider than its column is split, after a hyphen where it has one.
+        let id = "nist-tn1900-e13-thermal-expansion-coefficient-of-a-copper-bar-student-95";
+        let source = "A guidance document with a long title, Example 13, Tables 1 to 4 and the equations of clause 7.2";
+        let md = format!(
+            "| Project | Source | Values | max | Outcome | SHA-256 |\n|---|---|---:|---:|---|---|\n| {id} | {source} | 4 | 0.77 | passed | 44ad5a887bcf |\n"
+        );
+        let regular = Font::new(REGULAR, "DejaVuSans");
+        let bold = Font::new(BOLD, "DejaVuSans-Bold");
+        let mut l = Layout { regular: &regular, bold: &bold, pages: Vec::new(), y: 0.0 };
+        l.new_page();
+        l.run(&parse(&md));
+        let texts: Vec<(f32, f32, String)> = l
+            .pages
+            .iter()
+            .flatten()
+            .filter_map(|op| match op {
+                Op::Text { x, size, bold: b, text, .. } => Some((*x, x + l.font(*b).width(text, *size), text.clone())),
+                _ => None,
+            })
+            .collect();
+        // The column of the source starts where its heading starts; no part of the identifier reaches it.
+        let source_x = texts.iter().find(|t| t.2 == "Source").unwrap().0;
+        let parts: Vec<&(f32, f32, String)> =
+            texts.iter().filter(|t| id.contains(t.2.as_str()) && t.0 < source_x).collect();
+        assert!(parts.len() >= 2, "{parts:?}");
+        assert_eq!(parts.iter().map(|t| t.2.as_str()).collect::<String>(), id);
+        for t in &parts {
+            assert!(t.1 <= source_x, "{t:?} {source_x}");
+        }
+        assert!(parts[..parts.len() - 1].iter().all(|t| t.2.ends_with('-')), "{parts:?}");
+    }
+
+    #[test]
+    fn the_budget_table_with_units_fits_the_page_width() {
+        // QUAM A1 has nine columns with the unit and the Kragten columns; the Stefan–Boltzmann constant has the
+        // longest units of the library.
+        let regular = Font::new(REGULAR, "DejaVuSans");
+        let bold = Font::new(BOLD, "DejaVuSans-Bold");
+        let right = PAGE_W - MARGIN_X + 0.01;
+        for json in [
+            include_str!("../../../library/chemistry/quam-a1-cadmium-standard.json"),
+            include_str!("../../../library/physical/num-11-stefan-boltzmann.json"),
+        ] {
+            let p = crate::parse(json).unwrap();
+            let e = crate::run(&p, &crate::Overrides { skip_mcm: true, ..Default::default() }).unwrap();
+            for lang in [crate::Lang::En, crate::Lang::Tr] {
+                let md = crate::report::markdown(&p, &e, lang, None);
+                assert!(md.contains(" [10⁻⁸ W m⁻² K⁻⁴] |") || md.contains(" [mg/L] |"), "{md}");
+                let mut l = Layout { regular: &regular, bold: &bold, pages: Vec::new(), y: 0.0 };
+                l.new_page();
+                l.run(&parse(&md));
+                for op in l.pages.iter().flatten() {
+                    match op {
+                        Op::Text { x, size, bold: b, text, .. } => {
+                            assert!(x + l.font(*b).width(text, *size) <= right, "{text}");
+                        }
+                        Op::Line { x2, .. } => assert!(*x2 <= right),
+                        Op::Fill { x, w, .. } => assert!(x + w <= right),
+                    }
+                }
+            }
         }
     }
 }

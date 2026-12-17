@@ -11623,7 +11623,7 @@ Bu projede aynı girdilerden birlikte hesaplanan 5 sonuç (çıktı büyüklüğ
 - **x206** mol/mol: `x206 = R6/(1 + R4 + R6 + R8)`
 - **x207** mol/mol: `x207 = 1/(1 + R4 + R6 + R8)`
 - **x208** mol/mol: `x208 = R8/(1 + R4 + R6 + R8)`
-- **ArPb** 1: `ArPb = (A204*R4 + A206*R6 + A207 + A208*R8)/(1 + R4 + R6 + R8)`
+- **ArPb**: `ArPb = (A204*R4 + A206*R6 + A207 + A208*R8)/(1 + R4 + R6 + R8)`
 
 
 #### Adım 2. Girdi büyüklükleri ve belirsizlikleri
@@ -11633,10 +11633,10 @@ Modelde 7 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değer
 1. **R4**: İzotop oranı n(²⁰⁴Pb)/n(²⁰⁷Pb), MC-ICP-MS (U95 % = 0,000 06, k = 2). En iyi değer 0,063 mol/mol, standart belirsizlik u = 0,00003 mol/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 2. **R6**: İzotop oranı n(²⁰⁶Pb)/n(²⁰⁷Pb) (U95 % = 0,0004). En iyi değer 1,3314 mol/mol, standart belirsizlik u = 0,0002 mol/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 3. **R8**: İzotop oranı n(²⁰⁸Pb)/n(²⁰⁷Pb) (U95 % = 0,0008). En iyi değer 2,5193 mol/mol, standart belirsizlik u = 0,0004 mol/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-4. **A204**: ²⁰⁴Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 203,97 1, standart belirsizlik u = 0,0000012 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-5. **A206**: ²⁰⁶Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 205,97 1, standart belirsizlik u = 0,0000012 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-6. **A207**: ²⁰⁷Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 206,98 1, standart belirsizlik u = 0,0000012 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-7. **A208**: ²⁰⁸Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 207,976652 1, standart belirsizlik u = 0,0000012 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+4. **A204**: ²⁰⁴Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 203,97, standart belirsizlik u = 0,0000012 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+5. **A206**: ²⁰⁶Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 205,97, standart belirsizlik u = 0,0000012 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+6. **A207**: ²⁰⁷Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 206,98, standart belirsizlik u = 0,0000012 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+7. **A208**: ²⁰⁸Pb'nin bağıl atom kütlesi (AME 2020). En iyi değer 207,976652, standart belirsizlik u = 0,0000012 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -12815,9 +12815,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 5,4919 1, standart belirsizlik u = 0,00096 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9934 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9994 1, standart belirsizlik u = 0,0002 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 5,4919, standart belirsizlik u = 0,00096 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9934, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9994, standart belirsizlik u = 0,0002 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: dimetil sülfon mol kütlesi. En iyi değer 94,136 g/mol, standart belirsizlik u = 0,005 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: maleik asit mol kütlesi. En iyi değer 116,0724 g/mol, standart belirsizlik u = 0,0025 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan dimetil sülfon kütlesi. En iyi değer 3,5063 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -12872,9 +12872,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,7501 1, standart belirsizlik u = 0,00012 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: dimetil tereftalat nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 3,9968 1, standart belirsizlik u = 0,0002 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9994 1, standart belirsizlik u = 0,0002 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,7501, standart belirsizlik u = 0,00012 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: dimetil tereftalat nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 3,9968, standart belirsizlik u = 0,0002 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9994, standart belirsizlik u = 0,0002 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: dimetil tereftalat mol kütlesi. En iyi değer 194,184 g/mol, standart belirsizlik u = 0,006 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: maleik asit mol kütlesi. En iyi değer 116,072 g/mol, standart belirsizlik u = 0,0025 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan dimetil tereftalat kütlesi. En iyi değer 20,3108 mg, standart belirsizlik u = 0,00337 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -12929,9 +12929,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,7154 1, standart belirsizlik u = 0,00009 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: dimetil tereftalat nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,7154, standart belirsizlik u = 0,00009 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: dimetil tereftalat nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: dimetil tereftalat mol kütlesi. En iyi değer 194,194 g/mol, standart belirsizlik u = 0,008 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: dimetil sülfon mol kütlesi. En iyi değer 94,1284 g/mol, standart belirsizlik u = 0,0062 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan dimetil tereftalat kütlesi. En iyi değer 8,5689 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -12986,9 +12986,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,1821 1, standart belirsizlik u = 0,00003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9996 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,1821, standart belirsizlik u = 0,00003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9996, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: maleik asit mol kütlesi. En iyi değer 116,08 g/mol, standart belirsizlik u = 0,004 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: dimetil sülfon mol kütlesi. En iyi değer 94,1284 g/mol, standart belirsizlik u = 0,0062 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan maleik asit kütlesi. En iyi değer 2,3545 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -13045,9 +13045,9 @@ Sonuç 1 değerinin üstünde olamaz (fiziksel bir sınır; örneğin saflık 1'
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 1,5 1, standart belirsizlik u = 0,00026 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: benzoik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 4,999 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: BTMSB-d4 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 17,9964 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 1,5, standart belirsizlik u = 0,00026 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: benzoik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 4,999, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: BTMSB-d4 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 17,9964, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: benzoik asit mol kütlesi. En iyi değer 122,123 g/mol, standart belirsizlik u = 0,0054 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: BTMSB-d4 mol kütlesi. En iyi değer 226,502 g/mol, standart belirsizlik u = 0,0125 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan benzoik asit kütlesi. En iyi değer 6,4659 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -13104,9 +13104,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,8173 1, standart belirsizlik u = 0,00011 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: BTMSB-d4 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 17,9964 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 0,8173, standart belirsizlik u = 0,00011 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: BTMSB-d4 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 17,9964, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: dimetil sülfon mol kütlesi. En iyi değer 94,128 g/mol, standart belirsizlik u = 0,007 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: BTMSB-d4 mol kütlesi. En iyi değer 226,5024 g/mol, standart belirsizlik u = 0,0125 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan dimetil sülfon kütlesi. En iyi değer 2,6524 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -13161,9 +13161,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 4,5173 1, standart belirsizlik u = 0,00057 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: DSS-d6 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 8,9982 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 4,5173, standart belirsizlik u = 0,00057 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: dimetil sülfon nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 5,9988, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: DSS-d6 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 8,9982, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: dimetil sülfon mol kütlesi. En iyi değer 94,128 g/mol, standart belirsizlik u = 0,0069 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: DSS-d6 mol kütlesi. En iyi değer 224,3544 g/mol, standart belirsizlik u = 0,0081 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan dimetil sülfon kütlesi. En iyi değer 3,252 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -13218,9 +13218,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 1,7512 1, standart belirsizlik u = 0,00031 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9996 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: DSS-d6 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 8,9982 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 1,7512, standart belirsizlik u = 0,00031 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: maleik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9996, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: DSS-d6 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 8,9982, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: maleik asit mol kütlesi. En iyi değer 116,072 g/mol, standart belirsizlik u = 0,004 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: DSS-d6 mol kütlesi. En iyi değer 224,354 g/mol, standart belirsizlik u = 0,0081 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan maleik asit kütlesi. En iyi değer 5,1383 mg, standart belirsizlik u = 0,00124 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -13275,9 +13275,9 @@ w_A = R * (N_S/N_A) * (M_A/M_S) * (m_S/m_A) * w_S
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 1,4313 1, standart belirsizlik u = 0,00032 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **N_A**: BTMSB-d4 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 17,9964 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-3. **N_S**: benzoik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9996 1, standart belirsizlik u = 0,0003 1 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+1. **R**: İntegral oranı I_A/I_S (tekrarların ortalaması). En iyi değer 1,4313, standart belirsizlik u = 0,00032 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **N_A**: BTMSB-d4 nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 17,9964, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+3. **N_S**: benzoik asit nicel sinyalinin ¹H çekirdek sayısı. En iyi değer 1,9996, standart belirsizlik u = 0,0003 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **M_A**: BTMSB-d4 mol kütlesi. En iyi değer 226,502 g/mol, standart belirsizlik u = 0,013 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 5. **M_S**: benzoik asit mol kütlesi. En iyi değer 122,123 g/mol, standart belirsizlik u = 0,006 g/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 6. **m_A**: Tartılan BTMSB-d4 kütlesi. En iyi değer 2,2271 mg, standart belirsizlik u = 0,00029 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).

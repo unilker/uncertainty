@@ -71,6 +71,7 @@
     "inputs": [
       {
         "name": "P",
+        "unit": "1",
         "description": {
           "en": "Purity of the cadmium metal (certificate: 99.99 ± 0.01 %)",
           "tr": "Kadmiyum metalinin saflığı (sertifika: %99,99 ± 0,01)"

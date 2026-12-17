@@ -8,7 +8,7 @@ araştırma günlüğünden (kararlar D…, bulgular F…) gelir; kaynakların k
 Şekil 1 ve 3 ile Tablo 2–3 `tools/research/article_figures.py` ile üretilir; Şekil 2 uygulamanın bir ekran
 görüntüsüdür.*
 
-İlker Ün — TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41470 Gebze, Kocaeli, Türkiye
+İlker Ün — TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41400 Gebze, Kocaeli, Türkiye
 
 ## Özet
 

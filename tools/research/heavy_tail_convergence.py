@@ -20,7 +20,15 @@ The spread is measured by the interquartile range of the R values divided by
 1.349 (equal to the standard deviation for a normal law), because for ν < 4
 the standard deviation of the R values does not exist either.
 
-NumPy only.  Usage: heavy_tail_convergence.py [--runs R] [--max-exp E] [--check]
+A correlation coefficient is bounded and its variance is always finite, but it
+converges no faster: the sample covariance of two quantities that share a
+heavy-tailed input contains the same mean of squares.  With --correlation the
+script adds the spread of the sample correlation coefficient of Y1 = X + E1
+and Y2 = X + E2, where X has unit variance (t with ν = 3 degrees of freedom,
+or normal) and E1, E2 are independent standard normal, so that the
+correlation coefficient of Y1 and Y2 is 0.5.
+
+NumPy only.  Usage: heavy_tail_convergence.py [--runs R] [--max-exp E] [--correlation] [--check]
   --check   exit with status 1 unless the fitted exponents separate the cases:
             M^(-1/2) within ±0.12 for the mean and the quantile of every ν > 2
             and for the standard deviation of ν ≥ 5; the standard deviation of
@@ -67,10 +75,56 @@ def spread(v):
     return (q3 - q1) / 1.349
 
 
+def correlation(rng, nu, m):
+    """Sample correlation coefficient of Y1 = X + E1 and Y2 = X + E2 from m
+    trials, accumulated in blocks; X has unit variance."""
+    block = 1_000_000
+    n = 0
+    s = np.zeros(5)  # sums of y1, y2, y1², y2², y1·y2
+    while n < m:
+        b = min(block, m - n)
+        x = rng.standard_normal(b) if math.isinf(nu) else rng.standard_t(nu, b) / math.sqrt(nu / (nu - 2))
+        y1 = x + rng.standard_normal(b)
+        y2 = x + rng.standard_normal(b)
+        s += [y1.sum(), y2.sum(), (y1 * y1).sum(), (y2 * y2).sum(), (y1 * y2).sum()]
+        n += b
+    c11 = s[2] - s[0] * s[0] / m
+    c22 = s[3] - s[1] * s[1] / m
+    c12 = s[4] - s[0] * s[1] / m
+    return c12 / math.sqrt(c11 * c22)
+
+
+def correlation_table(runs, ms):
+    """Spread between runs of the correlation coefficient of two quantities
+    that share one input; returns the fitted exponents by ν."""
+    print()
+    print(
+        "Correlation coefficient of Y1 = X + E1 and Y2 = X + E2 (X of unit variance, E1 and E2 standard normal; "
+        f"exact value 0.5): spread between {runs} samples (PCG64 seeded with the triple: 100 + index of ν, "
+        "index of M, sample).\n"
+    )
+    print("| distribution of X | " + " | ".join(f"M = 10^{int(math.log10(m))}" for m in ms) + " | fitted exponent | theory |")
+    print("|---|" + "---:|" * (len(ms) + 2))
+    fitted = {}
+    for k, nu in enumerate([3.0, math.inf]):
+        v = []
+        for j, m in enumerate(ms):
+            r = [correlation(np.random.Generator(np.random.PCG64([100 + k, j, i])), nu, m) for i in range(runs)]
+            v.append(spread(np.array(r)))
+        b = np.polyfit(np.log(ms), np.log(v), 1)[0]
+        fitted[nu] = (b, v[ms.index(10**6)] if 10**6 in ms else float("nan"))
+        name = "normal" if math.isinf(nu) else f"t, ν = {nu:g}"
+        th = "−0.500" if math.isinf(nu) else f"−{1 - 2 / nu:.3f}"
+        fit = f"{b:+.3f}".replace("-", "−")
+        print(f"| {name} | " + " | ".join(f"{x:.2e}" for x in v) + f" | {fit} | {th} |")
+    return fitted
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=200)
     ap.add_argument("--max-exp", type=int, default=7)
+    ap.add_argument("--correlation", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     fitted, at_1e6 = {}, {}
@@ -119,8 +173,18 @@ def main():
         ratio = " | ".join(f"{x / true_sd:.4f}" if math.isfinite(true_sd) else f"{x:.2f}" for x in med_sd)
         label = "median s / σ" if math.isfinite(true_sd) else "median s (σ does not exist)"
         print(f"| {nu_s} | {label} | {ratio} | | |")
+    corr = correlation_table(a.runs, ms) if a.correlation else None
     if a.check:
         bad = []
+        if corr:
+            b3, s3 = corr[3.0]
+            bn, sn = corr[math.inf]
+            if abs(bn + 0.5) > 0.12:
+                bad.append(f"correlation, normal: exponent {bn:+.3f}, expected −0.5")
+            if not -0.45 < b3 < -0.20:
+                bad.append(f"correlation, ν = 3: exponent {b3:+.3f}, expected −1/3")
+            if s3 / sn < 3:
+                bad.append(f"correlation, ν = 3 against normal at M = 10^6: ratio of spreads {s3 / sn:.1f}, expected more than 3")
         for (nu, name), b in fitted.items():
             usual = name != "standard deviation" and nu > 2 or name == "standard deviation" and nu >= 5
             if usual and abs(b + 0.5) > 0.12:

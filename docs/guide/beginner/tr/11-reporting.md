@@ -66,12 +66,12 @@ Rapor sağ üstte seçili dilde (EN/TR) yazılır. Modeli, girdileri ve kaynakla
 
 ## ISO/IEC 17025 için yazılım validasyonu
 
-ISO/IEC 17025 (7.11.2), hesaplar için kullanılan yazılımın doğrulanmasını ister. Program üç yolla yardım eder:
+ISO/IEC 17025 (7.11.2), hesaplar için kullanılan yazılımın amaçlanan kullanım için geçerli kılınmasını (validasyon) ister. Bu validasyon laboratuvarındır: kendi modellerinizi, verilerinizi ve prosedürlerinizi de kapsar. Program üç yolla yardım eder:
 
-- yeniden hesaplanıp yayımlanmış değerlerle karşılaştırılan 286 örnekten oluşan kütüphanesi, yöntemlerin validasyonudur;
-- komut satırı aracı bir **yazılım validasyon raporu** yazar (`kapsam check library --lab projelerim --report validasyon.pdf`); bu rapor her denetimi, dosyaların parmak izlerini, program sürümünü ve derleyiciyi listeler ve laboratuvarınızın kendi projelerini ayrı bir bölüme koyar;
-- ölçüm modelleri, yeterlilik testleri, kesinlik deneyleri ve top-down değerlendirmeler için bir **elektronik tablo doğrulama dosyası** yazar (⋮ menüsü → **Excel'de doğrula (.xlsx)**; birçok proje için birden `kapsam check projelerim --workbooks klasor --report validasyon.pdf`). Dosyayı Excel'de veya LibreOffice Calc'ta açın: elektronik tablo her sonucu projenin verilerinden, hücre hücre inceleyebileceğiniz sıradan formüllerle kendisi yeniden hesaplar; **Bilgi** sayfası bütün sonuçların toleransları içinde KAPSAM'ınkilerle uyuşup uyuşmadığını söyler. Hesabı elektronik tablo yaptığı için bu kontrol programa bağlı değildir.
+- yeniden hesaplanıp yayımlanmış değerlerle karşılaştırılan 286 örnekten oluşan kütüphanesi, yöntemlerin yayımlanmış çözümlü örneklere karşı doğrulanmasıdır;
+- komut satırı aracı bir **yazılım doğrulama raporu** yazar (`kapsam check library --lab projelerim --report dogrulama.pdf`); bu rapor her denetimi, dosyaların parmak izlerini, program sürümünü ve derleyiciyi listeler ve laboratuvarınızın kendi projelerini ayrı bir bölüme koyar; rapor validasyonunuzun girdilerinden biridir;
+- ölçüm modelleri, yeterlilik testleri, kesinlik deneyleri ve top-down değerlendirmeler için bir **elektronik tablo doğrulama dosyası** yazar (⋮ menüsü → **Excel'de doğrula (.xlsx)**; birçok proje için birden `kapsam check projelerim --workbooks klasor --report dogrulama.pdf`). Dosyayı Excel'de veya LibreOffice Calc'ta açın: elektronik tablo her sonucu projenin verilerinden, hücre hücre inceleyebileceğiniz sıradan formüllerle kendisi yeniden hesaplar; **Bilgi** sayfası bütün sonuçların toleransları içinde KAPSAM'ınkilerle uyuşup uyuşmadığını söyler. Hesabı elektronik tablo yaptığı için bu kontrol programa bağlı değildir.
 
-Kendi tipik projelerinizi beklenen değerleriyle saklayın: programın her güncellemesinden sonra onları yeniden çalıştırmak basit ve belgelenmiş bir validasyondur.
+Kendi tipik projelerinizi beklenen değerleriyle saklayın: programın her güncellemesinden sonra onları yeniden çalıştırmak bu validasyonun basit ve belgelenmiş bir parçasıdır.
 
 > **İpucu:** Bir sertifika için kullandığınız her projeyi kaydedin. `.json` dosyası, rapor ve parmak izi birlikte değerlendirmenin teknik kaydıdır.

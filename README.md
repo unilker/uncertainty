@@ -20,7 +20,7 @@ Türkçe ve İngilizce.
 
 > Author / Yazar: İlker Ün, TÜBİTAK UME ([ORCID 0000-0001-5089-4602](https://orcid.org/0000-0001-5089-4602))
 >
-> Status / Durum: **v0.1.1 — computation core, project files, reports, command-line tool, user guide; graphical interface (Linux) in development.**
+> Status / Durum: **v0.1.2 — computation core, project files, reports, command-line tool, user guide; graphical interface (Linux) in development.**
 > See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What works now / Şu an çalışanlar
@@ -161,7 +161,7 @@ hesaplanan tüm kütüphane örnekleri.
 ## Scientific validation / Bilimsel doğrulama
 
 Every published reference example implemented so far is reproduced by an
-automated test (256 tests; one of them reruns all 284 library projects): GUM H.1 and H.2, all four examples of JCGM 101 clause 9, the examples of JCGM 102 clauses 6, 7 and 9,
+automated test (260 tests; one of them reruns all 284 library projects): GUM H.1 and H.2, all four examples of JCGM 101 clause 9, the examples of JCGM 102 clauses 6, 7 and 9,
 EURACHEM CG4 A1–A7, Nordtest TR 537 and Eurachem MUPR 2026 (recomputed from
 their raw data), all twelve calibration examples of EA-4/02 M:2022, the examples of UKAS M3003 ed. 6 (Appendices C, K, L) and of EURAMET cg-18 (H1–H4) and cg-19 v4.1, eight examples of NIST TN 1900 and the scalar examples of the NIST Uncertainty Machine manual (§3, §7–§11), the worked examples E.1–E.5 of ISO 13528:2022, Annex C of ISO 21748:2017, Annex J of ISO 5725-3:2023 (with the data of the 1994 edition), Annex C of ISO 5725-2:2019 (including REML) and its Tables 1–8, Annex B of ISO 6143:2025, the examples of JCGM 106:2012 clauses 7–9 and Table 1, Chapter 7 and Examples 1–12 of Nordtest TR 569 ed. 6, Examples A1–A6 of Eurachem UfS:2019 (classical ANOVA, range method, uncertainty factor, Gy). Details, tolerances and findings:
 [docs/research/validation-matrix.md](docs/research/validation-matrix.md).
@@ -174,7 +174,10 @@ cargo run --release --example mcm_dispersion   # Monte Carlo dispersion study
 ## Research notes / Araştırma notları
 
 The project is developed as a scientific publication; decisions, findings
-and sources are recorded in [docs/research/](docs/research/).
+and sources are recorded in [docs/research/](docs/research/). The manuscript in
+[docs/article/](docs/article/) is the version submitted with release 0.1.1 and is not
+updated with later changes of the software; later changes are described in
+[docs/release/](docs/release/).
 
 ## Privacy / Gizlilik
 
@@ -207,6 +210,6 @@ Bu yazılımı veya sonuçlarını kullanıyorsanız lütfen
 [CITATION.cff](CITATION.cff) dosyasındaki şekilde **atıf yapınız**.
 
 Archived releases / Arşivlenmiş sürümler (Zenodo): all versions / tüm sürümler
-[10.5281/zenodo.24118311](https://doi.org/10.5281/zenodo.24118311); v0.1.1
+[10.5281/zenodo.24118311](https://doi.org/10.5281/zenodo.24118311) (v0.1.2 and later); v0.1.1
 [10.5281/zenodo.24161568](https://doi.org/10.5281/zenodo.24161568); v0.1.0
 [10.5281/zenodo.24118312](https://doi.org/10.5281/zenodo.24118312).

@@ -172,6 +172,10 @@ void main() {
       final a1 = jsonDecode(File('../library/chemistry/quam-a1-cadmium-standard.json').readAsStringSync()) as Map<String, dynamic>;
       final k = e.evaluateSync(a1, const EvaluateOptions(skipMcm: true));
       expect((k['results']['gum']['kragten']['combined_standard_uncertainty'] as num).toDouble(), closeTo(0.8633, 0.00005));
+      // Units in the budget: of each input and of its sensitivity coefficient (the purity P has the unit one).
+      final budget = k['results']['gum']['budget'] as List;
+      expect([for (final b in budget) b['unit']], ['1', 'mg', 'mL']);
+      expect([for (final b in budget) b['sensitivity_unit']], ['mg/L', '(mg/L)/mg', '(mg/L)/mL']);
       // The spreadsheet verification workbook (an .xlsx file is a ZIP archive: "PK").
       final x = e.evaluateSync(a1, const EvaluateOptions(lang: 'tr', skipMcm: true, xlsx: true));
       expect(x['xlsx_supported'], isTrue);
@@ -202,6 +206,12 @@ void main() {
     await tester.tap(find.byKey(const Key('run')));
     await pumpUntilFound(tester, find.textContaining('c_Cd = (1002.7 ± 1.7) mg/L'));
     expect(find.textContaining('c_Cd = (1002.7 ± 1.7) mg/L'), findsOneWidget);
+
+    // The budget shows the units: the sensitivity coefficients with theirs, the output unit in the heading of the contributions.
+    final list = find.descendant(of: find.byKey(const Key('results-list')), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Contribution [mg/L]'), 400, scrollable: list);
+    expect(find.text('Contribution [mg/L]'), findsOneWidget);
+    expect(find.textContaining('(mg/L)/mg'), findsOneWidget); // sensitivity coefficient of the mass m
 
     // The language switch re-labels the interface.
     await tester.tap(find.text('TR'));

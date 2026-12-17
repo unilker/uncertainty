@@ -4174,3 +4174,118 @@ no reference value of the library changes.
   90 % for the numerical engine): 95.1 % of the lines of `core/`, 85.3 % of all Rust lines, 91.6 % without the
   command line and the three workbook exporters that are tested by the jobs that run the binary. Record:
   `test-coverage.md`.
+
+## 2026-12-17 (session 26, continued) — Units in the uncertainty budget; the software verification report
+
+**D116. Units in the uncertainty budget of a measurement model (2026-12-17).** The budget gave estimates, standard
+uncertainties, sensitivity coefficients and contributions as numbers without units; the units of the inputs stood
+only in the table of the input quantities, and the unit of a sensitivity coefficient, which differs from line to
+line, was not stated anywhere. A line of the budget could therefore not be read on its own.
+
+- *Results.* Every line of `gum.budget` in the JSON results now has `unit`, the unit of the input quantity (of its
+  estimate and of its standard uncertainty), and `sensitivity_unit`, the unit of cᵢ = ∂f/∂xᵢ (GUM 5.1.3). The unit
+  of the contributions cᵢ·u(xᵢ) is the output unit, which the results give once as `output.unit`.
+- *Rule* (`sensitivity_unit` in `project/src/lib.rs`). Output unit divided by input unit, both written as in the
+  project, a unit that is itself a product, a quotient or a power or that contains a space in parentheses:
+  "(mg/L)/mg", "mm/°C". For an input with the unit one (`"unit": "1"`) it is the output unit. If the output or the
+  input has no unit, the sensitivity coefficient has none. A missing unit is not read as the unit one: the project
+  does not say whether the quantity is dimensionless or its unit was left out, and a wrong unit is worse than no
+  unit. Units are not parsed or simplified ("g/g" stays as it is); the program has no unit algebra and the text of
+  the project is the only source.
+- *Reports and application.* The budget table (Markdown, HTML, PDF; English and Turkish) and the budget in the
+  application show a column *Unit* after the name of the quantity, the sensitivity coefficient with its unit and
+  the output unit in the heading of the contributions, in square brackets as in the other tables of the reports.
+  This holds when at least one input has a unit. The budget of a project without input units is unchanged, so
+  that its report stays as it was: of the 286 projects of `library/` and `laboratory/`, 136 have a budget; the
+  budget tables of 118 change, every other line of every report is the same, and the results differ only by the
+  two new fields. The PDF table keeps to the page width (test with nine columns and with long units). The
+  sensitivity matrix of a model with several outputs (JCGM 102) is written by other code and is left as it is.
+- *QUAM Example A1.* In `quam-a1-cadmium-standard` the purity P, a mass fraction, now has the unit one, so that the
+  budget of this example is complete (c_P = 1003 mg/L). No computed value changes; the digest of the project
+  printed in its reports does. The file is edited by hand: the files of `library/` are the source
+  (`tools/generators/README.md`). The units of the other library projects are not changed.
+
+**D117. The report of `check --report` is a software verification report (2026-12-17).** The report written by
+`kapsam check --report` was called a software validation report (D45, D79). What it records is that the program
+reproduces published worked examples within documented tolerances: objective evidence that specified requirements
+are fulfilled, which is verification (VIM 2.44). Validation is verification where the requirements are adequate
+for an intended use (VIM 2.45). For the data-processing software of a laboratory (ISO/IEC 17025:2017 7.11.2) the
+intended use includes the laboratory's own models, data and procedures; the laboratory shows this, and the program
+cannot show it in its place. The glossary of the guide already drew this line.
+
+- *Texts.* The title is "Software verification report" ("Yazılım doğrulama raporu"). The purpose text says that
+  the report records the verification against published worked examples, that it is one input to the laboratory's
+  validation of its software for the intended use, and that projects given with `--lab` bring the laboratory's own
+  cases into it. The help of the command line, the guides in both languages, `laboratory/README.md`,
+  `docs/ROADMAP.md` and `iso17025-mapping.md` follow; examples use the file name `verification.pdf`.
+- *What does not change.* The content of the report, the options of the command line and the names in the code
+  (`report/validation.rs`, `validation_markdown`, `ValidationItem`). `validation-matrix.md` keeps its file name,
+  which tools and source comments refer to, and is headed "Verification matrix". The validation of the GUM result
+  by the Monte Carlo method (JCGM 101 clause 8) and validation data of a measurement procedure in top-down
+  evaluations are other matters and keep their names.
+- *Record.* Earlier entries of this log and the release notes of v0.1.0 and v0.1.1 use the earlier name and stay as
+  written. The article in `docs/article` is the version of release 0.1.1 and is not changed with the software;
+  later changes are described in `docs/release`.
+
+## 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs
+
+**D118. Monte Carlo correlation coefficients with a t₃ input; the probability that a denominator changes sign
+(2026-12-17).** Two questions were left open by the measurements of D115 on the examples with t-distributed inputs
+of three degrees of freedom (JCGM 102 Example 9.4, NIST TN 1900 E13).
+
+- *Correlation coefficients.* A correlation coefficient is bounded, so it has a finite variance for any input. It
+  does not converge faster for that, because the sample covariance of two quantities that share a heavy-tailed
+  input contains the same mean of squares as the sample variance. `heavy_tail_convergence.py --correlation`
+  measures the spread of the sample correlation coefficient of Y₁ = X + E₁, Y₂ = X + E₂ (X of unit variance, E₁ and
+  E₂ independent standard normal, exact value 0.5) between 200 samples: with X ~ t₃ it is 2.30e-02, 8.70e-03,
+  4.21e-03 and 1.97e-03 for M = 10⁴ … 10⁷ (fitted exponent −0.351, theory −1/3); with normal X it is 7.24e-03,
+  2.37e-03, 6.95e-04 and 2.48e-04 (−0.493, theory −1/2). At 10⁶ trials the t₃ case varies six times more than the
+  normal case, and ten times more trials reduce the spread by a factor of 2.1. The Monte Carlo correlation
+  coefficients of JCGM 102 Example 9.4 are therefore no better suited as reference values than its standard
+  deviations; the library has none of them among its reference values (D115).
+- *Denominators.* Both examples divide by a quantity whose probability density is not zero at zero, so that their
+  outputs have, strictly, no mean and no variance. `tools/research/denominator_sign.py` (NumPy and SciPy, without
+  the program) computes from the data of the two library projects the probability per trial that a denominator is
+  zero or has the wrong sign: 1.44e-10 for I ≤ 0 in Example 9.4, 4.6e-11 for T₁ − T₀ ≤ 0 and 6.3e-14 for L₀ ≤ 0 in
+  E13, that is 0.001 and 0.0005 expected trials in 10⁷. With normal inputs of the same standard deviations the
+  probabilities are below 10^(−280 000). The script checks its values against the leading term of the tail of the
+  t₃ distribution, 6/(π√3·x³), within 2 %. The slow convergence of the two examples therefore comes from the tails
+  of the t₃ inputs near the estimates, not from trials near a pole, and no truncation of the inputs is needed to
+  run them.
+- *Record and tests.* `robustness.md`, Section 3. Both scripts run in continuous integration with `--check` (the
+  convergence experiment in its short version: 100 samples, M up to 10⁶). No code of the program and no reference
+  value changes.
+
+**D119. The unit one in the step-by-step explanations; long words in the tables of the PDF reports (2026-12-17).**
+Two defects of presentation found while the reports and the guide were read with the units of D116.
+
+- *Unit one.* The step-by-step explanation of an example wrote the unit of an input after its values, also where
+  the unit is one: "the value lies between 0.9998 and 1 1", "Best value 5.4919 1". This concerned the 32 inputs
+  and the one output with the unit one in 11 projects of the library (the purity of QUAM Example A1 since D116,
+  relative atomic masses, numbers of nuclei and ratios of integrals in the qNMR examples). The unit one is not
+  written after a value (SI Brochure, 9th edition, 5.4.7); `unit` in `app/lib/src/learn/explain.dart` now leaves
+  it out. The beginner's guide in `docs/guide/beginner` was written again by `app/tool/write_learning_docs.dart`:
+  33 lines of `examples.md` change in each language, nothing else. The tables of the results and of the reports
+  still show "1" in the column *Unit*, where it says that the quantity has the unit one and not that its unit is
+  missing (D116).
+- *Long words in a table cell.* The PDF writer split a word that is wider than its column only if it was not the
+  first word of the cell. The identifier of a project is the only word of its cell, so that long identifiers ran
+  over the column "Source" in the software verification report (`kapsam check --report`). `lines` in
+  `project/src/report/pdf.rs` now splits any word wider than its line, after a hyphen where
+  the part that fits has one and between characters otherwise. Test `a_long_word_stays_in_its_table_cell`. The
+  report of the library has 12 pages instead of 11; no value changes. Markdown and HTML reports were not affected.
+- *Record.* With the test of the PDF tables the suite has 260 tests. `test-coverage.md` was written again for the
+  code of this release: 95.1 % of the lines of `core/`, 85.7 % of all Rust lines, 92.0 % without the command line
+  and the three workbook exporters that are tested by the jobs that run the binary. The version number is 0.1.2
+  (`Cargo.toml`, `app/pubspec.yaml`, `CITATION.cff`); the release notes are `docs/release/v0.1.2.md`.
+
+**D120. Address of the author: postal code 41400, one form everywhere (decision of the author, 2026-12-17).** The
+address is written from now on as "TÜBİTAK National Metrology Institute (TÜBİTAK UME), 41400 Gebze, Kocaeli,
+Türkiye". The postal code 41470 of D104 is corrected to 41400, and the longer form of D104 with the street address
+(title page, cover letter) is no longer used: the same form stands everywhere. Changed: `CITATION.cff`,
+`.zenodo.json`, the author line of `docs/article/manuscript.md` and `manuscript.tr.md`, the signature of
+`docs/article/cover-letter.md` and `cover-letter.tr.md`, and the title page, the declaration of interests and the
+letterhead written by `tools/research/submission_package.py` and `tools/research/cover_letter_docx.py`. The list of
+strings that `submission_package.py` replaces when it anonymizes a text keeps the earlier form beside the new one,
+for texts written before this date. The address is not part of the program, of its reports or of the application.
+Earlier entries of this log and the archived releases v0.1.0 and v0.1.1 keep the earlier form.

@@ -38,14 +38,16 @@ RUN OPTIONS:
 CHECK:
     Runs every project file (directories are searched recursively for *.json)
     and compares the results with the reference values stored in the file.
-    The exit status is 1 if any comparison fails. With --report, writes a
-    software validation report (ISO/IEC 17025 7.11.2) for the laboratory's
-    records: software version and commit, compiler, the SHA-256 of every
-    file and of the whole set. Files given after --lab are the laboratory's
-    own projects (its scope, its reference values) and are reported in a
-    section of their own. With --workbooks DIR, writes a spreadsheet
-    verification workbook for every project that has one into DIR and lists
-    them in the report, for recalculation in Excel or LibreOffice Calc.
+    The exit status is 1 if any comparison fails. With --report (for example
+    --report verification.pdf), writes a software verification report for
+    the laboratory's records: software version and commit, compiler, the
+    SHA-256 of every file and of the whole set. The report is one input to
+    the laboratory's validation of its software (ISO/IEC 17025 7.11.2).
+    Files given after --lab are the laboratory's own projects (its scope,
+    its reference values) and are reported in a section of their own. With
+    --workbooks DIR, writes a spreadsheet verification workbook for every
+    project that has one into DIR and lists them in the report, for
+    recalculation in Excel or LibreOffice Calc.
 
 CATALOGUE:
     Writes the worked-examples chapter of the user guide (Markdown) from the
@@ -589,7 +591,7 @@ fn cmd_check(args: &[String]) -> Result<bool, String> {
             _ => report::validation_markdown(&items, !ov.skip_mcm, lang, &date).into_bytes(),
         };
         std::fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
-        println!("validation report written to {}", path.display());
+        println!("verification report written to {}", path.display());
     }
     Ok(failed == 0)
 }

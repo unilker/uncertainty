@@ -42,7 +42,8 @@ class _Explainer {
     return v?.toString() ?? '';
   }
 
-  String unit(Object? u) => (u == null || u.toString().isEmpty) ? '' : ' ${u.toString()}';
+  // The unit one is not written after a value (SI Brochure, 9th edition, 5.4.7).
+  String unit(Object? u) => (u == null || u.toString().isEmpty || u.toString() == '1') ? '' : ' ${u.toString()}';
 
   void h(String s) => b
     ..writeln()

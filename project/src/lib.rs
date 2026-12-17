@@ -809,6 +809,32 @@ pub fn warning_code(w: &gum::GumWarning) -> &'static str {
     }
 }
 
+/// A unit as given in the project: `None` if it is missing or blank.
+pub(crate) fn given_unit(unit: Option<&str>) -> Option<&str> {
+    unit.filter(|u| !u.trim().is_empty())
+}
+
+/// Unit of the sensitivity coefficient c_i = ∂f/∂x_i [GUM 5.1.3] from the
+/// units of the output and of the input quantity: "output/input", with a
+/// unit that is itself a product, a quotient or a power, or contains a
+/// space, in parentheses ("(mg/L)/mg"). For the unit one of a dimensionless
+/// input ("1") it is the output unit. `None` if either unit is not given:
+/// an unknown unit is not the unit one.
+pub fn sensitivity_unit(output: Option<&str>, input: Option<&str>) -> Option<String> {
+    let (y, x) = (given_unit(output)?, given_unit(input)?);
+    if x == "1" {
+        return Some(y.to_string());
+    }
+    let term = |u: &str| {
+        if u.contains(|c: char| matches!(c, '/' | '·' | '⋅' | '*' | '^') || c.is_whitespace()) {
+            format!("({u})")
+        } else {
+            u.to_string()
+        }
+    };
+    Some(format!("{}/{}", term(y), term(x)))
+}
+
 /// Machine-readable results (JSON).
 pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
     use serde_json::json;
@@ -938,14 +964,18 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
             "dominant_rectangular": g.dominant_rectangular.as_ref().map(|(name, r)| json!({"input": name, "ratio_uN_uR": r})),
             "expanded_uncertainty": g.expanded_uncertainty,
             "interval": [g.interval.0, g.interval.1],
-            "budget": g.budget.iter().zip(&a.sensitivities).map(|(r, s)| json!({
+            // The unit of an estimate and of its standard uncertainty is that of the input quantity; the unit
+            // of a contribution is the output unit (`output.unit`).
+            "budget": g.budget.iter().zip(&a.sensitivities).zip(&a.model.inputs).map(|((r, s), q)| json!({
                 "name": r.name,
+                "unit": given_unit(q.unit.as_deref()),
                 "estimate": r.estimate,
                 "standard_uncertainty": r.standard_uncertainty,
                 "distribution": r.distribution,
                 "dof": if r.dof.is_finite() { json!(r.dof) } else { json!("inf") },
                 "sensitivity": r.sensitivity,
                 "sensitivity_expression": s,
+                "sensitivity_unit": sensitivity_unit(a.model.output_unit.as_deref(), q.unit.as_deref()),
                 "contribution": r.contribution,
                 "variance_share": r.variance_share,
             })).collect::<Vec<_>>(),
@@ -1066,6 +1096,109 @@ mod tests {
         assert!(a.validation.is_some());
         let j = results_json(&p, &e);
         assert_eq!(j["gum"]["budget"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn unit_of_a_sensitivity_coefficient() {
+        let c = |y, x| sensitivity_unit(y, x);
+        assert_eq!(c(Some("mg/L"), Some("mg")).as_deref(), Some("(mg/L)/mg"));
+        assert_eq!(c(Some("mm"), Some("°C")).as_deref(), Some("mm/°C"));
+        // The unit one of a dimensionless input leaves the output unit.
+        assert_eq!(c(Some("mg/L"), Some("1")).as_deref(), Some("mg/L"));
+        assert_eq!(c(Some("1"), Some("1")).as_deref(), Some("1"));
+        assert_eq!(c(Some("1"), Some("K")).as_deref(), Some("1/K"));
+        // A unit that is not given is unknown, which is not the same as dimensionless.
+        assert_eq!(c(Some("mg/L"), None), None);
+        assert_eq!(c(None, Some("mg")), None);
+        assert_eq!(c(None, Some("1")), None);
+        assert_eq!(c(None, None), None);
+        assert_eq!(c(Some("mg/L"), Some("")), None);
+        assert_eq!(c(Some(" "), Some("mg")), None);
+        // Quotients, products, powers and units with a space go in parentheses.
+        assert_eq!(c(Some("g"), Some("kg/m³")).as_deref(), Some("g/(kg/m³)"));
+        assert_eq!(c(Some("N·m"), Some("kN")).as_deref(), Some("(N·m)/kN"));
+        assert_eq!(c(Some("m^3"), Some("N*m")).as_deref(), Some("(m^3)/(N*m)"));
+        assert_eq!(c(Some("mPa s"), Some("1/K")).as_deref(), Some("(mPa s)/(1/K)"));
+        assert_eq!(c(Some("10⁻⁶ K⁻¹"), Some("m")).as_deref(), Some("(10⁻⁶ K⁻¹)/m"));
+        // Equal units are not cancelled.
+        assert_eq!(c(Some("g"), Some("g")).as_deref(), Some("g/g"));
+    }
+
+    #[test]
+    fn budget_units_in_the_results_and_in_the_report() {
+        let ov = Overrides { skip_mcm: true, ..Overrides::default() };
+        let p = parse(A1).unwrap();
+        let e = run(&p, &ov).unwrap();
+        let j = results_json(&p, &e);
+        let b = &j["gum"]["budget"];
+        assert_eq!(b[0]["name"], "m");
+        assert_eq!(b[0]["unit"], "mg");
+        assert_eq!(b[0]["sensitivity_unit"], "(mg/L)/mg");
+        // P has no unit in this project: both fields are present and null.
+        assert!(b[1].get("unit").is_some_and(|u| u.is_null()), "{b}");
+        assert!(b[1].get("sensitivity_unit").is_some_and(|u| u.is_null()), "{b}");
+        assert_eq!(b[2]["unit"], "mL");
+        assert_eq!(b[2]["sensitivity_unit"], "(mg/L)/mL");
+        // The unit of the contributions is the output unit, given once.
+        assert_eq!(j["output"]["unit"], "mg/L");
+
+        let md = report::markdown(&p, &e, Lang::En, None);
+        assert!(
+            md.contains(
+                "| Quantity | Unit | Estimate | Standard uncertainty | Degrees of freedom | Sensitivity coefficient | \
+                 Contribution [mg/L] | Share of variance |\n|---|---|---:|---:|---:|---:|---:|---:|\n\
+                 | m | mg | 100.280 | 0.0500 | ∞ | 10.0 (mg/L)/mg | 0.500 | 33.5 % |\n\
+                 | P |  | 0.999900 | 5.77 × 10⁻⁵ | ∞ | 1003 | 0.0579 | 0.449 % |\n\
+                 | V | mL | 100.000 | 0.0700 | ∞ | -10.0 (mg/L)/mL | -0.702 | 66.0 % |\n"
+            ),
+            "{md}"
+        );
+        let tr = report::markdown(&p, &e, Lang::Tr, None);
+        assert!(
+            tr.contains(
+                "| Büyüklük | Birim | Tahmin | Standart belirsizlik | Serbestlik derecesi | Duyarlılık katsayısı | \
+                 Katkı [mg/L] | Varyans payı |\n|---|---|---:|---:|---:|---:|---:|---:|\n\
+                 | m | mg | 100,280 | 0,0500 | ∞ | 10,0 (mg/L)/mg | 0,500 | %33,5 |\n"
+            ),
+            "{tr}"
+        );
+        let html = report::html(&p, &e, Lang::En, None);
+        assert!(html.contains("<th>Unit</th><th>Estimate</th>") && html.contains("<th>Contribution [mg/L]</th>"));
+        assert!(html.contains("<td>m</td><td>mg</td>") && html.contains("<td>10.0 (mg/L)/mg</td>"), "{html}");
+
+        // The unit one: the sensitivity coefficient of a dimensionless input has the output unit.
+        let one = parse(&A1.replace(r#"{ "name": "P","#, r#"{ "name": "P", "unit": "1","#)).unwrap();
+        let e1 = run(&one, &ov).unwrap();
+        let j1 = results_json(&one, &e1);
+        assert_eq!(j1["gum"]["budget"][1]["unit"], "1");
+        assert_eq!(j1["gum"]["budget"][1]["sensitivity_unit"], "mg/L");
+        assert!(report::markdown(&one, &e1, Lang::En, None)
+            .contains("| P | 1 | 0.999900 | 5.77 × 10⁻⁵ | ∞ | 1003 mg/L | 0.0579 | 0.449 % |\n"));
+        // The unit changes no computed value.
+        let (g, g1) = (e.model().unwrap().gum.clone().unwrap(), e1.model().unwrap().gum.clone().unwrap());
+        assert_eq!(g, g1);
+
+        // No input with a unit: the table has no unit column and no unit anywhere, as before.
+        let none = parse(&A1.replace(r#""unit": "mg", "#, "").replace(r#""unit": "mL", "#, "")).unwrap();
+        let e0 = run(&none, &ov).unwrap();
+        let j0 = results_json(&none, &e0);
+        assert!(j0["gum"]["budget"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|r| r["unit"].is_null() && r["sensitivity_unit"].is_null()));
+        let md0 = report::markdown(&none, &e0, Lang::En, None);
+        assert!(
+            md0.contains(
+                "| Quantity | Estimate | Standard uncertainty | Degrees of freedom | Sensitivity coefficient | \
+                 Contribution | Share of variance |\n|---|---:|---:|---:|---:|---:|---:|\n\
+                 | m | 100.280 | 0.0500 | ∞ | 10.0 | 0.500 | 33.5 % |\n\
+                 | P | 0.999900 | 5.77 × 10⁻⁵ | ∞ | 1003 | 0.0579 | 0.449 % |\n\
+                 | V | 100.000 | 0.0700 | ∞ | -10.0 | -0.702 | 66.0 % |\n"
+            ),
+            "{md0}"
+        );
+        assert!(!report::html(&none, &e0, Lang::En, None).contains("<th>Contribution ["));
     }
 
     #[test]

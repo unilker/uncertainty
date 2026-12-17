@@ -6,7 +6,7 @@ This folder is kept as if every entry will be read by a journal reviewer.
 |---|---|
 | `research-log.md` | dated laboratory notebook: decisions (D), findings (F), open questions (Q) |
 | `literature-review.md` | standards, methodological papers, competing software, gap analysis, search protocol |
-| `validation-matrix.md` | every reference case, its source, published vs. computed values, tolerances |
+| `validation-matrix.md` | verification matrix: every reference case, its source, published vs. computed values, tolerances |
 | `publication-plan.md` | target journals, contribution claims, manuscript outline, checklist |
 | `references.bib` | BibTeX of sources actually read or confirmed |
 | `findings-index.md` | generated index of all findings and decisions (`tools/research/findings_index.py`) |

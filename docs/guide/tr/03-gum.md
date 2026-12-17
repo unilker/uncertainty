@@ -95,7 +95,11 @@ Girdi belirsizlikleri aralığında yeterince doğrusal bir model için (GUM 5.1
 $$u_c^2(y) = \sum_{i=1}^{N} c_i^2\,u^2(x_i) + 2\sum_{i=1}^{N-1}\sum_{j=i+1}^{N} c_i c_j\, u(x_i)\,u(x_j)\, r(x_i,x_j).$$
 
 **Belirsizlik bütçesi** her girdi için uᵢ(y) = cᵢ u(xᵢ) katkısını ve bunun birleşik varyanstaki payını,
-uᵢ²(y)/u_c²(y), listeler. En büyük paylar, ölçümde iyileştirmenin nerede emeğe değeceğini gösterir.
+uᵢ²(y)/u_c²(y), listeler. En büyük paylar, ölçümde iyileştirmenin nerede emeğe değeceğini gösterir. Projede
+birimler verilmişse bütçe her girdinin birimini, her duyarlılık katsayısının birimini (çıktı birimi bölü girdi
+birimi, örneğin (mg/L)/mg; birimi bir olan, `"unit": "1"`, bir girdi için çıktı birimi) ve katkılar sütununun
+başlığında çıktı birimini gösterir. JSON sonuçlarında bunlar her bütçe satırının `unit` ve `sensitivity_unit`
+alanlarıdır. Birimi verilmemiş bir girdi boyutsuz sayılmaz: duyarlılık katsayısı birimsiz gösterilir.
 
 **Korelasyonlar.** Ortak etkilere bağlı girdiler (aynı terazi, aynı referans standardı, ortak sıcaklık)
 korelasyonludur. Korelasyon katsayılarını `"correlations"` içine giriniz. Çoğu zaman ortak etkiyi kendi başına
