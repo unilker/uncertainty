@@ -1,6 +1,6 @@
 # Durum ve sonraki adımlar / Status and next steps
 
-Son güncelleme: **2026-12-17** (sürüm v0.1.2, D121; arayüz, D122–D123). Bu dosya çalışmaya ara verildiğinde nerede
+Son güncelleme: **2026-12-17** (sürüm v0.1.2, D121; arayüz, D122–D123; sürüm v0.1.3 hazırlandı). Bu dosya çalışmaya ara verildiğinde nerede
 kalındığını ve sırada ne olduğunu kaydeder.
 
 - Ayrıntılı gerekçeler araştırma günlüğündedir: kararlar D…, bulgular F….
