@@ -8,6 +8,10 @@ that are not compared, and why, are listed at the end; the other project types (
 testing, precision experiments, control charts, sampling, consensus values, error functions of weighing
 instruments) have no counterpart in Suncal.
 
+The Monte Carlo means and the endpoints of the probabilistically symmetric coverage intervals are compared in the
+same runs (D115), each difference with its sampling standard error; the run times of the two programs for 10⁶
+trials are given after that comparison.
+
 Monte Carlo standard deviations (the program's trials and seed; Suncal 10⁶ draws, NumPy seed 1) are compared by
 their relative difference and by that difference divided by its sampling standard error
 √((κ + 2)/(4N₁) + (κ + 2)/(4N₂)), κ the excess kurtosis of the output (N₁ the program's trials, N₂ = 10⁶ Suncal's;
@@ -159,6 +163,99 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | nist-tn1900-e2-surface-temperature | — | 25.5909 | +0.0e+00 | 0.8725 | +2.2e-16 | — | — |
 
 max |u/u_Suncal − 1| = 6.4e-12; max |Δy|/u = 5.0e-01; with correlations or intermediates: 24; MC compared: 68, max |Δs.d.|/s.d. = 2.4e-03, max |z| = 2.38
+
+### Monte Carlo estimates and coverage intervals
+
+The Monte Carlo mean and the endpoints of the probabilistically symmetric coverage interval (the project's
+coverage probability p; Suncal's from the quantiles of its 10⁶ draws), as the difference divided by the
+Monte Carlo standard uncertainty and as z, the difference divided by its sampling standard error (for a
+quantile from the order statistics of Suncal's sample).
+
+| Project | p | Δmean/u | z | Δlow/u | z | Δhigh/u | z |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od | 0.95 | -2.9e-03 | -2.1 | -7.3e-03 | -2.0 | +3.0e-03 | +0.8 |
+| emue-e3.4-soil-lead-iso21748-rms-bias | 0.9545 | -2.3e-04 | -0.2 | -1.8e-04 | -0.1 | -4.3e-03 | -1.1 |
+| emue-e3.4-soil-lead-iso21748 | 0.9545 | -8.5e-04 | -0.6 | +1.9e-03 | +0.5 | -2.9e-03 | -0.7 |
+| emue-e3.8-ammonia-permeation | 0.9545 | +5.8e-04 | +0.4 | +3.3e-03 | +0.9 | -2.6e-03 | -0.6 |
+| gum5-e1-ph-temperature-interpolation-correlated | 0.95 | -1.8e-03 | -1.2 | +7.4e-04 | +0.2 | -7.6e-03 | -2.0 |
+| gum5-e1-ph-temperature-interpolation | 0.95 | +3.2e-04 | +0.2 | -4.9e-03 | -1.2 | -1.6e-03 | -0.5 |
+| gum5-e1-ph-two-point-25c-correlated-standards | 0.95 | -5.3e-04 | -0.4 | -6.2e-04 | -0.2 | +4.4e-03 | +1.0 |
+| gum5-e1-ph-two-point-25c | 0.95 | +5.6e-04 | +0.4 | +1.6e-03 | +0.4 | -2.6e-05 | -0.0 |
+| gum5-e3-molar-mass-glucose | 0.95 | +2.7e-04 | +0.2 | -6.9e-04 | -0.3 | +1.7e-05 | +0.0 |
+| gum5-e5-ghg-inventory-agriculture-shared-activity | 0.95 | -4.2e-04 | -0.3 | -3.7e-03 | -0.9 | -1.8e-03 | -0.4 |
+| gum5-e5-ghg-inventory-agriculture | 0.95 | +3.7e-04 | +0.3 | -8.9e-04 | -0.3 | -2.2e-03 | -0.6 |
+| iso21748-c2-meat-content | 0.9545 | -8.3e-04 | -0.6 | -1.2e-03 | -0.3 | -5.4e-03 | -1.3 |
+| iupac2024-4a-water-hardness | 0.95 | +2.0e-04 | +0.1 | +2.6e-03 | +0.7 | -5.3e-03 | -1.3 |
+| iupac2024-4i-argentometric-titration | 0.95 | -1.4e-04 | -0.1 | +1.9e-03 | +0.5 | +3.3e-03 | +0.8 |
+| nist-tn1900-e8-molecular-weight-co2 | 0.95 | +2.0e-03 | +1.4 | +5.3e-03 | +2.2 | +4.3e-04 | +0.2 |
+| nist-tn1900-e9-cadmium-standard | 0.95 | +1.8e-03 | +1.2 | -1.1e-03 | -0.4 | +1.4e-03 | +0.4 |
+| possolo-meija-2022-plasma-anion-gap | 0.95 | +1.3e-03 | +0.9 | +3.3e-03 | +0.9 | -1.2e-04 | -0.0 |
+| quam-a1-cadmium-standard-volume | 0.9545 | +1.3e-03 | +1.1 | +1.1e-03 | +0.4 | -1.5e-03 | -0.5 |
+| quam-a1-cadmium-standard | 0.9545 | +2.2e-04 | +0.2 | -2.9e-03 | -0.8 | +1.2e-03 | +0.3 |
+| quam-a2-naoh-standardisation-submodels | 0.9545 | +3.1e-03 | +2.2 | +5.5e-03 | +1.4 | -2.6e-03 | -0.7 |
+| quam-a2-naoh-standardisation | 0.9545 | +8.5e-04 | +0.6 | +2.4e-03 | +0.7 | -2.6e-04 | -0.1 |
+| quam-a3-hcl-titration | 0.9545 | +9.9e-05 | +0.1 | -1.4e-03 | -0.4 | +8.1e-04 | +0.2 |
+| quam-a4-pesticides-combination | 0.95 | -1.0e-03 | -0.7 | +1.6e-03 | +0.7 | -4.1e-04 | -0.1 |
+| quam-a5-cadmium-release | 0.9545 | +8.9e-05 | +0.1 | -4.7e-04 | -0.1 | +1.4e-03 | +0.3 |
+| quam-a7-assay-standard | 0.9545 | -8.2e-04 | -0.6 | -4.1e-03 | -1.0 | +2.7e-03 | +0.7 |
+| quam-a7-lead-double-idms | 0.9545 | +1.0e-03 | +0.7 | +2.7e-04 | +0.1 | +1.3e-03 | +0.3 |
+| ea402-s9-dmm-100v | 0.95 | -1.2e-03 | -0.8 | +1.8e-03 | +1.1 | -4.7e-04 | -0.3 |
+| gum-h2-impedance | 0.95 | -5.8e-04 | -0.4 | +4.1e-03 | +1.1 | -2.0e-03 | -0.5 |
+| gum-h2-reactance | 0.95 | -3.2e-04 | -0.2 | -2.1e-03 | -0.5 | -1.2e-03 | -0.3 |
+| gum-h2-resistance | 0.95 | +1.8e-03 | +1.3 | +1.7e-03 | +0.4 | +2.7e-03 | +0.7 |
+| jcgm101-9.4-comparison-loss-x000-correlated-higher-order | 0.95 | -8.3e-04 | -0.7 | -2.5e-05 | -0.4 | -2.0e-03 | -0.2 |
+| jcgm101-9.4-comparison-loss-x000-correlated | 0.95 | +7.7e-04 | +0.6 | -5.0e-06 | -0.1 | +1.2e-02 | +1.5 |
+| jcgm101-9.4-comparison-loss-x000 | 0.95 | +1.1e-06 | +0.0 | -1.2e-05 | -0.1 | -1.9e-03 | -0.2 |
+| jcgm101-9.4-comparison-loss-x010-correlated-higher-order | 0.95 | +8.3e-04 | +0.7 | -1.5e-03 | -2.6 | +4.6e-03 | +0.6 |
+| jcgm101-9.4-comparison-loss-x010-correlated | 0.95 | -1.1e-04 | -0.1 | -1.8e-04 | -0.3 | -4.5e-03 | -0.5 |
+| jcgm101-9.4-comparison-loss-x010 | 0.95 | -4.7e-04 | -0.4 | +5.8e-04 | +1.1 | +5.3e-05 | +0.0 |
+| jcgm101-9.4-comparison-loss-x050-correlated-higher-order | 0.95 | -3.9e-04 | -0.3 | +7.4e-05 | +0.0 | -3.0e-03 | -0.6 |
+| jcgm101-9.4-comparison-loss-x050-correlated | 0.95 | -1.4e-04 | -0.1 | -4.0e-04 | -0.2 | +1.0e-03 | +0.2 |
+| jcgm101-9.4-comparison-loss-x050 | 0.95 | -2.5e-04 | -0.2 | -2.2e-03 | -0.9 | -5.5e-03 | -1.4 |
+| m3003-c5-dvm-dominant-rectangular | 0.9545 | +3.3e-04 | +0.1 | +1.9e-04 | +0.1 | -7.4e-03 | -2.4 |
+| num-10-resistance | 0.95 | +1.3e-03 | +0.9 | -5.2e-04 | -0.1 | +6.0e-03 | +1.7 |
+| possolo-meija-2022-wheatstone-bridge | 0.95 | -1.0e-03 | -0.7 | -1.1e-03 | -0.3 | +4.0e-03 | +1.0 |
+| ea402-s12-water-meter-error | 0.9545 | +2.6e-04 | +0.2 | -3.4e-03 | -0.9 | -5.3e-03 | -1.4 |
+| ea402-s12-water-meter-volume | 0.9545 | +1.9e-03 | +1.3 | +4.1e-03 | +1.1 | +2.0e-03 | +0.5 |
+| nist-tn1900-e4-pitot-tube | 0.95 | +2.7e-04 | +0.2 | -3.8e-03 | -1.1 | +5.0e-03 | +1.2 |
+| jcgm101-9.2.2-additive-gaussian | 0.95 | -1.7e-03 | -1.2 | -4.5e-03 | -1.2 | +2.8e-03 | +0.8 |
+| jcgm101-9.2.3-additive-rectangular | 0.95 | +8.7e-05 | +0.1 | -5.3e-03 | -1.8 | -2.4e-03 | -0.8 |
+| jcgm101-9.2.4-additive-dominant-rectangular | 0.95 | +2.2e-03 | +1.8 | +6.7e-04 | +0.5 | +1.5e-03 | +1.2 |
+| num-3-ratio-abc | 0.95 | -1.1e-03 | -0.9 | -7.4e-04 | -1.2 | -7.9e-03 | -1.1 |
+| ea402-s10-vernier-calliper | 0.95 | +2.2e-03 | +1.6 | +2.9e-04 | +0.1 | -2.6e-03 | -1.1 |
+| ea402-s13-ring-gauge-temperature | 0.9545 | -3.7e-04 | -0.3 | +2.5e-03 | +0.8 | -1.3e-04 | -0.0 |
+| ea402-s4-gauge-block-50mm | 0.9545 | -1.2e-03 | -0.8 | +3.0e-03 | +0.8 | -2.4e-03 | -0.7 |
+| gum-h1-end-gauge | 0.99 | -6.4e-04 | -0.5 | -5.8e-03 | -0.9 | -1.5e-03 | -0.2 |
+| num-8-end-gauge-gaussian | 0.99 | -2.3e-04 | -0.2 | -1.8e-03 | -0.3 | +3.0e-03 | +0.4 |
+| possolo-meija-2022-storage-tank-volume | 0.95 | -2.7e-04 | -0.2 | -4.3e-04 | -0.1 | +9.7e-04 | +0.2 |
+| ea402-s2-weight-10kg | 0.9545 | -1.7e-03 | -1.2 | +8.6e-04 | +0.2 | -7.9e-04 | -0.2 |
+| ilac-p14-cmc-floor-weight-10kg | 0.9545 | -2.0e-03 | -1.4 | -2.2e-03 | -0.6 | -2.7e-03 | -0.7 |
+| jcgm101-9.3-mass-calibration-higher-order | 0.95 | -2.8e-04 | -0.2 | +4.1e-04 | +0.1 | +4.0e-03 | +1.2 |
+| jcgm101-9.3-mass-calibration | 0.95 | +2.6e-05 | +0.0 | +3.3e-03 | +1.0 | -8.8e-04 | -0.3 |
+| nist-tn1900-e1-weighing | 0.95 | -1.2e-03 | -0.9 | -2.7e-03 | -0.7 | -4.6e-03 | -1.1 |
+| gum5-e14-radioactive-decay-bi207 | 0.95 | +2.6e-03 | +1.8 | -1.3e-03 | -0.3 | +1.1e-03 | +0.3 |
+| nist-tn1900-e13-thermal-expansion-gaussian-95 | 0.95 | +1.9e-03 | +1.7 | +2.7e-03 | +0.9 | -1.0e-03 | -0.3 |
+| nist-tn1900-e13-thermal-expansion-gaussian-99 | 0.99 | -1.7e-03 | -1.5 | -3.3e-04 | -0.1 | -2.4e-04 | -0.0 |
+| nist-tn1900-e3-falling-ball-viscometer | 0.95 | +1.6e-03 | +1.3 | +4.9e-04 | +0.2 | -7.9e-04 | -0.1 |
+| num-11-stefan-boltzmann | 0.95 | +1.0e-03 | +0.7 | -1.3e-03 | -0.3 | +3.1e-03 | +0.9 |
+| ea402-s11-block-calibrator-180c | 0.95 | -7.2e-04 | -0.5 | -1.7e-03 | -0.7 | -2.4e-03 | -0.9 |
+| ea402-s5-thermocouple-emf | 0.9545 | -1.1e-03 | -0.8 | +1.3e-03 | +0.3 | -5.7e-04 | -0.1 |
+| ea402-s5-thermocouple-furnace | 0.9545 | +1.4e-03 | +1.0 | -7.9e-04 | -0.3 | +1.7e-03 | +0.8 |
+
+68 projects, 204 comparisons; largest |Δ|/u: mean 3.1e-03, lower endpoint 7.3e-03, upper endpoint 1.2e-02; max |z| = 2.63 (probability of a larger maximum among 204 independent standard normal values: 0.82); |z| > 1.96 in 7 (3.4 %; 5 % expected).
+
+### Run time
+
+For the 48 projects above that the program runs with 10⁶ trials, on x86_64 with 4 logical processors (indicative; the times depend on the machine).
+KAPSAM: one call of the command line (start of the process, reading the project, law of propagation, 10⁶
+Monte Carlo trials, comparison with the reference values, JSON output). Suncal: law of propagation and 10⁶
+Monte Carlo draws inside a running Python process, without the import of the package and the construction
+of the model.
+
+| Program | median / s | shortest / s | longest / s |
+|---|---:|---:|---:|
+| KAPSAM | 0.22 | 0.08 | 1.39 |
+| Suncal 1.7.1 | 0.20 | 0.06 | 11.96 |
 
 ## 2. Models with several outputs (JCGM 102)
 

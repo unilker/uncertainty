@@ -4155,6 +4155,21 @@ no reference value of the library changes.
   Identical interlaboratory results now give a spread of exactly zero. Eleven library projects carry one of the
   new Monte Carlo warnings (two with ν = 2 from three observations, EA-4/02 S6 and S12; nine with ν = 3); none has
   a Monte Carlo standard uncertainty among its reference values. Record: `robustness.md`.
+- *What the Monte Carlo comparisons of the library can detect.* `tools/research/mc_resolution.py`: of the 265
+  Monte Carlo reference values 64 are means, 65 standard deviations, 80 interval endpoints, 6 coverage factors of
+  regions, 9 correlations, 12 outcomes of the validation of the GUM result and 29 others (degrees of equivalence
+  of the linear pool, one fraction). For models with one output the tolerance is, in the median, 1 % of u(y) for a
+  mean, 0.8 % for a standard deviation and 3.6 % for an interval endpoint, that is 12 to 16 sampling standard
+  errors: the printed digits set the tolerance, not the sampling error. These comparisons therefore show
+  agreement with the printed results; freedom from bias at the level of the sampling error is shown by the
+  closed-form tests. Record: `mc-resolution.md`.
+- *Comparison with Suncal extended.* `suncal_compare.py` now also compares the Monte Carlo mean and both endpoints
+  of the probabilistically symmetric coverage interval for the 68 projects that both programs sample alike: 204
+  comparisons, largest difference 0.3 % of u for a mean and 1.2 % of u for an endpoint, largest |z| 2.63
+  (probability 0.82 of a larger maximum among 204 standard normal values), 3.4 % beyond 1.96. The rest of the
+  benchmark is unchanged to the last digit. Run time for 10⁶ trials on the same machine (48 projects): median
+  0.22 s for one call of the command line and 0.20 s for Suncal's propagation inside a running Python process.
+  Record: `benchmark-suncal.md`.
 - *Coverage.* `tools/research/test_coverage.py` (cargo-llvm-cov, run in continuous integration with a floor of
   90 % for the numerical engine): 95.1 % of the lines of `core/`, 85.3 % of all Rust lines, 91.6 % without the
   command line and the three workbook exporters that are tested by the jobs that run the binary. Record:

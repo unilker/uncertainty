@@ -4,8 +4,9 @@ that Suncal can express (research log D74, extended in D93).
 1. Measurement models with one output (`model`). Correlated inputs are passed to Suncal as correlation
    coefficients, intermediate quantities are substituted into the output expression, log10 is written as
    ln(·)/ln(10). Compared: the estimate and the first-order GUM standard uncertainty (Suncal's GUM is first
-   order) and, where Suncal can sample every input as the program does, the Monte Carlo standard deviation with
-   10⁶ draws. t and type_a inputs enter the GUM comparison with their standard uncertainty only (the Monte Carlo
+   order) and, where Suncal can sample every input as the program does, the Monte Carlo standard deviation, the
+   Monte Carlo mean and the endpoints of the probabilistically symmetric coverage interval with 10⁶ draws, and
+   the run time of both programs. t and type_a inputs enter the GUM comparison with their standard uncertainty only (the Monte Carlo
    conventions for t inputs differ: research log F31); beta inputs likewise (Suncal's beta has no location);
    correlated inputs are sampled only when they are all normal (both programs then sample a multivariate normal).
 2. Models with several outputs (`multivariate`, JCGM 102): every output estimate and standard uncertainty, every
@@ -29,8 +30,10 @@ import json
 import math
 import re
 import statistics
+import platform
 import subprocess
 import sys
+import time
 
 import numpy as np
 from scipy import stats
@@ -169,14 +172,18 @@ def models(skipped):
             continue
         model, sampled, features = b
         try:
+            t0 = time.perf_counter()
             g = model.calculate_gum()
             us = float(list(g.uncertainty.values())[0])
             ys = float(list(g.expected.values())[0])
             ms = model.monte_carlo(samples=N_SUNCAL) if sampled else None
+            t_suncal = time.perf_counter() - t0
         except Exception as ex:  # noqa: BLE001
             skipped.append((p["metadata"]["id"], f"Suncal: {ex}"))
             continue
+        t0 = time.perf_counter()
         out = run(f)
+        t_kapsam = time.perf_counter() - t0
         gum = out.get("gum") or {}
         uo = gum.get("first_order_uncertainty", gum.get("standard_uncertainty"))
         yo = gum.get("estimate")
@@ -189,8 +196,32 @@ def models(skipped):
         if ms is not None and mo is not None:
             r["mc"] = mo["standard_uncertainty"] / float(list(ms.uncertainty.values())[0]) - 1
             r["z"] = z_score(r["mc"], mo.get("excess_kurtosis") or 0.0, mo["trials"])
+            xs = np.sort(np.asarray(list(ms.samples.values())[0], dtype=float).ravel())
+            r["interval"] = interval_comparison(xs, mo)
+            if mo["trials"] == N_SUNCAL:
+                r["time"] = (t_kapsam, t_suncal)
         rows.append(r)
     return rows
+
+
+def interval_comparison(xs, mo):
+    """The Monte Carlo mean and the endpoints of the probabilistically symmetric coverage interval of the two
+    programs: (difference / u, z) for each, z the difference divided by its sampling standard error. The standard
+    error of a quantile is taken from the order statistics of Suncal's sample (half the distance between the
+    order statistics √(p(1 − p)N) places either side), scaled to the program's number of trials."""
+    n2, n1, u = len(xs), mo["trials"], mo["standard_uncertainty"]
+    p = mo["coverage_probability"]
+    out = {"p": p}
+    d = mo["estimate"] - xs.mean()
+    out["mean"] = (d / u, d / (xs.std(ddof=1) * math.sqrt(1 / n1 + 1 / n2)))
+    for name, q, mine in (("low", (1 - p) / 2, mo["symmetric_interval"][0]), ("high", (1 + p) / 2, mo["symmetric_interval"][1])):
+        k, w = q * n2, math.sqrt(q * (1 - q) * n2)
+        lo, hi = xs[max(0, int(k - w))], xs[min(n2 - 1, int(k + w))]
+        se2 = (hi - lo) / 2
+        se = math.sqrt(se2 * se2 * (1 + n2 / n1))
+        d = mine - np.quantile(xs, q)
+        out[name] = (d / u, d / se if se > 0 else 0.0)
+    return out
 
 
 def multivariate(skipped):
@@ -400,6 +431,41 @@ def main():
     print(f"\nmax |u/u_Suncal − 1| = {max(du):.1e}; max |Δy|/u = {max(abs(r['dy']) for r in mrows):.1e}; "
           f"with correlations or intermediates: {sum(1 for r in mrows if r['features'])}; "
           f"MC compared: {len(mcs)}, max |Δs.d.|/s.d. = {max(mcs):.1e}, max |z| = {max(zs):.2f}")
+
+    irows = [r for r in mrows if r.get("interval")]
+    print("\n### Monte Carlo estimates and coverage intervals\n")
+    print("The Monte Carlo mean and the endpoints of the probabilistically symmetric coverage interval (the project's")
+    print("coverage probability p; Suncal's from the quantiles of its 10⁶ draws), as the difference divided by the")
+    print("Monte Carlo standard uncertainty and as z, the difference divided by its sampling standard error (for a")
+    print("quantile from the order statistics of Suncal's sample).\n")
+    print("| Project | p | Δmean/u | z | Δlow/u | z | Δhigh/u | z |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for r in irows:
+        i = r["interval"]
+        cells = " | ".join(f"{i[k][0]:+.1e} | {i[k][1]:+.1f}" for k in ("mean", "low", "high"))
+        print(f"| {r['id']} | {i['p']:.4g} | {cells} |")
+    allz = [abs(r["interval"][k][1]) for r in irows for k in ("mean", "low", "high")]
+    worst = {k: max(abs(r["interval"][k][0]) for r in irows) for k in ("mean", "low", "high")}
+    pmax = 1 - (2 * stats.norm.cdf(max(allz)) - 1) ** len(allz)
+    beyond = sum(1 for z in allz if z > 1.96)
+    print(f"\n{len(irows)} projects, {len(allz)} comparisons; largest |Δ|/u: mean {worst['mean']:.1e}, lower endpoint "
+          f"{worst['low']:.1e}, upper endpoint {worst['high']:.1e}; max |z| = {max(allz):.2f} (probability of a larger "
+          f"maximum among {len(allz)} independent standard normal values: {pmax:.2f}); |z| > 1.96 in {beyond} "
+          f"({100 * beyond / len(allz):.1f} %; 5 % expected).")
+
+    trows = [r for r in mrows if r.get("time")]
+    tk, ts = [r["time"][0] for r in trows], [r["time"][1] for r in trows]
+    print("\n### Run time\n")
+    print(f"For the {len(trows)} projects above that the program runs with 10⁶ trials, on {platform.processor() or platform.machine()} "
+          f"with {__import__('os').cpu_count()} logical processors (indicative; the times depend on the machine).")
+    print("KAPSAM: one call of the command line (start of the process, reading the project, law of propagation, 10⁶")
+    print("Monte Carlo trials, comparison with the reference values, JSON output). Suncal: law of propagation and 10⁶")
+    print("Monte Carlo draws inside a running Python process, without the import of the package and the construction")
+    print("of the model.\n")
+    print("| Program | median / s | shortest / s | longest / s |")
+    print("|---|---:|---:|---:|")
+    print(f"| KAPSAM | {statistics.median(tk):.2f} | {min(tk):.2f} | {max(tk):.2f} |")
+    print(f"| Suncal {suncal.__version__} | {statistics.median(ts):.2f} | {min(ts):.2f} | {max(ts):.2f} |")
 
     print("\n## 2. Models with several outputs (JCGM 102)\n")
     print("| Project | outputs | max Δy/u | max |u/u_Suncal − 1| | max |Δr| | MCM s.d./Suncal MC − 1 (largest) | z |")
