@@ -4174,3 +4174,55 @@ no reference value of the library changes.
   90 % for the numerical engine): 95.1 % of the lines of `core/`, 85.3 % of all Rust lines, 91.6 % without the
   command line and the three workbook exporters that are tested by the jobs that run the binary. Record:
   `test-coverage.md`.
+
+## 2026-12-17 (session 26, continued) — Units in the uncertainty budget; the software verification report
+
+**D116. Units in the uncertainty budget of a measurement model (2026-12-17).** The budget gave estimates, standard
+uncertainties, sensitivity coefficients and contributions as numbers without units; the units of the inputs stood
+only in the table of the input quantities, and the unit of a sensitivity coefficient, which differs from line to
+line, was not stated anywhere. A line of the budget could therefore not be read on its own.
+
+- *Results.* Every line of `gum.budget` in the JSON results now has `unit`, the unit of the input quantity (of its
+  estimate and of its standard uncertainty), and `sensitivity_unit`, the unit of cᵢ = ∂f/∂xᵢ (GUM 5.1.3). The unit
+  of the contributions cᵢ·u(xᵢ) is the output unit, which the results give once as `output.unit`.
+- *Rule* (`sensitivity_unit` in `project/src/lib.rs`). Output unit divided by input unit, both written as in the
+  project, a unit that is itself a product, a quotient or a power or that contains a space in parentheses:
+  "(mg/L)/mg", "mm/°C". For an input with the unit one (`"unit": "1"`) it is the output unit. If the output or the
+  input has no unit, the sensitivity coefficient has none. A missing unit is not read as the unit one: the project
+  does not say whether the quantity is dimensionless or its unit was left out, and a wrong unit is worse than no
+  unit. Units are not parsed or simplified ("g/g" stays as it is); the program has no unit algebra and the text of
+  the project is the only source.
+- *Reports and application.* The budget table (Markdown, HTML, PDF; English and Turkish) and the budget in the
+  application show a column *Unit* after the name of the quantity, the sensitivity coefficient with its unit and
+  the output unit in the heading of the contributions, in square brackets as in the other tables of the reports.
+  This holds when at least one input has a unit. The budget of a project without input units is unchanged, so
+  that its report stays as it was: of the 286 projects of `library/` and `laboratory/`, 136 have a budget; the
+  budget tables of 118 change, every other line of every report is the same, and the results differ only by the
+  two new fields. The PDF table keeps to the page width (test with nine columns and with long units). The
+  sensitivity matrix of a model with several outputs (JCGM 102) is written by other code and is left as it is.
+- *QUAM Example A1.* In `quam-a1-cadmium-standard` the purity P, a mass fraction, now has the unit one, so that the
+  budget of this example is complete (c_P = 1003 mg/L). No computed value changes; the digest of the project
+  printed in its reports does. The file is edited by hand: the files of `library/` are the source
+  (`tools/generators/README.md`). The units of the other library projects are not changed.
+
+**D117. The report of `check --report` is a software verification report (2026-12-17).** The report written by
+`kapsam check --report` was called a software validation report (D45, D79). What it records is that the program
+reproduces published worked examples within documented tolerances: objective evidence that specified requirements
+are fulfilled, which is verification (VIM 2.44). Validation is verification where the requirements are adequate
+for an intended use (VIM 2.45). For the data-processing software of a laboratory (ISO/IEC 17025:2017 7.11.2) the
+intended use includes the laboratory's own models, data and procedures; the laboratory shows this, and the program
+cannot show it in its place. The glossary of the guide already drew this line.
+
+- *Texts.* The title is "Software verification report" ("Yazılım doğrulama raporu"). The purpose text says that
+  the report records the verification against published worked examples, that it is one input to the laboratory's
+  validation of its software for the intended use, and that projects given with `--lab` bring the laboratory's own
+  cases into it. The help of the command line, the guides in both languages, `laboratory/README.md`,
+  `docs/ROADMAP.md` and `iso17025-mapping.md` follow; examples use the file name `verification.pdf`.
+- *What does not change.* The content of the report, the options of the command line and the names in the code
+  (`report/validation.rs`, `validation_markdown`, `ValidationItem`). `validation-matrix.md` keeps its file name,
+  which tools and source comments refer to, and is headed "Verification matrix". The validation of the GUM result
+  by the Monte Carlo method (JCGM 101 clause 8) and validation data of a measurement procedure in top-down
+  evaluations are other matters and keep their names.
+- *Record.* Earlier entries of this log and the release notes of v0.1.0 and v0.1.1 use the earlier name and stay as
+  written. The article in `docs/article` is the version of release 0.1.1 and is not changed with the software;
+  later changes are described in `docs/release`.

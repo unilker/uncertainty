@@ -118,7 +118,7 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (115)
+## Decisions (117)
 
 | D | Decision | Session |
 |---|---|---|
@@ -237,3 +237,5 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D113 | Third round of the pre-submission review (2026-11-12). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | D114 | Release v0.1.1 (2026-11-12). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | D115 | Tests beyond the worked examples and corrections of the record (2026-12-17). | 2026-12-17 (session 26) — Tests beyond the worked examples; corrections of the record |
+| D116 | Units in the uncertainty budget of a measurement model (2026-12-17). | 2026-12-17 (session 26, continued) — Units in the uncertainty budget; the software verification report |
+| D117 | The report of `check --report` is a software verification report (2026-12-17). | 2026-12-17 (session 26, continued) — Units in the uncertainty budget; the software verification report |
