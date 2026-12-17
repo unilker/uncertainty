@@ -4289,3 +4289,11 @@ letterhead written by `tools/research/submission_package.py` and `tools/research
 strings that `submission_package.py` replaces when it anonymizes a text keeps the earlier form beside the new one,
 for texts written before this date. The address is not part of the program, of its reports or of the application.
 Earlier entries of this log and the archived releases v0.1.0 and v0.1.1 keep the earlier form.
+
+**D121. Release v0.1.2 (2026-12-17).** Tag `v0.1.2` on commit aada6e1 (merge of the changes of D116–D120),
+archived by Zenodo as 10.5281/zenodo.25335611 (all versions: 10.5281/zenodo.24118311). `CITATION.cff` and the README
+cite it. The release has the packages for Windows, Linux, Android, macOS and iOS that the workflow `Package` built
+from the tag; each states version 0.1.2, and the library in each is that of the tag. Zenodo created the record
+about two and a half hours after the release, because the notification of the release from GitHub to Zenodo had
+timed out. The manuscript in `docs/article` is the version submitted with release 0.1.1 and keeps its reference to
+that release.
