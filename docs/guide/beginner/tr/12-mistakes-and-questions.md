@@ -41,7 +41,7 @@ Raporlanan değeri ve standart belirsizliğini (ya da U ve k'yi) normal bir gird
 Laboratuvarlar arasındaki uyuşmazlığın, beyan ettikleri belirsizliklerin açıklamadığı kısmı. Uzlaşı yöntemleri ([10. bölüm](10-special-evaluations.md#consensus)) onu tahmin eder.
 
 **Programı akreditasyonum için kullanabilir miyim?**
-Program, kaynak gösterilen kılavuz ve standartların yöntemlerini uygular ve yayımlanmış 286 örnekle doğrulanmıştır. Laboratuvarınızın yine de kendi yöntemleri için kullanımını doğrulaması gerekir (ISO/IEC 17025 7.11): beklenen değerleriyle kendi tipik projelerinizi saklayın ve her güncellemeden sonra yeniden çalıştırın ([11. bölüm](11-reporting.md#validation)).
+Program, kaynak gösterilen kılavuz ve standartların yöntemlerini uygular ve yayımlanmış 284 örnekle doğrulanmıştır. Laboratuvarınızın yine de kendi yöntemleri için kullanımını doğrulaması gerekir (ISO/IEC 17025 7.11): beklenen değerleriyle kendi tipik projelerinizi saklayın ve her güncellemeden sonra yeniden çalıştırın ([11. bölüm](11-reporting.md#validation)).
 
 **Projelerim nerede saklanıyor?**
 Onları nereye kaydederseniz: **Kaydet** bir `.json` dosyası yazar. Mobil cihazlarda projeler uygulamanın belgeler klasöründe tutulur ve paylaşılabilir.

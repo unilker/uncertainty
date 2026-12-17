@@ -510,7 +510,11 @@ void main() {
         for (final ch in guideChapters) {
           final text = File('assets/guide/$lang/$ch.md').readAsStringSync();
           expect(text.startsWith('# '), isTrue, reason: '$lang/$ch');
-          expect(anchors(text), anchors(File('assets/guide/${lang == 'en' ? 'tr' : 'en'}/$ch.md').readAsStringSync()), reason: 'anchors of $ch differ between languages');
+          expect(
+            anchors(text),
+            anchors(File('assets/guide/${lang == 'en' ? 'tr' : 'en'}/$ch.md').readAsStringSync()),
+            reason: 'anchors of $ch differ between languages',
+          );
           for (final m in RegExp(r'\]\(([^)\s]+)\)').allMatches(text)) {
             final target = m.group(1)!;
             if (target.startsWith('http')) continue;
@@ -571,6 +575,99 @@ void main() {
       await pumpUntilFound(tester, find.byKey(const Key('learn-lesson')));
       expect(find.text('Calibrating a weight'), findsOneWidget);
       expect(find.textContaining('u = U/k = 45/2 = 22.5 mg'), findsOneWidget);
+    });
+  });
+
+  // The layout of a telephone held upright (narrower than 600 logical pixels). A widget that does not fit fails
+  // these tests, because the test environment reports every overflow as an error.
+  group('narrow screen', () {
+    // The size of the screen as the application sees it, not only of the surface it is drawn on.
+    void usePhone(WidgetTester tester) {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('start page, example library and calculation on a telephone', (tester) async {
+      await tester.binding.setSurfaceSize(null);
+      usePhone(tester);
+      await tester.pumpWidget(UncertaintyApp(state: AppState('en')));
+      await pumpUntilFound(tester, find.byKey(const Key('nav-examples')));
+
+      // The start page: the guide, a project file and the kinds of project in three groups.
+      expect(find.byKey(const Key('guide-banner')), findsOneWidget);
+      expect(find.byKey(const Key('open-file')), findsOneWidget);
+      expect(find.byKey(const Key('start-model')), findsOneWidget);
+      expect(find.text('Uncertainty evaluation'), findsOneWidget);
+      expect(find.byKey(const Key('open-guide')), findsNothing); // the guide is in the bar at the bottom
+      final start = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.byKey(const Key('start-consensus')), 300, scrollable: start);
+      expect(find.text('Comparisons and quality control'), findsOneWidget);
+
+      // The example library is a page of its own.
+      await tester.tap(find.byKey(const Key('nav-examples')));
+      await pumpUntilFound(tester, find.textContaining('Example library (284'));
+      expect(find.text('Chemistry'), findsOneWidget);
+      expect(find.text('143'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('search')), 'quam-a1-cadmium-standard-volume');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cadmium standard with the volume sub-model'));
+      await tester.pumpAndSettle();
+
+      // The project: the calculation is started from the bar at the bottom, not from a floating button.
+      expect(find.byType(FloatingActionButton), findsNothing);
+      for (final tab in ['Model', 'Settings', 'JSON']) {
+        await tester.tap(find.text(tab));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('run')));
+      await pumpUntilFound(tester, find.textContaining('c_Cd = (1002.7 ± 1.7) mg/L'));
+      expect(find.textContaining('c_Cd = (1002.7 ± 1.7) mg/L'), findsOneWidget);
+
+      // A table of two columns is a list of names and values; the budget, too wide for the screen, one card per
+      // input quantity. Nothing is scrolled sideways.
+      final list = find.descendant(of: find.byKey(const Key('results-list')), matching: find.byType(Scrollable)).first;
+      expect(find.text('Expanded uncertainty'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Uncertainty budget'), 300, scrollable: list);
+      await tester.drag(list, const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(find.byType(DataTable), findsNothing);
+      expect(find.text('Contribution [mg/L]'), findsWidgets);
+      for (var i = 0; i < 12; i++) {
+        await tester.drag(list, const Offset(0, -700));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Comparison with reference values'), findsOneWidget);
+
+      // The language is in the menu.
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('menu-language')));
+      await tester.pumpAndSettle();
+      expect(find.text('Sonuçlar'), findsOneWidget);
+      expect(find.text('Hesapla'), findsOneWidget);
+    });
+
+    testWidgets('the guide on a telephone', (tester) async {
+      await tester.binding.setSurfaceSize(null);
+      usePhone(tester);
+      await tester.pumpWidget(UncertaintyApp(state: AppState('tr')));
+      await pumpUntilFound(tester, find.byKey(const Key('nav-guide')));
+      expect(find.text('Ana sayfa'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('nav-guide')));
+      await pumpUntilFound(tester, find.textContaining('1. '));
+      // Every chapter is laid out in full, tables included, and none overflows.
+      final next = find.byKey(const Key('guide-next'));
+      var chapters = 1;
+      while (next.evaluate().isNotEmpty && chapters < 40) {
+        await tester.ensureVisible(next);
+        await tester.pumpAndSettle();
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+        chapters++;
+      }
+      expect(chapters, greaterThan(5));
+      expect(tester.takeException(), isNull);
     });
   });
 }

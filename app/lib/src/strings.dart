@@ -393,6 +393,12 @@ class S {
     'mv_validated': ['GUM results validated by the Monte Carlo method', 'GUM sonuçları Monte Carlo yöntemiyle doğrulandı'],
     'mv_not_validated': ['GUM coverage region not validated by the Monte Carlo method', 'GUM kapsam bölgesi Monte Carlo yöntemiyle doğrulanmadı'],
     'start_heading': ['Start a new evaluation', 'Yeni bir değerlendirme başlatın'],
+    'nav_start': ['Home', 'Ana sayfa'],
+    'nav_examples': ['Examples', 'Örnekler'],
+    'group_uncertainty': ['Uncertainty evaluation', 'Belirsizlik değerlendirmesi'],
+    'group_calibration': ['Calibration and conformity', 'Kalibrasyon ve uygunluk'],
+    'group_comparison': ['Comparisons and quality control', 'Karşılaştırmalar ve kalite kontrol'],
+    'no_examples': ['No example matches.', 'Eşleşen örnek yok.'],
     'guide': ['Guide: Uncertainty from scratch', 'Kılavuz: Sıfırdan belirsizlik'],
     'guide_short': ['Guide', 'Kılavuz'],
     'guide_search': ['Search the guide', 'Kılavuzda ara'],
@@ -600,6 +606,7 @@ class S {
     'length': ['Length', 'Uzunluk'],
     'mass': ['Mass', 'Kütle'],
     'physical': ['Physical properties', 'Fiziksel özellikler'],
+    'pressure': ['Pressure', 'Basınç'],
     'temperature': ['Temperature', 'Sıcaklık'],
   };
 

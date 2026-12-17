@@ -6,6 +6,7 @@ import '../learn/guide.dart';
 import '../learn/markdown_view.dart';
 import '../library.dart';
 import 'project_screen.dart';
+import '../theme.dart';
 
 /// The beginner's guide "Uncertainty from scratch": chapter list, search,
 /// chapter text, previous and next. [initial] is a chapter id, optionally
@@ -149,7 +150,7 @@ class _GuideScreenState extends State<GuideScreen> {
       child: SingleChildScrollView(
         key: PageStorageKey('guide-${ch.id}'),
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+        padding: isCompact(context) ? const EdgeInsets.fromLTRB(16, 12, 16, 32) : const EdgeInsets.fromLTRB(24, 16, 24, 40),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 880),

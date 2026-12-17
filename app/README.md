@@ -7,7 +7,7 @@ small C interface (`ffi/`, functions `uc_evaluate`, `uc_validate`,
 Rust core, so the application, the command-line tool and the reports always
 agree.
 
-Features: the 133 validated library examples (search, open, recalculate);
+Features: the 284 validated library examples (search, open, recalculate);
 new measurement models, top-down evaluations, proficiency test rounds
 (ISO 13528), calibrations with uncertainties in both variables (ISO 6143),
 interlaboratory precision experiments (ISO 5725-2), models with several
@@ -55,6 +55,22 @@ The example library is bundled as `assets/library.json`; after changing
 `../library`, run `dart run tool/bundle_library.dart` (the Rust test suite
 fails while the bundle is out of date).
 
+## Appearance
+
+One design on every platform: navy and red (`lib/src/theme.dart`). Below a width
+of 600 logical pixels (`isCompact`) the layout for telephones is used: a bar at
+the bottom of the home screen (Home, Examples, Guide), the kinds of project in
+groups, the calculation started from a bar at the bottom of a project, and the
+tables of the results as lists and cards instead of tables scrolled sideways.
+Wider windows keep the desktop layout. The widget tests cover both
+(`test/widget_test.dart`, group *narrow screen*).
+
+The logo is `assets/logo/logo.svg`. `node tools/logo/render_icons.js` (from the
+repository root; needs playwright and ImageMagick) writes from it the logo of
+the interface and the icons of Windows, macOS, iOS and Android, and the mark on
+the launch screens of Android and iOS; change the logo there and run the script
+instead of replacing single files.
+
 ---
 
 Rust motoru üzerinde Flutter uygulaması (masaüstü ve mobil). Arayüz JSON proje
@@ -62,3 +78,9 @@ dosyasını düzenler ve küçük bir C arayüzüyle motora gönderir; tüm hesa
 doğrulanmış Rust çekirdeğinde yapılır. Derleme adımları yukarıdaki tablodadır;
 Linux sürümü derlenmiş ve test edilmiştir; Android APK'sı, Windows paketi, macOS uygulaması ve imzasız iOS
 derlemesi *Package* iş akışıyla üretilir. iOS'un imzalanması ve dağıtımı Apple geliştirici hesabı gerektirir.
+
+Görünüm: her platformda aynı tasarım (lacivert ve kırmızı). 600 mantıksal pikselden dar ekranlarda telefon düzeni
+kullanılır (ana ekranda alt çubuk, gruplanmış proje türleri, projede altta *Hesapla* çubuğu, sonuç tablolarının
+liste ve kart görünümü). Logo tek kaynaktan (`assets/logo/logo.svg`) üretilir: depo kökünde
+`node tools/logo/render_icons.js` arayüz logosunu, Windows, macOS, iOS ve Android simgelerini ve açılış
+ekranlarındaki işareti yazar.

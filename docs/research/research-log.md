@@ -4297,3 +4297,36 @@ from the tag; each states version 0.1.2, and the library in each is that of the 
 about two and a half hours after the release, because the notification of the release from GitHub to Zenodo had
 timed out. The manuscript in `docs/article` is the version submitted with release 0.1.1 and keeps its reference to
 that release.
+
+**D122. Interface: one design on every platform, a layout for telephones, one logo (decision of the author,
+2026-12-17).** The application looked different on a telephone than on Windows: the navy and red design and the
+logo were used on Windows only, the other platforms had a blue default theme and the icon of the development kit,
+and the screens were those of the desktop squeezed into the width of a telephone. No calculation, report or
+reference value is concerned; the engine and the library are unchanged.
+
+- *One design.* The navy and red design (`app/lib/src/theme.dart`) is the design on every platform. The earlier
+  blue theme and the build switch `UC_TUBITAK_DESIGN` are removed.
+- *Narrow screens.* Below a width of 600 logical pixels (`isCompact`) the same colours are used with a layout of
+  their own. Home screen: a bar at the bottom with *Home*, *Examples* and *Guide*; the start page has the
+  invitation to the guide, *Open project file* and the eleven kinds of project in three groups (uncertainty
+  evaluation; calibration and conformity; comparisons and quality control) instead of twelve cards of equal size;
+  the example library is a page of its own, with the levels in one line, an icon and the number of examples for
+  each field, and each example with its title, level and method. Project screen: the language is in the menu, which
+  leaves the width to the title, and the calculation is started from a bar at the bottom instead of a floating
+  button that covered the fields. Results: a table of two columns is a list of names and values, a table that fits
+  is shown as it is, and a wider one (the uncertainty budget, the scores of a proficiency test) becomes one card
+  per row with the headings of the columns as names, so that nothing is scrolled sideways. The tables of the guide
+  are wrapped to the width of the screen. Wide windows (desktop, tablets, a telephone held sideways) keep their
+  layout; there the selected level is now navy instead of light red, and the field *pressure* of the library,
+  which had no name in the interface, is *Pressure* / *Basınç*.
+- *One logo.* `tools/logo/render_icons.js` writes the icons of all platforms from `app/assets/logo/logo.svg`:
+  Android (the icon for Android 7 and earlier and an adaptive icon, the mark on the navy of the logo, for later
+  versions), iOS (square and without transparency, as the system cuts the corners itself) and macOS (with the
+  margin of its icons). The launch screens of Android and iOS are navy with the mark instead of white. The icon of
+  Windows and the logo inside the application are unchanged. The Linux bundle has no icon file of its own.
+- *Guide.* Chapter 1 says where the two parts of the home screen and the guide are on a telephone. The guide gave
+  the number of examples as 286, the size of an earlier state of the library; it is 284 (chapters 1, 11 and 12,
+  both languages; `docs/guide/beginner` written again).
+- *Tests.* Two widget tests at 412 × 892 logical pixels: the start page, the library, a calculation and the
+  language menu on a telephone, and all chapters of the guide. The test environment reports every widget that
+  does not fit as an error, so that these tests also guard the layout. The application has 30 tests.

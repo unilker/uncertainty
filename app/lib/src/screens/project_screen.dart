@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../engine.dart';
 import '../files.dart';
 import '../strings.dart';
+import '../theme.dart';
 import '../widgets/json_editor.dart';
 import '../widgets/model_editor.dart';
 import '../widgets/overview.dart';
@@ -198,15 +199,25 @@ class _ProjectScreenState extends State<ProjectScreen> with SingleTickerProvider
     final app = AppScope.of(context);
     final s = app.s;
     final title = s.text(_project['metadata']?['title']);
+    // On a narrow screen the language is in the menu, to leave room for the title, and the calculation is started
+    // from a bar at the bottom instead of a floating button, which would cover the fields.
+    final compact = isCompact(context);
+    final run = _running || _invalid != null ? null : _run;
+    final runIcon = _running
+        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+        : const Icon(Icons.play_arrow);
+    final runLabel = Text(_running ? s['running'] : s['run']);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: compact && (ModalRoute.of(context)?.canPop ?? false) ? 0 : null,
         title: Text(title.isEmpty ? s['app'] : title, overflow: TextOverflow.ellipsis),
         actions: [
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(context).appBarTheme.foregroundColor),
-            onPressed: app.toggleLanguage,
-            child: Text(app.lang == 'en' ? 'TR' : 'EN'),
-          ),
+          if (!compact)
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Theme.of(context).appBarTheme.foregroundColor),
+              onPressed: app.toggleLanguage,
+              child: Text(app.lang == 'en' ? 'TR' : 'EN'),
+            ),
           IconButton(
             key: const Key('project-help'),
             tooltip: s['help'],
@@ -216,6 +227,7 @@ class _ProjectScreenState extends State<ProjectScreen> with SingleTickerProvider
           IconButton(tooltip: s['save'], onPressed: () => _save(), icon: const Icon(Icons.save_outlined)),
           PopupMenuButton<String>(
             onSelected: (v) => switch (v) {
+              'language' => app.toggleLanguage(),
               'save_as' => _save(saveAs: true),
               'html' => _export('html'),
               'pdf' => _export('pdf'),
@@ -227,14 +239,18 @@ class _ProjectScreenState extends State<ProjectScreen> with SingleTickerProvider
               PopupMenuItem(value: 'pdf', child: Text(s['export_pdf'])),
               PopupMenuItem(value: 'html', child: Text(s['export_html'])),
               PopupMenuItem(value: 'md', child: Text(s['export_md'])),
-              if (hasVerificationWorkbook(_project))
-                PopupMenuItem(key: const Key('export-xlsx'), value: 'xlsx', child: Text(s['export_xlsx'])),
+              if (hasVerificationWorkbook(_project)) PopupMenuItem(key: const Key('export-xlsx'), value: 'xlsx', child: Text(s['export_xlsx'])),
+              if (compact) ...[
+                const PopupMenuDivider(),
+                PopupMenuItem(key: const Key('menu-language'), value: 'language', child: Text(app.lang == 'en' ? 'Türkçe' : 'English')),
+              ],
             ],
           ),
         ],
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
+          labelPadding: compact ? const EdgeInsets.symmetric(horizontal: 13) : null,
           tabs: [
             Tab(text: s['overview']),
             Tab(
@@ -257,12 +273,34 @@ class _ProjectScreenState extends State<ProjectScreen> with SingleTickerProvider
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('run'),
-        onPressed: _running || _invalid != null ? null : _run,
-        icon: _running ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.play_arrow),
-        label: Text(_running ? s['running'] : s['run']),
-      ),
+      floatingActionButton: compact ? null : FloatingActionButton.extended(key: const Key('run'), onPressed: run, icon: runIcon, label: runLabel),
+      bottomNavigationBar: compact
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                  child: FilledButton.icon(
+                    key: const Key('run'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Brand.red,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                      textStyle: Theme.of(context).textTheme.titleMedium,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: run,
+                    icon: runIcon,
+                    label: runLabel,
+                  ),
+                ),
+              ),
+            )
+          : null,
       body: Column(
         children: [
           if (_invalid != null) _Banner(text: '${s['invalid']}: $_invalid', error: true),

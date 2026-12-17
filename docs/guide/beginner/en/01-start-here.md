@@ -2,7 +2,7 @@
 
 Welcome. This guide explains measurement uncertainty from the very beginning, in plain words, and shows you how to do every kind of evaluation with **KAPSAM**, this program. (*Kapsam* is Turkish for *coverage*: the coverage factor *k* and the coverage interval, which you will meet in [chapter 3](03-key-words.md#expanded), are *kapsam faktörü* and *kapsam aralığı* in Turkish. Say "KAP-sam".) You do not need any statistics to start. If you already work with uncertainty budgets, you can jump straight to the chapters that interest you.
 
-> **Tip:** Every chapter can be opened from any screen: press the book icon on the home screen, or the **?** icon in a project, which opens the chapter about that kind of project.
+> **Tip:** Every chapter can be opened from any screen: press the book icon on the home screen (on a telephone: **Guide** in the bar at the bottom), or the **?** icon in a project, which opens the chapter about that kind of project.
 
 <a id="paths"></a>
 
@@ -21,7 +21,9 @@ Welcome. This guide explains measurement uncertainty from the very beginning, in
 **The home screen** has two parts:
 
 - **Start a new evaluation**: one card for each kind of evaluation. A card opens a new project filled with a small example, so you never start from an empty page. Chapter [8](08-choosing-a-project-type.md) helps you choose the right card.
-- **Example library**: 286 worked examples from guides, standards and papers. Each one has been recomputed and checked. You can filter them by level: *Beginner*, *Intermediate* and *Advanced*.
+- **Example library**: 284 worked examples from guides, standards and papers. Each one has been recomputed and checked. You can filter them by level: *Beginner*, *Intermediate* and *Advanced*.
+
+On a telephone the two parts are the pages **Home** and **Examples** of the bar at the bottom of the screen, and the kinds of evaluation are listed in three groups instead of cards.
 
 **A project** opens in a window with tabs:
 

@@ -10,6 +10,8 @@
 // `chapter-id#anchor` opens a guide chapter, `http...` an external page; the
 // owner decides through [MarkdownView.onLink].
 
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -298,38 +300,42 @@ class _MarkdownViewState extends State<MarkdownView> {
         );
       case MdTable(:final header, :final rows):
         final small = body.copyWith(fontSize: (body.fontSize ?? 14) * 0.93);
+        // On a narrow screen the table is as wide as the screen and its text is wrapped; with many columns it
+        // keeps a width at which the cells can be read and scrolls sideways.
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
-                border: TableBorder(
-                  horizontalInside: BorderSide(color: c.outlineVariant),
-                  top: BorderSide(color: c.primary, width: 1.5),
-                  bottom: BorderSide(color: c.primary, width: 1.5),
-                ),
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(color: c.primaryContainer),
-                    children: [
-                      for (final h in header)
-                        Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Text.rich(_inline(h, small.copyWith(fontWeight: FontWeight.w700, color: c.onPrimaryContainer))),
-                        ),
-                    ],
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth < compactWidth ? math.max(box.maxWidth, header.length * 104.0) : 1000),
+                child: Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
+                  border: TableBorder(
+                    horizontalInside: BorderSide(color: c.outlineVariant),
+                    top: BorderSide(color: c.primary, width: 1.5),
+                    bottom: BorderSide(color: c.primary, width: 1.5),
                   ),
-                  for (final r in rows)
+                  children: [
                     TableRow(
+                      decoration: BoxDecoration(color: c.primaryContainer),
                       children: [
-                        for (var k = 0; k < header.length; k++)
-                          Padding(padding: const EdgeInsets.all(8), child: Text.rich(_inline(k < r.length ? r[k] : '', small))),
+                        for (final h in header)
+                          Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text.rich(_inline(h, small.copyWith(fontWeight: FontWeight.w700, color: c.onPrimaryContainer))),
+                          ),
                       ],
                     ),
-                ],
+                    for (final r in rows)
+                      TableRow(
+                        children: [
+                          for (var k = 0; k < header.length; k++)
+                            Padding(padding: const EdgeInsets.all(8), child: Text.rich(_inline(k < r.length ? r[k] : '', small))),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

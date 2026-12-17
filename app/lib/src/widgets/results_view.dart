@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../format.dart';
 import '../strings.dart';
+import '../theme.dart';
 import 'charts.dart';
 import 'fields.dart';
 
@@ -159,7 +160,17 @@ class ResultsView extends StatelessWidget {
       Section(s['budget']),
       _table(
         context,
-        [s['quantity'], if (withUnits) s['unit'], s['estimate'], s['std_unc'], s['dof'], s['sensitivity'], contribution, s['share'], if (kc != null) 'Kragten Δᵢ'],
+        [
+          s['quantity'],
+          if (withUnits) s['unit'],
+          s['estimate'],
+          s['std_unc'],
+          s['dof'],
+          s['sensitivity'],
+          contribution,
+          s['share'],
+          if (kc != null) 'Kragten Δᵢ',
+        ],
         [
           for (final (i, b) in budget.indexed)
             [
@@ -234,8 +245,7 @@ class ResultsView extends StatelessWidget {
           ],
         ),
       if (bil.isNotEmpty) Section(s['cs_bilateral']),
-      if (bil.isNotEmpty)
-        Text('${s['cs_bilateral_sig']} ${sig.length} / ${bil.length}', key: const Key('cs-bilateral-count')),
+      if (bil.isNotEmpty) Text('${s['cs_bilateral_sig']} ${sig.length} / ${bil.length}', key: const Key('cs-bilateral-count')),
       if (sig.isNotEmpty)
         _table(
           context,
@@ -253,12 +263,11 @@ class ResultsView extends StatelessWidget {
   List<Widget> _doeByProcedure(BuildContext context, Map<String, dynamic> r, String unit, String dl0) {
     final s = strings;
     String n(dynamic x) => fmtNum(_d(x), 3, s.lang);
-    List<Map<String, dynamic>>? uni(String key) =>
-        ((r[key] as Map<String, dynamic>?)?['unilateral'] as List?)?.cast<Map<String, dynamic>>();
+    List<Map<String, dynamic>>? uni(String key) => ((r[key] as Map<String, dynamic>?)?['unilateral'] as List?)?.cast<Map<String, dynamic>>();
     final dlSet = r['degrees_of_equivalence'] as Map<String, dynamic>?;
-    final dl = uni('degrees_of_equivalence') ??
-        ((r['dersimonian_laird'] as Map<String, dynamic>)['bootstrap'] as Map<String, dynamic>?)?['degrees_of_equivalence']
-            ?.cast<Map<String, dynamic>>();
+    final dl =
+        uni('degrees_of_equivalence') ??
+        ((r['dersimonian_laird'] as Map<String, dynamic>)['bootstrap'] as Map<String, dynamic>?)?['degrees_of_equivalence']?.cast<Map<String, dynamic>>();
     final lp = uni('linear_pool_degrees_of_equivalence');
     final by = uni('bayes_degrees_of_equivalence');
     if (lp == null && by == null) return const [];
@@ -273,6 +282,7 @@ class ResultsView extends StatelessWidget {
       if (b == null || b.isEmpty) return '';
       return '$label ${b.where((x) => x['significant'] == true).length}/${b.length}';
     }
+
     final counts = [
       if (dlSet != null) sigText('degrees_of_equivalence', 'DerSimonian–Laird'),
       sigText('linear_pool_degrees_of_equivalence', s['cs_lp']),
@@ -284,8 +294,7 @@ class ResultsView extends StatelessWidget {
         context,
         [s['cs_participant'], for (final c in cols) '${c.$1}: $dl0 (U95 %)$unit'],
         [
-          for (var j = 0; j < names.length; j++)
-            [names[j], for (final c in cols) '${n(c.$2[j]['d'])} (${n(c.$2[j]['expanded'])})'],
+          for (var j = 0; j < names.length; j++) [names[j], for (final c in cols) '${n(c.$2[j]['d'])} (${n(c.$2[j]['expanded'])})'],
         ],
       ),
       if (counts.isNotEmpty) Text('${s['cs_bilateral_sig']} $counts', key: const Key('cs-bilateral-by-procedure')),
@@ -1204,19 +1213,160 @@ class ResultsView extends StatelessWidget {
     return out;
   }
 
+  /// A table of the results. On a wide screen it keeps its natural width and scrolls sideways when it is wider
+  /// than the screen. On a narrow screen a table of two columns becomes a list of names and values, a table that
+  /// fits is shown as it is, and a wider one becomes one card per row, so that nothing has to be scrolled sideways.
   Widget _table(BuildContext context, List<String> head, List<List<String>> rows) {
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        headingRowHeight: head.every((h) => h.isEmpty) ? 0 : 40,
-        dataRowMinHeight: 30,
-        dataRowMaxHeight: double.infinity,
-        columns: [for (final h in head) DataColumn(label: Text(h))],
-        rows: [
-          for (final r in rows) DataRow(cells: [for (final c in r) DataCell(Text(c, style: style))]),
-        ],
-      ),
+    DataTable table({double? spacing, double? margin}) => DataTable(
+      headingRowHeight: head.every((h) => h.isEmpty) ? 0 : 40,
+      dataRowMinHeight: 30,
+      dataRowMaxHeight: double.infinity,
+      columnSpacing: spacing,
+      horizontalMargin: margin,
+      columns: [for (final h in head) DataColumn(label: Text(h))],
+      rows: [
+        for (final r in rows) DataRow(cells: [for (final c in r) DataCell(Text(c, style: style))]),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= compactWidth) return SingleChildScrollView(scrollDirection: Axis.horizontal, child: table());
+        if (head.length == 2) return _pairs(context, head, rows, style, box.maxWidth);
+        const spacing = 16.0;
+        const margin = 4.0;
+        if (_naturalWidth(context, head, rows, style, spacing, margin) <= box.maxWidth) return table(spacing: spacing, margin: margin);
+        return _records(context, head, rows, style, box.maxWidth);
+      },
+    );
+  }
+
+  /// Width a table needs so that no cell is wrapped.
+  double _naturalWidth(BuildContext context, List<String> head, List<List<String>> rows, TextStyle? style, double spacing, double margin) {
+    final heading = Theme.of(context).textTheme.titleSmall;
+    final scaler = MediaQuery.textScalerOf(context);
+    double width(String text, TextStyle? s) {
+      final p = TextPainter(
+        text: TextSpan(text: text, style: s),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = p.width;
+      p.dispose();
+      return w;
+    }
+
+    var total = 2 * margin + spacing * (head.length - 1);
+    for (var k = 0; k < head.length; k++) {
+      var w = width(head[k], heading);
+      for (final r in rows) {
+        if (k < r.length) w = math.max(w, width(r[k], style));
+      }
+      total += w + 2;
+    }
+    return total;
+  }
+
+  /// A name and its value on one line: the value at the right, both wrapped when they are long.
+  Widget _pair(BuildContext context, String name, String value, TextStyle? style, double width) {
+    final c = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(name, style: style?.copyWith(color: c.onSurfaceVariant)),
+        ),
+        const SizedBox(width: 12),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width * 0.56),
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: style?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// A table of two columns on a narrow screen.
+  Widget _pairs(BuildContext context, List<String> head, List<List<String>> rows, TextStyle? style, double width) {
+    final theme = Theme.of(context);
+    final line = BorderSide(color: theme.colorScheme.outlineVariant);
+    return Column(
+      children: [
+        if (head.any((h) => h.isNotEmpty))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            child: Row(
+              children: [
+                Expanded(child: Text(head[0], style: theme.textTheme.titleSmall)),
+                Text(head[1], style: theme.textTheme.titleSmall),
+              ],
+            ),
+          ),
+        for (final (i, r) in rows.indexed)
+          Container(
+            decoration: BoxDecoration(
+              border: Border(top: line, bottom: i == rows.length - 1 ? line : BorderSide.none),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: _pair(context, r[0], r.length > 1 ? r[1] : '', style, width),
+          ),
+      ],
+    );
+  }
+
+  /// A table too wide for a narrow screen: one card per row, with the first cell as its title and the other
+  /// cells under the headings of their columns.
+  Widget _records(BuildContext context, List<String> head, List<List<String>> rows, TextStyle? style, double width) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    return Column(
+      children: [
+        for (final r in rows)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: c.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (r.isNotEmpty && r[0].isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          if (head[0].isNotEmpty)
+                            TextSpan(
+                              text: '${head[0]}  ',
+                              style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant),
+                            ),
+                          TextSpan(
+                            text: r[0],
+                            style: theme.textTheme.titleSmall?.copyWith(color: c.primary, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                for (var k = 1; k < r.length && k < head.length; k++)
+                  if (r[k].isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: head[k].isEmpty ? Text(r[k], style: style) : _pair(context, head[k], r[k], style, width),
+                    ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
