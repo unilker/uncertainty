@@ -15,11 +15,11 @@ and moments (`core/tests/analytical_mcm.rs`, `core/tests/analytical_gum.rs`,
 | Crate | Content | Lines | Line coverage / % | Function coverage / % | Region coverage / % |
 |---|---|---:|---:|---:|---:|
 | `core` | numerical engine: every evaluation method | 8900 | 95.1 | 96.0 | 96.0 |
-| `project` | project files, comparison with reference values, reports, workbooks | 13623 | 80.7 | 83.8 | 78.1 |
+| `project` | project files, comparison with reference values, reports, workbooks | 13802 | 81.5 | 84.3 | 78.9 |
 | `ffi` | interface to the application | 185 | 90.8 | 88.9 | 87.3 |
 | `cli` | command line | 307 | 0.0 | 0.0 | 0.0 |
-| all | | 23015 | 85.3 | 87.8 | 83.9 |
-| all without the files tested outside `cargo test` | | 21432 | 91.6 | 91.1 | 91.7 |
+| all | | 23194 | 85.7 | 88.1 | 84.3 |
+| all without the files tested outside `cargo test` | | 21611 | 92.0 | 91.4 | 92.1 |
 
 The command line and three of the workbook exporters are exercised by the continuous-integration jobs that
 run the binary (`standalone`, `spreadsheets`: every exported workbook is recalculated with LibreOffice and
@@ -57,19 +57,19 @@ compared with the program) and not by `cargo test`; they count as uncovered here
 | `project/src/conformity.rs` | 426 | 82.6 | 70.0 | 85.0 |  |
 | `project/src/consensus.rs` | 286 | 88.8 | 72.4 | 87.6 |  |
 | `project/src/interlab.rs` | 376 | 91.5 | 91.4 | 89.3 |  |
-| `project/src/lib.rs` | 925 | 91.5 | 88.4 | 91.6 |  |
+| `project/src/lib.rs` | 1030 | 92.3 | 89.7 | 92.6 |  |
 | `project/src/multiconformity.rs` | 91 | 62.6 | 43.8 | 62.9 |  |
 | `project/src/multivariate.rs` | 224 | 94.2 | 100.0 | 93.8 |  |
 | `project/src/proficiency.rs` | 430 | 83.3 | 67.8 | 84.1 |  |
 | `project/src/qc.rs` | 568 | 84.3 | 79.5 | 80.5 |  |
-| `project/src/report.rs` | 1555 | 95.8 | 98.6 | 95.1 |  |
+| `project/src/report.rs` | 1567 | 95.8 | 98.6 | 95.2 |  |
 | `project/src/report/calibration.rs` | 256 | 85.2 | 100.0 | 84.9 |  |
 | `project/src/report/conformity.rs` | 316 | 95.6 | 94.4 | 95.9 |  |
 | `project/src/report/consensus.rs` | 353 | 98.0 | 96.3 | 98.6 |  |
 | `project/src/report/interlab.rs` | 495 | 96.4 | 100.0 | 97.0 |  |
 | `project/src/report/multiconformity.rs` | 100 | 99.0 | 100.0 | 96.4 |  |
 | `project/src/report/multivariate.rs` | 527 | 96.8 | 100.0 | 97.4 |  |
-| `project/src/report/pdf.rs` | 614 | 83.6 | 91.9 | 84.7 |  |
+| `project/src/report/pdf.rs` | 676 | 96.0 | 98.6 | 95.8 |  |
 | `project/src/report/proficiency.rs` | 363 | 97.2 | 85.0 | 96.9 |  |
 | `project/src/report/qc.rs` | 446 | 89.5 | 88.9 | 88.5 |  |
 | `project/src/report/sampling.rs` | 310 | 94.5 | 89.3 | 93.7 |  |

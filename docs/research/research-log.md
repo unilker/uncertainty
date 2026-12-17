@@ -4226,3 +4226,55 @@ cannot show it in its place. The glossary of the guide already drew this line.
 - *Record.* Earlier entries of this log and the release notes of v0.1.0 and v0.1.1 use the earlier name and stay as
   written. The article in `docs/article` is the version of release 0.1.1 and is not changed with the software;
   later changes are described in `docs/release`.
+
+## 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs
+
+**D118. Monte Carlo correlation coefficients with a t₃ input; the probability that a denominator changes sign
+(2026-12-17).** Two questions were left open by the measurements of D115 on the examples with t-distributed inputs
+of three degrees of freedom (JCGM 102 Example 9.4, NIST TN 1900 E13).
+
+- *Correlation coefficients.* A correlation coefficient is bounded, so it has a finite variance for any input. It
+  does not converge faster for that, because the sample covariance of two quantities that share a heavy-tailed
+  input contains the same mean of squares as the sample variance. `heavy_tail_convergence.py --correlation`
+  measures the spread of the sample correlation coefficient of Y₁ = X + E₁, Y₂ = X + E₂ (X of unit variance, E₁ and
+  E₂ independent standard normal, exact value 0.5) between 200 samples: with X ~ t₃ it is 2.30e-02, 8.70e-03,
+  4.21e-03 and 1.97e-03 for M = 10⁴ … 10⁷ (fitted exponent −0.351, theory −1/3); with normal X it is 7.24e-03,
+  2.37e-03, 6.95e-04 and 2.48e-04 (−0.493, theory −1/2). At 10⁶ trials the t₃ case varies six times more than the
+  normal case, and ten times more trials reduce the spread by a factor of 2.1. The Monte Carlo correlation
+  coefficients of JCGM 102 Example 9.4 are therefore no better suited as reference values than its standard
+  deviations; the library has none of them among its reference values (D115).
+- *Denominators.* Both examples divide by a quantity whose probability density is not zero at zero, so that their
+  outputs have, strictly, no mean and no variance. `tools/research/denominator_sign.py` (NumPy and SciPy, without
+  the program) computes from the data of the two library projects the probability per trial that a denominator is
+  zero or has the wrong sign: 1.44e-10 for I ≤ 0 in Example 9.4, 4.6e-11 for T₁ − T₀ ≤ 0 and 6.3e-14 for L₀ ≤ 0 in
+  E13, that is 0.001 and 0.0005 expected trials in 10⁷. With normal inputs of the same standard deviations the
+  probabilities are below 10^(−280 000). The script checks its values against the leading term of the tail of the
+  t₃ distribution, 6/(π√3·x³), within 2 %. The slow convergence of the two examples therefore comes from the tails
+  of the t₃ inputs near the estimates, not from trials near a pole, and no truncation of the inputs is needed to
+  run them.
+- *Record and tests.* `robustness.md`, Section 3. Both scripts run in continuous integration with `--check` (the
+  convergence experiment in its short version: 100 samples, M up to 10⁶). No code of the program and no reference
+  value changes.
+
+**D119. The unit one in the step-by-step explanations; long words in the tables of the PDF reports (2026-12-17).**
+Two defects of presentation found while the reports and the guide were read with the units of D116.
+
+- *Unit one.* The step-by-step explanation of an example wrote the unit of an input after its values, also where
+  the unit is one: "the value lies between 0.9998 and 1 1", "Best value 5.4919 1". This concerned the 32 inputs
+  and the one output with the unit one in 11 projects of the library (the purity of QUAM Example A1 since D116,
+  relative atomic masses, numbers of nuclei and ratios of integrals in the qNMR examples). The unit one is not
+  written after a value (SI Brochure, 9th edition, 5.4.7); `unit` in `app/lib/src/learn/explain.dart` now leaves
+  it out. The beginner's guide in `docs/guide/beginner` was written again by `app/tool/write_learning_docs.dart`:
+  33 lines of `examples.md` change in each language, nothing else. The tables of the results and of the reports
+  still show "1" in the column *Unit*, where it says that the quantity has the unit one and not that its unit is
+  missing (D116).
+- *Long words in a table cell.* The PDF writer split a word that is wider than its column only if it was not the
+  first word of the cell. The identifier of a project is the only word of its cell, so that long identifiers ran
+  over the column "Source" in the software verification report (`kapsam check --report`). `lines` in
+  `project/src/report/pdf.rs` now splits any word wider than its line, after a hyphen where
+  the part that fits has one and between characters otherwise. Test `a_long_word_stays_in_its_table_cell`. The
+  report of the library has 12 pages instead of 11; no value changes. Markdown and HTML reports were not affected.
+- *Record.* With the test of the PDF tables the suite has 260 tests. `test-coverage.md` was written again for the
+  code of this release: 95.1 % of the lines of `core/`, 85.7 % of all Rust lines, 92.0 % without the command line
+  and the three workbook exporters that are tested by the jobs that run the binary. The version number is 0.1.2
+  (`Cargo.toml`, `app/pubspec.yaml`, `CITATION.cff`); the release notes are `docs/release/v0.1.2.md`.

@@ -5,16 +5,16 @@ message: >-
   ADDITIONAL-TERMS.md for redistributed or modified versions.
 type: software
 title: "KAPSAM: open-source software for the evaluation of measurement uncertainty (GUM, Monte Carlo and top-down)"
-version: 0.1.1
-date-released: 2026-11-11
-doi: 10.5281/zenodo.24161568
+version: 0.1.2
+date-released: 2026-12-17
+doi: 10.5281/zenodo.24118311
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24118311
     description: All versions (concept DOI)
   - type: doi
     value: 10.5281/zenodo.24161568
-    description: Version 0.1.1
+    description: Version 0.1.1 (the DOI of version 0.1.2 is assigned by Zenodo on release)
   - type: doi
     value: 10.5281/zenodo.24118312
     description: Version 0.1.0
