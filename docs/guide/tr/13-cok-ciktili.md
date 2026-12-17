@@ -77,9 +77,11 @@ GUM hiper-elipsoidi doğrulanmadıkça raporlanan sonuç Monte Carlo sonucudur.
 - Bir çıktı diğerlerine tam olarak bağlıysa U_y tekildir ve hiper-elipsoit tanımlı değildir. Örneğin
   empedans için Z² = R² + X²'dir (9.4.2.3 not 2). Program bu durumda bir kapsam faktörü yerine tekilliği
   bildirir.
-- Gösterge değerleri azsa çok değişkenli t dağılımının kuyrukları kalındır. ν ≤ 4 için Monte Carlo standart
-  sapmaları yavaş yakınsar: 9.4'te (ν = 3) 10⁶ denemeyle farklı tohumlar u(R) için 0,128 Ω ile 0,136 Ω
-  arasında değerler verir.
+- Gösterge değerleri azsa çok değişkenli t dağılımının kuyrukları kalındır. ν < 4 için Monte Carlo standart
+  sapmaları ve korelasyonları M^(−1/2) yerine M^(−(1 − 2/ν)) hızıyla yakınsar: 9.4'te (ν = 3) 10⁶ denemeyle
+  1–6 tohumları u(R) için 0,128 Ω ile 0,136 Ω arasında değerler verir, tek tek tohumlar çok daha büyük
+  değerler verebilir (207 tohumuyla 0,249 Ω). Program bu girdileri bir uyarıda adlandırır (4.6); ν ≤ 2 için
+  kovaryans matrisi yoktur.
 - Modelin bir tekilliği yakınında GUM sonuçları büyüklük mertebeleri kadar yanlış olabilir; sıfıra yakın
   karmaşık bir büyüklüğün fazında olduğu gibi (9.3). Bu durumda elips ve dikdörtgen uygun kapsam bölgeleri
   değildir (9.3.4.4).

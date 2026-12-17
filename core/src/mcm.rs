@@ -89,10 +89,11 @@ pub enum McmWarning {
     SlowConvergenceInput { name: String, dof: f64 },
     /// The standard uncertainty is not determined to 1 %: its standard error,
     /// estimated from the excess kurtosis κ of the model values as
-    /// u·√((κ + 2)/(4M)), exceeds 1 % of u. With the trial numbers the
-    /// program accepts this happens only for heavy-tailed model values; a
-    /// very large κ that grows with M indicates an output quantity without a
-    /// finite variance (e.g. a denominator whose distribution includes zero).
+    /// u·√((κ + 2)/(4M)), exceeds 1 % of u. For a normal output this needs
+    /// fewer than 5000 trials; with the default 10⁶ trials it needs κ > 398,
+    /// and a very large κ that grows with M indicates an output quantity
+    /// without a finite variance (e.g. a denominator whose distribution
+    /// includes zero).
     ImpreciseStandardUncertainty { excess_kurtosis: f64, relative_standard_error: f64, trials: usize },
 }
 

@@ -117,6 +117,13 @@ pub enum GumWarning {
     /// The second-order term of the estimate (Amd.1:2026, note 1 to 4.1.4)
     /// exceeds a tenth of u_c(y) and higher-order terms were not requested.
     NonlinearEstimate { term: f64, ratio: f64 },
+    /// The model value changes by `change` (more than a tenth of u_c(y))
+    /// when one of `inputs` varies by one standard uncertainty, but its
+    /// sensitivity coefficient and its second-order term vanish at the
+    /// estimates: a kink (|x| at 0), a step, or a stationary point of higher
+    /// order (x³ at 0). Neither the first- nor the second-order evaluation
+    /// sees this contribution.
+    UnseenDependence { inputs: Vec<String>, change: f64 },
 }
 
 impl std::fmt::Display for GumWarning {
@@ -146,6 +153,14 @@ impl std::fmt::Display for GumWarning {
                  is {:.2} u_c(y) (JCGM 100:2008/Amd.1:2026, note 1 to 4.1.4) — enable the higher-order terms or use \
                  the Monte Carlo method",
                 ratio
+            ),
+            GumWarning::UnseenDependence { inputs, change } => write!(
+                f,
+                "the model value changes by up to {change:.3e} when {} varies by one standard uncertainty, but the \
+                 sensitivity coefficient and the second-order term are zero at the estimates (a kink, a step or a \
+                 stationary point of higher order): the law of propagation of uncertainty does not see this \
+                 contribution — use the Monte Carlo method",
+                inputs.join(", ")
             ),
         }
     }
@@ -357,6 +372,34 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     }
     if !options.higher_order && uc > 0.0 && second_order_term.abs() > 0.1 * uc {
         warnings.push(GumWarning::NonlinearEstimate { term: second_order_term, ratio: second_order_term.abs() / uc });
+    }
+
+    // Inputs on which the model depends although neither the sensitivity
+    // coefficient nor the second-order term sees it at the estimates.
+    let mut unseen = Vec::new();
+    let mut change = 0.0_f64;
+    for i in 0..n {
+        if u[i] == 0.0 {
+            continue;
+        }
+        let mut d = 0.0_f64;
+        for sign in [-1.0, 1.0] {
+            let mut shifted = x.clone();
+            shifted[i] += sign * u[i];
+            let v = model.evaluate(&shifted);
+            if v.is_finite() {
+                d = d.max((v - y).abs());
+            }
+        }
+        let second = first[i].diff(i).eval(&x);
+        let seen = ui_y[i].abs() + if second.is_finite() { 0.5 * second.abs() * u[i] * u[i] } else { 0.0 };
+        if d > 0.1 * uc && seen < 0.01 * d {
+            unseen.push(model.inputs[i].name.clone());
+            change = change.max(d);
+        }
+    }
+    if !unseen.is_empty() {
+        warnings.push(GumWarning::UnseenDependence { inputs: unseen, change });
     }
 
     // Welch–Satterthwaite [GUM G.2b]. Higher-order variance is treated as

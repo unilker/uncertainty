@@ -11,7 +11,7 @@ Classes of findings (D12):
 
 Corrections to a class are recorded in later log entries; the latest one applies.
 
-## Findings (98)
+## Findings (102)
 
 | F | Finding | Session |
 |---|---|---|
@@ -113,8 +113,12 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F96 | Possolo & Meija 2022, Atomic Weight of Lead — correlations of the amount fractions (class a, Monte Carlo). | 2026-11-07 (session 21, continued) — Possolo & Meija 2022 (Measurement Uncertainty: A Reintroduction, 2nd ed.) |
 | F97 | BIPM ISRD qNMR budgets — internal inconsistencies of the spreadsheet tables (class b; for the article, not to be reported). | 2026-11-07 (session 21, continued) — BIPM ISRD qNMR purity budgets |
 | F98 | EURAMET cg-18 H3.4/A and H3.4/B — u(a₁) of the error function (class a, small). | 2026-11-07 (session 21, continued) — EURAMET cg-18 H3.4/A and H3.4/B (30 t weighbridge in use) |
+| F99 | NICOB manual Exhibit 7 — bootstrap u of PCB 28 (class n, Monte Carlo dispersion). | 2026-11-08 (session 22, continued) — Leave-one-out and bilateral degrees of equivalence |
+| F100 | NICOB R code vs manual — Linear Pool degrees of equivalence (class n, methodological; for the article). | 2026-11-08 (session 22, continued) — Degrees of equivalence of the Linear Pool and the Bayesian procedure |
+| F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
+| F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (78)
+## Decisions (115)
 
 | D | Decision | Session |
 |---|---|---|
@@ -196,3 +200,40 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D76 | Consensus template and editor. | 2026-11-07 (session 21, continued) — Consensus in the application |
 | D77 | `conformity.tur_method`: RSS, Dobbert, NCSLI RP-10, U₉₅. | 2026-11-07 (session 21, continued) — Guard bands from the test uncertainty ratio |
 | D78 | Multivariate MCM with a singular output covariance. | 2026-11-07 (session 21, continued) — Monte Carlo with dependent outputs |
+| D79 | Reporting defaults for accredited calibration (review items 9, 10, 21). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D80 | TUR with k₉₅·u and Dobbert above TUR 4.59 (review item 5). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D81 | CCQM-K145 anonymised (review item 19). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D82 | DL bootstrap as in the NICOB source (review item 4). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D83 | Convergence and prior sensitivity of the Bayesian grids (review item 3). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D84 | Findings by effect; errata; tolerance basis (review items 6, 7, 12, 13). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D85 | The t convention in the report (review item 2). | 2026-11-08 (session 22) — Pre-review of the review package and the first fixes |
+| D86 | Leave-one-out and bilateral DoE of the DerSimonian–Laird procedure, as in the NICOB source (review item 20). | 2026-11-08 (session 22, continued) — Leave-one-out and bilateral degrees of equivalence |
+| D87 | Bounded outputs (review item 20, first NMI gap). | 2026-11-08 (session 22, continued) — Results near a physical bound |
+| D88 | Linear Pool and Bayes degrees of equivalence (MRA, leave-one-out, bilateral). | 2026-11-08 (session 22, continued) — Degrees of equivalence of the Linear Pool and the Bayesian procedure |
+| D89 | PDF reports (review item 20, third NMI gap). | 2026-11-08 (session 22, continued) — PDF reports |
+| D90 | Reporting the findings to the issuing bodies (review items 8 and 18; decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
+| D91 | The article as one paper in four parts (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
+| D92 | The program is named KAPSAM (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
+| D93 | Suncal benchmark extended to every project Suncal can express (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
+| D94 | Spreadsheet verification workbooks (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
+| D95 | Use of AI declared for Measurement; independence of the checks (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D96 | Ten papers from *Measurement* read and cited (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D97 | Monte Carlo propagation through the calibration fit (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D98 | UncertCalc cited (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D99 | Bibliographic details checked against Crossref and DataCite (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D100 | Release v0.1.0 and its DOI (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D101 | Figures 1, 3 and 4 redrawn (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D102 | Elsevier's general author rules applied (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D103 | The guide for authors of Measurement applied (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D104 | Affiliation in English (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D105 | Suggested reviewers (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D106 | First round of the independent recomputation of the c1 findings (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
+| D107 | Second round of the c1 recomputation; every finding rechecked from the documents (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
+| D108 | Third recomputation of the c1 findings: twelve reproduced independently, F40 reclassified (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
+| D109 | The recomputer's further remarks (D108), checked from the documents (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
+| D110 | Revision after a pre-submission review (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
+| D111 | Tools of the recomputation of the c1 findings (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
+| D112 | Second round of the pre-submission review (2026-11-11). | 2026-11-11 (session 24) — Second round of the pre-submission review |
+| D113 | Third round of the pre-submission review (2026-11-12). | 2026-11-12 (session 25) — Third round of the pre-submission review |
+| D114 | Release v0.1.1 (2026-11-12). | 2026-11-12 (session 25) — Third round of the pre-submission review |
+| D115 | Tests beyond the worked examples and corrections of the record (2026-12-17). | 2026-12-17 (session 26) — Tests beyond the worked examples; corrections of the record |

@@ -194,7 +194,10 @@ report names the input and the ratio. In the example of M3003 C.5 (library proje
 * A **share of variance** close to 100 % for one input means that the result is as good as that input; the
   others are irrelevant. Improving a 2 % contribution changes nothing.
 * A **zero sensitivity coefficient** for an uncertain input is a warning sign: check whether second-order
-  terms or the Monte Carlo method are needed (3.5).
+  terms or the Monte Carlo method are needed (3.5). Where the second-order term vanishes as well although
+  the model value changes when the input varies by one standard uncertainty (a kink such as |x| at 0, a step,
+  x³ at 0), the program warns that the law of propagation does not see the contribution
+  (`unseen_dependence`); only the Monte Carlo method evaluates it.
 * **Contributions with a sign** (cᵢu(xᵢ) < 0) matter only through correlations; their squares add.
 * **Effective degrees of freedom** below about 10 increase the coverage factor noticeably; more observations
   of the dominant Type A input reduce it.

@@ -618,6 +618,14 @@ pub fn warning_text(w: &GumWarning, lang: Lang) -> String {
              Carlo yöntemini kullanınız",
             format!("{ratio:.2}").replace('.', ",")
         ),
+        (GumWarning::UnseenDependence { inputs, change }, Lang::Tr) => format!(
+            "{} bir standart belirsizlik kadar değiştiğinde model değeri en çok {} kadar değişmektedir, ancak tahmin \
+             değerlerinde duyarlılık katsayısı ve ikinci mertebe terim sıfırdır (bir köşe, bir basamak veya yüksek \
+             mertebeden bir durağan nokta): belirsizliğin yayılma yasası bu katkıyı görmez — Monte Carlo yöntemini \
+             kullanınız",
+            inputs.join(", "),
+            format!("{change:.3e}").replace('.', ",")
+        ),
     }
 }
 

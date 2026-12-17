@@ -158,7 +158,9 @@ fn ordinary_evaluations_raise_no_monte_carlo_warning() {
         project("exp(X1)", &[("X1", normal(0.0, 0.5))], &[]),
         project("X1", &[("X1", expo)], &[]),
     ] {
-        assert!(codes(&evaluate(&p).unwrap(), "mcm").is_empty());
+        let r = evaluate(&p).unwrap();
+        assert!(codes(&r, "mcm").is_empty());
+        assert!(!codes(&r, "gum").contains(&"unseen_dependence".to_string()));
     }
 }
 
@@ -323,6 +325,38 @@ fn zero_sensitivity_is_flagged_by_the_law_of_propagation() {
     assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
     assert!(codes(&r, "gum").contains(&"zero_sensitivity".to_string()));
     assert!((f(&r["mcm"]["standard_uncertainty"]) / 2.0_f64.sqrt() - 1.0).abs() < 0.02);
+}
+
+#[test]
+fn dependence_that_the_derivatives_do_not_see_is_flagged() {
+    let unseen = "unseen_dependence".to_string();
+    // A kink at the estimate: |X| at 0. The true standard deviation is
+    // √(1 − 2/π); the law of propagation gives zero.
+    let r = evaluate(&project("abs(X1)", &[("X1", normal(0.0, 1.0))], &[])).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
+    assert_eq!(codes(&r, "gum"), std::slice::from_ref(&unseen));
+    let exact = (1.0 - 2.0 / std::f64::consts::PI).sqrt();
+    assert!((f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.01);
+    // A stationary point of higher order: X³ at 0 (true standard deviation
+    // √15); first and second derivative vanish.
+    let r = evaluate(&project("X1^3", &[("X1", normal(0.0, 1.0))], &[])).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
+    assert_eq!(codes(&r, "gum"), std::slice::from_ref(&unseen));
+    assert!((f(&r["mcm"]["standard_uncertainty"]) / 15.0_f64.sqrt() - 1.0).abs() < 0.05);
+    // A step within one standard uncertainty of the estimate: sign(X) at 0.1.
+    let r = evaluate(&project("X1 / abs(X1)", &[("X1", normal(0.1, 1.0))], &[])).unwrap();
+    assert!(f(&r["gum"]["standard_uncertainty"]) < 1e-12);
+    assert!(codes(&r, "gum").contains(&unseen));
+    assert!(f(&r["mcm"]["standard_uncertainty"]) > 0.99);
+    // The same kink far from the estimate is an ordinary linear model, and
+    // an input that the model does not use is not flagged.
+    let r = evaluate(&project("abs(X1)", &[("X1", normal(10.0, 1.0)), ("X2", normal(0.0, 1.0))], &[])).unwrap();
+    assert!(codes(&r, "gum").is_empty());
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 1.0);
+    // A product of two corrections with zero estimates is seen by the
+    // second-order terms, not by this check.
+    let r = evaluate(&project("X1 * X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[])).unwrap();
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
 }
 
 // ---------------------------------------------------------------------------

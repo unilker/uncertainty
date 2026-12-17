@@ -14,8 +14,8 @@ half a unit in the last printed digit and, where the reference is itself a Monte
 error, as stated in the project); h is half a unit in the last digit of the reference value, at most the documented
 tolerance. A value that falls outside this tolerance with other seeds is listed, not widened. With --write the project files in
 library/ are updated; tools/research/mc_seeds.py then tests the tolerances with the seeds 201-210 and 301-310, which are
-not used here. Values whose sample standard deviation has no finite variance (inputs from t-distributions with three
-degrees of freedom) are not used as reference values at all: see HEAVY_TAILED.
+not used here. Values whose sample standard deviation converges as M^(-1/3) instead of M^(-1/2) (inputs from
+t-distributions with three degrees of freedom) are not used as reference values at all: see HEAVY_TAILED.
 
 The generators in tools/generators write the tolerances they were written with; run this script after regenerating a
 project with a Monte Carlo check.
@@ -34,7 +34,8 @@ EXE = "target/release/kapsam"
 SEEDS = [None] + list(range(101, 111))  # None: the project's own seed
 
 # Monte Carlo standard deviations and correlations of models whose inputs are t-distributed with ν = 3: the fourth
-# moment does not exist, so their sample standard deviations converge slowly and have no finite variance; with 10^6
+# moment does not exist, so their sample standard deviations converge as M^(-1/3) to a law with a long upper tail
+# (the sample variance, not the sample standard deviation, has no finite variance; D115); with 10^6
 # trials single seeds give u(R) up to 1.9 times the printed value (JCGM 102 9.4, seed 207). These are not usable as
 # reference values with any fixed tolerance (D112). The estimates and the coverage intervals are kept.
 HEAVY_TAILED = {

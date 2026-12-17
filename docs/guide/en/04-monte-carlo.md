@@ -93,3 +93,24 @@ The library contains the classical cases:
 
 In all these cases the Monte Carlo result is the one to report; the GUM result is useful as a check of the
 model and to read the budget.
+
+## 4.6 Warnings of the Monte Carlo result
+
+The Monte Carlo method gives a number for every model that can be evaluated. Three conditions under which the
+standard uncertainty among these numbers is not to be trusted are reported with the result (in the report
+under "Warnings", in the machine-readable results as `mcm.warnings`):
+
+| Warning (code) | Condition | Meaning |
+|---|---|---|
+| `infinite_variance_input` | an input has a t-distribution with ν ≤ 2 (a Type A evaluation of two or three observations) | the variance does not exist (JCGM 101 6.4.9.4): u(y) does not converge and must not be reported; the coverage interval remains valid |
+| `slow_convergence_input` | an input has a t-distribution with 2 < ν < 4 | the fourth moment does not exist: u(y) converges as M^(−(1 − 2/ν)) instead of M^(−1/2), that is M^(−1/3) for ν = 3; with 10⁶ trials u of a t₃ quantity varies between runs by about 0.9 % (0.08 % for a normal quantity); the estimate and the coverage interval converge as usual |
+| `imprecise_standard_uncertainty` | the standard error of u(y), u·√((κ + 2)/(4M)) with the excess kurtosis κ of the model values, exceeds 1 % of u(y) | too few trials for the tails of the output (with the default 10⁶ trials: κ > 398); a very large κ that grows with M indicates an output without a finite variance, typically a denominator whose distribution includes zero |
+
+The first two follow from the input distributions alone; the third is estimated from the model values and
+also finds heavy tails produced by the model. For ν = 4 the slowdown is only logarithmic and no warning is
+given. `tools/research/heavy_tail_convergence.py` measures these rates; `docs/research/robustness.md` gives
+the table.
+
+Two cases end in an error instead of a number: a model value that is not finite in one or more trials (the
+model is not defined over the whole support of the inputs; the message gives the count), and a mean or
+standard deviation outside the range of floating-point numbers.
