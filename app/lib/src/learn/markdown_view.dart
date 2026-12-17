@@ -300,15 +300,15 @@ class _MarkdownViewState extends State<MarkdownView> {
         );
       case MdTable(:final header, :final rows):
         final small = body.copyWith(fontSize: (body.fontSize ?? 14) * 0.93);
-        // On a narrow screen the table is as wide as the screen and its text is wrapped; with many columns it
-        // keeps a width at which the cells can be read and scrolls sideways.
+        // The table is as wide as the page and its text is wrapped; with many columns on a narrow screen it keeps
+        // a width at which the cells can be read and scrolls sideways.
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: LayoutBuilder(
             builder: (context, box) => SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth < compactWidth ? math.max(box.maxWidth, header.length * 104.0) : 1000),
+                constraints: BoxConstraints(maxWidth: math.max(box.maxWidth, header.length * 104.0)),
                 child: Table(
                   defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
                   border: TableBorder(

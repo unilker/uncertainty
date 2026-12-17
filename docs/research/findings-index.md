@@ -118,7 +118,7 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (122)
+## Decisions (123)
 
 | D | Decision | Session |
 |---|---|---|
@@ -244,3 +244,4 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D120 | Address of the author: postal code 41400, one form everywhere (decision of the author, 2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
 | D121 | Release v0.1.2 (2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
 | D122 | Interface: one design on every platform, a layout for telephones, one logo (decision of the author, 2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
+| D123 | Interface on tablets: the narrow layout below 700 logical pixels, tables that fit the screen (2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |

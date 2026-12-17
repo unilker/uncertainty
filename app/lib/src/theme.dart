@@ -1,11 +1,16 @@
 // Colours and theme of the interface: the TÜBİTAK design (navy and red), the
-// same on every platform. Narrow screens (telephones) use the same colours
-// with a layout of their own, chosen by [isCompact].
+// same on every platform. Narrow screens (telephones, small tablets held
+// upright) use the same colours with a layout of their own, chosen by
+// [isCompact].
 
 import 'package:flutter/material.dart';
 
-/// Width below which the layout for telephones is used.
-const double compactWidth = 600;
+/// Width below which the layout for telephones is used. The start page of the wide layout needs about 700 logical
+/// pixels for two columns of cards, so a small tablet held upright (600) also gets the layout for telephones.
+const double compactWidth = 700;
+
+/// Width below which a table that does not fit is rearranged and not scrolled sideways: tablets held upright.
+const double mediumWidth = 840;
 
 /// Whether the screen is as narrow as a telephone held upright.
 bool isCompact(BuildContext context) => MediaQuery.sizeOf(context).width < compactWidth;

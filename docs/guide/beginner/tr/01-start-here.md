@@ -23,7 +23,7 @@ Hoş geldiniz. Bu kılavuz ölçüm belirsizliğini en baştan, sade bir dille a
 - **Yeni bir değerlendirme başlatın**: her değerlendirme türü için bir kart. Bir kart, küçük bir örnekle doldurulmuş yeni bir proje açar; böylece hiçbir zaman boş bir sayfadan başlamazsınız. Doğru kartı seçmek için [8. bölüme](08-choosing-a-project-type.md) bakın.
 - **Örnek kütüphanesi**: kılavuzlardan, standartlardan ve makalelerden alınmış 284 çözümlü örnek. Her biri yeniden hesaplanmış ve denetlenmiştir. Onları düzeye göre süzebilirsiniz: *Başlangıç*, *Orta* ve *İleri*.
 
-Telefonda bu iki bölüm, ekranın altındaki çubukta yer alan **Ana sayfa** ve **Örnekler** sayfalarıdır; değerlendirme türleri kartlar yerine üç grup hâlinde listelenir.
+Telefonda ve dik tutulan küçük tabletlerde bu iki bölüm, ekranın altındaki çubukta yer alan **Ana sayfa** ve **Örnekler** sayfalarıdır; değerlendirme türleri kartlar yerine üç grup hâlinde listelenir.
 
 **Bir proje** sekmeli bir pencerede açılır:
 

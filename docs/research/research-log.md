@@ -4330,3 +4330,34 @@ reference value is concerned; the engine and the library are unchanged.
 - *Tests.* Two widget tests at 412 × 892 logical pixels: the start page, the library, a calculation and the
   language menu on a telephone, and all chapters of the guide. The test environment reports every widget that
   does not fit as an error, so that these tests also guard the layout. The application has 30 tests.
+
+**D123. Interface on tablets: the narrow layout below 700 logical pixels, tables that fit the screen
+(2026-12-17).** The layout of D122 was checked at the sizes of tablets, upright and on the side (600 × 960 to
+1024 × 768 logical pixels, and 1280 × 800 for the desktop), rendered in the test environment with the fonts of the
+development kit, in English and Turkish. Four defects were found and removed; none concerns a calculation.
+
+- *Invitation to the guide.* In the wide layout the text of the banner on the start page was not wrapped: in a
+  window narrower than about 800 logical pixels, which is every tablet of 8 to 11 inches held upright, it ran out
+  of the banner and was cut. It is wrapped now. The defect was that of the desktop layout in a narrow window.
+- *Start page between 600 and 700.* The cards of the wide layout need 686 logical pixels for two columns; from
+  600 to 686 they stood in one column of twelve cards, each as high as on the desktop. The limit of the narrow
+  layout (`compactWidth`) is 700 instead of 600, so that a small tablet held upright has the layout for telephones.
+- *Tables of the results.* In the wide layout a table wider than the window was cut and had to be scrolled
+  sideways; the budget of a model with units has eight or nine columns and did not fit a window of 1024. A table
+  that does not fit is now first drawn with less space between its columns, with which the budget fits 1024. If it
+  still does not fit and the window is narrower than 840 logical pixels (`mediumWidth`: tablets held upright), a
+  table of two columns becomes a list of names and values and a wider one becomes one card per row, two cards side
+  by side; in a wider window it scrolls sideways as before.
+- *Tables of the guide.* They were laid out 1000 logical pixels wide in a column of at most 880, so that their
+  right edge was cut on every platform, the desktop included. They are as wide as the column now and their text is
+  wrapped.
+- *What a tablet gets.* Below 700 logical pixels the layout for telephones, from 700 the desktop layout with the
+  changes above. iPad: the project is built for iPhone and iPad (device family 1,2; iOS 15 or later) with all four
+  orientations, and the icon set has the sizes of the iPad; the package of the workflow is not signed, so that
+  installing it on a device needs a developer account, as on the iPhone. Android: one package for telephones and
+  tablets (arm64, armv7 and x86-64; Android 7.0, API level 24, or later), with no fixed orientation.
+- *Tests.* Four widget tests (group *tablet*): at 744 × 1133 the wide layout, the banner wrapped and nothing in
+  the results that scrolls sideways; at 1024 × 768, with the fonts of the development kit because the fit depends
+  on the real width of the text, the budget as a table with all its columns; at 600 × 960 the layout for
+  telephones; the guide at 744 × 1133 and 1280 × 800 with no table wider than the page. The application has 34
+  tests. As in D122, nothing was tried on a device: the sizes are those of the test environment.

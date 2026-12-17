@@ -403,18 +403,21 @@ class _GuideBanner extends StatelessWidget {
             children: [
               Icon(Icons.school_outlined, size: 36, color: c.primary),
               const SizedBox(width: 14),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      s['guide_banner_title'],
-                      style: theme.textTheme.titleMedium?.copyWith(color: c.primary, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(s['guide_banner_text']),
-                  ],
+              // Flexible: in a window narrower than the text, the text is wrapped and not cut.
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s['guide_banner_title'],
+                        style: theme.textTheme.titleMedium?.copyWith(color: c.primary, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(s['guide_banner_text']),
+                    ],
+                  ),
                 ),
               ),
             ],

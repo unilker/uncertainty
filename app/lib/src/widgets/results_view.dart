@@ -1213,9 +1213,11 @@ class ResultsView extends StatelessWidget {
     return out;
   }
 
-  /// A table of the results. On a wide screen it keeps its natural width and scrolls sideways when it is wider
-  /// than the screen. On a narrow screen a table of two columns becomes a list of names and values, a table that
-  /// fits is shown as it is, and a wider one becomes one card per row, so that nothing has to be scrolled sideways.
+  /// A table of the results. Where it fits it keeps its natural width; a table that is too wide is first drawn
+  /// with less space between its columns. If it is still too wide, it scrolls sideways in a wide window, and below
+  /// [mediumWidth] (telephones, tablets held upright) it is rearranged so that nothing has to be scrolled sideways:
+  /// a table of two columns becomes a list of names and values, a wider one becomes one card per row. On a
+  /// telephone a table of two columns is always such a list.
   Widget _table(BuildContext context, List<String> head, List<List<String>> rows) {
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     DataTable table({double? spacing, double? margin}) => DataTable(
@@ -1231,12 +1233,17 @@ class ResultsView extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth >= compactWidth) return SingleChildScrollView(scrollDirection: Axis.horizontal, child: table());
-        if (head.length == 2) return _pairs(context, head, rows, style, box.maxWidth);
+        final width = box.maxWidth;
+        final narrow = width < compactWidth;
+        if (narrow && head.length == 2) return _pairs(context, head, rows, style, width);
+        Widget scrolling() => SingleChildScrollView(scrollDirection: Axis.horizontal, child: table());
+        // 56 and 24: the column spacing and the margin of a DataTable that sets neither.
+        if (!narrow && _naturalWidth(context, head, rows, style, 56, 24) <= width) return scrolling();
         const spacing = 16.0;
         const margin = 4.0;
-        if (_naturalWidth(context, head, rows, style, spacing, margin) <= box.maxWidth) return table(spacing: spacing, margin: margin);
-        return _records(context, head, rows, style, box.maxWidth);
+        if (_naturalWidth(context, head, rows, style, spacing, margin) <= width) return table(spacing: spacing, margin: margin);
+        if (width >= mediumWidth) return scrolling();
+        return head.length == 2 ? _pairs(context, head, rows, style, width) : _records(context, head, rows, style, width);
       },
     );
   }
@@ -1319,51 +1326,76 @@ class ResultsView extends StatelessWidget {
   }
 
   /// A table too wide for a narrow screen: one card per row, with the first cell as its title and the other
-  /// cells under the headings of their columns.
+  /// cells under the headings of their columns. Where there is room (a tablet held upright), two cards side by side.
   Widget _records(BuildContext context, List<String> head, List<List<String>> rows, TextStyle? style, double width) {
     final theme = Theme.of(context);
     final c = theme.colorScheme;
+    Widget card(List<String> r, double inner) => Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (r.isNotEmpty && r[0].isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    if (head[0].isNotEmpty)
+                      TextSpan(
+                        text: '${head[0]}  ',
+                        style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant),
+                      ),
+                    TextSpan(
+                      text: r[0],
+                      style: theme.textTheme.titleSmall?.copyWith(color: c.primary, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          for (var k = 1; k < r.length && k < head.length; k++)
+            if (r[k].isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: head[k].isEmpty ? Text(r[k], style: style) : _pair(context, head[k], r[k], style, inner),
+              ),
+        ],
+      ),
+    );
+    const gap = 8.0;
+    if (width < 600) {
+      return Column(
+        children: [
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: gap),
+              child: card(r, width),
+            ),
+        ],
+      );
+    }
+    final half = (width - gap) / 2;
     return Column(
       children: [
-        for (final r in rows)
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-            decoration: BoxDecoration(
-              color: c.surface,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: c.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (r.isNotEmpty && r[0].isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          if (head[0].isNotEmpty)
-                            TextSpan(
-                              text: '${head[0]}  ',
-                              style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                            ),
-                          TextSpan(
-                            text: r[0],
-                            style: theme.textTheme.titleSmall?.copyWith(color: c.primary, fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                for (var k = 1; k < r.length && k < head.length; k++)
-                  if (r[k].isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: head[k].isEmpty ? Text(r[k], style: style) : _pair(context, head[k], r[k], style, width),
-                    ),
-              ],
+        for (var i = 0; i < rows.length; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: gap),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: card(rows[i], half)),
+                  const SizedBox(width: gap),
+                  Expanded(child: i + 1 < rows.length ? card(rows[i + 1], half) : const SizedBox()),
+                ],
+              ),
             ),
           ),
       ],
