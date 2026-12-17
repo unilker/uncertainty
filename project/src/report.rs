@@ -732,24 +732,38 @@ fn model_markdown(p: &Project, a: &Analysis, checks: &[CheckOutcome], lang: Lang
             Lang::Tr => "Kragten Δᵢ",
         };
         let kragten = a.kragten.as_ref();
+        // Units are shown when at least one input quantity has one: the unit of the estimate and of its standard
+        // uncertainty in a column of its own, that of the sensitivity coefficient with its value and that of the
+        // contributions (the output unit) in the heading. A budget without units keeps its columns.
+        let out_unit = a.model.output_unit.as_deref();
+        let units: Vec<Option<&str>> = a.model.inputs.iter().map(|q| crate::given_unit(q.unit.as_deref())).collect();
+        let with_units = units.iter().any(Option::is_some);
+        let contribution_head = match crate::given_unit(out_unit).filter(|_| with_units) {
+            Some(u) => format!("{} [{u}]", l.contribution),
+            None => l.contribution.to_string(),
+        };
         let _ = writeln!(
             s,
-            "| {} | {} | {} | {} | {} | {} | {} |{}\n|---|---:|---:|---:|---:|---:|---:|{}",
+            "| {} |{} {} | {} | {} | {} | {} | {} |{}\n|---|{}---:|---:|---:|---:|---:|---:|{}",
             l.quantity,
+            if with_units { format!(" {} |", l.unit) } else { String::new() },
             l.estimate,
             l.std_unc,
             l.dof,
             l.sensitivity,
-            l.contribution,
+            contribution_head,
             l.share,
             if kragten.is_some() { format!(" {kragten_head} |") } else { String::new() },
+            if with_units { "---|" } else { "" },
             if kragten.is_some() { "---:|" } else { "" }
         );
         for (i, r) in g.budget.iter().enumerate() {
             let k = kragten.map(|k| format!(" {} |", n3(k.contributions[i]))).unwrap_or_default();
+            let unit = if with_units { format!(" {} |", units[i].unwrap_or_default()) } else { String::new() };
+            let c_unit = crate::sensitivity_unit(out_unit, units[i]).map(|u| format!(" {u}")).unwrap_or_default();
             let _ = writeln!(
                 s,
-                "| {} | {} | {} | {} | {} | {} | {} |{k}",
+                "| {} |{unit} {} | {} | {} | {}{c_unit} | {} | {} |{k}",
                 r.name,
                 fmt_estimate(r.estimate, r.standard_uncertainty, lang),
                 n3(r.standard_uncertainty),

@@ -1325,7 +1325,7 @@ c_Cd = 1000 * m * P / V
 
 The model has 3 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
-1. **P**: Purity of the cadmium metal (certificate: 99.99 ± 0.01 %). Only limits are known: the value lies between 0.9998 and 1 (0.9999 ± 0.0001), and no value inside is more likely than another (rectangular distribution; typical for a tolerance, a specification, the resolution of a display or a drift limit). The standard uncertainty is u = a/√3 = 0.0001/√3 = 5.77 × 10⁻⁵.
+1. **P**: Purity of the cadmium metal (certificate: 99.99 ± 0.01 %). Only limits are known: the value lies between 0.9998 and 1 1 (0.9999 ± 0.0001), and no value inside is more likely than another (rectangular distribution; typical for a tolerance, a specification, the resolution of a display or a drift limit). The standard uncertainty is u = a/√3 = 0.0001/√3 = 5.77 × 10⁻⁵ 1.
 2. **m**: Mass of the cadmium (weighing by difference). Best value 100.28 mg with standard uncertainty u = 0.05 mg (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 3. **V**: Volume of the flask. Best value 100 mL with standard uncertainty u = 0.07 mL (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 

@@ -1325,7 +1325,7 @@ c_Cd = 1000 * m * P / V
 
 Modelde 3 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **P**: Kadmiyum metalinin saflığı (sertifika: %99,99 ± 0,01). Yalnızca sınırlar biliniyor: değer 0,9998 ile 1 arasında (0,9999 ± 0,0001) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,0001/√3 = 5,77 × 10⁻⁵.
+1. **P**: Kadmiyum metalinin saflığı (sertifika: %99,99 ± 0,01). Yalnızca sınırlar biliniyor: değer 0,9998 ile 1 1 arasında (0,9999 ± 0,0001) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,0001/√3 = 5,77 × 10⁻⁵ 1.
 2. **m**: Kadmiyumun kütlesi (fark tartımı). En iyi değer 100,28 mg, standart belirsizlik u = 0,05 mg (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 3. **V**: Balonun hacmi. En iyi değer 100 mL, standart belirsizlik u = 0,07 mL (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 

@@ -754,4 +754,36 @@ mod tests {
             assert!(p.iter().any(|op| matches!(op, Op::Text { text, bold: true, .. } if text == "Name")));
         }
     }
+
+    #[test]
+    fn the_budget_table_with_units_fits_the_page_width() {
+        // QUAM A1 has nine columns with the unit and the Kragten columns; the Stefan–Boltzmann constant has the
+        // longest units of the library.
+        let regular = Font::new(REGULAR, "DejaVuSans");
+        let bold = Font::new(BOLD, "DejaVuSans-Bold");
+        let right = PAGE_W - MARGIN_X + 0.01;
+        for json in [
+            include_str!("../../../library/chemistry/quam-a1-cadmium-standard.json"),
+            include_str!("../../../library/physical/num-11-stefan-boltzmann.json"),
+        ] {
+            let p = crate::parse(json).unwrap();
+            let e = crate::run(&p, &crate::Overrides { skip_mcm: true, ..Default::default() }).unwrap();
+            for lang in [crate::Lang::En, crate::Lang::Tr] {
+                let md = crate::report::markdown(&p, &e, lang, None);
+                assert!(md.contains(" [10⁻⁸ W m⁻² K⁻⁴] |") || md.contains(" [mg/L] |"), "{md}");
+                let mut l = Layout { regular: &regular, bold: &bold, pages: Vec::new(), y: 0.0 };
+                l.new_page();
+                l.run(&parse(&md));
+                for op in l.pages.iter().flatten() {
+                    match op {
+                        Op::Text { x, size, bold: b, text, .. } => {
+                            assert!(x + l.font(*b).width(text, *size) <= right, "{text}");
+                        }
+                        Op::Line { x2, .. } => assert!(*x2 <= right),
+                        Op::Fill { x, w, .. } => assert!(x + w <= right),
+                    }
+                }
+            }
+        }
+    }
 }

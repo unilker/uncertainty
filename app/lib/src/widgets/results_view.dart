@@ -124,6 +124,22 @@ class ResultsView extends StatelessWidget {
     final budget = (g['budget'] as List).cast<Map<String, dynamic>>();
     final kragten = g['kragten'] as Map<String, dynamic>?;
     final kc = (kragten?['contributions'] as List?)?.map(_d).toList();
+    // Units are shown when at least one input quantity has one: the unit of the estimate and of its standard
+    // uncertainty in a column of its own, that of the sensitivity coefficient with its value and that of the
+    // contributions (the output unit) in the heading. A budget without units keeps its columns.
+    String unitOf(Map<String, dynamic> b, String key) {
+      final v = b[key];
+      return v is String && v.trim().isNotEmpty ? v : '';
+    }
+
+    String sensitivity(Map<String, dynamic> b) {
+      final c = fmtNum(_d(b['sensitivity']), 3, s.lang);
+      final cu = unitOf(b, 'sensitivity_unit');
+      return cu.isEmpty ? c : '$c $cu';
+    }
+
+    final withUnits = budget.any((b) => unitOf(b, 'unit').isNotEmpty);
+    final contribution = withUnits && unit.trim().isNotEmpty ? '${s['contribution']} [$unit]' : s['contribution'];
     return [
       if (warnings.isNotEmpty) _warningCard(context, warnings, const Key('warning')),
       Section(s['gum']),
@@ -143,15 +159,16 @@ class ResultsView extends StatelessWidget {
       Section(s['budget']),
       _table(
         context,
-        [s['quantity'], s['estimate'], s['std_unc'], s['dof'], s['sensitivity'], s['contribution'], s['share'], if (kc != null) 'Kragten Δᵢ'],
+        [s['quantity'], if (withUnits) s['unit'], s['estimate'], s['std_unc'], s['dof'], s['sensitivity'], contribution, s['share'], if (kc != null) 'Kragten Δᵢ'],
         [
           for (final (i, b) in budget.indexed)
             [
               b['name'].toString(),
+              if (withUnits) unitOf(b, 'unit'),
               fmtEstimate(_d(b['estimate']), _d(b['standard_uncertainty']), s.lang),
               fmtNum(_d(b['standard_uncertainty']), 3, s.lang),
               fmtNum(_d(b['dof']), 3, s.lang),
-              fmtNum(_d(b['sensitivity']), 3, s.lang),
+              sensitivity(b),
               fmtNum(_d(b['contribution']), 3, s.lang),
               fmtPct(_d(b['variance_share']), 3, s.lang),
               if (kc != null) fmtNum(kc[i], 3, s.lang),

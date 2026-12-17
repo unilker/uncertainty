@@ -44,6 +44,8 @@ Her girdi için bir satır:
 | Katkı | c · u, sonucun biriminde | girdileri karşılaştırın |
 | Varyans payı | (c · u)² / u_c², yüzde olarak | **en yararlı sütun** |
 
+Girdilerden en az birinin birimi varsa *Birim* sütunu girdilerin birimlerini gösterir, her duyarlılık katsayısının yanına birimi (sonucun birimi bölü girdinin birimi) yazılır ve *Katkı* başlığı sonucun birimini taşır.
+
 Varyans payı belirsizliğin nereden geldiğini söyler. Bir girdinin payı %80 ise iyileştirilecek yer orasıdır; %2'lik bir girdiyi on kat iyileştirmek neredeyse hiçbir şeyi değiştirmez.
 
 > **Dikkat:** Tam olarak 0 olan bir duyarlılık katsayısı, girdiğiniz tahminlerde sonucun birinci mertebede o girdiyle değişmediği anlamına gelir. Program o zaman sizi uyarır. Bu doğru olabilir (bir dönüm noktasındaki düzeltme) ya da yanlış bir modelin işareti olabilir; bu durumlarda Monte Carlo sonucunu ya da ikinci mertebe terimleri kullanın.

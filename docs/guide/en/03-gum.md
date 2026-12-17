@@ -98,7 +98,11 @@ $$u_c^2(y) = \sum_{i=1}^{N} c_i^2\,u^2(x_i) + 2\sum_{i=1}^{N-1}\sum_{j=i+1}^{N} 
 
 The **uncertainty budget** lists for each input the contribution uᵢ(y) = cᵢ u(xᵢ) and its share of the
 combined variance, uᵢ²(y)/u_c²(y). The largest shares show where an improvement of the measurement is worth the
-effort.
+effort. Where the project gives units, the budget shows the unit of each input, the unit of each sensitivity
+coefficient (output unit divided by input unit, for example (mg/L)/mg; the output unit for an input with the
+unit one, `"unit": "1"`) and, in the heading of the contributions, the output unit. The JSON results give them
+as `unit` and `sensitivity_unit` of each line of the budget. An input without a unit is not taken as
+dimensionless: its sensitivity coefficient is shown without a unit.
 
 **Correlations.** Inputs that depend on common effects (the same balance, the same reference standard, a
 common temperature) are correlated. Enter the correlation coefficients in `"correlations"`. Often a correlation
