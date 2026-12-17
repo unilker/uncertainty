@@ -51,15 +51,17 @@ jobs:
       - run: python3 tools/research/test_coverage.py --min-core 90 --out test-coverage.md
       - run: cat test-coverage.md >> "$GITHUB_STEP_SUMMARY"
   heavy-tails:
-    # Convergence rates of Monte Carlo summaries for t-distributed quantities (NumPy only), short version.
+    # Convergence rates of Monte Carlo summaries for t-distributed quantities (NumPy only), short version, and the
+    # probability that a denominator changes sign in the two examples with t₃ inputs (NumPy, SciPy).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy
-      - run: python3 -W error tools/research/heavy_tail_convergence.py --runs 100 --max-exp 6 --check
+      - run: pip install numpy scipy
+      - run: python3 -W error tools/research/heavy_tail_convergence.py --runs 100 --max-exp 6 --correlation --check
+      - run: python3 -W error tools/research/denominator_sign.py --check
   spreadsheets:
     # Every verification workbook of the library is recalculated in LibreOffice Calc and compared with KAPSAM.
     runs-on: ubuntu-latest

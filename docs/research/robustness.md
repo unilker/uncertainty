@@ -126,7 +126,40 @@ R = 200 samples for each ν and M (PCG64 seeded with the triple: index of ν, in
 - For ν = 4 the standard deviation of 10⁶ values varies by 0.23 %, three times the normal case: the boundary
   case needs no warning for two significant digits.
 
-The short version of this experiment (R = 100, M up to 10⁶) runs in continuous integration with `--check`.
+**Correlation coefficients.** A correlation coefficient is bounded, so its variance is finite for any input. It
+converges no faster for that: the sample covariance of two quantities that share a heavy-tailed input contains the
+same mean of squares. With `--correlation` the script measures the spread of the sample correlation coefficient of
+Y₁ = X + E₁ and Y₂ = X + E₂, where X has unit variance and E₁, E₂ are independent standard normal (exact value 0.5),
+between 200 samples (PCG64 seeded with the triple: 100 + index of ν, index of M, sample):
+
+| distribution of X | M = 10^4 | M = 10^5 | M = 10^6 | M = 10^7 | fitted exponent | theory |
+|---|---:|---:|---:|---:|---:|---:|
+| t, ν = 3 | 2.30e-02 | 8.70e-03 | 4.21e-03 | 1.97e-03 | −0.351 | −0.333 |
+| normal | 7.24e-03 | 2.37e-03 | 6.95e-04 | 2.48e-04 | −0.493 | −0.500 |
+
+With a t₃ input the correlation coefficient from 10⁶ trials varies between samples by 0.004, six times the normal
+case, and ten times more trials reduce the spread by a factor of 2.1, not 3.2. The Monte Carlo correlation
+coefficients of JCGM 102 Example 9.4 are therefore no better suited as reference values than its standard
+deviations.
+
+**Denominators.** A model that divides by a quantity whose probability density is not zero at zero has, strictly,
+an output without a mean or a variance, whatever the distribution of the inputs. Both examples with t₃ inputs
+divide by such a quantity. `tools/research/denominator_sign.py` (NumPy and SciPy, independent of the program)
+computes from the data of the two library projects the probability per trial that a denominator is zero or has
+the wrong sign:
+
+| example | event | probability per trial | expected number in 10⁷ trials |
+|---|---|---:|---:|
+| JCGM 102 Example 9.4 | I ≤ 0 (t with ν = 3, mean 19.661 mA, scale 0.00998 mA) | 1.44e-10 | 0.001 |
+| NIST TN 1900 E13 | T₁ − T₀ ≤ 0 (difference of two t with ν = 3, mean 84.95 K) | 4.6e-11 | 0.0005 |
+| NIST TN 1900 E13 | L₀ ≤ 0 (t with ν = 3, mean 1.4999 m, scale 5.77e-05 m) | 6.3e-14 | 6e-07 |
+
+With normal inputs of the same standard deviations the probabilities are below 10^(−280 000). The division
+therefore has no effect on a run of 10⁶ or 10⁷ trials: the slow convergence of the two examples comes from the
+tails of the t₃ inputs in the numerators and denominators near their estimates, not from trials near a pole.
+
+The short version of this experiment (R = 100, M up to 10⁶, with `--correlation`) and the script of the
+denominators run in continuous integration with `--check`.
 
 ## 4. Limits
 
