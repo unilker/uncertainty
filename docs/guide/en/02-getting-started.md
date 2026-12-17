@@ -41,11 +41,13 @@ Options of `check`:
 |---|---|
 | `--no-mcm` | skip the Monte Carlo evaluations and their reference values |
 | `--lab PATH` | the laboratory's own projects (file or directory), reported in a section of their own |
-| `--report FILE` | write a software validation report: PDF if FILE ends in `.pdf`, HTML for `.html`, otherwise Markdown |
-| `--lang en` / `--lang tr` | language of the validation report |
+| `--report FILE` | write a software verification report: PDF if FILE ends in `.pdf`, HTML for `.html`, otherwise Markdown |
+| `--lang en` / `--lang tr` | language of the verification report |
 
-The validation report is the record that ISO/IEC 17025:2017 7.11.2 asks for when software is validated before
-use and after changes. It identifies the software by version, git commit and commit date ("-modified" if the build
+The verification report is the record of the verification of the software against published worked examples,
+before use and after changes. It is one input to the validation of the software by the laboratory for its
+intended use (ISO/IEC 17025:2017 7.11.2), which also covers the laboratory's own models, data and procedures.
+The report identifies the software by version, git commit and commit date ("-modified" if the build
 had uncommitted changes), compiler and platform, gives the date and options and the SHA-256 digest of the whole set of
 checked files; summarizes the outcome by method; lists every project with its source, the number of values compared,
 the largest ratio of difference to tolerance and the SHA-256 of the file (which holds its inputs, reference values and
@@ -54,13 +56,14 @@ own projects, given with `--lab`, are listed in a section of their own. It ends 
 the person who checked it. A laboratory would typically run
 
 ```sh
-kapsam check library --lab my-projects --report validation-2026-10.html
+kapsam check library --lab my-projects --report verification.pdf
 ```
 
 after installing a new version, and file the report. Every calculation report also ends with the software identity
 and the SHA-256 of the project as evaluated, so that the technical record (7.5) ties a result to its inputs and to the
-validated build. The library examples verify the implementation against published values; the laboratory's own
-projects, with reference values it has set, validate the software for its scope.
+verified build. The library examples verify the implementation against published values (verification, VIM 2.44);
+the laboratory's own projects, with reference values it has set, bring its own cases into the report. Showing
+that the software is adequate for the laboratory's scope (validation, VIM 2.45) remains the laboratory's task.
 
 ## 2.3 A first evaluation
 

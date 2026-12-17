@@ -48,7 +48,7 @@ In **Settings**:
 - **Run the Monte Carlo method**: switch it on or off.
 - **Adaptive number of trials (JCGM 101 7.9)**: the program keeps drawing until the results are stable to the requested number of significant digits (n_dig). This is the recommended choice.
 - **Number of trials**: a fixed number instead, for example 1 000 000.
-- **Random-number seed**: the starting point of the random numbers. With the same seed you get exactly the same result again, which is important for reproducibility and for validation reports.
+- **Random-number seed**: the starting point of the random numbers. With the same seed you get exactly the same result again, which is important for reproducibility and for verification reports.
 - **Coverage interval**: *shortest* or *probabilistically symmetric*.
 
 > **Tip:** Monte Carlo results change slightly with the seed and the number of trials. This is normal sampling noise. A difference in the third significant digit between two runs is not a problem; a difference in the first digit is.

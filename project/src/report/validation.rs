@@ -1,5 +1,8 @@
-//! Software validation report (ISO/IEC 17025:2017 7.11.2): the outcome of
-//! rerunning the reference examples, for the laboratory's records.
+//! Software verification report: the outcome of rerunning the reference
+//! examples, for the laboratory's records. Checking the software against
+//! published examples is verification (VIM 2.44); the report is one input to
+//! the validation of the software by the laboratory for its intended use
+//! (VIM 2.45, ISO/IEC 17025:2017 7.11.2).
 
 use super::*;
 
@@ -71,8 +74,8 @@ struct VLabels {
 }
 
 const V_EN: VLabels = VLabels {
-    title: "Software validation report",
-    purpose: "Record of the validation of the data-processing software before use and after changes (ISO/IEC 17025:2017 7.11.2). Every reference example is recomputed from its inputs and compared with the published values within a documented tolerance.",
+    title: "Software verification report",
+    purpose: "Record of the verification of the data-processing software against published worked examples, before use and after changes: every reference example is recomputed from its inputs and compared with the published values within a documented tolerance. The report is one input to the laboratory's validation of its software for the intended use (ISO/IEC 17025:2017 7.11.2), which also covers the laboratory's own models, data and procedures; projects given with --lab bring the laboratory's own cases into this report.",
     software: "Software",
     version: "Version",
     compiler: "Compiler",
@@ -109,8 +112,8 @@ const V_EN: VLabels = VLabels {
 };
 
 const V_TR: VLabels = VLabels {
-    title: "Yazılım validasyon raporu",
-    purpose: "Veri işleme yazılımının kullanımdan önce ve değişikliklerden sonra validasyonunun kaydı (ISO/IEC 17025:2017 7.11.2). Her referans örnek girdilerinden yeniden hesaplanır ve yayımlanmış değerlerle belgelenmiş bir tolerans içinde karşılaştırılır.",
+    title: "Yazılım doğrulama raporu",
+    purpose: "Veri işleme yazılımının kullanımdan önce ve değişikliklerden sonra yayımlanmış çözümlü örneklere karşı doğrulanmasının kaydı: her referans örnek girdilerinden yeniden hesaplanır ve yayımlanmış değerlerle belgelenmiş bir tolerans içinde karşılaştırılır. Rapor, laboratuvarın yazılımı amaçlanan kullanım için geçerli kılmasının (validasyon, ISO/IEC 17025:2017 7.11.2) girdilerinden biridir; validasyon laboratuvarın kendi modellerini, verilerini ve prosedürlerini de kapsar; --lab ile verilen projeler laboratuvarın kendi örneklerini bu rapora katar.",
     software: "Yazılım",
     version: "Sürüm",
     compiler: "Derleyici",
@@ -178,7 +181,7 @@ fn method_of(p: &Project) -> &'static str {
     }
 }
 
-/// The validation report in Markdown. `mcm` tells whether Monte Carlo
+/// The verification report in Markdown. `mcm` tells whether Monte Carlo
 /// evaluations were run; `generated` is the date.
 pub fn validation_markdown(items: &[ValidationItem], mcm: bool, lang: Lang, generated: &str) -> String {
     let d = match lang {
@@ -370,7 +373,7 @@ pub fn files_digest(items: &[ValidationItem]) -> String {
     crate::sha256::sha256_hex(lines.join("\n").as_bytes())
 }
 
-/// The validation report as a PDF document.
+/// The verification report as a PDF document.
 pub fn validation_pdf(items: &[ValidationItem], mcm: bool, lang: Lang, generated: &str) -> Vec<u8> {
     let title = match lang {
         Lang::En => V_EN.title,
@@ -384,7 +387,7 @@ pub fn validation_pdf(items: &[ValidationItem], mcm: bool, lang: Lang, generated
     )
 }
 
-/// The validation report as a self-contained HTML page.
+/// The verification report as a self-contained HTML page.
 pub fn validation_html(items: &[ValidationItem], mcm: bool, lang: Lang, generated: &str) -> String {
     let md = validation_markdown(items, mcm, lang, generated);
     let title = match lang {
@@ -464,7 +467,7 @@ mod tests {
         assert!(md.contains("--no-mcm"));
         let tr = validation_markdown(&items[..1], true, Lang::Tr, "2026-10-26");
         assert!(tr.contains("Tüm referans değerler") && !tr.contains("Toleransı dışında"));
-        assert!(tr.contains("# Yazılım validasyon raporu") && !tr.contains("kendi projeleri"));
-        assert!(validation_html(&items, true, Lang::En, "2026-10-26").contains("<h1>Software validation report</h1>"));
+        assert!(tr.contains("# Yazılım doğrulama raporu") && !tr.contains("kendi projeleri"));
+        assert!(validation_html(&items, true, Lang::En, "2026-10-26").contains("<h1>Software verification report</h1>"));
     }
 }

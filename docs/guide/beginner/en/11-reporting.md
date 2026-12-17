@@ -66,12 +66,12 @@ The report is written in the language selected at the top right (EN/TR). It cont
 
 ## Software validation for ISO/IEC 17025
 
-ISO/IEC 17025 (7.11.2) requires that software used for calculations is validated. The program helps in three ways:
+ISO/IEC 17025 (7.11.2) requires that software used for calculations is validated for its intended use. This validation is the laboratory's: it also covers your own models, data and procedures. The program helps in three ways:
 
-- its library of 286 examples, recomputed and compared with the published values, is the validation of the methods;
-- the command-line tool writes a **software validation report** (`kapsam check library --lab my-projects --report validation.pdf`) that lists every check, the fingerprints of the files, the program version and the compiler, and puts your laboratory's own projects in a separate section;
-- for measurement models, proficiency tests, precision experiments and top-down evaluations it writes a **spreadsheet verification workbook** (menu ⋮ → **Verify in Excel (.xlsx)**, or `kapsam check my-projects --workbooks folder --report validation.pdf` for many projects at once). Open it in Excel or LibreOffice Calc: the spreadsheet recalculates every result itself from the data of the project, with ordinary formulas you can inspect cell by cell, and the sheet **About** tells you whether all results agree with KAPSAM's within their tolerances. Because the spreadsheet does the arithmetic, this check does not depend on the program.
+- its library of 286 examples, recomputed and compared with the published values, is the verification of the methods against published worked examples;
+- the command-line tool writes a **software verification report** (`kapsam check library --lab my-projects --report verification.pdf`) that lists every check, the fingerprints of the files, the program version and the compiler, and puts your laboratory's own projects in a separate section; the report is one input to your validation;
+- for measurement models, proficiency tests, precision experiments and top-down evaluations it writes a **spreadsheet verification workbook** (menu ⋮ → **Verify in Excel (.xlsx)**, or `kapsam check my-projects --workbooks folder --report verification.pdf` for many projects at once). Open it in Excel or LibreOffice Calc: the spreadsheet recalculates every result itself from the data of the project, with ordinary formulas you can inspect cell by cell, and the sheet **About** tells you whether all results agree with KAPSAM's within their tolerances. Because the spreadsheet does the arithmetic, this check does not depend on the program.
 
-Keep your own typical projects with their expected values: rerunning them after every update of the program is a simple, documented validation.
+Keep your own typical projects with their expected values: rerunning them after every update of the program is a simple, documented part of that validation.
 
 > **Tip:** Save each project you use for a certificate. The `.json` file, the report and its fingerprint together are the technical record of the evaluation.

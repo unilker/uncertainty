@@ -58,7 +58,7 @@ Yani iki yöntem aynı bilgiyi farklı yerlerde anlatır. 5 yerine 20 okumayla f
 - **Monte Carlo yöntemini çalıştır**: açın ya da kapatın.
 - **Uyarlamalı deneme sayısı (JCGM 101 7.9)**: program sonuçlar istenen anlamlı basamak sayısında (n_dig) kararlı olana kadar çekmeye devam eder. Önerilen seçim budur.
 - **Deneme sayısı**: bunun yerine sabit bir sayı, örneğin 1 000 000.
-- **Rastgele sayı tohumu**: rastgele sayıların başlangıç noktası. Aynı tohumla tam olarak aynı sonucu yeniden alırsınız; bu, tekrarlanabilirlik ve validasyon raporları için önemlidir.
+- **Rastgele sayı tohumu**: rastgele sayıların başlangıç noktası. Aynı tohumla tam olarak aynı sonucu yeniden alırsınız; bu, tekrarlanabilirlik ve doğrulama raporları için önemlidir.
 - **Kapsam aralığı**: *en kısa* ya da *olasılıksal simetrik*.
 
 > **İpucu:** Monte Carlo sonuçları tohum ve deneme sayısıyla biraz değişir. Bu normal bir örnekleme gürültüsüdür. İki çalıştırma arasında üçüncü anlamlı basamaktaki bir fark sorun değildir; birinci basamaktaki bir fark sorundur.

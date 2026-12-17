@@ -1,5 +1,5 @@
 //! SHA-256 (FIPS 180-4), for the digests of project files in reports and in
-//! the software validation report (records integrity, ISO/IEC 17025 7.5,
+//! the software verification report (records integrity, ISO/IEC 17025 7.5,
 //! 7.11.3). Small and dependency-free; checked against the FIPS examples.
 
 const K: [u32; 64] = [
