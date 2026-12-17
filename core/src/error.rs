@@ -26,6 +26,11 @@ pub enum UncError {
     /// The requested combination of methods is outside the domain of validity
     /// of the documented procedures.
     Unsupported(String),
+    /// A result overflows or underflows the range of floating-point numbers
+    /// (a variance outside about 10^±308, that is a standard uncertainty
+    /// outside about 10^±154); it is reported as an error instead of an
+    /// infinite or zero uncertainty.
+    NotRepresentable(String),
 }
 
 impl fmt::Display for UncError {
@@ -46,6 +51,7 @@ impl fmt::Display for UncError {
                  the model is not defined over the whole support of the input distributions"
             ),
             UncError::Unsupported(s) => write!(f, "unsupported: {s}"),
+            UncError::NotRepresentable(s) => write!(f, "result not representable: {s}"),
         }
     }
 }

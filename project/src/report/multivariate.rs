@@ -447,6 +447,13 @@ pub(super) fn markdown(
             );
         }
     }
+    if let Some(m) = a.mcm.as_ref().filter(|m| !m.warnings.is_empty()) {
+        let _ = writeln!(s, "## {}\n", l.warnings);
+        for w in &m.warnings {
+            let _ = writeln!(s, "- {}", mcm_warning_text(w, lang));
+        }
+        let _ = writeln!(s);
+    }
     if let Some(v) = &a.validation {
         let _ = writeln!(s, "## {}\n", d.validation);
         let _ = writeln!(s, "{}\n", d.validation_note.replace("{n}", &v.ndig.to_string()));

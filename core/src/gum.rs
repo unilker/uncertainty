@@ -341,6 +341,20 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     }
     let uc = combined_var.sqrt();
     let estimate = if options.higher_order { y + second_order_term } else { y };
+    if !uc.is_finite() || !estimate.is_finite() {
+        return Err(UncError::NotRepresentable(
+            "the combined standard uncertainty overflows; express the quantities in other units".into(),
+        ));
+    }
+    // Underflow: even the largest contribution has a square below the
+    // smallest normal number. (A variance of exactly zero from contributions
+    // of ordinary size, e.g. X1 − X2 with r = 1, is a legitimate result.)
+    let largest = ui_y.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
+    if largest > 0.0 && largest * largest < f64::MIN_POSITIVE {
+        return Err(UncError::NotRepresentable(
+            "the combined variance underflows; express the quantities in other units".into(),
+        ));
+    }
     if !options.higher_order && uc > 0.0 && second_order_term.abs() > 0.1 * uc {
         warnings.push(GumWarning::NonlinearEstimate { term: second_order_term, ratio: second_order_term.abs() / uc });
     }

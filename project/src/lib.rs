@@ -789,6 +789,15 @@ fn check_model(p: &Project, a: &Analysis) -> Vec<CheckOutcome> {
     out
 }
 
+/// Stable identifier of a Monte Carlo warning in machine-readable results.
+pub fn mcm_warning_code(w: &mcm::McmWarning) -> &'static str {
+    match w {
+        mcm::McmWarning::InfiniteVarianceInput { .. } => "infinite_variance_input",
+        mcm::McmWarning::SlowConvergenceInput { .. } => "slow_convergence_input",
+        mcm::McmWarning::ImpreciseStandardUncertainty { .. } => "imprecise_standard_uncertainty",
+    }
+}
+
 /// Stable identifier of a GUM warning in machine-readable results.
 pub fn warning_code(w: &gum::GumWarning) -> &'static str {
     match w {
@@ -961,6 +970,7 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
             "median": m.median,
             "skewness": m.skewness,
             "excess_kurtosis": m.excess_kurtosis,
+            "warnings": m.warnings.iter().map(|w| json!({ "code": mcm_warning_code(w), "message": w.to_string() })).collect::<Vec<_>>(),
             "histogram": {
                 "lower": m.histogram.lower,
                 "bin_width": m.histogram.bin_width,

@@ -377,6 +377,7 @@ pub fn results_json(a: &MultivariateAnalysis) -> serde_json::Value {
             "runs": m.runs,
             "converged": m.converged,
             "seed": m.seed,
+            "warnings": m.warnings.iter().map(|w| json!({ "code": crate::mcm_warning_code(w), "message": w.to_string() })).collect::<Vec<_>>(),
         })),
         "validation": a.validation.as_ref().map(|v| json!({
             "ndig": v.ndig,

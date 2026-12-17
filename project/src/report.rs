@@ -9,7 +9,7 @@ use crate::topdown::{At, BiasKind, LevelModel, LevelRange, PrecisionMethod, TopD
 use crate::{check, Analysis, CheckOutcome, Evaluation, Lang, CITATION, SOFTWARE_NAME};
 use std::fmt::Write as _;
 use uncertainty_core::gum::GumWarning;
-use uncertainty_core::mcm::IntervalKind;
+use uncertainty_core::mcm::{IntervalKind, McmWarning};
 use uncertainty_core::report::{format_at_place, report_result, Rounding};
 use uncertainty_core::special::{normal_pdf, student_t_pdf};
 
@@ -621,6 +621,48 @@ pub fn warning_text(w: &GumWarning, lang: Lang) -> String {
     }
 }
 
+/// A Monte Carlo warning in the report language.
+pub fn mcm_warning_text(w: &McmWarning, lang: Lang) -> String {
+    let num = |x: String| if lang == Lang::Tr { x.replace('.', ",") } else { x };
+    match (w, lang) {
+        (_, Lang::En) => w.to_string(),
+        (McmWarning::InfiniteVarianceInput { name, dof }, Lang::Tr) => format!(
+            "{name}: serbestlik derecesi {} olan t dağılımı; bu dağılımın sonlu varyansı yoktur (JCGM 101 \
+             6.4.9.4): Monte Carlo standart belirsizliği yakınsamaz ve raporlanmamalıdır; kapsam aralığı geçerliliğini \
+             korur",
+            num(dof.to_string())
+        ),
+        (McmWarning::SlowConvergenceInput { name, dof }, Lang::Tr) => format!(
+            "{name}: serbestlik derecesi {} olan t dağılımı; bu dağılımın sonlu dördüncü momenti yoktur: \
+             bu girdinin katkısı ölçüsünde Monte Carlo standart belirsizliği M^(−1/2) yerine M^(−(1 − 2/ν)) hızıyla \
+             yakınsar ve çalıştırmadan çalıştırmaya, kestirim ile kapsam aralığından daha fazla değişir — ikinci \
+             anlamlı basamağını raporlamadan önce başka tohumlarla tekrarlayınız",
+            num(dof.to_string())
+        ),
+        (McmWarning::ImpreciseStandardUncertainty { excess_kurtosis, relative_standard_error, trials }, Lang::Tr) => {
+            format!(
+                "Monte Carlo standart belirsizliği ancak yaklaşık %{} düzeyinde belirlenmiştir (standart hata; {trials} \
+                 deneme ve model değerlerinin {} olan basıklık fazlasından): deneme sayısını artırınız; basıklık fazlası \
+                 büyük kalıyor veya deneme sayısıyla büyüyorsa çıkış büyüklüğünün sonlu varyansı olmayabilir (örneğin \
+                 dağılımı sıfırı içeren bir payda) — bu durumda kapsam aralığını raporlayınız",
+                num(uncertainty_core::mcm::percent(*relative_standard_error)),
+                num(uncertainty_core::mcm::kurtosis(*excess_kurtosis))
+            )
+        }
+    }
+}
+
+/// The Monte Carlo warnings of an evaluation (model or multivariate) in the
+/// report language.
+pub fn mcm_warning_texts(e: &Evaluation, lang: Lang) -> Vec<String> {
+    let w: &[McmWarning] = match e {
+        Evaluation::Model(a) => a.mcm.as_ref().map_or(&[], |m| &m.warnings),
+        Evaluation::Multivariate(a) => a.mcm.as_ref().map_or(&[], |m| &m.warnings),
+        _ => &[],
+    };
+    w.iter().map(|w| mcm_warning_text(w, lang)).collect()
+}
+
 /// Markdown report.
 pub fn markdown(p: &Project, e: &Evaluation, lang: Lang, generated: Option<&str>) -> String {
     let checks = check(p, e);
@@ -850,7 +892,13 @@ fn model_markdown(p: &Project, a: &Analysis, checks: &[CheckOutcome], lang: Lang
             let _ = writeln!(s, "- {kind}: [{}; {}]{unit}\n", n(lo), n(hi));
         }
     }
-    let warnings: Vec<String> = a.gum.iter().flat_map(|g| g.warnings.iter()).map(|w| warning_text(w, lang)).collect();
+    let warnings: Vec<String> = a
+        .gum
+        .iter()
+        .flat_map(|g| g.warnings.iter())
+        .map(|w| warning_text(w, lang))
+        .chain(a.mcm.iter().flat_map(|m| m.warnings.iter()).map(|w| mcm_warning_text(w, lang)))
+        .collect();
     if !warnings.is_empty() {
         let _ = writeln!(s, "## {}\n", l.warnings);
         for w in warnings {

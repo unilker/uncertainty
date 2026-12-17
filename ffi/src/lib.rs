@@ -364,6 +364,7 @@ fn evaluate(text: Result<String, String>, opts: Result<String, String>) -> Value
             .and_then(|a| a.gum.as_ref())
             .map(|g| g.warnings.iter().map(|w| report::warning_text(w, lang)).collect::<Vec<_>>())
             .unwrap_or_default(),
+        "mcm_warnings": report::mcm_warning_texts(&e, lang),
     });
     if opts.get("markdown").and_then(Value::as_bool).unwrap_or(false) {
         out["markdown"] = json!(report::markdown(&p, &e, lang, generated));
