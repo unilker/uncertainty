@@ -35,8 +35,8 @@ def close(a, b, tol):
 # --------------------------------------------------------------------------------------------------------------
 def f21():
     """EA-4/02 M:2022, S13: diameter of a 90 mm ring gauge."""
-    d_s = 40.0007                                      # mm, setting ring (S13.3)
-    obs = [49.99935, 49.99911, 49.99972, 49.99954, 49.99996]  # mm, the five observations of S13.9
+    d_s = 40.0007                                      # mm, setting ring
+    obs = [49.99935, 49.99911, 49.99972, 49.99954, 49.99996]  # mm, the five observations of the example
     dl = sum(obs) / len(obs)                           # 49.999 536 mm; the budget S13.10 enters 49.999 55
     u2_dc = 0.020 ** 2 / 3                             # mm², coaxiality within ±20 µm, rectangular
     dl_p = 2 * (1 / 90 - 1 / 40) * u2_dc               # mm, Eq. (S13.5): −0.0037 µm; the budget enters +0.000 004 mm

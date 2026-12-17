@@ -13,7 +13,7 @@ F41	ISO 6143:2025 Formula (12)	c2	confirmed	critical value at n = 10	2√3 u	2�
 F42	ISO 6143:2025 Example 3	c1	independently checked	u(x) / (µmol/mol)	0.013280	0.014246	0	0.068	the parameter uncertainties are acknowledged as wrong by the standard (B.2.4); u(x) is not
 F56	UKAS M3003 K.5	c1	independently checked	U / mg	0.30	0.31	0	0.033	sign of the result (−0.10 vs +0.10 mg) only under the assumption W_S = 200.0000 g (K.5 gives no certificate value); the printed u_c = 0.150 follows equally from the drift limit divided by 2 or from leaving out one rounding term (D109)
 F57	UKAS M3003 K.3	c1	independently checked	U / dB	0.049	0.040	0	0.18	mismatch term 0.022 dB vs E5 0.0170 dB; the printed 0.022 dB follows with s11 = 0.09 for one of the coefficients (D109)
-F58	UKAS M3003 K.6	c1	independently checked	U / nm	81.5	82.0	0	0.006	the budget applies L·Δα to the temperature difference where the model of K.6.1 gives L·α; program U = 82.04 nm, recomputer 82.06 nm (82.1)
+F58	UKAS M3003 K.6	c1	independently checked	U / nm	81.5	82.0	0	0.006	the budget applies L·Δα to the temperature difference where the model of K.6.1 gives L·α; program and recomputer U = 82.06 nm (82.03 nm without the second-order term)
 F63	Eurachem UfS:2019 A1, A2	m	open	robust ANOVA	—	—	—	—	algorithm not published in the Guide; not reproducible, not an inconsistency
 F69	EURAMET cg-18 H3	m	confirmed	ν_eff	109	37 (12)	—	—	method: counting of the repeatability terms (U 29 → 30.3 kg)
 F73	Bettencourt da Silva (2026)	m	confirmed	u(R̄)	0.0401	0.0100	—	—	method: weighted mean with the arithmetic-mean uncertainty
