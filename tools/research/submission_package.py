@@ -7,8 +7,9 @@ the author.
 
 writes into OUT_DIR:
 
-* title-page.docx: title, author, affiliation with postal address, corresponding author, acknowledgements,
-  declaration of competing interests, funding, CRediT statement, links to the software and data for the editor;
+* title-page.docx: in the layout of the journal's template: title, author, affiliation with postal address and
+  e-mail, corresponding author with ORCID, abstract and keywords;
+* declaration-of-interest.docx and acknowledgements.docx (separate, editable files);
 * manuscript-anonymized.docx: the English manuscript with figures and tables in place, 1.5 line spacing,
   continuous line numbers, page numbers, variables in italics, the figure captions also listed at the end, without
   the author's name, affiliation, repository link, DOI of the archived release, acknowledgements, CRediT, funding and
@@ -29,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import openpyxl
@@ -48,6 +50,9 @@ EXE = "target/release/kapsam"
 EMAIL = next((sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--email"),
              os.environ.get("KAPSAM_AUTHOR_EMAIL", "[e-mail of the corresponding author]"))
 WITHHELD = "[withheld for double-anonymized review]"
+# The date of the cover letter and the declaration: today, or KAPSAM_DATE (YYYY-MM-DD) to rebuild the files of a
+# submission with the date they were submitted on (Measurement: 2026-11-18).
+DATE = date.fromisoformat(os.environ["KAPSAM_DATE"]) if os.environ.get("KAPSAM_DATE") else date.today()
 # Identifying strings and their anonymized form, longest first.
 ANON = [
     ("https://doi.org/10.5281/zenodo.24161568", f"DOI {WITHHELD}"), ("10.5281/zenodo.24161568", WITHHELD),
@@ -152,46 +157,42 @@ def min_11pt(path):
 
 
 def title_page(out, title, parts):
+    """The title page in the layout of the journal's title page template (Measurement, supplied by the author on
+    2026-11-18): title, author names, affiliation with postal address and e-mail, corresponding author with ORCID,
+    abstract and keywords. The links to the software and data are given in the submission system and the cover
+    letter; acknowledgements, competing interests and funding are separate files."""
     doc = Document()
     st = doc.styles["Normal"]
     st.font.name, st.font.size = "Times New Roman", Pt(12)
-    p = doc.add_paragraph()
-    p.add_run(title).bold = True
-    p.runs[0].font.size = Pt(14)
-    p = doc.add_paragraph()
-    p.add_run("İlker Ün")
-    p.add_run("a").font.superscript = True
-    p.add_run(" *")
-    p = doc.add_paragraph()
-    p.add_run("a").font.superscript = True
-    p.add_run(" TÜBİTAK National Metrology Institute (TÜBİTAK UME), TÜBİTAK Gebze Yerleşkesi, Barış Mah. Dr. Zeki Acar Cad. No: 1, 41470 Gebze, Kocaeli, Türkiye")
-    doc.add_paragraph("* Corresponding author: İlker Ün, TÜBİTAK National Metrology Institute (TÜBİTAK UME), address as above. "
-                      f"E-mail: {EMAIL}. ORCID: 0000-0001-5089-4602.")
+    addr = ("TÜBİTAK National Metrology Institute (TÜBİTAK UME), TÜBİTAK Gebze Yerleşkesi, Barış Mah. Dr. Zeki "
+            "Acar Cad. No: 1, 41470 Gebze, Kocaeli, Türkiye")
+    doc.sections[0].header.paragraphs[0].text = "Title Page"
+    doc.add_heading("Title Page", level=1)
+
+    def field(label, *runs):
+        p = doc.add_paragraph()
+        p.add_run(label).bold = True
+        for text, sup in runs:
+            r = p.add_run(text)
+            r.font.superscript = sup
+        return p
+
+    field("Title: ", (title, False))
+    doc.add_heading("Author Information", level=2)
+    field("Author names: ", ("İlker Ün", False), ("a,*", True))
+    field("Affiliations: ", ("a", True), (f" {addr}. E-mail: {EMAIL}", False))
+    field("Corresponding author: ", ("*", False),
+          (f" İlker Ün, {addr}. E-mail: {EMAIL}. ORCID: 0000-0001-5089-4602.", False))
     # The submission system asks for the abstract on the title page as well (Measurement, 2026-11-18).
     md = (ART / "manuscript.md").read_text(encoding="utf-8")
     abstract = " ".join(md.split("## Abstract", 1)[1].split("**Keywords:**", 1)[0].split())
     keywords = " ".join(md.split("**Keywords:**", 1)[1].split("\n\n", 1)[0].split())
     doc.add_heading("Abstract", level=2)
     doc.add_paragraph(abstract)
-    k = doc.add_paragraph()
-    k.add_run("Keywords: ").bold = True
-    k.add_run(keywords)
-    doc.add_heading("Declaration of competing interest", level=2)
-    doc.add_paragraph("The author declares that there are no known competing financial interests or personal "
-                      "relationships that could have appeared to influence the work reported in this paper.")
-    doc.add_heading("Funding", level=2)
-    doc.add_paragraph("This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.")
-    doc.add_heading("CRediT authorship contribution statement", level=2)
-    doc.add_paragraph(parts["CRediT authorship contribution statement"].replace("\n", " "))
-    doc.add_heading("Software and data (for the editor)", level=2)
-    doc.add_paragraph("Repository: https://github.com/unilker/uncertainty. Archived release v0.1.1: "
-                      "https://doi.org/10.5281/zenodo.24161568; all versions (concept DOI): https://doi.org/10.5281/zenodo.24118311. "
-                      "These links are withheld in the anonymized manuscript; the data link is also given in the "
-                      "submission system (research data, option C).")
+    field("Keywords: ", (keywords, False))
     doc.core_properties.author = "İlker Ün"
     doc.core_properties.title = "Title page"
     doc.save(out / "title-page.docx")
-
     return "\n".join(p.text for p in doc.paragraphs)
 
 
@@ -206,7 +207,48 @@ def figures(out):
             shutil.copy(ART / "figures" / f"{name}.pdf", d / f"Figure_{n}.pdf")
     shutil.copy(ART / "figures" / "graphical_abstract.pdf", d / "Graphical_abstract.pdf")
     Image.open(ART / "figures" / "graphical_abstract.png").convert("RGB").save(
-        d / "Graphical_abstract.tif", dpi=(600, 600), compression="tiff_lzw")
+        d / "Graphical_abstract.tif", dpi=(1200, 1200), compression="tiff_lzw")
+
+
+def declaration_of_interest(out, title):
+    """The declaration of interest statement as a separate file, in the wording of Elsevier's declarations tool."""
+    doc = Document()
+    st = doc.styles["Normal"]
+    st.font.name, st.font.size = "Times New Roman", Pt(12)
+    doc.add_heading("Declaration of interests", level=1)
+    p = doc.add_paragraph()
+    p.add_run("Manuscript: ").bold = True
+    p.add_run(title).italic = True
+    doc.add_paragraph("☒ The author declares no known competing financial interests or personal relationships "
+                      "that could have appeared to influence the work reported in this paper.")
+    doc.add_paragraph("☐ The author declares the following financial interests/personal relationships which may be "
+                      "considered as potential competing interests:")
+    doc.add_paragraph("Funding: this research did not receive any specific grant from funding agencies in the public, "
+                      "commercial, or not-for-profit sectors.")
+    doc.add_paragraph("İlker Ün\nTÜBİTAK National Metrology Institute (TÜBİTAK UME), 41470 Gebze, Kocaeli, Türkiye\n"
+                      f"E-mail: {EMAIL}\nORCID: 0000-0001-5089-4602")
+    doc.add_paragraph(f"Date: {DATE.isoformat()}")
+    doc.core_properties.author = "İlker Ün"
+    doc.core_properties.title = "Declaration of interests"
+    doc.save(out / "declaration-of-interest.docx")
+
+
+ACKNOWLEDGEMENTS = ("The author thanks Dr. Burhanettin Yalçınkaya for independently recomputing, from the source "
+                    "documents and without access to the program's code, the findings that change a final printed "
+                    "result (Section 8 and supplementary material S8).")
+
+
+def acknowledgements(out):
+    """The acknowledgements as a separate, editable file: in a double-anonymized submission they are not part of the
+    manuscript."""
+    doc = Document()
+    st = doc.styles["Normal"]
+    st.font.name, st.font.size = "Times New Roman", Pt(12)
+    doc.add_heading("Acknowledgements", level=1)
+    doc.add_paragraph(ACKNOWLEDGEMENTS)
+    doc.core_properties.author = "İlker Ün"
+    doc.core_properties.title = "Acknowledgements"
+    doc.save(out / "acknowledgements.docx")
 
 
 def highlights(out):
@@ -311,13 +353,16 @@ def main():
     tp = title_page(out, title, parts)
     figures(out)
     hl = highlights(out)
-    cover_letter_docx.main(str(ART / "cover-letter.md"), str(out / "cover-letter.docx"), "en")
+    declaration_of_interest(out, title)
+    acknowledgements(out)
+    cover_letter_docx.main(str(ART / "cover-letter.md"), str(out / "cover-letter.docx"), "en")  # dated DATE
     supplementary(out)
 
     # Scan every file that reviewers see.
     leaks = []
     for f in sorted(out.rglob("*")):
-        if f.is_file() and f.name not in ("title-page.docx", "cover-letter.docx", "CHECKLIST.md"):
+        if f.is_file() and f.name not in ("title-page.docx", "cover-letter.docx", "declaration-of-interest.docx", "acknowledgements.docx",
+                                                 "CHECKLIST.md"):
             for m in IDENT.finditer(text_of(f)):
                 leaks.append(f"- {f.relative_to(out)}: `{m.group(0)}`")
     letter = (ART / "cover-letter.md").read_text(encoding="utf-8")
@@ -338,14 +383,18 @@ def main():
     keywords = [k.strip() for k in md.split("**Keywords:**", 1)[1].split("\n\n", 1)[0].replace("\n", " ").split(";")]
     n_pages = pages(out / "manuscript-anonymized.docx")
     checks = [
-        ("Research paper of at most 30 pages", n_pages <= 30, f"{n_pages} pages (1.5 spacing, figures and tables in place)"),
+        ("Research paper of at most 30 pages", n_pages <= 30, f"{n_pages} pages (1.4 line spacing, minimum font size 11 pt in every Word file, figures and tables in place)"),
         ("Abstract at most 250 words, no references", len(abstract.split()) <= 250 and not re.search(r"\[\d", abstract),
          f"{len(abstract.split())} words"),
         ("1 to 7 keywords", 1 <= len(keywords) <= 7, "; ".join(keywords)),
         ("3 to 5 highlights of at most 85 characters, file name contains 'highlights'", True,
          ", ".join(str(len(h)) for h in hl) + " characters"),
-        ("Graphical abstract at least 1328 px wide, readable at 13 cm", True, "Graphical_abstract.tif/.pdf"),
-        ("Title page and anonymized manuscript as separate files", True, "title-page.docx, manuscript-anonymized.docx"),
+        ("Graphical abstract at least 1328 px wide, readable at 13 cm", True,
+         "Graphical_abstract.tif (1200 dpi) and .pdf (vector); 13 x 5.2 cm, lettering at least 7 pt"),
+        ("Title page (journal template: title, author, affiliation, contact details, abstract, keywords) and anonymized "
+         "manuscript as separate files", True, "title-page.docx, manuscript-anonymized.docx"),
+        ("Declaration of interest as a separate file", True, "declaration-of-interest.docx"),
+        ("Acknowledgements in editable form, outside the anonymized manuscript", True, "acknowledgements.docx"),
         ("No identifying information in the manuscript and supplementary material", not leaks,
          "scan below" if leaks else "no match"),
         ("Word file, single column, no underline or strikethrough", True, "pandoc reference document"),
@@ -362,6 +411,14 @@ def main():
     lines += ["", "## Identifying information in the files reviewers see", "", "\n".join(leaks) or "None found.", "",
               "## Still open (placeholders)", "", "\n".join(found) or "Nothing found.", "",
               "## Numbers of earlier versions, draft notes, repository paths", "", "\n".join(stale) or "None found.", "",
+              "## Files and upload type", "", "| File | Upload as |", "|---|---|",
+              "| cover-letter.docx | Cover letter |", "| title-page.docx | Title page (with author details) |",
+              "| manuscript-anonymized.docx | Manuscript (anonymized) |", "| highlights.docx | Highlights |",
+              "| declaration-of-interest.docx | Declaration of interest statement |",
+              "| acknowledgements.docx | Acknowledgements |",
+              "| figures/Figure_1.pdf, Figure_2.tif, Figure_3.pdf | Figure |",
+              "| figures/Graphical_abstract.tif (or .pdf) | Graphical abstract |",
+              "| supplementary/S1-S8 | Supplementary material |", "",
               "## To do in the submission system", "",
               "- Declaration of competing interests with Elsevier's declarations tool (upload the Word file).",
               "- Link to the data set (research data, option C): the Zenodo DOI of the release.",

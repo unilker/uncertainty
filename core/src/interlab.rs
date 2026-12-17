@@ -222,7 +222,7 @@ impl Cell {
             return None;
         }
         let mean = results.iter().sum::<f64>() / n as f64;
-        let sd = (n >= 2).then(|| (results.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / (n - 1) as f64).sqrt());
+        let sd = (n >= 2).then(|| (results.iter().map(|y| dev(*y, mean).powi(2)).sum::<f64>() / (n - 1) as f64).sqrt());
         Some(Cell { n, mean, sd })
     }
 
@@ -251,6 +251,19 @@ pub fn majority_n(cells: &[Cell]) -> usize {
 // ---------------------------------------------------------------------------
 // General mean and variances (8.4)
 // ---------------------------------------------------------------------------
+
+/// Deviation of a value from a mean of such values, with differences at the
+/// level of floating-point rounding (a few units in the last place) taken as
+/// zero: identical cell means then give a spread of exactly zero instead of
+/// rounding noise from the computation of the mean.
+fn dev(x: f64, m: f64) -> f64 {
+    let d = x - m;
+    if d.abs() <= 4.0 * f64::EPSILON * x.abs().max(m.abs()) {
+        0.0
+    } else {
+        d
+    }
+}
 
 /// Estimates of the general mean and the precision at one level.
 #[derive(Clone, Debug, PartialEq)]
@@ -288,7 +301,7 @@ pub fn level_estimates(cells: &[Cell]) -> Result<LevelEstimates, UncError> {
     }
     let sr2 = cells.iter().filter_map(|c| c.sd.map(|s| (c.n - 1) as f64 * s * s)).sum::<f64>() / dof;
     let pf = p as f64;
-    let sd2 = cells.iter().map(|c| c.n as f64 * (c.mean - mean).powi(2)).sum::<f64>() / (pf - 1.0);
+    let sd2 = cells.iter().map(|c| c.n as f64 * dev(c.mean, mean).powi(2)).sum::<f64>() / (pf - 1.0);
     let n_bar = (n_tot - cells.iter().map(|c| (c.n * c.n) as f64).sum::<f64>() / n_tot) / (pf - 1.0);
     let sl2 = ((sd2 - sr2) / n_bar).max(0.0);
     Ok(LevelEstimates {
@@ -401,8 +414,8 @@ pub fn mandel_h(cells: &[Cell]) -> Vec<f64> {
     }
     let n_tot: f64 = cells.iter().map(|c| c.n as f64).sum();
     let m = cells.iter().map(|c| c.n as f64 * c.mean).sum::<f64>() / n_tot;
-    let s = (cells.iter().map(|c| (c.mean - m).powi(2)).sum::<f64>() / (p - 1) as f64).sqrt();
-    cells.iter().map(|c| if s > 0.0 { (c.mean - m) / s } else { 0.0 }).collect()
+    let s = (cells.iter().map(|c| dev(c.mean, m).powi(2)).sum::<f64>() / (p - 1) as f64).sqrt();
+    cells.iter().map(|c| if s > 0.0 { dev(c.mean, m) / s } else { 0.0 }).collect()
 }
 
 /// Mandel's within-laboratory consistency statistic k for each cell
@@ -501,10 +514,10 @@ fn grubbs_single(values: &[(usize, f64)], high: bool) -> Option<GrubbsSingle> {
         return None;
     }
     let mean = values.iter().map(|v| v.1).sum::<f64>() / p as f64;
-    let s = (values.iter().map(|v| (v.1 - mean).powi(2)).sum::<f64>() / (p - 1) as f64).sqrt();
+    let s = (values.iter().map(|v| dev(v.1, mean).powi(2)).sum::<f64>() / (p - 1) as f64).sqrt();
     let pick = |a: &&(usize, f64), b: &&(usize, f64)| a.1.total_cmp(&b.1);
     let &(index, x) = if high { values.iter().max_by(pick)? } else { values.iter().min_by(pick)? };
-    let statistic = if s > 0.0 { (if high { x - mean } else { mean - x }) / s } else { 0.0 };
+    let statistic = if s > 0.0 { (if high { dev(x, mean) } else { -dev(x, mean) }) / s } else { 0.0 };
     let (critical_5, critical_1) = (grubbs_single_critical(p, 0.05), grubbs_single_critical(p, 0.01));
     Some(GrubbsSingle {
         index,
@@ -523,7 +536,7 @@ fn grubbs_double(values: &[(usize, f64)], high: bool) -> Option<GrubbsDouble> {
     sorted.sort_by(|a, b| a.1.total_cmp(&b.1));
     let ss = |v: &[(usize, f64)]| {
         let m = v.iter().map(|x| x.1).sum::<f64>() / v.len() as f64;
-        v.iter().map(|x| (x.1 - m).powi(2)).sum::<f64>()
+        v.iter().map(|x| dev(x.1, m).powi(2)).sum::<f64>()
     };
     let s0 = ss(&sorted);
     let (rest, indices) = if high {

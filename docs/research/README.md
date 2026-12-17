@@ -15,6 +15,11 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `search-2026-10/` | raw data and scripts of the October 2026 literature search |
 | `status.md` | where the work stands, what is pending and what comes next (TR) |
 | `documents-needed.md` | paywalled / missing documents the author will obtain (TR) |
+| `analytical-mc.md` | the Monte Carlo method and the second-order terms against closed forms (`core/tests/analytical_*.rs`) |
+| `mc-resolution.md` | what the Monte Carlo comparisons of the library can detect: tolerances relative to u(y) and to the sampling error, kinds of statistics, features covered (`tools/research/mc_resolution.py`) |
+| `robustness.md` | behaviour outside the worked examples: invalid input, undefined models, heavy tails, results out of range (`project/tests/robustness.rs`) |
+| `test-coverage.md` | share of the Rust code executed by the tests, per crate and file (`tools/research/test_coverage.py`) |
+| `c1-standalone.tsv` | the eleven settled c1 findings recomputed without the program, with the indicators on the unrounded and on the rounded basis (`tools/research/c1_standalone.py --tsv`) |
 | `iso17025-mapping.md` | ISO/IEC 17025:2017 clauses on uncertainty, reporting and software, mapped to the program and its gaps |
 
 Rules: cite primary sources by clause; mark anything not yet read as

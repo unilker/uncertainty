@@ -663,6 +663,9 @@ pub struct MultivariateMcm {
     pub seed: u64,
     /// Output values, trial by trial (m values each), when kept.
     pub values: Option<Vec<f64>>,
+    /// Conditions that affect how the result may be read (inputs without a
+    /// finite variance or fourth moment).
+    pub warnings: Vec<crate::mcm::McmWarning>,
 }
 
 struct Summary {
@@ -914,6 +917,21 @@ pub fn mcm(
             gum_rectangle_coverage = Some(inside_r as f64 / trials as f64);
         }
     }
+    if s.y.iter().chain(s.u.iter()).any(|v| !v.is_finite()) {
+        return Err(UncError::NotRepresentable(
+            "the mean or the standard deviation of the model values overflows; express the quantities in other units"
+                .into(),
+        ));
+    }
+    // Inputs of a joint t-distribution are warned about once, as a group.
+    let grouped: Vec<usize> = model.students.iter().flat_map(|g| g.0.iter().copied()).collect();
+    let single: Vec<InputQuantity> =
+        model.inputs.iter().enumerate().filter(|(i, _)| !grouped.contains(i)).map(|(_, q)| q.clone()).collect();
+    let mut warnings = crate::mcm::input_warnings(&single);
+    for g in &model.students {
+        let names: Vec<&str> = g.0.iter().map(|&i| model.inputs[i].name.as_str()).collect();
+        crate::mcm::student_warning(&names.join(", "), g.3, &mut warnings);
+    }
     Ok(MultivariateMcm {
         estimate: s.y,
         covariance: s.cov,
@@ -931,6 +949,7 @@ pub fn mcm(
         converged,
         seed: options.seed,
         values: options.keep_values.then_some(values),
+        warnings,
     })
 }
 

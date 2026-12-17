@@ -43,8 +43,9 @@ class ResultsView extends StatelessWidget {
         ),
     ];
     final warnings = (r['warnings'] as List?)?.cast<String>() ?? const [];
+    final mcmWarnings = (r['mcm_warnings'] as List?)?.cast<String>() ?? const [];
     if (results['gum'] != null) children.addAll(_gum(context, results, unit, warnings));
-    if (results['mcm'] != null) children.addAll(_mcm(context, results));
+    if (results['mcm'] != null) children.addAll(_mcm(context, results, mcmWarnings));
     if (results['topdown'] != null) children.addAll(_topdown(context, results['topdown'] as Map<String, dynamic>, unit));
     if (results['proficiency'] != null) {
       children.addAll(_proficiency(context, results['proficiency'] as Map<String, dynamic>, unit));
@@ -56,7 +57,7 @@ class ResultsView extends StatelessWidget {
       children.addAll(_conformity(context, results['conformity'] as Map<String, dynamic>));
     }
     if (results['multivariate'] != null) {
-      children.addAll(_multivariate(context, results['multivariate'] as Map<String, dynamic>));
+      children.addAll(_multivariate(context, results['multivariate'] as Map<String, dynamic>, mcmWarnings));
     }
     if (results['precision_experiment'] != null) {
       children.addAll(_precision(context, results['precision_experiment'] as Map<String, dynamic>, unit));
@@ -99,6 +100,23 @@ class ResultsView extends StatelessWidget {
     return ListView(key: const Key('results-list'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), children: children);
   }
 
+  /// Warnings of one evaluation method, shown above its results.
+  Widget _warningCard(BuildContext context, List<String> warnings, Key key) {
+    return Card(
+      color: Theme.of(context).colorScheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(strings['warnings'], style: Theme.of(context).textTheme.titleSmall),
+            for (final w in warnings) Text('• $w', key: key),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> _gum(BuildContext context, Map<String, dynamic> results, String unit, List<String> warnings) {
     final s = strings;
     final g = results['gum'] as Map<String, dynamic>;
@@ -107,20 +125,7 @@ class ResultsView extends StatelessWidget {
     final kragten = g['kragten'] as Map<String, dynamic>?;
     final kc = (kragten?['contributions'] as List?)?.map(_d).toList();
     return [
-      if (warnings.isNotEmpty)
-        Card(
-          color: Theme.of(context).colorScheme.tertiaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s['warnings'], style: Theme.of(context).textTheme.titleSmall),
-                for (final w in warnings) Text('• $w', key: const Key('warning')),
-              ],
-            ),
-          ),
-        ),
+      if (warnings.isNotEmpty) _warningCard(context, warnings, const Key('warning')),
       Section(s['gum']),
       _table(
         context,
@@ -296,7 +301,7 @@ class ResultsView extends StatelessWidget {
     ];
   }
 
-  List<Widget> _mcm(BuildContext context, Map<String, dynamic> results) {
+  List<Widget> _mcm(BuildContext context, Map<String, dynamic> results, List<String> warnings) {
     final s = strings;
     final m = results['mcm'] as Map<String, dynamic>;
     final g = results['gum'] as Map<String, dynamic>?;
@@ -310,6 +315,7 @@ class ResultsView extends StatelessWidget {
     final bm = bd?['mcm'] as Map<String, dynamic>?;
     final gi = (bd?['gum_interval'] as List?)?.map((e) => _d(e)!).toList();
     return [
+      if (warnings.isNotEmpty) _warningCard(context, warnings, const Key('mcm-warning')),
       if (bd != null && bd['gum_truncated'] == true && gi != null) ...[
         Section(s['bounded']),
         Text('${s['bounded_gum']}: [${fmtNum(gi[0], 6, s.lang)}; ${fmtNum(gi[1], 6, s.lang)}]', key: const Key('bounded-gum')),
@@ -1128,7 +1134,7 @@ class ResultsView extends StatelessWidget {
     return out;
   }
 
-  List<Widget> _multivariate(BuildContext context, Map<String, dynamic> r) {
+  List<Widget> _multivariate(BuildContext context, Map<String, dynamic> r, List<String> mcmWarnings) {
     final s = strings;
     final outputs = (r['outputs'] as List).cast<Map<String, dynamic>>();
     final names = [for (final o in outputs) o['name'].toString()];
@@ -1165,6 +1171,7 @@ class ResultsView extends StatelessWidget {
     if (r['gum'] != null) out.addAll(block(s['mv_gum'], r['gum'] as Map<String, dynamic>));
     if (r['mcm'] != null) {
       final m = r['mcm'] as Map<String, dynamic>;
+      if (mcmWarnings.isNotEmpty) out.add(_warningCard(context, mcmWarnings, const Key('mcm-warning')));
       out.addAll(block('${s['mv_mcm']} (M = ${m['trials']})', m));
     }
     final v = r['validation'] as Map<String, dynamic>?;

@@ -16,6 +16,11 @@ they are kept as the evidence behind entries of `docs/research/research-log.md`.
 | `benchmarks/` | comparison with Sandia's Suncal over the library (`suncal_compare.py`; needs `pip install suncal`) | D74 |
 | `joinwords.py` | rejoins glyph-by-glyph PDF text from `pdftotext -bbox` (IUPAC 2024 PDF) | — |
 | `findings_index.py` | writes `docs/research/findings-index.md` from the research log | — |
+| `heavy_tail_convergence.py` | convergence rates of the Monte Carlo mean, standard deviation and 97.5 % quantile for t-distributed quantities with ν from 2 to ∞ (NumPy only; the program is not used): spread between R samples of M values and fitted exponent, against M^(−1/2) and M^(−(1 − 2/ν)). `--check` (continuous integration) fails unless the exponents separate the cases. Result: `docs/research/robustness.md` | — |
+| `analytical_reference.py` | exact values (closed forms, numerical integration with SciPy) of the analytical Monte Carlo test suite `core/tests/analytical_mcm.rs`; the program is not used. Result: `docs/research/analytical-mc.md` | — |
+| `c1_standalone.py` | recomputes the eleven settled c1 findings from the data printed in the documents, with NumPy only and without calling KAPSAM or reading its library (numerical derivatives, own errors-in-variables fit for F42, own analysis of variance for F101); prints the printed and the recomputed value and the indicators Δy/U and ΔU/U on the unrounded basis; run in CI | F21, F28, F39, F42, F56–F58, F77, F78, F82, F101 |
+| `mc_resolution.py` | what the Monte Carlo comparisons of the library can detect: the reference values by kind of statistic, their tolerances relative to u(y) and to the sampling standard error, and the features of the projects that have them. Result: `docs/research/mc-resolution.md` | — |
+| `test_coverage.py` | line, function and region coverage of the Rust code by `cargo test` (cargo-llvm-cov), per crate and file; `--min-core 90` fails below 90 % of the lines of `core/` (continuous integration). Result: `docs/research/test-coverage.md` | — |
 
 Usage of the spreadsheet scripts: `python3 -I sheets.py <workbook.xlsx> "<sheet>" <first row> <last row>
 <last column>`. The supplements of 2026-10-27 were plain `.xlsx` files: the password `mupr2026` given in the paper

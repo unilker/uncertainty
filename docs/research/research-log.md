@@ -4118,3 +4118,59 @@ Changes:
 Zenodo as 10.5281/zenodo.24161568 (all versions: 10.5281/zenodo.24118311). Reference [82] of the article, the cover
 letters, `CITATION.cff` and the README cite it. The supplementary material S1–S8 is generated with the binary built
 from this commit, so that every file states "KAPSAM 0.1.1 (commit 106a6f306436)".
+
+## 2026-12-17 (session 26) — Tests beyond the worked examples; corrections of the record
+
+**D115. Tests beyond the worked examples and corrections of the record (2026-12-17).** Work after release v0.1.1;
+no reference value of the library changes.
+
+- *Settled c1 findings recomputed without the program.* `tools/research/c1_standalone.py` (NumPy only, run in
+  continuous integration) recomputes each of the eleven settled c1 findings from the data and formulae of its
+  document. It confirms every recomputed value of `recomputation-record.md`. Two program values of Table S8.1 were
+  transcribed wrongly and are corrected: F56 u_c = 0.1528 mg (U = 0.3055 mg, printed 0.300; 0.1525 follows from the
+  rounded u_i column of K.5.9) and F58 U = 82.06 nm (82.03 nm without the second-order term; printed 81.5 nm).
+- *Indicators on the unrounded basis.* The indicators |Δy|/U and |ΔU|/U of `class-c-impact.tsv` were formed from the
+  printed digits. For F21 the printed 90.0003 mm and the recomputed 90.0002 mm are roundings of 90.000 254 and
+  90.000 232, so that 0.11 U at the printed digits is 0.024 U without rounding. `docs/research/c1-standalone.tsv`
+  gives both bases for the eleven findings. Without rounding, four of them exceed 0.1 U (F28 34, F78 0.80,
+  F82 0.21, F57 0.18), not five.
+- *Convergence with t₃ inputs (F102).* The statement of D112 and F102 that the sample standard deviation has no
+  finite variance was wrong: the sample variance has none, the sample standard deviation has (E s² = σ²). What
+  holds is that s converges as M^(−(1 − 2/ν)), M^(−1/3) for ν = 3, to a stable law with a long upper tail.
+  `tools/research/heavy_tail_convergence.py` measures the exponents (−0.355 for ν = 3; −0.5 within 0.04 for the
+  mean and the quantiles and for ν ≥ 5): with 10⁶ trials the standard deviation of a t₃ quantity varies between
+  runs by 0.89 %, about twelve times the normal case, and single seeds lie far above (0.249 Ω against 0.13 Ω),
+  so that these values cannot be reproduced with a fixed tolerance at 10⁶ trials. The decision of D112 to withdraw
+  them as reference values stands. The earlier entries are left as written; the reason is restated in
+  `finding-classes.tsv`, `mc-seeds.md` and `mc_tolerances.py`.
+- *Closed-form tests.* `core/tests/analytical_mcm.rs`: the Monte Carlo method against 21 cases with known
+  distributions, 104 statistics; `core/tests/analytical_gum.rs`: the second-order terms against seven closed forms;
+  `core/examples/rng_check.rs`: 2.4 × 10¹⁰ draws of the normal generator. Record: `analytical-mc.md`.
+- *Behaviour outside the worked examples.* `project/tests/robustness.rs` (24 tests) fixes the outcome of invalid
+  input, of models that are not defined where they are evaluated, of degenerate data and of results out of range.
+  Writing them found five cases that gave a number without a warning; the program now reports them: a t input
+  with ν ≤ 2 and one with 2 < ν < 4 in the Monte Carlo method, a Monte Carlo standard uncertainty whose standard
+  error exceeds 1 % (heavy-tailed model values), a combined variance outside the range of floating-point numbers
+  (error), and a dependence that neither the sensitivity coefficient nor the second-order term sees (|x| at 0).
+  Identical interlaboratory results now give a spread of exactly zero. Eleven library projects carry one of the
+  new Monte Carlo warnings (two with ν = 2 from three observations, EA-4/02 S6 and S12; nine with ν = 3); none has
+  a Monte Carlo standard uncertainty among its reference values. Record: `robustness.md`.
+- *What the Monte Carlo comparisons of the library can detect.* `tools/research/mc_resolution.py`: of the 265
+  Monte Carlo reference values 64 are means, 65 standard deviations, 80 interval endpoints, 6 coverage factors of
+  regions, 9 correlations, 12 outcomes of the validation of the GUM result and 29 others (degrees of equivalence
+  of the linear pool, one fraction). For models with one output the tolerance is, in the median, 1 % of u(y) for a
+  mean, 0.8 % for a standard deviation and 3.6 % for an interval endpoint, that is 12 to 16 sampling standard
+  errors: the printed digits set the tolerance, not the sampling error. These comparisons therefore show
+  agreement with the printed results; freedom from bias at the level of the sampling error is shown by the
+  closed-form tests. Record: `mc-resolution.md`.
+- *Comparison with Suncal extended.* `suncal_compare.py` now also compares the Monte Carlo mean and both endpoints
+  of the probabilistically symmetric coverage interval for the 68 projects that both programs sample alike: 204
+  comparisons, largest difference 0.3 % of u for a mean and 1.2 % of u for an endpoint, largest |z| 2.63
+  (probability 0.82 of a larger maximum among 204 standard normal values), 3.4 % beyond 1.96. The rest of the
+  benchmark is unchanged to the last digit. Run time for 10⁶ trials on the same machine (48 projects): median
+  0.22 s for one call of the command line and 0.20 s for Suncal's propagation inside a running Python process.
+  Record: `benchmark-suncal.md`.
+- *Coverage.* `tools/research/test_coverage.py` (cargo-llvm-cov, run in continuous integration with a floor of
+  90 % for the numerical engine): 95.1 % of the lines of `core/`, 85.3 % of all Rust lines, 91.6 % without the
+  command line and the three workbook exporters that are tested by the jobs that run the binary. Record:
+  `test-coverage.md`.

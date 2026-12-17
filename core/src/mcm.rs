@@ -70,6 +70,104 @@ pub struct Histogram {
     pub overflow: u64,
 }
 
+/// A condition the user should know about when reading a Monte Carlo result.
+#[derive(Clone, Debug, PartialEq)]
+pub enum McmWarning {
+    /// An input with a t-distribution of ν ≤ 2 degrees of freedom has no
+    /// finite variance (and for ν ≤ 1 no expectation) [JCGM 101 6.4.9.4]:
+    /// the standard deviation of the model values does not converge as the
+    /// number of trials grows. The coverage intervals remain valid.
+    InfiniteVarianceInput { name: String, dof: f64 },
+    /// An input with a t-distribution of 2 < ν < 4 degrees of freedom has no
+    /// finite fourth moment: the standard deviation of the model values (and
+    /// any correlation) converges as M^(−(1 − 2/ν)), i.e. M^(−1/3) for ν = 3,
+    /// instead of M^(−1/2), and varies from run to run more than for other
+    /// inputs. The estimate and the coverage intervals converge at the usual
+    /// rate. ν = 4 is the boundary (M^(−1/2) up to a logarithmic factor) and
+    /// is left to the sample-based check
+    /// ([`McmWarning::ImpreciseStandardUncertainty`]).
+    SlowConvergenceInput { name: String, dof: f64 },
+    /// The standard uncertainty is not determined to 1 %: its standard error,
+    /// estimated from the excess kurtosis κ of the model values as
+    /// u·√((κ + 2)/(4M)), exceeds 1 % of u. For a normal output this needs
+    /// fewer than 5000 trials; with the default 10⁶ trials it needs κ > 398,
+    /// and a very large κ that grows with M indicates an output quantity
+    /// without a finite variance (e.g. a denominator whose distribution
+    /// includes zero).
+    ImpreciseStandardUncertainty { excess_kurtosis: f64, relative_standard_error: f64, trials: usize },
+}
+
+impl std::fmt::Display for McmWarning {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            McmWarning::InfiniteVarianceInput { name, dof } => write!(
+                f,
+                "{name}: t-distribution with {dof} degrees of freedom, which has no finite variance (JCGM 101 \
+                 6.4.9.4): the Monte Carlo standard uncertainty does not converge and must not be reported; the \
+                 coverage interval remains valid"
+            ),
+            McmWarning::SlowConvergenceInput { name, dof } => write!(
+                f,
+                "{name}: t-distribution with {dof} degrees of freedom, which has no finite fourth moment: to the \
+                 extent that this input contributes, the Monte Carlo standard uncertainty converges as \
+                 M^(−(1 − 2/ν)) instead of M^(−1/2) and varies between runs more than the estimate and the coverage \
+                 interval do — repeat with other seeds before reporting its second digit"
+            ),
+            McmWarning::ImpreciseStandardUncertainty { excess_kurtosis, relative_standard_error, trials } => write!(
+                f,
+                "the Monte Carlo standard uncertainty is determined to about {} % only (standard error, from {trials} \
+                 trials and the excess kurtosis {} of the model values): use more trials; if the excess kurtosis stays \
+                 large or grows with the number of trials, the output quantity may have no finite variance (e.g. a \
+                 denominator whose distribution includes zero) — report the coverage interval in that case",
+                percent(*relative_standard_error),
+                kurtosis(*excess_kurtosis)
+            ),
+        }
+    }
+}
+
+/// A relative standard error as a percentage with two significant digits at
+/// most.
+pub fn percent(x: f64) -> String {
+    let v = 100.0 * x;
+    if v >= 10.0 {
+        format!("{v:.0}")
+    } else {
+        format!("{v:.1}")
+    }
+}
+
+/// An excess kurtosis for a message.
+pub fn kurtosis(k: f64) -> String {
+    if k.abs() >= 100.0 {
+        format!("{k:.0}")
+    } else {
+        format!("{k:.1}")
+    }
+}
+
+/// Warnings that follow from the input distributions alone.
+pub fn input_warnings(inputs: &[crate::model::InputQuantity]) -> Vec<McmWarning> {
+    let mut out = Vec::new();
+    for q in inputs {
+        if let Distribution::StudentT { scale, dof, .. } = q.distribution {
+            if scale > 0.0 {
+                student_warning(&q.name, dof, &mut out);
+            }
+        }
+    }
+    out
+}
+
+/// The warning for a (multivariate) t-distribution with ν degrees of freedom.
+pub(crate) fn student_warning(name: &str, dof: f64, out: &mut Vec<McmWarning>) {
+    if dof <= 2.0 {
+        out.push(McmWarning::InfiniteVarianceInput { name: name.to_string(), dof });
+    } else if dof < 4.0 {
+        out.push(McmWarning::SlowConvergenceInput { name: name.to_string(), dof });
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct McmResult {
     /// Average of the model values ỹ [JCGM 101 eq. (16)].
@@ -96,6 +194,7 @@ pub struct McmResult {
     pub seed: u64,
     pub histogram: Histogram,
     pub values: Option<Vec<f64>>,
+    pub warnings: Vec<McmWarning>,
 }
 
 impl McmResult {
@@ -469,6 +568,12 @@ pub fn evaluate(model: &Model, options: &McmOptions) -> Result<McmResult, UncErr
     let trials = values.len();
     let (mean, sd) = mean_and_sd(&values);
     let n = trials as f64;
+    if !mean.is_finite() || !sd.is_finite() {
+        return Err(UncError::NotRepresentable(
+            "the mean or the standard deviation of the model values overflows; express the quantities in other units"
+                .into(),
+        ));
+    }
     let (mut m3, mut m4) = (0.0, 0.0);
     for &v in &values {
         let d = v - mean;
@@ -480,6 +585,16 @@ pub fn evaluate(model: &Model, options: &McmOptions) -> Result<McmResult, UncErr
     let (skewness, excess_kurtosis) =
         if pop_var > 0.0 { (m3 / n / pop_var.powf(1.5), m4 / n / (pop_var * pop_var) - 3.0) } else { (0.0, 0.0) };
     values.sort_unstable_by(f64::total_cmp);
+    if sd * sd < f64::MIN_POSITIVE && values[0] < values[trials - 1] {
+        return Err(UncError::NotRepresentable(
+            "the standard deviation of the model values underflows; express the quantities in other units".into(),
+        ));
+    }
+    let mut warnings = input_warnings(&model.inputs);
+    let relative_standard_error = ((excess_kurtosis + 2.0).max(0.0) / (4.0 * n)).sqrt();
+    if relative_standard_error > 0.01 {
+        warnings.push(McmWarning::ImpreciseStandardUncertainty { excess_kurtosis, relative_standard_error, trials });
+    }
     let (symmetric_interval, shortest_interval) = coverage_intervals(&values, p);
     let expanded_about_estimate = half_width_about(&values, mean, p);
     let median = if trials % 2 == 1 { values[trials / 2] } else { 0.5 * (values[trials / 2 - 1] + values[trials / 2]) };
@@ -502,6 +617,7 @@ pub fn evaluate(model: &Model, options: &McmOptions) -> Result<McmResult, UncErr
         seed: options.seed,
         histogram,
         values: if options.keep_values { Some(values) } else { None },
+        warnings,
     })
 }
 

@@ -29,6 +29,37 @@ jobs:
         working-directory: app
       - run: flutter test
         working-directory: app
+  standalone:
+    # The settled c1 findings recomputed from the documents' own data with NumPy only, without KAPSAM.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: python3 -W error tools/research/c1_standalone.py
+  coverage:
+    # Share of the Rust code that the tests execute; the numerical engine (core/) must stay above 90 % of lines.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - run: python3 tools/research/test_coverage.py --min-core 90 --out test-coverage.md
+      - run: cat test-coverage.md >> "$GITHUB_STEP_SUMMARY"
+  heavy-tails:
+    # Convergence rates of Monte Carlo summaries for t-distributed quantities (NumPy only), short version.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: python3 -W error tools/research/heavy_tail_convergence.py --runs 100 --max-exp 6 --check
   spreadsheets:
     # Every verification workbook of the library is recalculated in LibreOffice Calc and compared with KAPSAM.
     runs-on: ubuntu-latest

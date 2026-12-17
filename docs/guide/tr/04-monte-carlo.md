@@ -92,3 +92,23 @@ Kütüphane klasik durumları içerir:
 
 Bu durumların hepsinde raporlanması gereken Monte Carlo sonucudur; GUM sonucu modelin denetimi ve bütçenin
 okunması için yararlıdır.
+
+## 4.6 Monte Carlo sonucunun uyarıları
+
+Monte Carlo yöntemi, değeri hesaplanabilen her model için bir sayı verir. Bu sayılar içinde standart
+belirsizliğe güvenilmemesi gereken üç durum sonuçla birlikte bildirilir (raporda "Uyarılar" başlığı altında,
+makinece okunabilir sonuçlarda `mcm.warnings` alanında):
+
+| Uyarı (kod) | Koşul | Anlamı |
+|---|---|---|
+| `infinite_variance_input` | bir girdinin t dağılımında ν ≤ 2 (iki veya üç gözlemli A tipi değerlendirme) | varyans yoktur (JCGM 101 6.4.9.4): u(y) yakınsamaz ve raporlanmamalıdır; kapsam aralığı geçerliliğini korur |
+| `slow_convergence_input` | bir girdinin t dağılımında 2 < ν < 4 | dördüncü moment yoktur: u(y), M^(−1/2) yerine M^(−(1 − 2/ν)) hızıyla, ν = 3 için M^(−1/3) hızıyla yakınsar; 10⁶ denemeyle t₃ dağılımlı bir büyüklüğün u değeri çalıştırmalar arasında yaklaşık %0,9 değişir (normal dağılımlı bir büyüklükte %0,08); kestirim ve kapsam aralığı olağan hızla yakınsar |
+| `imprecise_standard_uncertainty` | u(y)'nin standart hatası, model değerlerinin basıklık fazlası κ ile u·√((κ + 2)/(4M)), u(y)'nin %1'ini aşar | deneme sayısı çıktının kuyrukları için yetersizdir (varsayılan 10⁶ denemeyle: κ > 398); M ile büyüyen çok büyük bir κ, sonlu varyansı olmayan bir çıktıya işaret eder; tipik olarak dağılımı sıfırı içeren bir payda |
+
+İlk ikisi yalnızca girdi dağılımlarından çıkar; üçüncüsü model değerlerinden kestirilir ve modelin ürettiği
+ağır kuyrukları da bulur. ν = 4 için yavaşlama yalnızca logaritmiktir ve uyarı verilmez.
+`tools/research/heavy_tail_convergence.py` bu hızları ölçer; tablo `docs/research/robustness.md` içindedir.
+
+İki durum sayı yerine hatayla sonuçlanır: bir veya daha çok denemede sonlu olmayan model değeri (model,
+girdilerin desteğinin tamamında tanımlı değildir; ileti sayıyı verir) ve kayan noktalı sayıların aralığı
+dışında kalan ortalama veya standart sapma.

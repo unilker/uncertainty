@@ -189,7 +189,10 @@ aralığı bulunan y ± U ile uyuşur.
 * Tek bir girdinin **varyans payı** %100'e yakınsa sonuç o girdi kadar iyidir; diğerleri önemsizdir. %2'lik bir
   katkıyı iyileştirmek hiçbir şeyi değiştirmez.
 * Belirsiz bir girdinin **sıfır duyarlılık katsayısı** bir uyarı işaretidir: ikinci mertebe terimlerin veya
-  Monte Carlo yönteminin gerekip gerekmediğini kontrol ediniz (3.5).
+  Monte Carlo yönteminin gerekip gerekmediğini kontrol ediniz (3.5). Girdi bir standart belirsizlik kadar
+  değiştiğinde model değeri değiştiği hâlde ikinci mertebe terim de sıfırsa (0'da |x| gibi bir köşe, bir
+  basamak, 0'da x³), program yayılma yasasının bu katkıyı görmediğini bildirir (`unseen_dependence`); bu
+  katkıyı yalnızca Monte Carlo yöntemi değerlendirir.
 * **İşaretli katkılar** (cᵢu(xᵢ) < 0) yalnızca korelasyonlar aracılığıyla önem taşır; kareleri toplanır.
 * Yaklaşık 10'un altındaki **etkin serbestlik dereceleri** kapsam faktörünü belirgin biçimde artırır; baskın A
   tipi girdinin daha fazla gözlemi bunu azaltır.

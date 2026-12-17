@@ -77,9 +77,11 @@ The reported result is the Monte Carlo result unless the GUM hyper-ellipsoid is 
 - When an output depends exactly on the others, U_y is singular and no hyper-ellipsoid exists. An example is
   Z² = R² + X² for the impedance (9.4.2.3 note 2). The program then reports the singularity rather than a
   coverage factor.
-- With few indication values the multivariate t-distribution has heavy tails. For ν ≤ 4 the Monte Carlo
-  standard deviations converge slowly: in 9.4 (ν = 3), different seeds give u(R) between 0.128 Ω and 0.136 Ω
-  with 10⁶ trials.
+- With few indication values the multivariate t-distribution has heavy tails. For ν < 4 the Monte Carlo
+  standard deviations and correlations converge as M^(−(1 − 2/ν)) instead of M^(−1/2): in 9.4 (ν = 3), the
+  seeds 1–6 give u(R) between 0.128 Ω and 0.136 Ω with 10⁶ trials, and single seeds give much more (0.249 Ω
+  with seed 207). The program names the inputs in a warning (4.6); for ν ≤ 2 the covariance matrix does not
+  exist.
 - Near a singularity of the model, the GUM results can be wrong by orders of magnitude, as for the phase of a
   complex quantity close to zero (9.3). Ellipses and rectangles are then not suitable coverage regions
   (9.3.4.4).

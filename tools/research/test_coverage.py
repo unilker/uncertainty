@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Coverage of the Rust code by the test suite (`cargo test`), per crate and per file.
+
+Runs `cargo llvm-cov` (needs the cargo-llvm-cov subcommand and the llvm-tools component of the toolchain) and writes
+docs/research/test-coverage.md. Coverage says which lines the tests execute; it does not say that the results on those
+lines are right. That is what the reference values of the library, the closed-form tests
+(core/tests/analytical_*.rs) and the tests of invalid and degenerate input (project/tests/robustness.rs) are for.
+
+Usage: test_coverage.py [--json FILE] [--min-core PERCENT] [--out FILE]
+  --json FILE   read the summary written by `cargo llvm-cov --workspace --json --summary-only` instead of running it
+  --min-core P  exit with status 1 if the line coverage of the numerical engine (core/) is below P per cent
+"""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+CRATES = [
+    ("core", "numerical engine: every evaluation method"),
+    ("project", "project files, comparison with reference values, reports, workbooks"),
+    ("ffi", "interface to the application"),
+    ("cli", "command line"),
+]
+NOTES = {
+    "cli/src/main.rs": "run by the continuous-integration jobs that call the binary, not by `cargo test`",
+    "project/src/workbook/precision.rs": "workbook export; recomputed with LibreOffice in the `spreadsheets` job",
+    "project/src/workbook/proficiency.rs": "workbook export; recomputed with LibreOffice in the `spreadsheets` job",
+    "project/src/workbook/topdown.rs": "workbook export; recomputed with LibreOffice in the `spreadsheets` job",
+}
+
+
+def pct(covered, count):
+    return "—" if count == 0 else f"{100 * covered / count:.1f}"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json")
+    ap.add_argument("--min-core", type=float)
+    ap.add_argument("--out", default="docs/research/test-coverage.md")
+    a = ap.parse_args()
+    if a.json:
+        data = json.loads(Path(a.json).read_text())
+    else:
+        cmd = ["cargo", "llvm-cov", "--workspace", "--json", "--summary-only"]
+        data = json.loads(subprocess.run(cmd, check=True, capture_output=True, text=True).stdout)
+    root = Path.cwd().resolve()
+    files = []
+    for f in data["data"][0]["files"]:
+        name = str(Path(f["filename"]).resolve().relative_to(root))
+        s = f["summary"]
+        files.append((name, s["lines"], s["functions"], s["regions"]))
+    files.sort()
+
+    def total(rows, k):
+        return sum(r[k]["covered"] for r in rows), sum(r[k]["count"] for r in rows)
+
+    out = [
+        "# Test coverage",
+        "",
+        "Written by `tools/research/test_coverage.py` from `cargo llvm-cov --workspace` (source-based coverage of the",
+        "Rust toolchain): the share of lines, functions and regions that `cargo test` executes. A region is a",
+        "piece of code without internal branching, so region coverage is the nearest of the three to branch coverage.",
+        "",
+        "Coverage shows which code the tests reach, not that its results are right. The results are tested against",
+        "the reference values of the example library (`project/tests/library.rs`), against closed-form distributions",
+        "and moments (`core/tests/analytical_mcm.rs`, `core/tests/analytical_gum.rs`,",
+        "`docs/research/analytical-mc.md`), and against invalid and degenerate input",
+        "(`project/tests/robustness.rs`, `docs/research/robustness.md`).",
+        "",
+        "## By crate",
+        "",
+        "| Crate | Content | Lines | Line coverage / % | Function coverage / % | Region coverage / % |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    core_lines = None
+    for crate, what in CRATES:
+        rows = [(n, l, f, r) for n, l, f, r in files if n.startswith(crate + "/")]
+        lc, ln = total([{"l": r[1]} for r in rows], "l")
+        fc, fn = total([{"f": r[2]} for r in rows], "f")
+        rc, rn = total([{"r": r[3]} for r in rows], "r")
+        if crate == "core":
+            core_lines = 100 * lc / ln
+        out.append(f"| `{crate}` | {what} | {ln} | {pct(lc, ln)} | {pct(fc, fn)} | {pct(rc, rn)} |")
+    lc, ln = total([{"l": r[1]} for r in files], "l")
+    fc, fn = total([{"f": r[2]} for r in files], "f")
+    rc, rn = total([{"r": r[3]} for r in files], "r")
+    out.append(f"| all | | {ln} | {pct(lc, ln)} | {pct(fc, fn)} | {pct(rc, rn)} |")
+    tested = [r for r in files if r[0] not in NOTES]
+    lc, ln = total([{"l": r[1]} for r in tested], "l")
+    fc, fn = total([{"f": r[2]} for r in tested], "f")
+    rc, rn = total([{"r": r[3]} for r in tested], "r")
+    out += [
+        f"| all without the files tested outside `cargo test` | | {ln} | {pct(lc, ln)} | {pct(fc, fn)} | {pct(rc, rn)} |",
+        "",
+        "The command line and three of the workbook exporters are exercised by the continuous-integration jobs that",
+        "run the binary (`standalone`, `spreadsheets`: every exported workbook is recalculated with LibreOffice and",
+        "compared with the program) and not by `cargo test`; they count as uncovered here.",
+        "",
+        "## By file",
+        "",
+        "| File | Lines | Line coverage / % | Function coverage / % | Region coverage / % | Remark |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for n, l, f, r in files:
+        out.append(
+            f"| `{n}` | {l['count']} | {pct(l['covered'], l['count'])} | {pct(f['covered'], f['count'])} "
+            f"| {pct(r['covered'], r['count'])} | {NOTES.get(n, '')} |"
+        )
+    Path(a.out).write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"core: {core_lines:.1f} % of lines; written {a.out}")
+    if a.min_core is not None and core_lines < a.min_core:
+        print(f"line coverage of core/ is below {a.min_core} %", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

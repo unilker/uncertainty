@@ -34,9 +34,9 @@ form. Class: after the recomputation and the second internal review.
 | F28 | NIST TN 1900 E4 | v / (m/s) | 40.64 | 57.48 | 57.48 (u 0.35) | c1 | |
 | F39 | ISO 21748 C.3 | U(flour) / % | 12.8 | 12.6 | 12.6 | c1 | |
 | F42 | ISO 6143:2025 Ex. 3 | u(x) / (µmol/mol) | 0.013280 | 0.014246 | 0.014246 | c1 | the recomputer's own errors-in-variables fit |
-| F56 | UKAS M3003 K.5 | U / mg | 0.30 | 0.31 (u_c 0.1525) | 0.31 (u_c 0.1528) | c1 | |
+| F56 | UKAS M3003 K.5 | U / mg | 0.30 | 0.31 (u_c 0.1528) | 0.31 (u_c 0.1528) | c1 | 0.1525 from the rounded u_i column of K.5.9 |
 | F57 | UKAS M3003 K.3 | U / dB | 0.049 | 0.040 | 0.040 | c1 | |
-| F58 | UKAS M3003 K.6 | U / nm | 81.5 | 82.04 | 82.06 | c1 | 82.0 and 82.1 at the printed precision; effect on U 0.0066 and 0.0069 of U |
+| F58 | UKAS M3003 K.6 | U / nm | 81.5 | 82.06 | 82.06 | c1 | 82.03 without the second-order term; effect on U 0.0068 of U |
 | F77 | GUM-5 Ex. 15 | MCM s.d. / kN | 10.1 | 9.93 | 9.93 (t, ν = 5); 9.91 (normal) | c1 | |
 | F78 | GUM-5 Ex. 1 | pH_X | 7.0109 | 7.0043 | 7.0043 | c1 | |
 | F82 | GUM-5 Ex. 4 | u(y_CO₂) / (µmol/mol) | 5 | 3.96 → 4 | 3.91 → 4 | c1 | program from Table 4.2, recomputer from Table 4.1 |
@@ -47,7 +47,8 @@ form. Class: after the recomputation and the second internal review.
 
 The recomputer's value equals the program's at the printed digits in all rows except F40, where it gives the three
 treatments, F82, where the two start from different tables of the document and agree after rounding, and F90, where
-both lie inside the range that the printed inputs allow.
+both lie inside the range that the printed inputs allow. Every settled c1 finding is also recomputed by a script that
+does not use the program (`tools/research/c1_standalone.py`, NumPy only); its values agree with this table.
 
 **Table S8.2.** Where the form asked the recomputation to start.
 
@@ -99,7 +100,9 @@ calibration (4000 refits) gives 0.014 06.
 
 **F56. UKAS M3003 K.5 (mass).** The u_i column of K.5.9: 0.05, 0.058, 0.029, 0.029, 0.115, 0.05 mg.
 Σu_i² = 0.0025 + 0.003 364 + 0.000 841 + 0.000 841 + 0.013 225 + 0.0025 = 0.023 271 mg², u_c = 0.1525 mg, U = 2u_c =
-0.305 → 0.31 mg. Printed u_c = 0.150 mg, U = 0.30 mg. The printed u_c follows if the drift limit is divided by 2
+0.305 → 0.31 mg. From the stated limits and divisors, without the rounding of the u_i column (0.1/2, 0.1/√3, 0.05/√3
+twice, 0.2/√3, 0.05 mg), u_c = 0.1528 mg and U = 0.3055 → 0.31 mg; this is the value of the program and of the
+recomputer. Printed u_c = 0.150 mg, U = 0.30 mg. The printed u_c follows if the drift limit is divided by 2
 instead of √3, or if one of the two rounding terms is left out; the cause cannot be identified.
 
 **F57. UKAS M3003 K.3 (attenuator, mismatch).** Formula E5 of E.9.5 with the coefficients of K.3.6 (Γ_G = Γ_L = 0.03,
@@ -112,8 +115,8 @@ example.)
 Δt = ±0.08 °C acts through L·α = 115 nm/°C: ±9.2 nm, rectangular, u = 5.3 nm; the product Δα·ΔT has zero first-order
 sensitivity and contributes L·u(Δα)·u(ΔT) = 0.94 nm through the second-order term. The budget instead evaluates Δt
 through Δα (±1.6 nm) and adds it linearly to the ΔT term (±4 nm) as "correlated" (±5.6 nm, triangular). With the
-model's coefficients, u_c = 41.0 nm and U = 82.0 nm; printed u_c = 40.7 nm, U = 81.5 nm (0.6 % of U). EA-4/02 S4
-evaluates the same model as the stated model requires.
+model's coefficients, u_c = 41.03 nm and U = 82.06 nm (41.02 nm and 82.03 nm without the second-order term); printed
+u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). EA-4/02 S4 evaluates the same model as the stated model requires.
 
 **F77. JCGM GUM-5 Example 15 (wire rope).** 15.3.1 assigns to F a t-distribution with mean 10 005.7 kN, scale
 u(F̄) = s/√6 = 0.7 kN and ν = 5. The Monte Carlo standard deviation is then √(u_c² − u²(F̄) + u²(F̄)·ν/(ν − 2)) =
