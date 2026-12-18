@@ -1,6 +1,6 @@
 # Durum ve sonraki adımlar / Status and next steps
 
-Son güncelleme: **2026-12-18** (sürüm v0.1.3, D126; arayüz, D122–D123; Android imza anahtarı, D124; telefonda kayıtlı projeler, D125). Bu dosya çalışmaya ara verildiğinde nerede
+Son güncelleme: **2026-12-18** (sürüm v0.1.3, D126; önceki baskılarla karşılaştırma ve F57, D127; sürüm v0.1.4 hazırlandı; arayüz, D122–D123; Android imza anahtarı, D124; telefonda kayıtlı projeler, D125). Bu dosya çalışmaya ara verildiğinde nerede
 kalındığını ve sırada ne olduğunu kaydeder.
 
 - Ayrıntılı gerekçeler araştırma günlüğündedir: kararlar D…, bulgular F….
@@ -15,9 +15,9 @@ kalındığını ve sırada ne olduğunu kaydeder.
 | Bağımsız denetimler | Suncal 1.7.1 ile **164** proje, 169 karşılaştırma (D93); **187** elektronik tablo doğrulama dosyası, 4631 değer, LibreOffice'te CI'da (D94); kalibrasyon uydurması boyunca Monte Carlo, 8 proje × 10⁶ (D97) |
 | Testler | **260** Rust testi (kapalı biçimli çözümlere karşı Monte Carlo ve ikinci mertebe testleri ile 24 dayanıklılık testi dahil; çekirdekte satır kapsamı %95), **39** Flutter testi (ikisi telefon, dördü tablet boyutunda, beşi telefon ve tablette kayıtlı projeler için) |
 | Rehber | *Uncertainty from scratch* / *Sıfırdan belirsizlik* (TR/EN), 121 ders, 284 örneğin açıklaması |
-| Araştırma günlüğü | kararlar D1–D126, bulgular F1–F102 (11 sonuçlanmış c1, hepsi bağımsız denetlenmiş; F90 açık; F79 m) |
+| Araştırma günlüğü | kararlar D1–D127, bulgular F1–F102 (11 sonuçlanmış c1, hepsi bağımsız denetlenmiş; üçü sonucu 0,1 U'dan fazla değiştirir, F57 ve F101'de hatalı olan basılı veridir, D127; F90 açık; F79 m) |
 | Makale | `docs/article/manuscript.md` (EN, asıl metin) ve `manuscript.tr.md`; ~7000 sözcük düz metin, 8 tablo, 3 şekil, Ek A, 82 kaynak; ek malzeme S1–S8; editöre mektup |
-| Dal | `claude/sleepy-hypatia-1522g6`; sürüm v0.1.3 yayımlandı (etiket d00e275, DOI 10.5281/zenodo.25372991); önceki sürüm v0.1.2 (etiket aada6e1, DOI 10.5281/zenodo.25335611) |
+| Dal | `claude/sleepy-hypatia-1522g6`; sürüm v0.1.4 hazırlandı (sürüm notu `docs/release/v0.1.4.md`; DOI yayımlanınca Zenodo'dan); v0.1.3 yayımlandı (etiket d00e275, DOI 10.5281/zenodo.25372991); v0.1.2 (etiket aada6e1, DOI 10.5281/zenodo.25335611) |
 
 ## 1a. Makale gönderimi: kalanlar (2026-11-10)
 
