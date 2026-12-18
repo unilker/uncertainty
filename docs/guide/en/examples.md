@@ -4021,7 +4021,7 @@ Calibration of a coaxial step attenuator by IF substitution; the mismatch term d
 
 **Notes:**
 
-- Research log F57: Formula E5 with the reflection and scattering coefficients of K.3.6 gives a mismatch standard deviation of 0.0170 dB, not the 0.022 dB of the budget; see the project m3003-k3-attenuator-30db-mismatch-e5.
+- Research log F57: The 0.022 dB of the budget follows from formula E5 with the coefficient list printed in Editions 3 (2012) and 4 (2019) of M3003 (s11b = 0.09, s21b = 0.031: 0.0219 dB). The list of K.3.6 in Editions 5 (2022) and 6 (2024) prints s11b = 0.05 and s21b = 0.31, which give 0.0170 dB; the budget and the result are the same in all four editions. See the project m3003-k3-attenuator-30db-mismatch-e5.
 
 **Run:** `kapsam run library/electrical/m3003-k3-attenuator-30db.json --lang en`
 
@@ -4029,7 +4029,7 @@ Calibration of a coaxial step attenuator by IF substitution; the mismatch term d
 
 `m3003-k3-attenuator-30db-mismatch-e5` — UKAS M3003 ed. 6 (2024), Appendix K.3 and E.9.5
 
-The budget of K.3 with the mismatch standard deviation recomputed from the coefficients the example gives (finding F57).
+The budget of K.3 with the mismatch standard deviation computed from the coefficient list as printed in Editions 5 and 6, which is not the list the budget was computed from (finding F57).
 
 **Approach:** GUM uncertainty framework (JCGM 100) and Monte Carlo method (JCGM 101)
 
@@ -4038,7 +4038,7 @@ The budget of K.3 with the mismatch standard deviation recomputed from the coeff
 1. A_X = A_b − A_a + δA_IF + δD_IF + δL_M + δR_D + δM + δA_L (K.3.1), dual-channel 30 MHz IF substitution at 10 GHz.
 2. Four readings 30.04, 30.07, 30.03, 30.06 dB: mean 30.050 dB, s = 0.018 dB, u = 0.009 dB (3 degrees of freedom).
 3. Formula E5 (Harris and Warner): M = 8.686/√2 · [M_G + M_L + M_GL]^½ dB with M_G = |Γ_G|²(|s11a|² + |s11b|²), M_L = |Γ_L|²(|s22a|² + |s22b|²), M_GL = |Γ_G|²|Γ_L|²(|s21a|⁴ + |s21b|⁴).
-4. With Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31 (K.3.6): M = 0.0170 dB, and u_c = 0.0202 dB instead of 0.0245 dB.
+4. With the list of K.3.6 as printed in Editions 5 and 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31): M = 0.0170 dB, and u_c = 0.0202 dB instead of 0.0245 dB. Editions 3 and 4 print s11b = 0.09 and s21b = 0.031, which give M = 0.0219 dB, the 0.022 dB of the budget; the measured 30.05 dB corresponds to |s21b| = 0.031.
 5. Reported as in M3003: expanded uncertainty with k = 2 for a coverage probability of approximately 95 %.
 
 **Result:**

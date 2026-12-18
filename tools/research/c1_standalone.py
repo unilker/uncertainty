@@ -39,7 +39,7 @@ def f21():
     obs = [49.99935, 49.99911, 49.99972, 49.99954, 49.99996]  # mm, the five observations of the example
     dl = sum(obs) / len(obs)                           # 49.999 536 mm; the budget S13.10 enters 49.999 55
     u2_dc = 0.020 ** 2 / 3                             # mm², coaxiality within ±20 µm, rectangular
-    dl_p = 2 * (1 / 90 - 1 / 40) * u2_dc               # mm, Eq. (S13.5): −0.0037 µm; the budget enters +0.000 004 mm
+    dl_p = 2 * (1 / 90 - 1 / 40) * u2_dc               # mm, Eq. (S13.4): −0.0037 µm; the budget enters +0.000 004 mm
     d_x = d_s + dl + dl_p
     printed_sum = 40.0007 + 49.99955 + 0.000004        # 90.000 254 mm, reported as 90.000 3 mm
     close(dl, 49.999536, 5e-7)
@@ -149,7 +149,7 @@ def f42():
 
 
 def f56():
-    """UKAS M3003 ed. 6, K.5: weighing machine at 200 g."""
+    """UKAS M3003 ed. 6, K.5: weighing machine at 200 g; u_c and U are those of the budget of Edition 3."""
     limits = [0.1 / 2, 0.1 / SQ3, 0.05 / SQ3, 0.05 / SQ3, 0.2 / SQ3, 0.05]   # certificate (k = 2), drift, rounding
     #                                                   at zero, rounding at load, buoyancy, repeatability; mg
     column = [0.05, 0.058, 0.029, 0.029, 0.115, 0.05]  # the u_i column as printed in K.5.9
@@ -157,6 +157,11 @@ def f56():
     close(u_c, 0.15275, 0.00001)
     close(u_col, 0.15255, 0.00001)
     assert round(2 * u_c, 2) == 0.31 and round(2 * u_col, 2) == 0.31
+    # Edition 3 (2012) has ±0.005 mg for the rounding at zero (u_i 0.003 mg) and prints u_c = 0.150 mg, U = 0.300 mg,
+    # which follow from that budget. Edition 4 (2019) changed the limit to ±0.05 mg (u_i 0.029 mg) and kept both.
+    u_ed3 = rss([0.1 / 2, 0.1 / SQ3, 0.005 / SQ3, 0.05 / SQ3, 0.2 / SQ3, 0.05])
+    close(u_ed3, 0.1500, 0.00005)
+    assert round(rss([0.05, 0.058, 0.003, 0.029, 0.115, 0.05]), 3) == 0.150   # the u_i column of Edition 3
     return dict(F="F56", document="UKAS M3003 K.5", quantity="U / mg", printed="0.30 (u_c 0.150)",
                 recomputed=f"{2 * u_c:.4f} (u_c {u_c:.4f}; {u_col:.4f} from the rounded u_i column)", dy_over_U=None,
                 dU_over_U=(2 * u_c - 0.300) / 0.300, basis="0.3055 mg against the printed 0.300 mg",
@@ -164,25 +169,46 @@ def f56():
 
 
 def f57():
-    """UKAS M3003 ed. 6, K.3: 30 dB attenuator, mismatch by formula E5 of E.9.5."""
-    gam_g = gam_l = 0.03
-    s11a, s11b, s22a, s22b, s21a, s21b = 0.05, 0.05, 0.05, 0.01, 1.0, 0.31    # K.3.6
-    m_g = gam_g ** 2 * (s11a ** 2 + s11b ** 2)
-    m_l = gam_l ** 2 * (s22a ** 2 + s22b ** 2)
-    m_gl = gam_g ** 2 * gam_l ** 2 * (s21a ** 4 + s21b ** 4)
-    mismatch = 8.686 / math.sqrt(2) * math.sqrt(m_g + m_l + m_gl)            # dB
-    close(mismatch, 0.0170, 0.00005)
+    """UKAS M3003, K.3: 30 dB attenuator, mismatch by formula E5 of E.9.5; the coefficient list of K.3.6 by edition.
+
+    The budget (mismatch 0.022 dB), U = 0.0491 dB and the reported ±0.049 dB are the same in Editions 3 (2012),
+    4 (2019), 5 (2022) and 6 (2024). The list of K.3.6 is not: Editions 3 and 4 print s11b = 0.09 and s21b = 0.031,
+    Editions 5 and 6 print s11b = 0.05 and s21b = 0.31. The budget value follows from the earlier list only.
+    """
+    def e5(s11b, s21b, gam_g=0.03, gam_l=0.03, s11a=0.05, s22a=0.05, s22b=0.01, s21a=1.0):
+        m_g = gam_g ** 2 * (s11a ** 2 + s11b ** 2)
+        m_l = gam_l ** 2 * (s22a ** 2 + s22b ** 2)
+        m_gl = gam_g ** 2 * gam_l ** 2 * (s21a ** 4 + s21b ** 4)
+        return 8.686 / math.sqrt(2) * math.sqrt(m_g + m_l + m_gl)             # dB
+
+    m_now = e5(0.05, 0.31)                             # the list of Editions 5 and 6
+    m_old = e5(0.09, 0.031)                            # the list of Editions 3 and 4
+    close(m_now, 0.0170, 0.00005)
+    close(m_old, 0.0219, 0.00005)                      # the 0.022 dB of the budget
+    close(e5(0.09, 0.31), 0.02189, 0.000005)           # s11b carries the difference; s21b changes the fifth decimal
+    close(e5(0.05, 0.031), 0.01699, 0.000005)
+    close(-20 * math.log10(0.031), 30.2, 0.05)         # |s21| of a 30 dB step is 0.0316; 0.31 would be 10.2 dB
+    close(-20 * math.log10(0.31), 10.2, 0.05)
+    # EA-4/02 S7 (the same kind of attenuator, 10 GHz; editions of 1999, 2013 and 2022): s11 0.05, 0.09; s22 0.01,
+    # 0.01; s21 0.95, 0.031; printed u(δL_M) = 0.02 dB.
+    close(e5(0.09, 0.031, s22a=0.01, s21a=0.95), 0.0198, 0.00005)
     readings = [30.04, 30.07, 30.03, 30.06]
     mean = sum(readings) / 4
     s = math.sqrt(sum((v - mean) ** 2 for v in readings) / 3)
     others = [s / 2, 0.005 / 2, 0.002 / SQ3, 0.006 / SQ3, 0.01 / SQ6, 0.001 / SQ3]   # K.3.9 without the mismatch
-    u_printed, u_e5 = rss(others + [0.022]), rss(others + [mismatch])
+    u_printed, u_now, u_old = rss(others + [0.022]), rss(others + [m_now]), rss(others + [m_old])
     close(2 * u_printed, 0.0491, 0.00005)              # the budget as printed is reproduced
-    close(2 * u_e5, 0.0404, 0.00005)
+    close(2 * u_now, 0.0404, 0.00005)
+    close(2 * u_old, 0.0489, 0.00005)                  # ±0.049 dB, as reported
+    # The effective degrees of freedom printed since Edition 4, "> 150", agree with the budget value only.
+    nu = [3 * (u / (s / 2)) ** 4 for u in (u_printed, u_now)]
+    assert nu[0] > 150 > nu[1], nu
     return dict(F="F57", document="UKAS M3003 K.3", quantity="U / dB", printed="0.049",
-                recomputed=f"{2 * u_e5:.4f} (mismatch {mismatch:.4f} dB, budget 0.022 dB)", dy_over_U=None,
-                dU_over_U=(2 * u_printed - 2 * u_e5) / (2 * u_printed),
-                basis="0.0491 dB (the budget as printed, unrounded) against 0.0404 dB", rounded="0.18")
+                recomputed=f"{2 * u_now:.4f} from the list of K.3.6 as printed (Editions 5 and 6); "
+                           f"{2 * u_old:.4f} from the list of Editions 3 and 4",
+                dy_over_U=None, dU_over_U=None, basis="the coefficient list, not the result, is in error",
+                rounded="—", extra=f"mismatch by formula E5: {m_now:.4f} dB with the list of Editions 5 and 6, "
+                                    f"{m_old:.4f} dB with that of Editions 3 and 4; budget 0.022 dB in all four")
 
 
 def f58():
@@ -403,7 +429,7 @@ def main():
             r[key] = None if r[key] is None else abs(r[key])
     over = [r["F"] for r in rows if max(r["dy_over_U"] or 0, r["dU_over_U"] or 0) > 0.1]
     print(f"\nmore than 0.1 on the unrounded basis: {', '.join(over)} ({len(over)} of {len(rows)})")
-    assert over == ["F28", "F57", "F78", "F82"], over
+    assert over == ["F28", "F78", "F82"], over
     if "--tsv" in sys.argv:
         path = sys.argv[sys.argv.index("--tsv") + 1]
         with open(path, "w", encoding="utf-8") as fh:

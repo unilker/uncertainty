@@ -12,7 +12,7 @@ a form the issuing body does not list (a national adoption, a committee draft, a
 | ISO 21748:2017 | F39 (c1) | ISO page of the standard (status, amendments, corrigenda) | No amendment or corrigendum listed. |
 | ISO 5725-3:2023 | F40 (m), F101 (c1) | ISO page of the standard | No amendment or corrigendum to the 2023 edition. The 1994 edition had a technical corrigendum, ISO 5725-3:1994/Cor 1:2001, withdrawn with it. The consolidated BSI copy of the corrected 1994 edition (15 March 2002), read on 12 November 2026, prints Table D.2 identical to the data used here and Table D.5 identical to the 2023 Table J.5, which follows from it; the 2023 Table J.2 differs in 15 entries (F101). |
 | ISO 6143:2025 | F41 (c2), F42 (c1) | ISO page of the standard; ISO/TC 158 work programme | No corrigendum. ISO 6143:2025/DAmd 1, "Software B_LEAST — Performance check for non-linear model functions using alternative computer programs", is at the DIS stage (registered 29 September 2026); its text is not public. B.2.4 of the 2025 edition already states that B_LEAST gives incorrect parameter uncertainties for the exponential function (the acknowledged part of F42); whether the amendment also changes the u(x) of Table B.12 can be checked only through a national mirror committee or after publication. |
-| UKAS M3003 edition 6 (March 2024) | F56, F57, F58 (c1) | UKAS publications page of M3003 | No erratum or later edition. |
+| UKAS M3003 edition 6 (March 2024) | F56, F57, F58 (c1) | UKAS publications page of M3003 | No erratum or later edition. On 2026-12-18 the file served by UKAS is still Edition 6 and is identical to the copy used (below). |
 | JCGM GUM-5:2026 | F77, F78, F82 (c1), F79, F80 (m), F81 (c2), F85 (open) | BIPM page of JCGM GUM-5 (DOI 10.59161/YNLY8209) | No erratum listed; the page lists the document and its DOI only. |
 | EMPIR EMUE compendium (Zenodo record 5142180, version 2, Compendium_M36) | F87 (c2), F89 (c2), F90 (open) | Zenodo record (all versions) | Version 2 is the latest version and the one used; no erratum. |
 | IUPAC Technical Report 2024; BIPM ISRD-01 | F92, F97 (open) | — | Not checked: open findings, not counted. |
@@ -22,9 +22,44 @@ Known before the audit, from a source other than an erratum: F28 (Delker 2021) a
 F42 (stated by the standard itself, B.2.4). Not found as known: F21, F39, F56, F57, F58, F77, F78, F82, F101 and the
 u(x) part of F42.
 
-Earlier editions: whether a c1 finding is already present in an earlier edition of its document was checked only for
-ISO 5725-3 (F101, against the 1994 edition); the earlier editions of ISO 21748, ISO 6143, EA-4/02 and UKAS M3003 were
-not examined.
+### Earlier editions and sources
+
+Checked on 2026-12-18 (research log D127): whether a settled c1 finding is already present in an earlier edition of
+its document, or in the source of its example. The numbers of each example were compared between editions, entry by
+entry, from the text of the files and, for the entries named below, on the rendered pages.
+
+| Finding | Compared with | Result |
+|---|---|---|
+| F21, EA-4/02 M:2022 S13 | EA-4/02, December 1999 (rev00); EA-4/02 M:2013 (rev01) | Present since 1999: the budget S13.10 enters Δl = 49,999 55 mm (mean in S13.9: 49,999 54 mm) and δl_P = 0,000 004 mm (S13.6: −0,004 µm), and reports (90,000 3 ± 0,000 9) mm, in all three editions. |
+| F56, UKAS M3003 ed. 6 K.5 | M3003 Editions 3 (November 2012), 4 (October 2019), 5 (September 2022) | Introduced in Edition 4. Edition 3: rounding at zero ±0.005 mg, u_i = 0.003 mg, and the budget combines to the printed u_c = 0.150 mg, U = 0.300 mg. Edition 4 changed the limit to ±0.05 mg (u_i = 0.029 mg) and kept u_c and U; Editions 5 and 6 unchanged. |
+| F57, UKAS M3003 ed. 6 K.3 | the same three editions | The list of K.3.6 changed in Edition 5: s11b 0.09 → 0.05 and s21b 0.031 → 0.31. The budget (mismatch 0.022 dB), U = 0.0491 dB and the reported ±0.049 dB are the same in the four editions and follow from the list of Editions 3 and 4 (E5: 0.0219 dB), not from that of Editions 5 and 6 (0.0170 dB). The coefficient list is in error, not the result. |
+| F58, UKAS M3003 ed. 6 K.6 | the same three editions | Present in all four: the two temperature terms are evaluated in the same way (±1.6 nm and ±4 nm added to ±5.6 nm, triangular). Edition 5 changed the variation in length from ±30 nm to ±42 nm (u_c 39.0 → 40.7 nm, U 77.9 → 81.5 nm). |
+| F101, ISO 5725-3:2023 J.2, J.5 | ISO 5725-3:1994 with Cor 1:2001 (above) | Introduced in the 2023 edition: 15 entries of the data table differ; the result table is that of 1994. |
+| F78, JCGM GUM-5 Example 1 | EMUE compendium 2021, E1.1 (the source of the example) | Present in the source: E1.1.5.4 prints the same pH_X = 7.0109 and u = 0.0041. |
+| F77, F82, JCGM GUM-5 Examples 15 and 4 | EMUE compendium 2021 | The two examples are not in the compendium; no earlier public version was found (the committee draft of GUM-5 is not public). |
+| F28, NIST TN 1900 E4 | — | One edition (2015). |
+| F39, ISO 21748:2017 C.3; F42, ISO 6143:2025 Example 3 | — | ISO 21748:2010 and ISO 6143:2001 were not available and were not examined. |
+
+The example S7 of EA-4/02 (a 30 dB step attenuator at 10 GHz, the measurement of M3003 K.3) lists s11 = 0,05 and
+0,09, s22 = 0,01 and 0,01, s21 = 0,95 and 0,031 for the 0 dB and 30 dB settings, with u(δL_M) = 0,02 dB, in its
+editions of 1999, 2013 and 2022.
+
+Files compared (SHA-256; the files are not in the repository):
+
+| Document | File | SHA-256 |
+|---|---|---|
+| UKAS M3003 Edition 6, March 2024 | as served by ukas.com on 2026-12-18 (PDF produced 17 July 2026, 106 pages); identical to the copy used in the audit | `40f88156617c1d5018ec5ab9582ae61fbc883f43b504181dfdcfed5c74209006` |
+| UKAS M3003 Edition 5, September 2022 | copy kept by a third party (isobudgets.com); PDF produced 3 October 2022, 90 pages | `2642c897a8a790149072044ab378aa17de2164b004ac2460e845baf116ff80fd` |
+| UKAS M3003 Edition 4, October 2019 | as above; PDF produced 18 October 2019, 81 pages | `88ce0330e9fa6a96dd63883e2e279a5402462f01ffb05ebce6e02883c3e0200f` |
+| UKAS M3003 Edition 3, November 2012 | as above; PDF produced 29 October 2012, 82 pages | `a9392315a1536bb27f1d95dd9dfb2fb4c0a90ee2c092a70a64459ef4add8dc41` |
+| EA-4/02 M:2022 (rev03) | the copy used in the audit; PDF produced 4 April 2022, 78 pages | `23cb84b6e2e0ac27040a22d7a3c6fba51b080caa9bd704ed1cfbb70d0634264f` |
+| EA-4/02 M:2013 (rev01) | copy kept by a third party (isobudgets.com); PDF produced 19 June 2017, 75 pages | `a170036b0163656241fa5cf6b86ab10d568453679bc101490d5800850e276bbd` |
+| EA-4/02, December 1999 (rev00) | as above; PDF produced 24 May 2006, 78 pages | `ed7a6f772007d97851885ab187eca687339e15ef3cf1de3d1d70f2709ac845cf` |
+| EMUE compendium (Zenodo record 5142180, Compendium_M36) | Zenodo; PDF produced 27 July 2021, 640 pages | `31449193e35f6c805d71dbdd7bbf4fd1f53f77e2554a09c2450dab757312a0f2` |
+
+Editions 1 (1997) and 2 (2007) of M3003 were not found. The earlier editions of M3003 and of EA-4/02 are no longer
+on the pages of the issuing bodies; the copies were identified by their title pages, their running heads and the
+dates in the document properties.
 
 Not checked: national adoptions (e.g. TS EN ISO), committee drafts other than the ISO 6143 amendment, and private
 communications to the issuing bodies by other users.

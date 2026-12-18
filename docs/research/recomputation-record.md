@@ -35,7 +35,7 @@ form. Class: after the recomputation and the second internal review.
 | F39 | ISO 21748 C.3 | U(flour) / % | 12.8 | 12.6 | 12.6 | c1 | |
 | F42 | ISO 6143:2025 Ex. 3 | u(x) / (µmol/mol) | 0.013280 | 0.014246 | 0.014246 | c1 | the recomputer's own errors-in-variables fit |
 | F56 | UKAS M3003 K.5 | U / mg | 0.30 | 0.31 (u_c 0.1528) | 0.31 (u_c 0.1528) | c1 | 0.1525 from the rounded u_i column of K.5.9 |
-| F57 | UKAS M3003 K.3 | U / dB | 0.049 | 0.040 | 0.040 | c1 | |
+| F57 | UKAS M3003 K.3 | U / dB | 0.049 | 0.040 | 0.040 | c1 | from the list of K.3.6 as printed; the printed 0.049 follows from the list of Editions 3 and 4 (Section 3) |
 | F58 | UKAS M3003 K.6 | U / nm | 81.5 | 82.06 | 82.06 | c1 | 82.03 without the second-order term; effect on U 0.0068 of U |
 | F77 | GUM-5 Ex. 15 | MCM s.d. / kN | 10.1 | 9.93 | 9.93 (t, ν = 5); 9.91 (normal) | c1 | |
 | F78 | GUM-5 Ex. 1 | pH_X | 7.0109 | 7.0043 | 7.0043 | c1 | |
@@ -54,7 +54,7 @@ does not use the program (`tools/research/c1_standalone.py`, NumPy only); its va
 
 | F | Start |
 |---|---|
-| F21 | Δl as the mean of the five observations and the coaxiality correction from Eq. (S13.5); not the values entered in the budget S13.10. |
+| F21 | Δl as the mean of the five observations and the coaxiality correction from Eq. (S13.4; the form named S13.5); not the values entered in the budget S13.10. |
 | F28 | The equation printed in E4 with the printed Δ, p, T and R_s, evaluated by hand; not the NUM example file. |
 | F39 | The flour components of Table C.4, combined by the formula of C.3. |
 | F40 | The raw data of Table J.2 with the stated outlier exclusions; not the summary in Table J.5. |
@@ -72,13 +72,15 @@ does not use the program (`tools/research/c1_standalone.py`, NumPy only); its va
 
 The criterion (Section 4.3 of the paper): a final printed result either changes at its printed digits when the
 inconsistency is corrected, even with the document's own rounding, or does not follow from the data printed in the
-document itself (F101).
+document itself (F57, F101).
 
 **F21. EA-4/02 S13 (gauge block, diameter of a ring).** Data: five observations of Δl with mean 49.999 536 mm; the
-coaxiality correction of Eq. (S13.5), δl_P = −0.0037 µm. The budget S13.10 enters Δl = 49.999 55 mm and
+coaxiality correction of Eq. (S13.4), δl_P = −0.0037 µm. The budget S13.10 enters Δl = 49.999 55 mm and
 δl_P = +0.000 004 mm and obtains d_X = 40.0007 + 49.999 55 + 0.000 004 = 90.000 25 mm, reported as
 (90.000 3 ± 0.000 9) mm. With the data: d_X = 40.0007 + 49.999 536 − 0.000 004 = 90.000 232 mm → (90.000 2 ± 0.000 9)
-mm. The printed digit changes (0.1 µm = 0.11 U).
+mm. The printed digit changes (0.1 µm = 0.11 U). The text of the example itself prints the mean as 49,999 54 mm
+(S13.9) and δl_P ≅ −0,004 µm (S13.6). The entries of the budget are the same in the editions of December 1999 and
+of 2013 (Section 5, earlier editions).
 
 **F28. NIST TN 1900 E4 (Pitot tube).** Stated equation v = √(2ΔR_sT/p) with Δ = 1.993 kPa, p = 101.4 kPa,
 T = 292.8 K, R_s = 287.058 J kg⁻¹ K⁻¹: v = √(2 × 1993 × 287.058 × 292.8 / 101 400) = 57.48 m/s. Printed
@@ -96,33 +98,58 @@ incorrect parameter uncertainties for the exponential function and prints them (
 (identical with ODRPACK). Formula (15) for the sample at y = 4950.6 with the correct covariance matrix gives
 u(x) = 0.014 246 µmol/mol; Table B.12 prints 0.013 280, which follows from the printed (incorrect) covariances
 (0.013 283). The printed u(x) is 6.8 % too low; the standard does not correct it. A Monte Carlo simulation of the
-calibration (4000 refits) gives 0.014 06.
+calibration with 200 000 refits gives 0.014 25 ± 0.000 02 (`tools/generators/mc6143.py 200000`; the run with 4000
+refits quoted earlier gave 0.014 06 ± 0.000 16).
 
 **F56. UKAS M3003 K.5 (mass).** The u_i column of K.5.9: 0.05, 0.058, 0.029, 0.029, 0.115, 0.05 mg.
 Σu_i² = 0.0025 + 0.003 364 + 0.000 841 + 0.000 841 + 0.013 225 + 0.0025 = 0.023 271 mg², u_c = 0.1525 mg, U = 2u_c =
 0.305 → 0.31 mg. From the stated limits and divisors, without the rounding of the u_i column (0.1/2, 0.1/√3, 0.05/√3
 twice, 0.2/√3, 0.05 mg), u_c = 0.1528 mg and U = 0.3055 → 0.31 mg; this is the value of the program and of the
-recomputer. Printed u_c = 0.150 mg, U = 0.30 mg. The printed u_c follows if the drift limit is divided by 2
-instead of √3, or if one of the two rounding terms is left out; the cause cannot be identified.
+recomputer. Printed u_c = 0.150 mg, U = 0.30 mg. These are the values of Edition 3 (November 2012), in which the
+rounding at zero was ±0.005 mg (u_i = 0.003 mg) and the budget combined to 0.1500 mg. Edition 4 (October 2019) changed
+this limit to ±0.05 mg (u_i = 0.029 mg; its clause 1.5.3: "K5.4 has been amended to better reflect common experience")
+and kept u_c and U; Editions 5 and 6 print the budget of Edition 4 with the same u_c and U (Section 5, earlier editions).
 
-**F57. UKAS M3003 K.3 (attenuator, mismatch).** Formula E5 of E.9.5 with the coefficients of K.3.6 (Γ_G = Γ_L = 0.03,
-s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31) gives a mismatch limit M = 0.0170 dB; the budget
-uses 0.022 dB. With 0.0170 dB and the other components of the budget unchanged, u_c = 0.0202 dB and U = 0.040 dB;
-printed U = 0.049 dB. (0.022 dB follows with s11 = 0.09 for one of the coefficients; not identifiable from the
-example.)
+**F57. UKAS M3003 K.3 (attenuator, mismatch).** Formula E5 of E.9.5 with the coefficients listed in K.3.6 of
+Edition 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31) gives a mismatch
+standard deviation M = 0.0170 dB; the budget uses 0.022 dB. With 0.0170 dB and the other components of the budget
+unchanged, u_c = 0.0202 dB and U = 0.040 dB; printed U = 0.049 dB. This is the value of the program and of the
+recomputer. The earlier editions show that the list, not the result, is in error:
+
+| Edition | s11b | s21b | E5 with the list / dB | Budget / dB | u_c / dB | U / dB | Reported |
+|---|---|---|---|---|---|---|---|
+| 3 (November 2012) | 0.09 | 0.031 | 0.0219 | 0.022 | 0.0246 | 0.0491 | 30.050 dB ± 0.049 dB |
+| 4 (October 2019) | 0.09 | 0.031 | 0.0219 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
+| 5 (September 2022) | 0.05 | 0.31 | 0.0170 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
+| 6 (March 2024) | 0.05 | 0.31 | 0.0170 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
+
+The other six entries of the list, formula E5 and the budget are the same in the four editions (Edition 4 corrected
+the u_i of the drift term, 0.0016 dB to 0.0012 dB, and with it u_c and ν_eff). In Appendix K.3, the two entries are
+the only data of the example that differ between Editions 4 and 5 (the references to equations and the wording of
+the paragraph on repeatability differ as well); Edition 5 states that its equation fonts were converted throughout
+(1.5). Three facts of the example itself agree with the earlier list. With the other
+coefficients as printed, a mismatch term that rounds to 0.022 dB requires s11b between 0.088 and 0.094. The measured
+attenuation, 30.05 dB, corresponds to |s21b| = 10^(−30.05/20) = 0.031; 0.31 is the transmission of a 10 dB step. The
+effective degrees of freedom printed since Edition 4, "> 150", follow from u_c = 0.0245 dB with the repeatability
+0.009 dB and ν = 3 (165), not from 0.0202 dB (76). EA-4/02 S7, a measurement of the same kind, lists s11 = 0,09 and
+s21 = 0,031 for the 30 dB setting in its editions of 1999, 2013 and 2022. The printed mismatch term, u_c, U and the
+reported result are therefore the consistent ones, and they do not follow from the list printed with them since
+Edition 5.
 
 **F58. UKAS M3003 K.6 (gauge block).** The model contains −L(α·Δt + Δα·ΔT). By the model, the temperature difference
 Δt = ±0.08 °C acts through L·α = 115 nm/°C: ±9.2 nm, rectangular, u = 5.3 nm; the product Δα·ΔT has zero first-order
 sensitivity and contributes L·u(Δα)·u(ΔT) = 0.94 nm through the second-order term. The budget instead evaluates Δt
 through Δα (±1.6 nm) and adds it linearly to the ΔT term (±4 nm) as "correlated" (±5.6 nm, triangular). With the
 model's coefficients, u_c = 41.03 nm and U = 82.06 nm (41.02 nm and 82.03 nm without the second-order term); printed
-u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). EA-4/02 S4 evaluates the same model as the stated model requires.
+u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). EA-4/02 S4 evaluates the same model as the stated model requires. The
+treatment of the two temperature terms is the same in Editions 3 to 6 (Editions 3 and 4, with ±30 nm for the
+variation in length: u_c = 39.0 nm, U = 77.9 nm).
 
 **F77. JCGM GUM-5 Example 15 (wire rope).** 15.3.1 assigns to F a t-distribution with mean 10 005.7 kN, scale
 u(F̄) = s/√6 = 0.7 kN and ν = 5. The Monte Carlo standard deviation is then √(u_c² − u²(F̄) + u²(F̄)·ν/(ν − 2)) =
 9.93 kN (10⁶ trials: 9.93 kN); 15.5.2 prints 10.1 kN. 10.1 kN follows if the scale is the standard deviation of one
-test, s = 1.75 kN, instead of that of the mean. The difference 9.9 against 10.1 kN that 15.6.1 attributes to the shape
-of the distribution is this input inconsistency.
+test, s = 1.75 kN, instead of that of the mean. 15.6.1 compares 9.9 kN (law of propagation of uncertainty) with
+10.1 kN (Monte Carlo); with the scale stated in 15.3.1 both are 9.9 kN.
 
 **F78. JCGM GUM-5 Example 1 (pH).** 1.9.1 obtains pH_X,T1 = 7.0002 and pH_X,T2 = 7.0161 and, by the third
 interpolation, pH_X = 7.0043; it then states "pH_X = 7.0109, u(pH_X) = 0.0041". 7.0109 does not follow from the data;
@@ -141,9 +168,9 @@ exactly from the 1994 data with the stated exclusions, but not from the 2023 Tab
 10⁻³ % from the 2023 data against the printed 6.237 × 10⁻³ %; at level 3, 0.652 against 1.739. The printed results do
 not follow from the document's own data. The 1994 edition as corrected by its technical corrigendum (ISO 5725-3:1994/
 Cor 1:2001, consolidated BSI copy of 15 March 2002) prints Table D.2 identical to the data used here, and Table D.5,
-identical to the 2023 Table J.5, follows from it exactly. The 15 differing entries of the 2023 Table J.2 (12 of them
-repeat the first day-1 result at level 3) are therefore most likely transcription errors; the printed 6.237 is the
-consistent value.
+identical to the 2023 Table J.5, follows from it exactly. The results of Table J.5 are therefore those of the 1994
+data, and the 2023 Table J.2 differs in 15 entries from the data from which they were computed (12 of the entries
+repeat the first day-1 result at level 3); the printed 6.237 is the consistent value.
 
 ## 4. Findings reclassified or open
 

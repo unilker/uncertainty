@@ -30529,8 +30529,8 @@
      "tr": "E5 formülünden uyumsuzluk terimiyle 30 dB zayıflatıcı (UKAS M3003 K.3, E.9.5)"
     },
     "description": {
-     "en": "The budget of K.3 with the mismatch standard deviation recomputed from the coefficients the example gives (finding F57).",
-     "tr": "Örneğin verdiği katsayılardan yeniden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi (bulgu F57)."
+     "en": "The budget of K.3 with the mismatch standard deviation computed from the coefficient list as printed in Editions 5 and 6, which is not the list the budget was computed from (finding F57).",
+     "tr": "5. ve 6. baskılarda basılan katsayı listesinden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi; bu liste, bütçenin hesaplandığı liste değildir (bulgu F57)."
     },
     "explanation": [
      {
@@ -30546,8 +30546,8 @@
       "tr": "E5 formülü (Harris ve Warner): M = 8,686/√2 · [M_G + M_L + M_GL]^½ dB; M_G = |Γ_G|²(|s11a|² + |s11b|²), M_L = |Γ_L|²(|s22a|² + |s22b|²), M_GL = |Γ_G|²|Γ_L|²(|s21a|⁴ + |s21b|⁴)."
      },
      {
-      "en": "With Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31 (K.3.6): M = 0.0170 dB, and u_c = 0.0202 dB instead of 0.0245 dB.",
-      "tr": "Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31 ile (K.3.6): M = 0,0170 dB ve u_c = 0,0245 dB yerine 0,0202 dB."
+      "en": "With the list of K.3.6 as printed in Editions 5 and 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31): M = 0.0170 dB, and u_c = 0.0202 dB instead of 0.0245 dB. Editions 3 and 4 print s11b = 0.09 and s21b = 0.031, which give M = 0.0219 dB, the 0.022 dB of the budget; the measured 30.05 dB corresponds to |s21b| = 0.031.",
+      "tr": "5. ve 6. baskılarda basılan K.3.6 listesiyle (Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31): M = 0,0170 dB ve u_c = 0,0245 dB yerine 0,0202 dB. 3. ve 4. baskılar s11b = 0,09 ve s21b = 0,031 basar; bunlar M = 0,0219 dB, yani bütçedeki 0,022 dB değerini verir; ölçülen 30,05 dB de |s21b| = 0,031'e karşılık gelir."
      },
      {
       "en": "Reported as in M3003: expanded uncertainty with k = 2 for a coverage probability of approximately 95 %.",
@@ -30707,8 +30707,8 @@
      }
     },
     "reference": {
-     "en": "Recomputed from formula E5 and the data of K.3.6 (research log F57); not a printed result.",
-     "tr": "E5 formülü ve K.3.6 verilerinden yeniden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir."
+     "en": "Computed from formula E5 and the list of K.3.6 as printed in Editions 5 and 6 (research log F57); not a printed result. The printed result follows from the list of Editions 3 and 4.",
+     "tr": "E5 formülü ve 5. ve 6. baskılarda basılan K.3.6 listesinden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir. Basılı sonuç 3. ve 4. baskıların listesinden çıkar."
     }
    }
   }
@@ -30765,8 +30765,8 @@
     ],
     "notes": [
      {
-      "en": "Research log F57: Formula E5 with the reflection and scattering coefficients of K.3.6 gives a mismatch standard deviation of 0.0170 dB, not the 0.022 dB of the budget; see the project m3003-k3-attenuator-30db-mismatch-e5.",
-      "tr": "Araştırma günlüğü F57: K.3.6'daki yansıma ve saçılma katsayılarıyla E5 formülü 0,022 dB değil 0,0170 dB uyumsuzluk standart sapması verir; m3003-k3-attenuator-30db-mismatch-e5 projesine bakınız."
+      "en": "Research log F57: The 0.022 dB of the budget follows from formula E5 with the coefficient list printed in Editions 3 (2012) and 4 (2019) of M3003 (s11b = 0.09, s21b = 0.031: 0.0219 dB). The list of K.3.6 in Editions 5 (2022) and 6 (2024) prints s11b = 0.05 and s21b = 0.31, which give 0.0170 dB; the budget and the result are the same in all four editions. See the project m3003-k3-attenuator-30db-mismatch-e5.",
+      "tr": "Araştırma günlüğü F57: Bütçedeki 0,022 dB, M3003'ün 3. (2012) ve 4. (2019) baskılarında basılan katsayı listesiyle (s11b = 0,09, s21b = 0,031) E5 formülünden çıkar (0,0219 dB). 5. (2022) ve 6. (2024) baskılarda K.3.6 listesi s11b = 0,05 ve s21b = 0,31 basar; bunlar 0,0170 dB verir. Bütçe ve sonuç dört baskıda da aynıdır. m3003-k3-attenuator-30db-mismatch-e5 projesine bakınız."
      }
     ]
    },

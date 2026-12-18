@@ -4021,7 +4021,7 @@ Koaksiyel kademeli zayıflatıcının IF yer değiştirme ile kalibrasyonu; uyum
 
 **Notlar:**
 
-- Araştırma günlüğü F57: K.3.6'daki yansıma ve saçılma katsayılarıyla E5 formülü 0,022 dB değil 0,0170 dB uyumsuzluk standart sapması verir; m3003-k3-attenuator-30db-mismatch-e5 projesine bakınız.
+- Araştırma günlüğü F57: Bütçedeki 0,022 dB, M3003'ün 3. (2012) ve 4. (2019) baskılarında basılan katsayı listesiyle (s11b = 0,09, s21b = 0,031) E5 formülünden çıkar (0,0219 dB). 5. (2022) ve 6. (2024) baskılarda K.3.6 listesi s11b = 0,05 ve s21b = 0,31 basar; bunlar 0,0170 dB verir. Bütçe ve sonuç dört baskıda da aynıdır. m3003-k3-attenuator-30db-mismatch-e5 projesine bakınız.
 
 **Çalıştırma:** `kapsam run library/electrical/m3003-k3-attenuator-30db.json --lang tr`
 
@@ -4029,7 +4029,7 @@ Koaksiyel kademeli zayıflatıcının IF yer değiştirme ile kalibrasyonu; uyum
 
 `m3003-k3-attenuator-30db-mismatch-e5` — UKAS M3003 ed. 6 (2024), Appendix K.3 and E.9.5
 
-Örneğin verdiği katsayılardan yeniden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi (bulgu F57).
+5. ve 6. baskılarda basılan katsayı listesinden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi; bu liste, bütçenin hesaplandığı liste değildir (bulgu F57).
 
 **Yaklaşım:** GUM belirsizlik yaklaşımı (JCGM 100) ve Monte Carlo yöntemi (JCGM 101)
 
@@ -4038,7 +4038,7 @@ Koaksiyel kademeli zayıflatıcının IF yer değiştirme ile kalibrasyonu; uyum
 1. A_X = A_b − A_a + δA_IF + δD_IF + δL_M + δR_D + δM + δA_L (K.3.1), 10 GHz'de çift kanallı 30 MHz IF yer değiştirme.
 2. Dört okuma 30,04, 30,07, 30,03, 30,06 dB: ortalama 30,050 dB, s = 0,018 dB, u = 0,009 dB (3 serbestlik derecesi).
 3. E5 formülü (Harris ve Warner): M = 8,686/√2 · [M_G + M_L + M_GL]^½ dB; M_G = |Γ_G|²(|s11a|² + |s11b|²), M_L = |Γ_L|²(|s22a|² + |s22b|²), M_GL = |Γ_G|²|Γ_L|²(|s21a|⁴ + |s21b|⁴).
-4. Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31 ile (K.3.6): M = 0,0170 dB ve u_c = 0,0245 dB yerine 0,0202 dB.
+4. 5. ve 6. baskılarda basılan K.3.6 listesiyle (Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31): M = 0,0170 dB ve u_c = 0,0245 dB yerine 0,0202 dB. 3. ve 4. baskılar s11b = 0,09 ve s21b = 0,031 basar; bunlar M = 0,0219 dB, yani bütçedeki 0,022 dB değerini verir; ölçülen 30,05 dB de |s21b| = 0,031'e karşılık gelir.
 5. M3003'teki gibi raporlanır: yaklaşık %95 kapsam olasılığı için k = 2 ile genişletilmiş belirsizlik.
 
 **Sonuç:**

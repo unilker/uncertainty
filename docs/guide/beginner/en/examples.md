@@ -5629,7 +5629,7 @@ A 30 dB attenuator at 10 GHz, with two ways of calculating the mismatch term.
 
 #### What is this project about?
 
-The budget of K.3 with the mismatch standard deviation recomputed from the coefficients the example gives (finding F57).
+The budget of K.3 with the mismatch standard deviation computed from the coefficient list as printed in Editions 5 and 6, which is not the list the budget was computed from (finding F57).
 
 
 #### Step 1. What do we measure, and how is it calculated?
@@ -5676,7 +5676,7 @@ With the GUM method the source gives:
 - standard uncertainty u = 0.020218 dB
 - expanded uncertainty U = 0.040437 dB
 
-Reference: Recomputed from formula E5 and the data of K.3.6 (research log F57); not a printed result.
+Reference: Computed from formula E5 and the list of K.3.6 as printed in Editions 5 and 6 (research log F57); not a printed result. The printed result follows from the list of Editions 3 and 4.
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 

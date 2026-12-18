@@ -20,7 +20,7 @@ TSV = Path("docs/research/class-c-impact.tsv")
 # from the totals or tables printed in the document reproduces the printed result by construction; each finding is
 # about how a printed value follows from the data before it. The program's values are still not shown.
 START = {
-    "F21": "Δl as the mean of the five observations and the coaxiality correction from Eq. (S13.5); not the values "
+    "F21": "Δl as the mean of the five observations and the coaxiality correction from Eq. (S13.4); not the values "
            "entered in the budget S13.10.",
     "F28": "The equation printed in E4 with the printed Δ, p, T and R_s, evaluated by hand; not the NUM example file.",
     "F39": "The flour components of Table C.4, combined by the formula of C.3; compare with the printed u and U.",

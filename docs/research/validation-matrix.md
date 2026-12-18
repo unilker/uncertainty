@@ -272,7 +272,7 @@ recomputed by an independent script. The spreadsheet's own uncertainties differ 
 | M3003-C5 | DVM with dominant resolution | u_c 0.305 mV, k 1.77, U 0.54 mV | same; MCM interval ±0.54 mV, validated | ✅ |
 | M3003-K1 | 10 kΩ resistor | u_c 0.445 ppm; 10 000.1050 Ω ± 0.0089 Ω | same | ✅ |
 | M3003-K2 | power sensor, 18 GHz | u_c 1.69 %, U 3.39 % | same | ✅ |
-| M3003-K3 | 30 dB attenuator | u_c 0.0245 dB, U 0.0491 dB | same (0.024 57); with E5 mismatch 0.0202 dB | ✅ (F57) |
+| M3003-K3 | 30 dB attenuator | u_c 0.0245 dB, U 0.0491 dB | same (0.024 57); 0.0202 dB with the mismatch from the coefficient list as printed in Editions 5 and 6, which is in error (F57, D127) | ✅ (F57) |
 | M3003-K4 | 10 kg weight | u_c 24.56 mg, U 49.12 mg | same | ✅ (F55) |
 | M3003-K5 | weighing machine, 200 g | u_c 0.150 mg, U 0.300 mg, +0.10 mg | 0.153 mg, 0.306 mg, −0.10 mg | ❌ printed (F56) |
 | M3003-K6 | 10 mm gauge block | u_c 40.7 nm, U 81.5 nm | same; with the model's temperature terms 41.0 nm | ✅ (F58) |
