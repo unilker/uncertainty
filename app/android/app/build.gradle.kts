@@ -1,4 +1,5 @@
 import java.io.File
+import java.util.Properties
 import org.gradle.internal.os.OperatingSystem
 
 plugins {
@@ -10,6 +11,44 @@ plugins {
 // The computation engine (Rust crate uncertainty-ffi), cross-compiled with
 // cargo and the NDK's clang for every Android ABI and packaged as jniLibs.
 val engineJniLibs: File = layout.buildDirectory.dir("engineJniLibs").get().asFile
+
+// Signing key of the release build. The keystore and its passwords are not in
+// the repository: the four values are read from environment variables (the
+// Package workflow) or from android/key.properties (a local build), the
+// environment first. Without a keystore the release build is signed with the
+// debug key of the machine, so that local builds and forks work; such a
+// package does not update one signed with another key. See
+// docs/android-signing.md.
+val keyProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
+fun signingValue(variable: String, property: String): String? =
+    System.getenv(variable)?.takeIf { it.isNotBlank() }
+        ?: keyProperties.getProperty(property)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("ANDROID_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
+
+// A keystore without its passwords or alias is an error and not a reason to
+// sign with the debug key: a release must not lose its key unnoticed.
+if (releaseStoreFile != null) {
+    val missing = listOfNotNull(
+        "ANDROID_KEYSTORE_PASSWORD (storePassword)".takeIf { releaseStorePassword == null },
+        "ANDROID_KEY_ALIAS (keyAlias)".takeIf { releaseKeyAlias == null },
+        "ANDROID_KEY_PASSWORD (keyPassword)".takeIf { releaseKeyPassword == null },
+    )
+    if (missing.isNotEmpty()) {
+        throw GradleException(
+            "Release signing: a keystore is given, but not ${missing.joinToString(", ")}. " +
+                "Set the environment variables or the entries of android/key.properties " +
+                "(docs/android-signing.md)."
+        )
+    }
+}
 
 android {
     namespace = "org.tubitak.ume.uncertainty_app"
@@ -39,11 +78,23 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                // A relative path in key.properties is relative to android/app.
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // The release key if one is configured, otherwise the debug key,
+            // so that `flutter run --release` works without a keystore.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

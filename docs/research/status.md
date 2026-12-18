@@ -1,7 +1,7 @@
 # Durum ve sonraki adımlar / Status and next steps
 
-Son güncelleme: **2026-12-17** (sürüm v0.1.2, D121; arayüz, D122–D123). Bu dosya çalışmaya ara verildiğinde nerede
-kalındığını ve sırada ne olduğunu kaydeder.
+Son güncelleme: **2026-12-18** (sürüm v0.1.2, D121; arayüz, D122–D123; Android imza anahtarı, D124). Bu dosya
+çalışmaya ara verildiğinde nerede kalındığını ve sırada ne olduğunu kaydeder.
 
 - Ayrıntılı gerekçeler araştırma günlüğündedir: kararlar D…, bulgular F….
 - Dal: `claude/sleepy-hypatia-1522g6`, `main`'e PR ile birleştirilir.
@@ -15,7 +15,7 @@ kalındığını ve sırada ne olduğunu kaydeder.
 | Bağımsız denetimler | Suncal 1.7.1 ile **164** proje, 169 karşılaştırma (D93); **187** elektronik tablo doğrulama dosyası, 4631 değer, LibreOffice'te CI'da (D94); kalibrasyon uydurması boyunca Monte Carlo, 8 proje × 10⁶ (D97) |
 | Testler | **260** Rust testi (kapalı biçimli çözümlere karşı Monte Carlo ve ikinci mertebe testleri ile 24 dayanıklılık testi dahil; çekirdekte satır kapsamı %95), **34** Flutter testi (ikisi telefon, dördü tablet boyutunda) |
 | Rehber | *Uncertainty from scratch* / *Sıfırdan belirsizlik* (TR/EN), 121 ders, 284 örneğin açıklaması |
-| Araştırma günlüğü | kararlar D1–D123, bulgular F1–F102 (11 sonuçlanmış c1, hepsi bağımsız denetlenmiş; F90 açık; F79 m) |
+| Araştırma günlüğü | kararlar D1–D124, bulgular F1–F102 (11 sonuçlanmış c1, hepsi bağımsız denetlenmiş; F90 açık; F79 m) |
 | Makale | `docs/article/manuscript.md` (EN, asıl metin) ve `manuscript.tr.md`; ~7000 sözcük düz metin, 8 tablo, 3 şekil, Ek A, 82 kaynak; ek malzeme S1–S8; editöre mektup |
 | Dal | `claude/sleepy-hypatia-1522g6`; sürüm v0.1.2 yayımlandı (etiket aada6e1, DOI 10.5281/zenodo.25335611); önceki sürüm v0.1.1 (etiket 106a6f3, DOI 10.5281/zenodo.24161568) |
 
