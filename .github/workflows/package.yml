@@ -14,6 +14,7 @@ on:
       - "app/macos/**"
       - "app/ios/**"
       - "app/tool/build_engine_apple.sh"
+      - "app/tool/android_signature.sh"
       - "app/lib/src/engine.dart"
       - "app/pubspec.yaml"
       - "ffi/**"
@@ -91,6 +92,8 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -104,11 +107,39 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
+      # The key that signs the package, when the repository has the secrets
+      # ANDROID_KEYSTORE (the keystore file, base64), ANDROID_KEYSTORE_PASSWORD
+      # and ANDROID_KEY_ALIAS (and ANDROID_KEY_PASSWORD, if the key has a
+      # password of its own); otherwise the package is signed with the debug
+      # key of this build, and does not install over the package of another
+      # build. See docs/android-signing.md.
+      - name: Release key
+        if: env.HAS_RELEASE_KEY == 'true'
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          printf '%s' "$KEYSTORE" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/kapsam-release.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/kapsam-release.keystore" >> "$GITHUB_ENV"
       # The Gradle task buildEngine cross-compiles the engine for every ABI
       # with the NDK (installed by the Android Gradle plugin if missing).
       - run: flutter build apk --release
         working-directory: app
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - run: cp app/build/app/outputs/flutter-apk/app-release.apk kapsam-android.apk
+      # Which key signed the package; with a release key, the run fails if the
+      # package is not signed with it.
+      - name: Signing certificate
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: app/tool/android_signature.sh kapsam-android.apk
+      - name: Remove the release key
+        if: always() && env.HAS_RELEASE_KEY == 'true'
+        run: rm -f "$RUNNER_TEMP/kapsam-release.keystore"
       - uses: actions/upload-artifact@v4
         with:
           name: kapsam-android

@@ -4361,3 +4361,45 @@ development kit, in English and Turkish. Four defects were found and removed; no
   on the real width of the text, the budget as a table with all its columns; at 600 × 960 the layout for
   telephones; the guide at 744 × 1133 and 1280 × 800 with no table wider than the page. The application has 34
   tests. As in D122, nothing was tried on a device: the sizes are those of the test environment.
+
+## 2026-12-18 (session 26, continued) — Android: the key that signs the package
+
+**D124. Android: one release key signs the package (2026-12-18).** Android installs a version of an application
+over an earlier one only if both are signed with the same key. The release build was signed with the debug key
+(note of the first packaging, "until a release key exists"), and the debug key is made anew on every machine of the
+packaging workflow. The signing certificates were read from two packages: that of v0.1.2 has the SHA-256 digest
+`26b7cf57a5fc8180d5df4d960b417e8463f9caed91475fddf61a90eb06d16b6d`, that of the package built from commit 8f5e501
+`d346dddce1c8f5d7696e5108798947d7bfc604b779c3c5a708803271d65d6ae0`. No version could therefore be installed over
+another: the earlier one had to be removed, and removing the application deletes the projects saved in it with
+*Save*, which are in the documents folder of the application.
+
+- *Build.* `app/android/app/build.gradle.kts` reads a release key from the environment (`ANDROID_KEYSTORE_FILE`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` if the key has a password of its
+  own) or from `app/android/key.properties`, which git ignores. With none of the values the release build is
+  signed with the debug key as before; with only some of them the build stops and names the missing ones, so that a
+  package meant for release is not signed with the debug key by mistake.
+- *Workflow.* The job `android` of `package.yml` takes the keystore from the repository secret `ANDROID_KEYSTORE`
+  (the file in base64) and the other values from the secrets of the same names. After the build
+  `app/tool/android_signature.sh` reads the certificate of the package with `apksigner`: with a key it compares
+  the digest with that of the certificate in the keystore and fails the run if they differ; without one it reports
+  the debug key in a warning. The digest is written to the summary of the run.
+- *The key.* It is created once by the owner of the repository and is in no file of the repository;
+  `docs/android-signing.md` says how to create it, which secrets to set and why it has to be kept. Without the
+  secrets the packages are signed with the debug key as before.
+- *Check.* The package was built here (Android SDK platform 36, build tools 36.0.0, NDK 28.2.13676358, JDK 21).
+  Without a key: certificate *CN=Android Debug*. With a key of 4096 bits made for the test and passed as the
+  workflow passes it (base64, file, environment): the package carries the certificate of that key, its digest
+  equal to the fingerprint `keytool` gives for the keystore and to the digest read from the signing block of the
+  package by a separate script. The same certificate with `key.properties` and a relative path. With one or two
+  of the values the build stops; with a wrong password it fails; with a key configured and a package signed with
+  the debug key the script fails. The four variables set but empty, as in a run without the secrets, give the
+  debug key. The test key was discarded.
+- *Limits.* Nothing was installed on a device or an emulator: that Android accepts an update with the same
+  certificate is the rule of the platform, not a result obtained here. The first version signed with the release
+  key does not install over the earlier versions either, which have other keys; the release notes of v0.1.3 say
+  so and say how projects are kept (*Save as…*).
+- *Correction after the first run of the workflow (same day).* The job built the package and then failed at the
+  check: the machines of the workflow have build tools 37, whose `apksigner` writes the lines of the certificate
+  in another form ("V2 Signer: certificate …") than that of build tools 36 ("Signer #1 certificate …"), with which
+  the script had been tried here. The script reads both forms now, prints what `apksigner` reported if it finds no
+  certificate, and was run with build tools 36.0.0, 36.1.0 and 37.0.0 on the two packages built here.
