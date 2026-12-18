@@ -4,7 +4,7 @@ F28	NIST TN 1900 E4	v / (m/s)	40.64	57.48	34	—	U = 2 × printed u(v) = 0.50 m/
 F39	ISO 21748 C.3	U(flour) / %	12.8	12.58 (12.61 with the rounded s_L)	—	0.015	12.8 % against 12.61 %	0.016
 F42	ISO 6143:2025 Example 3	u(x) / (µmol/mol)	0.013280	0.014246	—	0.073	standard uncertainties, six printed digits (the printed value is 6.8 % below the recomputed)	0.073
 F56	UKAS M3003 K.5	U / mg	0.30 (u_c 0.150)	0.3055 (u_c 0.1528; 0.1525 from the rounded u_i column)	—	0.018	0.3055 mg against the printed 0.300 mg	0.033 (0.31 − 0.30 at the printed digits)
-F57	UKAS M3003 K.3	U / dB	0.049	0.0404 (mismatch 0.0170 dB, budget 0.022 dB)	—	0.18	0.0491 dB (the budget as printed, unrounded) against 0.0404 dB	0.18
+F57	UKAS M3003 K.3	U / dB	0.049	0.0404 from the list of K.3.6 as printed (Editions 5 and 6); 0.0489 from the list of Editions 3 and 4	—	—	the coefficient list, not the result, is in error	—
 F58	UKAS M3003 K.6	U / nm	81.5	82.06 (82.03 without the second-order term)	—	0.0068	82.06 nm against the printed 81.5 nm	0.006
 F77	JCGM GUM-5 Example 15	MCM s.d. / kN	10.1	9.93 (Monte Carlo, 2e6 trials: 9.93)	—	0.017	standard deviations, three printed digits	0.017
 F78	JCGM GUM-5 Example 1	pH_X	7.0109	7.0043	0.8	—	U = 2 × printed u = 0.0082 (1.0 with u = 0.0032 for independent inputs)	0.80

@@ -8,8 +8,8 @@
       "tr": "E5 formülünden uyumsuzluk terimiyle 30 dB zayıflatıcı (UKAS M3003 K.3, E.9.5)"
     },
     "description": {
-      "en": "The budget of K.3 with the mismatch standard deviation recomputed from the coefficients the example gives (finding F57).",
-      "tr": "Örneğin verdiği katsayılardan yeniden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi (bulgu F57)."
+      "en": "The budget of K.3 with the mismatch standard deviation computed from the coefficient list as printed in Editions 5 and 6, which is not the list the budget was computed from (finding F57).",
+      "tr": "5. ve 6. baskılarda basılan katsayı listesinden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi; bu liste, bütçenin hesaplandığı liste değildir (bulgu F57)."
     },
     "explanation": [
       {
@@ -25,8 +25,8 @@
         "tr": "E5 formülü (Harris ve Warner): M = 8,686/√2 · [M_G + M_L + M_GL]^½ dB; M_G = |Γ_G|²(|s11a|² + |s11b|²), M_L = |Γ_L|²(|s22a|² + |s22b|²), M_GL = |Γ_G|²|Γ_L|²(|s21a|⁴ + |s21b|⁴)."
       },
       {
-        "en": "With Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31 (K.3.6): M = 0.0170 dB, and u_c = 0.0202 dB instead of 0.0245 dB.",
-        "tr": "Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31 ile (K.3.6): M = 0,0170 dB ve u_c = 0,0245 dB yerine 0,0202 dB."
+        "en": "With the list of K.3.6 as printed in Editions 5 and 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31): M = 0.0170 dB, and u_c = 0.0202 dB instead of 0.0245 dB. Editions 3 and 4 print s11b = 0.09 and s21b = 0.031, which give M = 0.0219 dB, the 0.022 dB of the budget; the measured 30.05 dB corresponds to |s21b| = 0.031.",
+        "tr": "5. ve 6. baskılarda basılan K.3.6 listesiyle (Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31): M = 0,0170 dB ve u_c = 0,0245 dB yerine 0,0202 dB. 3. ve 4. baskılar s11b = 0,09 ve s21b = 0,031 basar; bunlar M = 0,0219 dB, yani bütçedeki 0,022 dB değerini verir; ölçülen 30,05 dB de |s21b| = 0,031'e karşılık gelir."
       },
       {
         "en": "Reported as in M3003: expanded uncertainty with k = 2 for a coverage probability of approximately 95 %.",
@@ -186,8 +186,8 @@
       }
     },
     "reference": {
-      "en": "Recomputed from formula E5 and the data of K.3.6 (research log F57); not a printed result.",
-      "tr": "E5 formülü ve K.3.6 verilerinden yeniden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir."
+      "en": "Computed from formula E5 and the list of K.3.6 as printed in Editions 5 and 6 (research log F57); not a printed result. The printed result follows from the list of Editions 3 and 4.",
+      "tr": "E5 formülü ve 5. ve 6. baskılarda basılan K.3.6 listesinden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir. Basılı sonuç 3. ve 4. baskıların listesinden çıkar."
     }
   }
 }

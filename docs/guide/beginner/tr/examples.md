@@ -5629,7 +5629,7 @@ Kaynak: UKAS M3003 6. baskı K.2.9–K.2.10: u_c = %1,69, U = %3,39; %93,2 ± %3
 
 #### Bu proje ne hakkında?
 
-Örneğin verdiği katsayılardan yeniden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi (bulgu F57).
+5. ve 6. baskılarda basılan katsayı listesinden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi; bu liste, bütçenin hesaplandığı liste değildir (bulgu F57).
 
 
 #### Adım 1. Ne ölçüyoruz ve nasıl hesaplanıyor?
@@ -5676,7 +5676,7 @@ GUM yöntemiyle kaynak şunları verir:
 - standart belirsizlik u = 0,020218 dB
 - genişletilmiş belirsizlik U = 0,040437 dB
 
-Kaynak: E5 formülü ve K.3.6 verilerinden yeniden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir.
+Kaynak: E5 formülü ve 5. ve 6. baskılarda basılan K.3.6 listesinden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir. Basılı sonuç 3. ve 4. baskıların listesinden çıkar.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 

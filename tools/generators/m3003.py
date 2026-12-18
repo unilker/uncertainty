@@ -104,22 +104,24 @@ project("electrical", "k3-attenuator-30db",
     att_model(0.022),
     {"estimate": chk(30.05, 5e-4), "standard_uncertainty": chk(0.0245, 1e-4), "expanded_uncertainty": chk(0.0491, 5e-5)},
     T("UKAS M3003 ed. 6 K.3.9–K.3.10: u_c = 0.0245 dB (0.024 57 unrounded), U = 0.0491 dB; 30.050 dB ± 0.049 dB.", "UKAS M3003 6. baskı K.3.9–K.3.10: u_c = 0,0245 dB (yuvarlanmamış 0,024 57), U = 0,0491 dB; 30,050 dB ± 0,049 dB."),
-    notes=[T("Research log F57: Formula E5 with the reflection and scattering coefficients of K.3.6 gives a mismatch standard deviation of 0.0170 dB, not the 0.022 dB of the budget; see the project m3003-k3-attenuator-30db-mismatch-e5.",
-             "Araştırma günlüğü F57: K.3.6'daki yansıma ve saçılma katsayılarıyla E5 formülü 0,022 dB değil 0,0170 dB uyumsuzluk standart sapması verir; m3003-k3-attenuator-30db-mismatch-e5 projesine bakınız.")])
+    notes=[T("Research log F57: The 0.022 dB of the budget follows from formula E5 with the coefficient list printed in Editions 3 (2012) and 4 (2019) of M3003 (s11b = 0.09, s21b = 0.031: 0.0219 dB). The list of K.3.6 in Editions 5 (2022) and 6 (2024) prints s11b = 0.05 and s21b = 0.31, which give 0.0170 dB; the budget and the result are the same in all four editions. See the project m3003-k3-attenuator-30db-mismatch-e5.",
+             "Araştırma günlüğü F57: Bütçedeki 0,022 dB, M3003'ün 3. (2012) ve 4. (2019) baskılarında basılan katsayı listesiyle (s11b = 0,09, s21b = 0,031) E5 formülünden çıkar (0,0219 dB). 5. (2022) ve 6. (2024) baskılarda K.3.6 listesi s11b = 0,05 ve s21b = 0,31 basar; bunlar 0,0170 dB verir. Bütçe ve sonuç dört baskıda da aynıdır. m3003-k3-attenuator-30db-mismatch-e5 projesine bakınız.")])
 MG = 0.03**2 * (0.05**2 + 0.05**2); ML = 0.03**2 * (0.05**2 + 0.01**2); MGL = 0.03**2 * 0.03**2 * (1 + 0.31**4)
 dm_e5 = 8.686 / math.sqrt(2) * math.sqrt(MG + ML + MGL)
+# The list of Editions 3 (2012) and 4 (2019): s11b = 0.09, s21b = 0.031; the budget value 0.022 dB follows from it (F57, D127).
+dm_old = 8.686 / math.sqrt(2) * math.sqrt(0.03**2 * (0.05**2 + 0.09**2) + ML + 0.03**2 * 0.03**2 * (1 + 0.031**4))
 u_e5 = math.sqrt(0.0025**2 + (0.002/math.sqrt(3))**2 + (0.006/math.sqrt(3))**2 + (0.01/math.sqrt(6))**2 + dm_e5**2 + (0.001/math.sqrt(3))**2 + (0.018257418583505537/2)**2)
 project("electrical", "k3-attenuator-30db-mismatch-e5",
     T("30 dB attenuator with the mismatch term from formula E5 (UKAS M3003 K.3, E.9.5)", "E5 formülünden uyumsuzluk terimiyle 30 dB zayıflatıcı (UKAS M3003 K.3, E.9.5)"),
-    T("The budget of K.3 with the mismatch standard deviation recomputed from the coefficients the example gives (finding F57).", "Örneğin verdiği katsayılardan yeniden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi (bulgu F57)."),
+    T("The budget of K.3 with the mismatch standard deviation computed from the coefficient list as printed in Editions 5 and 6, which is not the list the budget was computed from (finding F57).", "5. ve 6. baskılarda basılan katsayı listesinden hesaplanan uyumsuzluk standart sapmasıyla K.3 bütçesi; bu liste, bütçenin hesaplandığı liste değildir (bulgu F57)."),
     att_expl + [T("Formula E5 (Harris and Warner): M = 8.686/√2 · [M_G + M_L + M_GL]^½ dB with M_G = |Γ_G|²(|s11a|² + |s11b|²), M_L = |Γ_L|²(|s22a|² + |s22b|²), M_GL = |Γ_G|²|Γ_L|²(|s21a|⁴ + |s21b|⁴).",
                    "E5 formülü (Harris ve Warner): M = 8,686/√2 · [M_G + M_L + M_GL]^½ dB; M_G = |Γ_G|²(|s11a|² + |s11b|²), M_L = |Γ_L|²(|s22a|² + |s22b|²), M_GL = |Γ_G|²|Γ_L|²(|s21a|⁴ + |s21b|⁴)."),
-                 T(f"With Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31 (K.3.6): M = {dm_e5:.4f} dB, and u_c = {u_e5:.4f} dB instead of 0.0245 dB.",
-                   f"Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31 ile (K.3.6): M = {dm_e5:.4f} dB ve u_c = 0,0245 dB yerine {u_e5:.4f} dB.".replace(f"{dm_e5:.4f}", f"{dm_e5:.4f}".replace(".", ",")).replace(f"{u_e5:.4f}", f"{u_e5:.4f}".replace(".", ",")))],
+                 T(f"With the list of K.3.6 as printed in Editions 5 and 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31): M = {dm_e5:.4f} dB, and u_c = {u_e5:.4f} dB instead of 0.0245 dB. Editions 3 and 4 print s11b = 0.09 and s21b = 0.031, which give M = {dm_old:.4f} dB, the 0.022 dB of the budget; the measured 30.05 dB corresponds to |s21b| = 0.031.",
+                   f"5. ve 6. baskılarda basılan K.3.6 listesiyle (Γ_G = Γ_L = 0,03, s11a = s11b = 0,05, s22a = 0,05, s22b = 0,01, s21a = 1, s21b = 0,31): M = {dm_e5:.4f} dB ve u_c = 0,0245 dB yerine {u_e5:.4f} dB. 3. ve 4. baskılar s11b = 0,09 ve s21b = 0,031 basar; bunlar M = {dm_old:.4f} dB, yani bütçedeki 0,022 dB değerini verir; ölçülen 30,05 dB de |s21b| = 0,031'e karşılık gelir.".replace(f"{dm_e5:.4f}", f"{dm_e5:.4f}".replace(".", ",")).replace(f"{u_e5:.4f}", f"{u_e5:.4f}".replace(".", ",")).replace(f"{dm_old:.4f}", f"{dm_old:.4f}".replace(".", ",")))],
     "Appendix K.3 and E.9.5", ["rf", "attenuation", "mismatch", "type-a", "finding"],
     att_model(dm_e5),
     {"estimate": chk(30.05, 5e-4), "standard_uncertainty": chk(u_e5, 5e-6), "expanded_uncertainty": chk(2 * u_e5, 1e-5)},
-    T("Recomputed from formula E5 and the data of K.3.6 (research log F57); not a printed result.", "E5 formülü ve K.3.6 verilerinden yeniden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir."))
+    T("Computed from formula E5 and the list of K.3.6 as printed in Editions 5 and 6 (research log F57); not a printed result. The printed result follows from the list of Editions 3 and 4.", "E5 formülü ve 5. ve 6. baskılarda basılan K.3.6 listesinden hesaplanmıştır (araştırma günlüğü F57); basılı bir sonuç değildir. Basılı sonuç 3. ve 4. baskıların listesinden çıkar."))
 
 # ------------------------------------------------------------------ K.4
 project("mass", "k4-weight-10kg",

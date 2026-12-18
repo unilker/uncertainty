@@ -4490,3 +4490,110 @@ tag was made (D124). The first version signed with the release key will therefor
 either. Its release notes have to say so, and that the saved projects are first sent out of v0.1.3 with *Share*
 from the list *Saved projects* (D125). `docs/android-signing.md` named v0.1.2 as the last version whose packages
 do not install over one another; it names v0.1.3 now.
+
+## 2026-12-18 (session 26, continued) — Earlier editions of UKAS M3003 and EA-4/02: F57 is an error of the coefficient list
+
+**D127. The settled c1 findings are compared with the earlier editions of their documents (2026-12-18).** D109 left
+the causes of F57 and F56 open ("one possible cause; not identifiable from the example"). For the technical notes to
+the issuing bodies (D90) every number was checked again in the documents themselves, and a note cannot name a
+*probable* place of an error. The earlier editions were therefore obtained and compared, and, where an example has a
+source, the source. Method: the text of an example is taken from the files of two editions, its numbers are aligned
+as two sequences, and every difference is read in its context and, for the entries named below, on the rendered
+page. Compared: Appendix K of M3003 (K.1–K.8), Editions 3 → 4, 4 → 5 and 5 → 6; S7 and S13 of EA-4/02, 1999 → 2013 →
+2022. The files and their SHA-256 are listed in `docs/research/errata-check.md`; they are not in the repository.
+
+- **F57, UKAS M3003 K.3: the coefficient list of K.3.6 is in error, the result is not.**
+
+  | Edition | s11b | s21b | E5 with the list / dB | Budget / dB | u_c / dB | U / dB | Reported |
+  |---|---|---|---|---|---|---|---|
+  | 3 (November 2012) | 0.09 | 0.031 | 0.0219 | 0.022 | 0.0246 | 0.0491 | 30.050 dB ± 0.049 dB |
+  | 4 (October 2019) | 0.09 | 0.031 | 0.0219 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
+  | 5 (September 2022) | 0.05 | 0.31 | 0.0170 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
+  | 6 (March 2024) | 0.05 | 0.31 | 0.0170 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
+
+  The other entries of the list (Γ_L = Γ_G = 0.03, s11a = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1), formula E5 and
+  the budget are the same in the four editions. Between Editions 4 and 5 the two entries are the only numbers of
+  K.3 that changed; Edition 5 says of itself that "equation fonts have been converted throughout" and that the
+  appendices were revised "to address minor errors and to improve clarity" (1.5), and names no change of K.3.
+  Edition 4, in contrast, had recomputed the budget: it corrected the u_i of the drift term (0.0016 → 0.0012 dB),
+  u_c (0.0246 → 0.0245 dB) and ν_eff (> 500 → > 150), and left the list as it was.
+  - The example itself decides for the earlier list, without the editions. (i) With the other coefficients as
+    printed, a mismatch term that rounds to 0.022 dB (0.0215 to 0.0225 dB) needs s11b between 0.088 and 0.094, 0.09
+    at the digits of the list. (ii) The measured attenuation, 30.05 dB, corresponds to |s21b| = 10^(−30.05/20) =
+    0.031; 0.31 is the transmission of a 10 dB step. (iii) ν_eff "> 150" follows from u_c = 0.0245 dB with
+    u = 0.009 dB and ν = 3 (165), not from 0.0202 dB (76).
+  - s21b has no effect on the result at the printed digits (E5: 0.021 879 dB with 0.031, 0.021 886 dB with 0.31);
+    the difference between 0.022 and 0.017 dB is that of s11b.
+  - EA-4/02 S7, a measurement of the same kind (30 dB step at 10 GHz), lists s11 = 0,05 and 0,09, s22 = 0,01 and
+    0,01, s21 = 0,95 and 0,031 for the 0 dB and 30 dB settings and u(δL_M) = 0,02 dB (E5: 0.0198 dB) in its editions
+    of 1999, 2013 and 2022.
+  - Conclusion: the printed mismatch term, u_c, U and the reported result of K.3 are the consistent ones; since
+    Edition 5 they do not follow from the list printed with them. What the program and the recomputer obtained
+    from the list as printed (0.0170 dB, U = 0.040 dB; D108) stands as a computation, and it is not the corrected
+    result of the example. D109's "s11 = 0.09 for one of the two coefficients … not identifiable" is settled: s11b.
+- **F56, UKAS M3003 K.5: the printed u_c and U are those of the budget of Edition 3.** Edition 3 has ±0.005 mg for
+  the rounding at zero (u_i = 0.003 mg); its budget (0.05, 0.058, 0.003, 0.029, 0.115, 0.05 mg) combines to
+  0.1500 mg, printed u = 0.150 mg and U = 0.300 mg. Edition 4 changed the limit to ±0.05 mg (u_i = 0.029 mg; its
+  clause 1.5.3: "K5.4 has been amended to better reflect common experience") and kept 0.150 and 0.300; with the
+  budget printed since then, u_c = 0.153 mg and U = 0.306 mg. Editions 5 and 6 are unchanged in this respect;
+  Edition 5 turned the reported result into the error of indication "0.10 mg ± 0.30 mg". D109's "the cause cannot
+  be identified" is settled. The finding stands as it is: the result does not follow from the printed budget, and
+  here the budget is the later of the two.
+- **F58, UKAS M3003 K.6: in all four editions.** The treatment of the two temperature terms (±1.6 nm and ±4 nm,
+  added to ±5.6 nm, triangular) is the same in Editions 3 to 6. Edition 5 changed the variation in length from
+  ±30 nm to ±42 nm and, with it, u_c from 39.0 nm to 40.7 nm and U from 77.9 nm to 81.5 nm.
+- **F21, EA-4/02 S13: since 1999.** The budget S13.10 enters Δl = 49,999 55 mm, while S13.9 prints the mean as
+  49,999 54 mm, and δl_P = 0,000 004 mm, while S13.6 prints −0,004 µm, in the editions of December 1999, of 2013
+  and of 2022; all three report (90,000 3 ± 0,000 9) mm. The 2022 edition changed u(δl_TA) (0,012 → 0,018 µm),
+  u(δl_E) (0,018 → 0,017 µm) and u(d_X) (0,433 → 0,411 µm), and its S13.11 reads "2×0,411 µm ≅ 0,9 µm".
+- **F77, F82, JCGM GUM-5 Examples 15 and 4.** The EMUE compendium (2021), the source of Example 1 (F78, where the
+  same result is printed), does not contain these two examples. No earlier public version was found; the cause of
+  the printed 5 µmol/mol (F82) stays undocumented, as D109 has it.
+- **F28, F39, F42.** TN 1900 has one edition. ISO 21748:2010 and ISO 6143:2001 were not available.
+- **Limits.** Editions 1 (1997) and 2 (2007) of M3003 were not found. The earlier editions are copies kept by a
+  third party, identified by their title pages, running heads and document properties; the file of Edition 6 was
+  taken again from UKAS on 2026-12-18 and is identical to the copy used in the audit. No issuing body has yet
+  confirmed a finding.
+
+**Consequences for the classification.** F57 stays a settled c1 finding, now by the second part of the criterion,
+as F101: the printed result does not follow from the data printed in the document, and the data, not the result,
+are in error. It is no longer counted among the findings that change a result. Of the eleven settled c1 findings,
+three exceed 0.1 U without rounding (F28 34, F78 0.80, F82 0.21), not four (session 26, first entry); six concern
+the last printed digits (F42, F21, F56, F77, F39, F58); in two a printed list or table of data is in error (F57,
+F101).
+
+**Changed in the repository.**
+
+- `tools/research/c1_standalone.py`: F57 computes formula E5 with both lists, the two readings of the example that
+  decide between them (|s21b| from the measured attenuation, ν_eff) and EA-4/02 S7; its row has no indicator, as
+  that of F101. F56 asserts that the budget of Edition 3 gives 0.1500 mg. The assertion on the findings above
+  0.1 U names three. `docs/research/c1-standalone.tsv` is written again.
+- `docs/research/class-c-impact.tsv` (F21, F56, F57, F58), `recomputation-record.md` (F21, F42, F56, F57, F58, F77,
+  F101), `errata-check.md` (new part *Earlier editions and sources*), `validation-matrix.md` (M3003-K3).
+- Library: the notes of `m3003-k3-attenuator-30db` and the description, explanation and reference of
+  `m3003-k3-attenuator-30db-mismatch-e5` say which list gives which value. No model, input or reference value is
+  changed; the second project remains what the list printed in Editions 5 and 6 gives. `tools/generators/m3003.py`,
+  the catalogues of the guide and the bundle of the application follow. `library/README.md` is written again by
+  `tools/library_index.py` (three rows whose first source had changed earlier).
+- `tools/generators/mc6143.py` takes the number of refits as an argument and prints the standard error.
+
+**Corrections of the record.**
+
+- F21 (2026-10-17 and D109): the coaxiality correction is Eq. (S13.4) of EA-4/02; (S13.5) is its uncertainty. The
+  recomputation form named (S13.5).
+- F39 (2026-10-22): the components 2.4 %, 5.0 % and 3.0 % combine to 6.31 % (6.3056), not "6.30 %".
+- F42 (session 26 and `recomputation-record.md`): the Monte Carlo value 0.014 06 µmol/mol was one run of 4000
+  refits, with a standard error of 0.000 16. With 200 000 refits the same script gives 0.014 25 ± 0.000 02; the
+  analytic value is 0.014 246.
+- F77 (`recomputation-record.md`): 15.6.1 of GUM-5 does not attribute the difference between 9.9 kN and 10.1 kN to
+  the shape of the distribution. It says that the two "compare well" and that the density of the law of propagation
+  of uncertainty is slightly more peaked. With the scale stated in 15.3.1 both values are 9.9 kN.
+- F101 (D109, D112 and `recomputation-record.md`): "most likely transcription errors" is replaced by what was
+  established. The standard deviations of Table J.5 of 2023 are, digit for digit, those of Table D.5 of 1994 and
+  follow exactly from Table D.2 of 1994; the results are those of the 1994 data, and the 2023 Table J.2 differs from
+  those data in 15 entries. The clause
+  numbers of ISO 5725-2 in D109 are those of the 1994 edition; in ISO 5725-2:2019 the retention of an outlier is
+  8.3.3.1, the critical values of Cochran's test are in Table 5, and the rule for a negative between-laboratory
+  variance is 8.4.5.4.
+
+The texts of the article in `docs/article/` are those of the submitted version and are not changed.
