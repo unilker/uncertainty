@@ -4468,3 +4468,25 @@ the test environment with the folders of a telephone. No calculation, report or 
   systems; what the application does with its folders is tried in the test environment only. To be tried on a
   telephone: *Save*, the list, opening from it, *Share* with the share sheet of the system, and *Open project
   file* followed by *Save*.
+
+## 2026-12-18 (session 26, continued) — Release v0.1.3
+
+**D126. Release v0.1.3 (2026-12-18).** Tag `v0.1.3` on commit d00e275 (merge of the changes of D122–D125),
+archived by Zenodo as 10.5281/zenodo.25372991 (all versions: 10.5281/zenodo.24118311). `CITATION.cff` and the README
+cite it. The text of the release is `docs/release/v0.1.3.md` of the tag. The release has the packages for Windows,
+Linux, Android, macOS and iOS that the workflow `Package` built from the tag. They were read without being run:
+
+- each states version 0.1.3, build 4 (version resource of the Windows executable, `version.json` of the Linux
+  bundle, manifest of the Android package, `Info.plist` of the macOS and iOS applications);
+- the engine in each carries the version 0.1.3 and the commit of the tag, and has its five entry points;
+- the library in each is that of the tag (in the Windows package with the line ends of Windows);
+- the Android package has the engine for arm64, armv7 and x86-64 and Android 7.0 (API level 24) as its lowest
+  version; the macOS application is built for both processor types; the iOS build is for iPhone and iPad from
+  iOS 15 and is not signed.
+
+The Android package of the release is signed with the debug key of its build (SHA-256 of the certificate
+`0d97185e0b503c617f466c97d8a8a9c8c1b9644e60f7d865970b3cef45d7ab3c`): the repository held no release key when the
+tag was made (D124). The first version signed with the release key will therefore not install over v0.1.3
+either. Its release notes have to say so, and that the saved projects are first sent out of v0.1.3 with *Share*
+from the list *Saved projects* (D125). `docs/android-signing.md` named v0.1.2 as the last version whose packages
+do not install over one another; it names v0.1.3 now.
