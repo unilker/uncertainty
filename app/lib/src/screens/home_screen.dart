@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../engine.dart';
+import '../files.dart';
 import '../library.dart';
 import '../strings.dart';
 import '../learn/guide.dart';
@@ -13,6 +14,7 @@ import '../theme.dart';
 import '../widgets/overview.dart' show LevelChip;
 import 'guide_screen.dart';
 import 'project_screen.dart';
+import 'saved_projects_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -53,6 +55,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openGuide([String? chapter]) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GuideScreen(initial: chapter)));
 
+  /// The projects saved with Save on a telephone or tablet (see [isMobile]); a desktop has its save dialog instead.
+  void _openSaved() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SavedProjectsScreen()));
+
   void _openProject(Map<String, dynamic> project, {String? path, bool fromLibrary = false}) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -68,7 +73,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (file == null || !mounted) return;
     try {
       final project = jsonDecode(await File(file.path).readAsString()) as Map<String, dynamic>;
-      _openProject(project, path: file.path);
+      // On Android and iOS the dialog returns a copy of the chosen file in a temporary folder of the application.
+      // Save must not write to that copy, which nothing shows and the system may remove: the project is opened
+      // without a path, so that Save puts it with the saved projects.
+      _openProject(project, path: isMobile ? null : file.path);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${s['file_error']}: $e')));
@@ -170,6 +178,21 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 _GuideBanner(onOpen: () => _openGuide()),
                 const SizedBox(height: 16),
+                // A card of its own above the grid: a thirteenth card would leave the rows of the grid ragged.
+                if (isMobile) ...[
+                  SizedBox(
+                    height: 84,
+                    child: _ActionCard(
+                      key: const Key('saved-projects'),
+                      icon: Icons.save_outlined,
+                      title: s['saved_projects'],
+                      subtitle: s['saved_projects_sub'],
+                      onTap: _openSaved,
+                      accent: true,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _ActionGrid(
                   heading: s['start_heading'],
                   cards: [
@@ -187,8 +210,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// The start page of the narrow layout: the invitation to the guide, opening a file and the kinds of project
-  /// in three groups.
+  /// The start page of the narrow layout: the invitation to the guide, the saved projects (on a telephone), opening
+  /// a file and the kinds of project in three groups.
   List<Widget> _startWidgets(BuildContext context) {
     final s = AppScope.of(context).s;
     final starts = _starts(s);
@@ -196,7 +219,18 @@ class _HomeScreenState extends State<HomeScreen> {
       _GuideBanner(onOpen: () => _openGuide(), compact: true),
       const SizedBox(height: 12),
       _RowCard(
-        rows: [_StartRow(key: const Key('open-file'), icon: Icons.folder_open, title: s['open'], subtitle: s['open_sub'], onTap: _openFile, accent: true)],
+        rows: [
+          if (isMobile)
+            _StartRow(
+              key: const Key('saved-projects'),
+              icon: Icons.save_outlined,
+              title: s['saved_projects'],
+              subtitle: s['saved_projects_sub'],
+              onTap: _openSaved,
+              accent: true,
+            ),
+          _StartRow(key: const Key('open-file'), icon: Icons.folder_open, title: s['open'], subtitle: s['open_sub'], onTap: _openFile, accent: true),
+        ],
       ),
       const SizedBox(height: 20),
       _Heading(s['start_heading']),
@@ -675,7 +709,7 @@ class _Heading extends StatelessWidget {
 }
 
 class _ActionCard extends StatefulWidget {
-  const _ActionCard({required this.icon, required this.title, required this.subtitle, required this.onTap, this.accent = false});
+  const _ActionCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.accent = false});
   final IconData icon;
   final String title;
   final String subtitle;

@@ -53,6 +53,12 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  # The platform interfaces of the file plugins: the tests put folders, a file dialog and a share sheet of their
+  # own in the place of those of a device.
+  file_selector_platform_interface: ^2.7.0
+  path_provider_platform_interface: ^2.1.3
+  share_plus_platform_interface: ^7.2.0
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 

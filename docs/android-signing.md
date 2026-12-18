@@ -6,7 +6,8 @@
 onun üzerine kurar. Sürüm anahtarı tanımlı değilken paket, derlemeyi yapan makinenin hata ayıklama (debug)
 anahtarıyla imzalanır; `Package` iş akışının her çalışması yeni bir makinede yeni bir anahtar üretir. Bu yüzden
 v0.1.2 ve öncesinin paketleri birbirinin üzerine kurulamaz: eski sürüm önce kaldırılmalıdır. Uygulamayı kaldırmak,
-içinde *Kaydet* ile saklanan projeleri siler.
+içinde *Kaydet* ile saklanan projeleri siler: bu projeler uygulamanın kendi belgeler klasöründedir ve cihazdaki
+hiçbir dosya yöneticisi onları göstermez.
 
 **Anahtarı oluşturma (bir kez, depo sahibi).** Anahtar bu depoya ve hiçbir derleme kaydına yazılmaz; depo sahibi
 kendi bilgisayarında, JDK ile gelen `keytool` aracıyla oluşturur:
@@ -43,8 +44,11 @@ uygulamayı bir kez daha kaldırıp kurmak zorunda kalır. Anahtar başkasının
 kurulan bir paket imzalayabilir.
 
 **Bu anahtarla imzalanan ilk sürüm.** Önceki sürümler başka anahtarlarla imzalandığı için ilk sürüm de onların
-üzerine kurulamaz: eski sürüm son bir kez kaldırılır. Saklanacak projeler önce *Farklı kaydet…* ile uygulamanın
-dışına gönderilmelidir. Sonraki sürümler birbirinin üzerine kurulur ve projeler yerinde kalır.
+üzerine kurulamaz: eski sürüm son bir kez kaldırılır. Saklanacak projeler önce uygulamanın dışına gönderilmelidir.
+v0.1.2 ve öncesinde bu yalnızca açık olan proje için yapılabilir (*Farklı kaydet…*): *Kaydet* ile saklanıp
+kapatılmış bir proje o sürümlerde yeniden açılamaz ve uygulama kaldırılınca kaybolur. *Kayıtlı projeler* listesi
+olan sürümlerde (v0.1.3 ve sonrası) kayıtlı her proje listeden açılır ve *Paylaş* ile dışarı gönderilir. Sonraki
+sürümler birbirinin üzerine kurulur ve projeler yerinde kalır; listede görünürler.
 
 **Bir paketi denetleme.** Android SDK'nın `apksigner verify --print-certs kapsam-android.apk` komutu sertifikanın
 SHA-256 özetini yazar; aynı anahtarla imzalanan her sürümde bu özet aynıdır.
@@ -61,7 +65,8 @@ hata ayıklama anahtarıyla imzalar.
 with the same key. Without a release key the package is signed with the debug key of the machine that builds it,
 and every run of the `Package` workflow makes a new key on a new machine. The packages of v0.1.2 and earlier
 therefore do not install over one another: the earlier version has to be removed first, and removing the
-application deletes the projects saved in it with *Save*.
+application deletes the projects saved in it with *Save*, which are in the documents folder of the application
+itself, where no file manager of the device shows them.
 
 **Creating the key (once, by the owner of the repository).** The key is written neither to this repository nor to
 any build log; the owner creates it on a computer of their own, with `keytool` of the JDK:
@@ -101,8 +106,11 @@ person can sign a package that installs over KAPSAM.
 
 **The first version signed with the key.** The earlier versions are signed with other keys, so the first version
 does not install over them either: the earlier version is removed one last time. Projects to be kept have to be
-sent out of the application with *Save as…* before. Later versions install over one another, and the projects stay
-where they are.
+sent out of the application before. In v0.1.2 and earlier this is possible only for the project that is open
+(*Save as…*): a project saved with *Save* and closed cannot be opened again in those versions and is lost when
+the application is removed. Versions with the list *Saved projects* (v0.1.3 and later) open every saved project
+from that list and send it out with *Share*. Later versions install over one another, and the projects stay where
+they are and appear in the list.
 
 **Checking a package.** `apksigner verify --print-certs kapsam-android.apk` (Android SDK) prints the SHA-256 digest
 of the certificate; it is the same for every version signed with the same key.

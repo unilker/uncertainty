@@ -23,7 +23,7 @@ Hoş geldiniz. Bu kılavuz ölçüm belirsizliğini en baştan, sade bir dille a
 - **Yeni bir değerlendirme başlatın**: her değerlendirme türü için bir kart. Bir kart, küçük bir örnekle doldurulmuş yeni bir proje açar; böylece hiçbir zaman boş bir sayfadan başlamazsınız. Doğru kartı seçmek için [8. bölüme](08-choosing-a-project-type.md) bakın.
 - **Örnek kütüphanesi**: kılavuzlardan, standartlardan ve makalelerden alınmış 284 çözümlü örnek. Her biri yeniden hesaplanmış ve denetlenmiştir. Onları düzeye göre süzebilirsiniz: *Başlangıç*, *Orta* ve *İleri*.
 
-Telefonda ve dik tutulan küçük tabletlerde bu iki bölüm, ekranın altındaki çubukta yer alan **Ana sayfa** ve **Örnekler** sayfalarıdır; değerlendirme türleri kartlar yerine üç grup hâlinde listelenir.
+Telefonda ve dik tutulan küçük tabletlerde bu iki bölüm, ekranın altındaki çubukta yer alan **Ana sayfa** ve **Örnekler** sayfalarıdır; değerlendirme türleri kartlar yerine üç grup hâlinde listelenir. Telefonda ve tablette ana ekranda ayrıca **Kayıtlı projeler** bulunur: **Kaydet** ile kaydettiğiniz ve yeniden açabileceğiniz projeler ([4. bölüm](04-first-calculation.md#save)).
 
 **Bir proje** sekmeli bir pencerede açılır:
 
@@ -35,7 +35,7 @@ Telefonda ve dik tutulan küçük tabletlerde bu iki bölüm, ekranın altındak
 | **JSON** | Proje dosyasının metni, uzmanlar için |
 | **Sonuçlar** | **Hesapla**'ya bastıktan sonra programın hesapladığı her şey |
 
-Kırmızı **Hesapla** düğmesi değerlendirmeyi çalıştırır. **Kaydet** projeyi bir `.json` dosyası olarak saklar; menü (⋮) raporu Türkçe ya da İngilizce olarak PDF, HTML veya Markdown biçiminde dışa aktarır.
+Kırmızı **Hesapla** düğmesi değerlendirmeyi çalıştırır. **Kaydet** projeyi bir `.json` dosyası olarak saklar (telefonda ve tablette **Kayıtlı projeler** altında); menü (⋮) raporu Türkçe ya da İngilizce olarak PDF, HTML veya Markdown biçiminde dışa aktarır.
 
 <a id="examples"></a>
 

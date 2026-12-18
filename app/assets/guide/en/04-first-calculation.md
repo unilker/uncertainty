@@ -111,7 +111,9 @@ A real length measurement also considers the temperature (a steel tape expands b
 
 ## Save and report {#save}
 
-- **Save** (disk icon) stores the project as a `.json` file that you can open later with **Open project file**.
+- **Save** (disk icon) stores the project as a `.json` file. On a computer you choose the folder and the name, and you open the file again later with **Open project file**.
+- On a telephone or tablet there is no folder to choose: **Save** keeps the project inside the application, and **Saved projects** on the home screen lists everything you saved. Tap a project there to open it again with all its content. The menu ⋮ of each line **shares** the project (to the files of the device, to cloud storage, by e-mail) or **deletes** it. **Save as…** in the menu ⋮ of a project sends a copy of the open project out in the same way.
+- Saved projects on a telephone or tablet exist only inside the application: no file manager shows them, and removing the application deletes them. Share the ones you want to keep.
 - The menu ⋮ exports the report as **PDF**, **HTML** or **Markdown**, in the language shown at the top right (EN/TR).
 
 Chapter [5](05-where-numbers-come-from) now shows how to turn any kind of information into a standard uncertainty.

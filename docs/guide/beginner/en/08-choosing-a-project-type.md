@@ -44,4 +44,5 @@ You do not need a separate project to judge a result against a limit. In a measu
 ## Starting from an existing file or example
 
 - **Open project file** opens a `.json` project you saved earlier, or one a colleague sent you.
+- On a telephone or tablet the projects you saved with **Save** are under **Saved projects** on the home screen. **Open project file** is for a file from outside the application, such as one a colleague sent you; when you save such a project, it joins the saved projects and the file you opened stays as it was.
 - Every library example can be modified and saved under a new name: open a similar example, change the numbers to yours, and press **Save**. This is often the fastest way to start.

@@ -44,7 +44,7 @@ The part of the disagreement between laboratories that their stated uncertaintie
 The program implements the methods of the cited guides and standards and is validated against 284 published examples. Your laboratory still has to validate its use for its own methods (ISO/IEC 17025 7.11): keep your own typical projects with expected values and rerun them after each update (chapter [11](11-reporting.md#validation)).
 
 **Where are my projects stored?**
-Wherever you save them: **Save** writes a `.json` file. On mobile devices, projects are kept in the documents folder of the app and can be shared.
+On a computer, wherever you save them: **Save** writes a `.json` file to the folder you choose. On a telephone or tablet **Save** keeps the project inside the application, and **Saved projects** on the home screen lists these projects, opens them again, shares them and deletes them. No file manager shows them, and removing the application deletes them: share the projects you want to keep (chapter [4](04-first-calculation.md#save)).
 
 **I found a strange result in a library example.**
 Read the **Notes** on the **Overview** tab first: several published examples contain rounding or printing errors, which are documented there. If it is not explained, please report it to the author of the program.

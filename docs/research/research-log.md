@@ -4403,3 +4403,68 @@ another: the earlier one had to be removed, and removing the application deletes
   in another form ("V2 Signer: certificate …") than that of build tools 36 ("Signer #1 certificate …"), with which
   the script had been tried here. The script reads both forms now, prints what `apksigner` reported if it finds no
   certificate, and was run with build tools 36.0.0, 36.1.0 and 37.0.0 on the two packages built here.
+
+## 2026-12-18 (session 26, continued) — Projects saved on a telephone or tablet
+
+**D125. Telephones and tablets: the projects saved with *Save* are listed and open again (2026-12-18).** On
+Android and iOS a project saved with *Save* could not be opened again after its screen was closed, although its
+file existed. The defect was found by reading the code and confirmed in two ways, neither of them on a device: by
+reading the plug-ins in the versions the application is built with, and by running the code before the change in
+the test environment with the folders of a telephone. No calculation, report or reference value is concerned.
+
+- *Where Save wrote.* Android and iOS have no save dialog, and *Save* wrote `<identifier>.json` to the documents
+  folder of the application. On Android this is `Context.getDir("flutter", MODE_PRIVATE)`, the folder
+  `app_flutter` in the internal storage of the application (`path_provider_android` 2.3.1); on iOS it is the
+  `Documents` folder of the application (`path_provider_foundation` 2.6.0), and `Info.plist` has neither
+  `UIFileSharingEnabled` nor `LSSupportsOpeningDocumentsInPlace`, so that the Files app does not show it.
+- *What Open could reach.* *Open project file* was the only way to a project file. On Android it starts the
+  document dialog of the system (`ACTION_OPEN_DOCUMENT`, `file_selector_android` 0.5.2+11), which shows what
+  document providers offer; the internal storage of an application is offered by none, and neither the
+  application nor its plug-ins declare a documents provider (the provider of the share plug-in serves its own
+  cache folder to the share sheet). On iOS it is the document dialog of the system as well (`file_selector_ios`
+  0.5.3+7). Nothing in the application listed the documents folder.
+- *Two further defects, found while confirming the first.* (1) A new project has no identifier, and the name of
+  its file was then `project.json`: every new project saved on a telephone replaced the one saved before it,
+  without a question; an example of the library replaced the earlier copy saved under its identifier in the same
+  way. (2) On both platforms the document dialog does not return the chosen file but a copy of it in a temporary
+  folder of the application (Android: the cache folder; iOS: `asCopy`). The application kept the path of that
+  copy, so that *Save* of a project opened with *Open project file* wrote to the copy: neither to the chosen file
+  nor to the documents folder.
+- *The code before the change, in the test environment* (folders of the test in the place of those of a
+  telephone): two new projects saved one after the other left one file, `project.json`, holding the second; a
+  file opened with the dialog and saved left the documents folder empty and the copy changed; the message after
+  *Save* gave the path of the folder; the home screen had no entry for saved projects.
+- *Change.* On Android and iOS the home screen has *Saved projects* (a row above *Open project file* in the layout
+  for telephones, a card above the cards of the kinds of evaluation in the wide layout): the `.json` files of the
+  documents folder with the title of the project, the name of the file and the date, the one saved last first. A
+  project opens from the list, and *Save* then writes to the file it came from; *Share* hands the file to the
+  share sheet of the system; *Delete* removes it after a question. A file that cannot be read as a project is
+  listed under its name, so that it can be shared or deleted. A project saved for the first time gets a name that
+  no saved project has (`project.json`, `project-2.json`, …), so that *Save* never replaces another project. A
+  project opened with *Open project file* is opened without the path of the copy and joins the saved projects
+  when it is saved. The message after *Save* names the list and the file. A second *Save* is not started while
+  one is under way, and a file that cannot be written is reported instead of failing without a message; the last
+  two hold on the desktop as well, where nothing else changes and the list is not shown.
+- *iOS.* The list is the way to the saved projects there as well. `Info.plist` is unchanged: showing the folder in
+  the Files app is a further possibility, which was not taken up because it cannot be tried here and the document
+  dialog would still return copies.
+- *Projects saved by earlier versions.* A version with the list that is installed over an earlier one shows the
+  projects that version saved, as they are in the same folder. This does not help the versions up to v0.1.2: no
+  later package installs over them (D124), in them only the project that is open can be sent out of the
+  application (*Save as…*), and a project that was saved and closed is lost when the application is removed. The
+  release notes of v0.1.3 and `docs/android-signing.md` said that projects to be kept are sent out with *Save
+  as…* before; both now state this limit.
+- *Documents.* Guide chapters 1, 4, 8 and 12 in both languages (`docs/guide/beginner` written again),
+  `app/README.md` (*Where projects are saved*), `docs/android-signing.md`, the release notes of v0.1.3.
+- *Tests.* Five widget tests (group *saved projects on a telephone or tablet*), with a folder of the test as the
+  documents folder, a file dialog that returns a given file and a share sheet that records what it is given, put
+  in through the platform interfaces of the three plug-ins: saving, the list, opening with the content, saving to
+  the same file, a second new project beside the first, *Save* pressed twice, sharing and deleting at 412 × 892;
+  an example of the library saved twice, in Turkish; at 1024 × 768 the entry of the wide layout, a project left
+  in the folder and a file that is no project; a file opened with the dialog and saved; no entry on the desktop.
+  The first four fail on the code before the change. The application has 39 tests.
+- *Limits.* Nothing was installed on a device or an emulator. That the document dialogs do not reach the
+  documents folder, and that the dialogs return copies, is read from the plug-ins and the rules of the two
+  systems; what the application does with its folders is tried in the test environment only. To be tried on a
+  telephone: *Save*, the list, opening from it, *Share* with the share sheet of the system, and *Open project
+  file* followed by *Save*.

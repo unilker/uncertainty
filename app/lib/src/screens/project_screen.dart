@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 
 import '../app_state.dart';
 import '../engine.dart';
@@ -45,6 +46,10 @@ class _ProjectScreenState extends State<ProjectScreen> with SingleTickerProvider
   late String? _path = widget.fromLibrary ? null : widget.filePath;
   late final TabController _tabs = TabController(length: 5, vsync: this);
   bool _dirty = false;
+
+  /// A save to the documents folder of a telephone is under way. A second one is not started before it has ended:
+  /// not knowing the file of the first, it would write the project a second time under another name.
+  bool _saving = false;
   String? _invalid;
   bool _running = false;
   Map<String, dynamic>? _response;
@@ -128,26 +133,43 @@ class _ProjectScreenState extends State<ProjectScreen> with SingleTickerProvider
     return '$id.$ext';
   }
 
+  /// Saves the project. A desktop asks for the place the first time and with [saveAs]. A telephone or tablet has no
+  /// save dialog: Save keeps the project in the documents folder of the application, from which the list of saved
+  /// projects of the home screen opens it again, and [saveAs] hands a copy to the share sheet.
   Future<void> _save({bool saveAs = false}) async {
     final s = AppScope.of(context).s;
+    final messenger = ScaffoldMessenger.of(context);
     final text = '${const JsonEncoder.withIndent('  ').convert(_project)}\n';
-    if (saveAs && isMobile) {
-      await shareText(_suggestedName('json'), text);
-      return;
+    final toFolder = isMobile && !saveAs;
+    if (toFolder) {
+      if (_saving) return;
+      _saving = true;
     }
-    var path = _path;
-    if (path == null || saveAs) {
-      const group = XTypeGroup(label: 'JSON', extensions: ['json']);
-      path = await chooseSavePath(_suggestedName('json'), group);
-      if (path == null) return;
+    try {
+      if (saveAs && isMobile) {
+        await shareText(_suggestedName('json'), text);
+        return;
+      }
+      var path = _path;
+      if (path == null || saveAs) {
+        const group = XTypeGroup(label: 'JSON', extensions: ['json']);
+        path = await chooseSavePath(_suggestedName('json'), group);
+        if (path == null) return;
+      }
+      await File(path).writeAsString(text);
+      if (!mounted) return;
+      setState(() {
+        _path = path;
+        _dirty = false;
+      });
+      // The path of the documents folder of a telephone leads nowhere the user can go: the message names the list.
+      messenger.showSnackBar(SnackBar(content: Text(isMobile ? '${s['saved_in_app']}: ${p.basename(path)}' : '${s['saved']}: $path')));
+    } on Object catch (e) {
+      // Without a message nothing would say that the project was not saved.
+      messenger.showSnackBar(SnackBar(content: Text('${s['save_error']}: $e')));
+    } finally {
+      if (toFolder) _saving = false;
     }
-    await File(path).writeAsString(text);
-    if (!mounted) return;
-    setState(() {
-      _path = path;
-      _dirty = false;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${s['saved']}: $path')));
   }
 
   Future<void> _export(String format) async {
