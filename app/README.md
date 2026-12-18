@@ -58,6 +58,40 @@ The example library is bundled as `assets/library.json`; after changing
 `../library`, run `dart run tool/bundle_library.dart` (the Rust test suite
 fails while the bundle is out of date).
 
+## Where projects are saved
+
+On Windows, Linux and macOS *Save* asks for the place with the save dialog
+of the system, and *Open project file* opens any `.json` file.
+
+Android and iOS have no save dialog. There *Save* writes the project to the
+documents folder of the application (Android: `app_flutter` in the internal
+storage of the application; iOS: its `Documents` folder), which no file
+manager and no file dialog of the system shows. On these platforms the home
+screen therefore has *Saved projects*
+(`lib/src/screens/saved_projects_screen.dart`, in both layouts): the `.json`
+files of that folder with title, file name and date, the one saved last
+first. A project opens from the list with its content, and *Save* then
+writes to the file it came from; *Share* hands a copy to the share sheet of
+the system and *Delete* removes the file after a question.
+
+- A project saved for the first time gets a name that no saved project has:
+  the identifier of the project, or `project` for a new project, which has
+  none (`project.json`, `project-2.json`, …). *Save* so never replaces
+  another project.
+- *Open project file* receives a copy of the chosen file from the system, in
+  a temporary folder of the application. A project opened in this way and
+  saved is added to the saved projects; the copy and the chosen file are
+  not written to.
+- *Save as…* and the export of a report hand the file to the share sheet.
+- The saved projects exist only inside the application: removing the
+  application deletes them. Installing a later version over the present one
+  keeps them, and they are listed there, including those saved by a version
+  without the list.
+
+The widget tests cover this (`test/widget_test.dart`, group *saved projects
+on a telephone or tablet*) with a folder of the test in the place of the
+documents folder; nothing was tried on a device.
+
 ## Appearance
 
 One design on every platform: navy and red (`lib/src/theme.dart`). The layout
@@ -88,6 +122,17 @@ derlemesi *Package* iş akışıyla üretilir. iOS'un imzalanması ve dağıtım
 Android paketi, depo sırlarında tanımlıysa projenin sürüm anahtarıyla, değilse derlemenin hata ayıklama anahtarıyla
 imzalanır; yalnızca aynı anahtarla imzalanan paketler birbirinin üzerine kurulur
 ([docs/android-signing.md](../docs/android-signing.md)).
+
+Projelerin kaydedildiği yer: Windows, Linux ve macOS'ta *Kaydet* yeri sistemin kaydetme penceresiyle sorar. Android
+ve iOS'ta böyle bir pencere yoktur; *Kaydet* projeyi uygulamanın belgeler klasörüne yazar ve bu klasörü hiçbir dosya
+yöneticisi ya da sistem penceresi göstermez. Bu platformlarda ana ekranda bu yüzden *Kayıtlı projeler* bulunur
+(iki düzende de): klasördeki `.json` dosyaları başlık, dosya adı ve tarihle, son kaydedilen en üstte listelenir;
+bir proje listeden içeriğiyle açılır ve *Kaydet* geldiği dosyaya yazar; *Paylaş* bir kopyayı sistemin paylaşım
+sayfasına verir, *Sil* dosyayı sorduktan sonra kaldırır. İlk kez kaydedilen bir proje, kayıtlı hiçbir projenin
+taşımadığı bir ad alır (`project.json`, `project-2.json`, …); *Kaydet* böylece başka bir projenin üzerine yazmaz.
+*Proje dosyası aç* ile açılan bir dosya kaydedildiğinde kayıtlı projelere eklenir. Kayıtlı projeler yalnızca
+uygulamanın içindedir: uygulama kaldırılırsa silinirler; sonraki bir sürüm mevcut sürümün üzerine kurulursa
+yerlerinde kalır ve listede görünürler. Bu davranış widget testleriyle denetlenmiştir, bir cihazda denenmemiştir.
 
 Görünüm: her platformda aynı tasarım (lacivert ve kırmızı). Düzen platforma değil pencere genişliğine göre seçilir:
 700 mantıksal pikselden dar ekranlarda (telefonlar, dik tutulan küçük tabletler) telefon düzeni kullanılır (ana

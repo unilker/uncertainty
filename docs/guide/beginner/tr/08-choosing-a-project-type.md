@@ -44,4 +44,5 @@ Bir sonucu bir sınıra göre değerlendirmek için ayrı bir projeye gerek yokt
 ## Var olan bir dosyadan ya da örnekten başlamak
 
 - **Proje dosyası aç**, daha önce kaydettiğiniz ya da bir meslektaşınızın gönderdiği bir `.json` projesini açar.
+- Telefonda ve tablette **Kaydet** ile kaydettiğiniz projeler ana ekrandaki **Kayıtlı projeler** altındadır. **Proje dosyası aç** uygulamanın dışındaki bir dosya içindir; örneğin bir meslektaşınızın gönderdiği dosya. Böyle bir projeyi kaydettiğinizde kayıtlı projelere eklenir, açtığınız dosya ise olduğu gibi kalır.
 - Her kütüphane örneği değiştirilip yeni bir adla kaydedilebilir: benzer bir örneği açın, sayıları kendinizinkilerle değiştirin ve **Kaydet**'e basın. Başlamanın çoğu zaman en hızlı yolu budur.

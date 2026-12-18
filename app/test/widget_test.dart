@@ -4,12 +4,16 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 import 'package:uncertainty_app/main.dart';
 import 'package:uncertainty_app/src/app_state.dart';
 import 'package:uncertainty_app/src/engine.dart';
+import 'package:uncertainty_app/src/files.dart';
 import 'package:uncertainty_app/src/format.dart';
 import 'package:uncertainty_app/src/learn/explain.dart';
 import 'package:uncertainty_app/src/learn/guide.dart';
@@ -20,6 +24,7 @@ import 'package:uncertainty_app/src/widgets/conformity_editor.dart';
 import 'package:uncertainty_app/src/widgets/consensus_editor.dart';
 import 'package:uncertainty_app/src/widgets/control_chart_editor.dart';
 import 'package:uncertainty_app/src/widgets/error_function_editor.dart';
+import 'package:uncertainty_app/src/widgets/fields.dart';
 import 'package:uncertainty_app/src/widgets/precision_editor.dart';
 import 'package:uncertainty_app/src/widgets/proficiency_editor.dart';
 import 'package:uncertainty_app/src/widgets/sampling_editor.dart';
@@ -33,6 +38,54 @@ Future<void> pumpUntilFound(WidgetTester tester, Finder finder, {int attempts = 
     if (finder.evaluate().isNotEmpty) break;
   }
   await tester.pumpAndSettle();
+}
+
+/// Pumps until [done] holds, letting real asynchronous work (reading and writing files) progress in between.
+Future<void> pumpUntil(WidgetTester tester, bool Function() done, {int attempts = 200}) async {
+  for (var i = 0; i < attempts && !done(); i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+/// The size of the screen as the application sees it, not only of the surface it is drawn on.
+void useScreen(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+}
+
+/// The documents and temporary folders of a telephone, in a folder of the test.
+class TestFolders extends PathProviderPlatform {
+  TestFolders(this.root);
+  final String root;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => '$root/documents';
+
+  @override
+  Future<String?> getTemporaryPath() async => '$root/tmp';
+}
+
+/// A share sheet that records what it is given.
+class TestShareSheet extends SharePlatform {
+  final shared = <ShareParams>[];
+
+  @override
+  Future<ShareResult> share(ShareParams params) async {
+    shared.add(params);
+    return const ShareResult('', ShareResultStatus.success);
+  }
+}
+
+/// A file dialog in which the file [path] is chosen.
+class TestFileDialog extends FileSelectorPlatform {
+  TestFileDialog(this.path);
+  final String path;
+
+  @override
+  Future<XFile?> openFile({List<XTypeGroup>? acceptedTypeGroups, String? initialDirectory, String? confirmButtonText}) async => XFile(path);
 }
 
 /// Scrolls the home screen down to the library and waits until it is loaded.
@@ -583,12 +636,7 @@ void main() {
   // The layout of a telephone held upright (narrower than 600 logical pixels). A widget that does not fit fails
   // these tests, because the test environment reports every overflow as an error.
   group('narrow screen', () {
-    // The size of the screen as the application sees it, not only of the surface it is drawn on.
-    void usePhone(WidgetTester tester) {
-      tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = const Size(412, 892);
-      addTearDown(tester.view.reset);
-    }
+    void usePhone(WidgetTester tester) => useScreen(tester, const Size(412, 892));
 
     testWidgets('start page, example library and calculation on a telephone', (tester) async {
       await tester.binding.setSurfaceSize(null);
@@ -674,12 +722,6 @@ void main() {
   });
 
   group('tablet', () {
-    void useScreen(WidgetTester tester, Size size) {
-      tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = size;
-      addTearDown(tester.view.reset);
-    }
-
     // The fonts of the development kit instead of the font of the test environment, whose letters are all as wide
     // as they are high: whether a table fits depends on the real width of its text. False if they are not found.
     Future<bool> useRealFonts() async {
@@ -805,6 +847,233 @@ void main() {
         }
         expect(chapters, greaterThan(5));
         expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
+  // Android and iOS have no save dialog: Save keeps a project in the documents folder of the application, which no
+  // file dialog of the system reaches. The list of saved projects is the way back to it.
+  group('saved projects on a telephone or tablet', () {
+    late Directory root;
+    late Directory documents;
+    late PathProviderPlatform folders;
+    late FileSelectorPlatform dialog;
+    final sheet = TestShareSheet();
+
+    // The plugin keeps the first share sheet it is given.
+    setUpAll(() => SharePlatform.instance = sheet);
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('kapsam-test');
+      documents = Directory('${root.path}/documents')..createSync();
+      Directory('${root.path}/tmp').createSync();
+      folders = PathProviderPlatform.instance;
+      dialog = FileSelectorPlatform.instance;
+      PathProviderPlatform.instance = TestFolders(root.path);
+      mobileOverride = true;
+      sheet.shared.clear();
+    });
+
+    tearDown(() {
+      mobileOverride = null;
+      PathProviderPlatform.instance = folders;
+      FileSelectorPlatform.instance = dialog;
+      root.deleteSync(recursive: true);
+    });
+
+    File saved(String name) => File('${documents.path}/$name');
+    List<String> savedNames() => [for (final f in documents.listSync()) f.uri.pathSegments.last]..sort();
+    Finder titleField() => find.descendant(of: find.widgetWithText(Labeled, 'Title (English)'), matching: find.byType(TextFormField));
+
+    // The arrow of the bar at the top, in either language.
+    Future<void> back(WidgetTester tester) async {
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+
+    // Saves the open project, waits for the message that names the file [name] and lets the message leave again.
+    Future<void> save(WidgetTester tester, String name, {String tooltip = 'Save'}) async {
+      await tester.tap(find.byTooltip(tooltip));
+      await pumpUntilFound(tester, find.textContaining(': $name'));
+      expect(find.textContaining(': $name'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a project saved with Save is listed, opens again with its content, is shared and deleted', (tester) async {
+      await tester.binding.setSurfaceSize(null);
+      useScreen(tester, const Size(412, 892));
+      await tester.pumpWidget(UncertaintyApp(state: AppState('en')));
+      await pumpUntilFound(tester, find.byKey(const Key('saved-projects')));
+
+      // Nothing is saved yet.
+      await tester.tap(find.byKey(const Key('saved-projects')));
+      await pumpUntilFound(tester, find.byKey(const Key('saved-empty')));
+      await back(tester);
+
+      // A new project with a title of its own is saved. A new project has no identifier: its file is project.json.
+      await tester.tap(find.byKey(const Key('start-model')));
+      await tester.pumpAndSettle();
+      await tester.enterText(titleField(), 'Pipette 10 mL');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Save'));
+      await pumpUntilFound(tester, find.textContaining('project.json'));
+      expect(find.textContaining('Saved projects'), findsOneWidget); // the message says where the project is
+      expect(find.textContaining(documents.path), findsNothing); // and not a path that no file manager shows
+      expect(saved('project.json').readAsStringSync(), contains('Pipette 10 mL'));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await back(tester);
+
+      // A second new project does not replace the first, and Save pressed twice in a row writes one file.
+      await tester.tap(find.byKey(const Key('start-model')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Save'));
+      await save(tester, 'project-2.json');
+      expect(savedNames(), ['project-2.json', 'project.json']);
+      expect(saved('project.json').readAsStringSync(), contains('Pipette 10 mL'));
+      expect(saved('project-2.json').readAsStringSync(), contains('New measurement'));
+      // Saving it again writes to its own file.
+      await tester.enterText(titleField(), 'Flask 100 mL');
+      await tester.pumpAndSettle();
+      await save(tester, 'project-2.json');
+      expect(savedNames(), ['project-2.json', 'project.json']);
+      expect(saved('project-2.json').readAsStringSync(), contains('Flask 100 mL'));
+      await back(tester);
+
+      // Both are in the list, with their titles and the names of their files.
+      await tester.tap(find.byKey(const Key('saved-projects')));
+      await pumpUntilFound(tester, find.byKey(const Key('saved-project.json')));
+      expect(find.byKey(const Key('saved-empty')), findsNothing);
+      expect(find.text('Pipette 10 mL'), findsOneWidget);
+      expect(find.text('Flask 100 mL'), findsOneWidget);
+      expect(find.textContaining('project-2.json'), findsOneWidget);
+
+      // The first opens with its content; Save writes to the file it came from, and the list follows.
+      await tester.tap(find.text('Pipette 10 mL'));
+      await pumpUntilFound(tester, find.byKey(const Key('run')));
+      expect(find.widgetWithText(TextFormField, 'Pipette 10 mL'), findsOneWidget);
+      await tester.enterText(titleField(), 'Pipette 5 mL');
+      await tester.pumpAndSettle();
+      await save(tester, 'project.json');
+      expect(savedNames(), ['project-2.json', 'project.json']);
+      expect(saved('project.json').readAsStringSync(), contains('Pipette 5 mL'));
+      await back(tester);
+      await pumpUntil(tester, () => find.text('Pipette 10 mL').evaluate().isEmpty); // the folder is read again
+      expect(find.text('Pipette 5 mL'), findsOneWidget);
+      expect(find.text('Flask 100 mL'), findsOneWidget);
+
+      // Share hands the file to the share sheet.
+      await tester.tap(find.byKey(const Key('saved-menu-project.json')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('saved-share')));
+      await pumpUntil(tester, () => sheet.shared.isNotEmpty);
+      final file = sheet.shared.single.files!.single;
+      expect(file.path, endsWith('project.json'));
+      expect(File(file.path).readAsStringSync(), saved('project.json').readAsStringSync());
+
+      // Delete asks first; the other project stays.
+      await tester.tap(find.byKey(const Key('saved-menu-project-2.json')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('saved-delete')));
+      await tester.pumpAndSettle();
+      expect(saved('project-2.json').existsSync(), isTrue);
+      await tester.tap(find.byKey(const Key('saved-delete-confirm')));
+      await pumpUntil(tester, () => find.byKey(const Key('saved-project-2.json')).evaluate().isEmpty);
+      expect(savedNames(), ['project.json']);
+      expect(find.byKey(const Key('saved-project.json')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a library example saved twice gives two files; the list in Turkish', (tester) async {
+      await tester.binding.setSurfaceSize(null);
+      useScreen(tester, const Size(412, 892));
+      await tester.pumpWidget(UncertaintyApp(state: AppState('tr')));
+      await pumpUntilFound(tester, find.byKey(const Key('nav-examples')));
+      for (final name in ['ea402-s2-weight-10kg.json', 'ea402-s2-weight-10kg-2.json']) {
+        await tester.tap(find.byKey(const Key('nav-examples')));
+        await pumpUntilFound(tester, find.textContaining('Örnek kütüphanesi (284'));
+        await tester.enterText(find.byKey(const Key('search')), 'ea402-s2-weight-10kg');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text("10 kg'lık bir ağırlığın kalibrasyonu"));
+        await tester.pumpAndSettle();
+        await save(tester, name, tooltip: 'Kaydet');
+        await back(tester);
+      }
+      expect(savedNames(), ['ea402-s2-weight-10kg-2.json', 'ea402-s2-weight-10kg.json']);
+      await tester.tap(find.byKey(const Key('nav-start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('saved-projects')));
+      await pumpUntilFound(tester, find.byKey(const Key('saved-ea402-s2-weight-10kg.json')));
+      expect(find.text('Kayıtlı projeler'), findsOneWidget);
+      expect(find.text("10 kg'lık bir ağırlığın kalibrasyonu"), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a tablet lists the projects of the folder; a file that is no project is named and can be deleted', (tester) async {
+      await tester.binding.setSurfaceSize(null);
+      useScreen(tester, const Size(1024, 768));
+      // Files that an earlier version left in the folder: a project, and a file that cannot be read as one.
+      final project = const Engine().template('calibration');
+      (project['metadata'] as Map)['title'] = {'en': 'Thermometer T-17'};
+      saved('thermometer.json').writeAsStringSync(jsonEncode(project));
+      saved('broken.json').writeAsStringSync('{ not a project');
+      saved('notes.txt').writeAsStringSync('not listed');
+      await tester.pumpWidget(UncertaintyApp(state: AppState('en')));
+      await pumpUntilFound(tester, find.byKey(const Key('open-guide'))); // the wide layout
+      await tester.tap(find.byKey(const Key('saved-projects')));
+      await pumpUntilFound(tester, find.byKey(const Key('saved-thermometer.json')));
+      expect(find.text('Thermometer T-17'), findsOneWidget);
+      expect(find.byKey(const Key('saved-broken.json')), findsOneWidget);
+      expect(find.textContaining('notes.txt'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('saved-broken.json')));
+      await pumpUntilFound(tester, find.textContaining('The file could not be read'));
+      expect(find.byKey(const Key('run')), findsNothing);
+      await tester.tap(find.byKey(const Key('saved-menu-broken.json')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('saved-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('saved-delete-confirm')));
+      await pumpUntil(tester, () => find.byKey(const Key('saved-broken.json')).evaluate().isEmpty);
+      expect(savedNames(), ['notes.txt', 'thermometer.json']);
+
+      await tester.tap(find.text('Thermometer T-17'));
+      await pumpUntilFound(tester, find.byKey(const Key('run')));
+      await tester.tap(find.text('Data'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('cal-points')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a file opened with the dialog of the system is saved in the application, not in the copy the dialog made', (tester) async {
+      await tester.binding.setSurfaceSize(null);
+      useScreen(tester, const Size(412, 892));
+      // On Android and iOS the dialog returns a copy of the chosen file in a temporary folder of the application.
+      final source = File('../library/chemistry/quam-a1-cadmium-standard.json').readAsStringSync();
+      final copy = File('${root.path}/tmp/cadmium.json')..writeAsStringSync(source);
+      FileSelectorPlatform.instance = TestFileDialog(copy.path);
+      await tester.pumpWidget(UncertaintyApp(state: AppState('en')));
+      await pumpUntilFound(tester, find.byKey(const Key('open-file')));
+      await tester.tap(find.byKey(const Key('open-file')));
+      await pumpUntilFound(tester, find.byKey(const Key('run')));
+      await tester.enterText(titleField(), 'Cadmium, my laboratory');
+      await tester.pumpAndSettle();
+      await save(tester, 'quam-a1-cadmium-standard.json');
+      expect(savedNames(), ['quam-a1-cadmium-standard.json']);
+      expect(saved('quam-a1-cadmium-standard.json').readAsStringSync(), contains('Cadmium, my laboratory'));
+      expect(copy.readAsStringSync(), source);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a desktop has no list of saved projects: its projects are where its save dialog put them', (tester) async {
+      mobileOverride = false;
+      await tester.binding.setSurfaceSize(null);
+      for (final size in const [Size(412, 892), Size(1200, 900)]) {
+        useScreen(tester, size);
+        await tester.pumpWidget(UncertaintyApp(key: ValueKey(size), state: AppState('en')));
+        await pumpUntilFound(tester, find.byKey(const Key('guide-banner')));
+        expect(find.byKey(const Key('saved-projects')), findsNothing);
       }
     });
   });

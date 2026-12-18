@@ -44,7 +44,7 @@ Laboratuvarlar arasındaki uyuşmazlığın, beyan ettikleri belirsizliklerin a�
 Program, kaynak gösterilen kılavuz ve standartların yöntemlerini uygular ve yayımlanmış 284 örnekle doğrulanmıştır. Laboratuvarınızın yine de kendi yöntemleri için kullanımını doğrulaması gerekir (ISO/IEC 17025 7.11): beklenen değerleriyle kendi tipik projelerinizi saklayın ve her güncellemeden sonra yeniden çalıştırın ([11. bölüm](11-reporting.md#validation)).
 
 **Projelerim nerede saklanıyor?**
-Onları nereye kaydederseniz: **Kaydet** bir `.json` dosyası yazar. Mobil cihazlarda projeler uygulamanın belgeler klasöründe tutulur ve paylaşılabilir.
+Bilgisayarda onları nereye kaydederseniz: **Kaydet**, seçtiğiniz klasöre bir `.json` dosyası yazar. Telefonda ve tablette **Kaydet** projeyi uygulamanın içinde saklar; ana ekrandaki **Kayıtlı projeler** bu projeleri listeler, yeniden açar, paylaşır ve siler. Hiçbir dosya yöneticisi onları göstermez ve uygulama kaldırılırsa silinirler: saklamak istediğiniz projeleri paylaşın ([4. bölüm](04-first-calculation.md#save)).
 
 **Bir kütüphane örneğinde tuhaf bir sonuç buldum.**
 Önce **Genel** sekmesindeki **Notlar**'ı okuyun: yayımlanmış birkaç örnek yuvarlama ya da baskı hataları içerir ve bunlar orada belgelenmiştir. Açıklanmamışsa lütfen programın yazarına bildirin.

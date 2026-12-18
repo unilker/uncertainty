@@ -444,6 +444,25 @@ class S {
       "Excel'de veya LibreOffice Calc'ta açın: elektronik tablo her sonucu kendisi yeniden hesaplar ve Bilgi sayfası KAPSAM ile uyuşup uyuşmadığını gösterir.",
     ],
     'saved': ['Saved', 'Kaydedildi'],
+    'save_error': ['The file could not be saved', 'Dosya kaydedilemedi'],
+    'saved_in_app': ['Saved in “Saved projects” on the home screen', 'Ana ekrandaki “Kayıtlı projeler” listesine kaydedildi'],
+    'saved_projects': ['Saved projects', 'Kayıtlı projeler'],
+    'saved_projects_sub': ['Projects saved with Save on this device', 'Bu cihazda Kaydet ile kaydedilen projeler'],
+    'saved_empty': [
+      'No project is saved yet. Save (the disk icon of a project) keeps the project here.',
+      'Henüz kaydedilmiş proje yok. Kaydet (projedeki disk simgesi) projeyi burada saklar.',
+    ],
+    'saved_note': [
+      'Saved projects are kept inside the application on this device: no file manager shows them, and removing the application deletes them. '
+          'Share sends a copy out of the application, for example to the files of the device, to cloud storage or by e‑mail.',
+      'Kayıtlı projeler bu cihazda uygulamanın içinde tutulur: hiçbir dosya yöneticisi onları göstermez ve uygulama kaldırılırsa silinirler. '
+          'Paylaş, bir kopyayı uygulamanın dışına gönderir; örneğin cihazın dosyalarına, bulut depolamaya ya da e‑postayla.',
+    ],
+    'saved_share': ['Share', 'Paylaş'],
+    'saved_delete': ['Delete', 'Sil'],
+    'saved_delete_title': ['Delete this project?', 'Bu proje silinsin mi?'],
+    'saved_delete_text': ['It is removed from this device and cannot be restored.', 'Proje bu cihazdan kaldırılır ve geri getirilemez.'],
+    'cancel': ['Cancel', 'İptal'],
     'unsaved': ['Unsaved changes', 'Kaydedilmemiş değişiklikler'],
     'invalid': ['The project is not valid', 'Proje geçerli değil'],
     'title': ['Title', 'Başlık'],

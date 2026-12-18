@@ -131,7 +131,9 @@ Gerçek bir uzunluk ölçümü sıcaklığı da (çelik bir şerit metre başın
 
 ## Kaydedin ve raporlayın
 
-- **Kaydet** (disk simgesi) projeyi daha sonra **Proje dosyası aç** ile açabileceğiniz bir `.json` dosyası olarak saklar.
+- **Kaydet** (disk simgesi) projeyi bir `.json` dosyası olarak saklar. Bilgisayarda klasörü ve adı siz seçersiniz; dosyayı daha sonra **Proje dosyası aç** ile yeniden açarsınız.
+- Telefonda ve tablette seçilecek bir klasör yoktur: **Kaydet** projeyi uygulamanın içinde saklar ve ana ekrandaki **Kayıtlı projeler** kaydettiğiniz her şeyi listeler. Bir projeyi bütün içeriğiyle yeniden açmak için orada üzerine dokunun. Her satırın ⋮ menüsü projeyi **paylaşır** (cihazın dosyalarına, bulut depolamaya, e-postayla) ya da **siler**. Bir projenin ⋮ menüsündeki **Farklı kaydet…** de açık projenin bir kopyasını aynı yolla dışarı gönderir.
+- Telefonda ve tablette kayıtlı projeler yalnızca uygulamanın içinde durur: hiçbir dosya yöneticisi onları göstermez ve uygulama kaldırılırsa silinirler. Saklamak istediklerinizi paylaşın.
 - Menü ⋮ raporu sağ üstte gösterilen dilde (EN/TR) **PDF**, **HTML** ya da **Markdown** olarak dışa aktarır.
 
 [5. bölüm](05-where-numbers-come-from.md) şimdi her türlü bilginin bir standart belirsizliğe nasıl dönüştürüleceğini gösteriyor.

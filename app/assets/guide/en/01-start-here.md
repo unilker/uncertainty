@@ -19,7 +19,7 @@ Welcome. This guide explains measurement uncertainty from the very beginning, in
 - **Start a new evaluation**: one card for each kind of evaluation. A card opens a new project filled with a small example, so you never start from an empty page. Chapter [8](08-choosing-a-project-type) helps you choose the right card.
 - **Example library**: 284 worked examples from guides, standards and papers. Each one has been recomputed and checked. You can filter them by level: *Beginner*, *Intermediate* and *Advanced*.
 
-On a telephone, and on a small tablet held upright, the two parts are the pages **Home** and **Examples** of the bar at the bottom of the screen, and the kinds of evaluation are listed in three groups instead of cards.
+On a telephone, and on a small tablet held upright, the two parts are the pages **Home** and **Examples** of the bar at the bottom of the screen, and the kinds of evaluation are listed in three groups instead of cards. On a telephone or tablet the home screen also has **Saved projects**: the projects you saved with **Save**, ready to be opened again (chapter [4](04-first-calculation#save)).
 
 **A project** opens in a window with tabs:
 
@@ -31,7 +31,7 @@ On a telephone, and on a small tablet held upright, the two parts are the pages 
 | **JSON** | The project file as text, for experts |
 | **Results** | Everything the program calculated, after you press **Calculate** |
 
-The red **Calculate** button runs the evaluation. **Save** stores the project as a `.json` file, and the menu (⋮) exports the report as PDF, HTML or Markdown, in English or Turkish.
+The red **Calculate** button runs the evaluation. **Save** stores the project as a `.json` file (on a telephone or tablet: under **Saved projects**), and the menu (⋮) exports the report as PDF, HTML or Markdown, in English or Turkish.
 
 ## Learn with the examples {#examples}
 
