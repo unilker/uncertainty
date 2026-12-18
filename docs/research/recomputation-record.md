@@ -125,8 +125,9 @@ recomputer. The earlier editions show that the list, not the result, is in error
 
 The other six entries of the list, formula E5 and the budget are the same in the four editions (Edition 4 corrected
 the u_i of the drift term, 0.0016 dB to 0.0012 dB, and with it u_c and ν_eff). In Appendix K.3, the two entries are
-the only numbers of the example that differ between Editions 4 and 5; Edition 5 states that its equation fonts were
-converted throughout (1.5). Three facts of the example itself agree with the earlier list. With the other
+the only data of the example that differ between Editions 4 and 5 (the references to equations and the wording of
+the paragraph on repeatability differ as well); Edition 5 states that its equation fonts were converted throughout
+(1.5). Three facts of the example itself agree with the earlier list. With the other
 coefficients as printed, a mismatch term that rounds to 0.022 dB requires s11b between 0.088 and 0.094. The measured
 attenuation, 30.05 dB, corresponds to |s21b| = 10^(−30.05/20) = 0.031; 0.31 is the transmission of a 10 dB step. The
 effective degrees of freedom printed since Edition 4, "> 150", follow from u_c = 0.0245 dB with the repeatability

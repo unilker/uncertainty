@@ -4512,8 +4512,9 @@ page. Compared: Appendix K of M3003 (K.1–K.8), Editions 3 → 4, 4 → 5 and 5
   | 6 (March 2024) | 0.05 | 0.31 | 0.0170 | 0.022 | 0.0245 | 0.0491 | 30.050 dB ± 0.049 dB |
 
   The other entries of the list (Γ_L = Γ_G = 0.03, s11a = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1), formula E5 and
-  the budget are the same in the four editions. Between Editions 4 and 5 the two entries are the only numbers of
-  K.3 that changed; Edition 5 says of itself that "equation fonts have been converted throughout" and that the
+  the budget are the same in the four editions. Between Editions 4 and 5 the two entries are the only data of
+  K.3 that changed (the references to equations and the wording of the paragraph on repeatability changed as
+  well); Edition 5 says of itself that "equation fonts have been converted throughout" and that the
   appendices were revised "to address minor errors and to improve clarity" (1.5), and names no change of K.3.
   Edition 4, in contrast, had recomputed the budget: it corrected the u_i of the drift term (0.0016 → 0.0012 dB),
   u_c (0.0246 → 0.0245 dB) and ν_eff (> 500 → > 150), and left the list as it was.
