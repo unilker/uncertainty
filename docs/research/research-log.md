@@ -4398,3 +4398,8 @@ another: the earlier one had to be removed, and removing the application deletes
   certificate is the rule of the platform, not a result obtained here. The first version signed with the release
   key does not install over the earlier versions either, which have other keys; the release notes of v0.1.3 say
   so and say how projects are kept (*Save as…*).
+- *Correction after the first run of the workflow (same day).* The job built the package and then failed at the
+  check: the machines of the workflow have build tools 37, whose `apksigner` writes the lines of the certificate
+  in another form ("V2 Signer: certificate …") than that of build tools 36 ("Signer #1 certificate …"), with which
+  the script had been tried here. The script reads both forms now, prints what `apksigner` reported if it finds no
+  certificate, and was run with build tools 36.0.0, 36.1.0 and 37.0.0 on the two packages built here.

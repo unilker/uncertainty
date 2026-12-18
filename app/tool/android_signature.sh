@@ -27,12 +27,20 @@ note() {
 }
 
 # apksigner fails here if the signature of the package does not verify.
+echo "apksigner: $apksigner"
 certificates=$("$apksigner" verify --print-certs "$apk")
-signers=$(printf '%s\n' "$certificates" | grep -c '^Signer #[0-9]* certificate SHA-256 digest: ' || true)
-signed=$(printf '%s\n' "$certificates" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
-subject=$(printf '%s\n' "$certificates" | sed -n 's/^Signer #1 certificate DN: //p')
-if [ "$signers" != 1 ] || [ -z "$signed" ]; then
-  echo "Expected one signing certificate in $apk, found $signers" >&2
+
+# The distinct values of one field of the signing certificates. The lines are
+# "Signer #1 certificate DN: ..." up to build tools 36 and "V2 Signer:
+# certificate DN: ..." (one group for each signature scheme) from 37.
+field() {
+  printf '%s\n' "$certificates" | sed -n "/^Source Stamp/d; s/^.*Signer.*certificate $1: //p" | sort -u
+}
+signed=$(field 'SHA-256 digest')
+subject=$(field 'DN')
+if [ "$(printf '%s\n' "$signed" | grep -c .)" != 1 ]; then
+  echo "Expected one signing certificate in $apk; apksigner reports:" >&2
+  printf '%s\n' "$certificates" >&2
   exit 1
 fi
 
