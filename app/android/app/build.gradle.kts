@@ -12,40 +12,42 @@ plugins {
 // cargo and the NDK's clang for every Android ABI and packaged as jniLibs.
 val engineJniLibs: File = layout.buildDirectory.dir("engineJniLibs").get().asFile
 
-// Signing key of the release build. The keystore and its passwords are not in
-// the repository: the four values are read from environment variables (the
-// Package workflow) or from android/key.properties (a local build), the
-// environment first. Without a keystore the release build is signed with the
-// debug key of the machine, so that local builds and forks work; such a
-// package does not update one signed with another key. See
-// docs/android-signing.md.
+// The key that signs the release package. Its values come from the environment (the packaging
+// workflow sets them from the secrets of the repository) or, on a developer's machine, from the
+// file android/key.properties, which is never committed:
+//
+//   ANDROID_KEYSTORE_FILE      storeFile      the keystore; a relative path starts at android/app
+//   ANDROID_KEYSTORE_PASSWORD  storePassword
+//   ANDROID_KEY_ALIAS          keyAlias
+//   ANDROID_KEY_PASSWORD       keyPassword    optional: the password of the keystore if not given
+//
+// With none of them the release build is signed with the debug key of the machine that builds it.
+// With only some of them the build stops: a package meant for release is never signed with the
+// debug key by mistake. See docs/android-signing.md.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
-    if (file.isFile) file.inputStream().use { load(it) }
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
-fun signingValue(variable: String, property: String): String? =
-    System.getenv(variable)?.takeIf { it.isNotBlank() }
+fun releaseKeyValue(variable: String, property: String): String? =
+    providers.environmentVariable(variable).orNull?.takeIf { it.isNotBlank() }
         ?: keyProperties.getProperty(property)?.takeIf { it.isNotBlank() }
 
-val releaseStoreFile = signingValue("ANDROID_KEYSTORE_PATH", "storeFile")
-val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
-val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
-val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
-
-// A keystore without its passwords or alias is an error and not a reason to
-// sign with the debug key: a release must not lose its key unnoticed.
-if (releaseStoreFile != null) {
-    val missing = listOfNotNull(
-        "ANDROID_KEYSTORE_PASSWORD (storePassword)".takeIf { releaseStorePassword == null },
-        "ANDROID_KEY_ALIAS (keyAlias)".takeIf { releaseKeyAlias == null },
-        "ANDROID_KEY_PASSWORD (keyPassword)".takeIf { releaseKeyPassword == null },
-    )
+val releaseKeyNames = listOf(
+    "ANDROID_KEYSTORE_FILE" to "storeFile",
+    "ANDROID_KEYSTORE_PASSWORD" to "storePassword",
+    "ANDROID_KEY_ALIAS" to "keyAlias",
+    "ANDROID_KEY_PASSWORD" to "keyPassword",
+)
+val releaseKey: Map<String, String?> = releaseKeyNames.associate { (variable, property) -> property to releaseKeyValue(variable, property) }
+val hasReleaseKey: Boolean = releaseKey.values.any { it != null }
+if (hasReleaseKey) {
+    val missing = releaseKeyNames.filter { (_, property) -> property != "keyPassword" && releaseKey[property] == null }
     if (missing.isNotEmpty()) {
         throw GradleException(
-            "Release signing: a keystore is given, but not ${missing.joinToString(", ")}. " +
-                "Set the environment variables or the entries of android/key.properties " +
-                "(docs/android-signing.md)."
+            "The release key is set only in part. Missing: " +
+                missing.joinToString { (variable, property) -> "$variable (or $property in android/key.properties)" } +
+                ". Set all of them, or none to sign with the debug key."
         )
     }
 }
@@ -79,22 +81,21 @@ android {
     }
 
     signingConfigs {
-        if (releaseStoreFile != null) {
+        if (hasReleaseKey) {
             create("release") {
-                // A relative path in key.properties is relative to android/app.
-                storeFile = file(releaseStoreFile)
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
+                storeFile = file(releaseKey.getValue("storeFile")!!)
+                storePassword = releaseKey.getValue("storePassword")
+                keyAlias = releaseKey.getValue("keyAlias")
+                keyPassword = releaseKey.getValue("keyPassword") ?: releaseKey.getValue("storePassword")
             }
         }
     }
 
     buildTypes {
         release {
-            // The release key if one is configured, otherwise the debug key,
-            // so that `flutter run --release` works without a keystore.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // Without a release key: the debug key, so that `flutter run --release` and a build
+            // without the secrets still work.
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }

@@ -1,7 +1,7 @@
 # Durum ve sonraki adımlar / Status and next steps
 
-Son güncelleme: **2026-12-18** (sürüm v0.1.2, D121; arayüz, D122–D123; Android imza anahtarı, D124). Bu dosya
-çalışmaya ara verildiğinde nerede kalındığını ve sırada ne olduğunu kaydeder.
+Son güncelleme: **2026-12-18** (sürüm v0.1.2, D121; arayüz, D122–D123; Android imza anahtarı, D124; sürüm v0.1.3 hazırlandı). Bu dosya çalışmaya ara verildiğinde nerede
+kalındığını ve sırada ne olduğunu kaydeder.
 
 - Ayrıntılı gerekçeler araştırma günlüğündedir: kararlar D…, bulgular F….
 - Dal: `claude/sleepy-hypatia-1522g6`, `main`'e PR ile birleştirilir.
@@ -150,6 +150,10 @@ indirilemedi; Drive klasörüne konacak:
   - 0,0229 değeri doğrulanamadı.
 - Ücretli standartlar için `documents-needed.md`'ye bakılacak (ISO 11352,
   ISO/TS 28037, ISO 11843 …).
+- Android sürüm anahtarı (D124): derleme ve iş akışı hazır; anahtarı depo sahibi oluşturup depo sırlarına
+  (`ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`) ekleyecek
+  (`docs/android-signing.md`). Sırlar eklenene kadar paket hata ayıklama anahtarıyla imzalanır ve sürümler
+  birbirinin üzerine kurulamaz.
 
 ## 4. Sıradaki işler (öncelik sırasıyla)
 

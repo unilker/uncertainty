@@ -14,6 +14,7 @@ on:
       - "app/macos/**"
       - "app/ios/**"
       - "app/tool/build_engine_apple.sh"
+      - "app/tool/android_signature.sh"
       - "app/lib/src/engine.dart"
       - "app/pubspec.yaml"
       - "ffi/**"
@@ -92,7 +93,7 @@ jobs:
   android:
     runs-on: ubuntu-latest
     env:
-      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE != '' }}
+      HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -106,23 +107,22 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-      # Signing key of the release build, when the repository has the secrets
-      # ANDROID_KEYSTORE (a keystore file, base64), ANDROID_KEYSTORE_PASSWORD,
-      # ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD: every build then has the
-      # same signature and a later version updates an installed one in place.
-      # Otherwise the APK is signed with the debug key of the runner, which is
-      # new in every run. See docs/android-signing.md.
-      - name: Decode the signing keystore
-        if: env.HAS_KEYSTORE == 'true'
+      # The key that signs the package, when the repository has the secrets
+      # ANDROID_KEYSTORE (the keystore file, base64), ANDROID_KEYSTORE_PASSWORD
+      # and ANDROID_KEY_ALIAS (and ANDROID_KEY_PASSWORD, if the key has a
+      # password of its own); otherwise the package is signed with the debug
+      # key of this build, and does not install over the package of another
+      # build. See docs/android-signing.md.
+      - name: Release key
+        if: env.HAS_RELEASE_KEY == 'true'
+        shell: bash
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
         run: |
-          printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/release.keystore"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          printf '%s' "$KEYSTORE" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/kapsam-release.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/kapsam-release.keystore" >> "$GITHUB_ENV"
       # The Gradle task buildEngine cross-compiles the engine for every ABI
       # with the NDK (installed by the Android Gradle plugin if missing).
-      # android/app/build.gradle.kts signs with the keystore if
-      # ANDROID_KEYSTORE_PATH is set.
       - run: flutter build apk --release
         working-directory: app
         env:
@@ -130,33 +130,16 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - run: cp app/build/app/outputs/flutter-apk/app-release.apk kapsam-android.apk
-      # Prints the certificate of the APK. With a keystore the certificate must
-      # be the one of the keystore: a build that fell back to the debug key
-      # fails here instead of being published.
-      - name: Check the signature
+      # Which key signed the package; with a release key, the run fails if the
+      # package is not signed with it.
+      - name: Signing certificate
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: |
-          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
-          "$apksigner" verify --print-certs kapsam-android.apk > certificates.txt
-          cat certificates.txt
-          signed=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' certificates.txt)
-          test -n "$signed"
-          if [ "$HAS_KEYSTORE" = true ]; then
-            keytool -exportcert -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" -file "$RUNNER_TEMP/release.cer"
-            expected=$(sha256sum "$RUNNER_TEMP/release.cer" | cut -d ' ' -f 1)
-            if [ "$signed" != "$expected" ]; then
-              echo "::error title=Android signature::The APK is not signed with the key of the secret ANDROID_KEYSTORE (certificate SHA-256 $signed, expected $expected)."
-              exit 1
-            fi
-            echo "The APK is signed with the release key."
-          else
-            echo "::warning title=Android signature::No release key (secret ANDROID_KEYSTORE): the APK is signed with the debug key of this runner and cannot be installed over another build. See docs/android-signing.md."
-          fi
-      - name: Remove the keystore
-        if: always() && env.HAS_KEYSTORE == 'true'
-        run: rm -f "$RUNNER_TEMP/release.keystore"
+        run: app/tool/android_signature.sh kapsam-android.apk
+      - name: Remove the release key
+        if: always() && env.HAS_RELEASE_KEY == 'true'
+        run: rm -f "$RUNNER_TEMP/kapsam-release.keystore"
       - uses: actions/upload-artifact@v4
         with:
           name: kapsam-android

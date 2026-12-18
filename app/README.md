@@ -36,20 +36,13 @@ The *Package* workflow (`.github/workflows/package.yml`; release tags `v*`
 or *Run workflow*) builds the Windows zip, the Linux bundle, the Android
 APK, the macOS application and an unsigned iOS build and attaches them to the
 run as artifacts. The macOS application is not notarised (open it with
-right-click → Open the first time). The Windows build needs the
+right-click → Open the first time). The APK is signed with the release
+key of the project when the repository has it as secrets, and with the debug
+key of the build otherwise; only packages signed with the same key install
+over one another
+([docs/android-signing.md](../docs/android-signing.md)). The Windows build needs the
 Microsoft Visual C++ runtime, which is present on most systems (otherwise
 install the Visual C++ Redistributable).
-
-Signature of the APK: when the repository has the secrets `ANDROID_KEYSTORE`,
-`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`,
-the workflow signs the APK with that release key, the same in every build, so
-that a later version is installed over an installed one and the saved projects
-stay. Without the secrets (a fork, or a local build without
-`android/key.properties`) the APK is signed with the debug key of the build
-machine; on a runner of the workflow that key is new in every run, and such a
-package cannot be installed over a build with another signature. Creating the
-key, the secrets and local builds:
-[docs/android-signing.md](../docs/android-signing.md).
 
 ```sh
 cd app
@@ -92,11 +85,9 @@ dosyasını düzenler ve küçük bir C arayüzüyle motora gönderir; tüm hesa
 doğrulanmış Rust çekirdeğinde yapılır. Derleme adımları yukarıdaki tablodadır;
 Linux sürümü derlenmiş ve test edilmiştir; Android APK'sı, Windows paketi, macOS uygulaması ve imzasız iOS
 derlemesi *Package* iş akışıyla üretilir. iOS'un imzalanması ve dağıtımı Apple geliştirici hesabı gerektirir.
-Android APK'sı, depoda `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` ve `ANDROID_KEY_PASSWORD`
-sırları tanımlıysa her derlemede aynı sürüm anahtarıyla imzalanır; yeni sürüm kurulu sürümün üzerine kurulur ve
-kayıtlı projeler yerinde kalır. Sırlar yoksa (çatal ya da `android/key.properties` olmayan yerel derleme) APK
-derleme makinesinin hata ayıklama anahtarıyla imzalanır ve başka imzalı bir derlemenin üzerine kurulamaz:
-[docs/android-signing.md](../docs/android-signing.md).
+Android paketi, depo sırlarında tanımlıysa projenin sürüm anahtarıyla, değilse derlemenin hata ayıklama anahtarıyla
+imzalanır; yalnızca aynı anahtarla imzalanan paketler birbirinin üzerine kurulur
+([docs/android-signing.md](../docs/android-signing.md)).
 
 Görünüm: her platformda aynı tasarım (lacivert ve kırmızı). Düzen platforma değil pencere genişliğine göre seçilir:
 700 mantıksal pikselden dar ekranlarda (telefonlar, dik tutulan küçük tabletler) telefon düzeni kullanılır (ana

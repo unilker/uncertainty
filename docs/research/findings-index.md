@@ -245,4 +245,4 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D121 | Release v0.1.2 (2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
 | D122 | Interface: one design on every platform, a layout for telephones, one logo (decision of the author, 2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
 | D123 | Interface on tablets: the narrow layout below 700 logical pixels, tables that fit the screen (2026-12-17). | 2026-12-17 (session 26, continued) — Correlation coefficients and denominators with heavy-tailed inputs |
-| D124 | Android package signed with one fixed key (2026-12-18). | 2026-12-18 (session 27) — Signing key of the Android package |
+| D124 | Android: one release key signs the package (2026-12-18). | 2026-12-18 (session 26, continued) — Android: the key that signs the package |
