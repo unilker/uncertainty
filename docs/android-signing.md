@@ -5,7 +5,7 @@
 **Neden sabit bir anahtar?** Android, bir uygulamanın yeni sürümünü ancak eski sürümle aynı anahtarla imzalanmışsa
 onun üzerine kurar. Sürüm anahtarı tanımlı değilken paket, derlemeyi yapan makinenin hata ayıklama (debug)
 anahtarıyla imzalanır; `Package` iş akışının her çalışması yeni bir makinede yeni bir anahtar üretir. Bu yüzden
-v0.1.2 ve öncesinin paketleri birbirinin üzerine kurulamaz: eski sürüm önce kaldırılmalıdır. Uygulamayı kaldırmak,
+v0.1.3 ve öncesinin paketleri birbirinin üzerine kurulamaz: eski sürüm önce kaldırılmalıdır. Uygulamayı kaldırmak,
 içinde *Kaydet* ile saklanan projeleri siler: bu projeler uygulamanın kendi belgeler klasöründedir ve cihazdaki
 hiçbir dosya yöneticisi onları göstermez.
 
@@ -63,7 +63,7 @@ hata ayıklama anahtarıyla imzalar.
 
 **Why one fixed key?** Android installs a new version of an application over an earlier one only if both are signed
 with the same key. Without a release key the package is signed with the debug key of the machine that builds it,
-and every run of the `Package` workflow makes a new key on a new machine. The packages of v0.1.2 and earlier
+and every run of the `Package` workflow makes a new key on a new machine. The packages of v0.1.3 and earlier
 therefore do not install over one another: the earlier version has to be removed first, and removing the
 application deletes the projects saved in it with *Save*, which are in the documents folder of the application
 itself, where no file manager of the device shows them.
