@@ -4681,3 +4681,32 @@ Checked: `article_figures.py` writes `article-tables.md` as it was, apart from t
 second line, and draws its figures into the ignored directory; `article_docx.py` reads the three tables from the
 new place. `article_stats.py` writes `article-numbers.md` with one row different from the file that was moved; the
 cause is older than this change and is the subject of D131.
+
+## 2026-12-19 (session 26, continued) — Two scripts of the article after D127
+
+**D131. The basis of the reference values of the project of F57; the graphical abstract of release 0.1.1
+(2026-12-19).** Writing the numbers again for D130 showed two consequences of D127 in the scripts of the article.
+
+*The basis of the reference values.* `tools/research/sources.py` reads the basis of the reference values of a
+project from its reference statement (D110). D127 reworded the statement of
+`m3003-k3-attenuator-30db-mismatch-e5` from "Recomputed from formula E5 and the data of K.3.6 …; not a printed
+result" to "Computed from formula E5 and the list of K.3.6 as printed in Editions 5 and 6 …; not a printed
+result. …". The rule looked for "recomput" and therefore placed the project under "printed values":
+`article_stats.py` gave 206 projects with 1220 printed values and 57 projects with 474 values of an independent
+recomputation, where the stored numbers have 205 with 1217 and 58 with 477. The reference values of this project
+are printed nowhere: they are computed from formula E5 and the printed list. The rule now also takes "not a
+printed" as the sign of a computed reference. With it every project has the basis it had in v0.1.2, and
+`article_stats.py` writes the stored numbers again (205 projects with 1217 values, 58 with 477, 21 with 147);
+`near-tolerance.md` is written as it was. At the tag v0.1.5 the stored numbers are right and the rule is not: a
+list of the projects written from the tag (`article_supplementary.py`, S1) names "printed values" as the basis of
+this one project. No project file is changed.
+
+*The graphical abstract.* `article_figures.py` ended with the graphical abstract of release 0.1.1. The function
+checks the counts it prints against `class-c-impact.tsv`: ten of the eleven c1 findings with a shift of the result
+or of U, five of them above 0.1 U. Since D127, F57 has no shift (the result of the document is right and its
+printed list is in error), the counts are nine and four, and the check stopped the script after it had written the
+tables and the figures. The step is no longer run; the function stays in the file as the record of how that picture
+was drawn.
+
+Checked: `article_stats.py` and `article_figures.py` run to their end and leave `article-numbers.md`,
+`article-tables.md` and `near-tolerance.md` unchanged; `cargo fmt --check`; `tools/research/c1_standalone.py`.

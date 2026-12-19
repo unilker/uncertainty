@@ -118,7 +118,7 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (130)
+## Decisions (131)
 
 | D | Decision | Session |
 |---|---|---|
@@ -252,3 +252,4 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D128 | The release with the corrected record is v0.1.5; v0.1.4 stays as archived (2026-12-19). | 2026-12-19 (session 26, continued) — The tag v0.1.4 precedes its version numbers; the release is v0.1.5 |
 | D129 | Release v0.1.5 (2026-12-19). | 2026-12-19 (session 26, continued) — Release v0.1.5 |
 | D130 | The article and the documents that went with it leave the repository (2026-12-19). | 2026-12-19 (session 26, continued) — The texts of the article are no longer kept in the repository |
+| D131 | The basis of the reference values of the project of F57; the graphical abstract of release 0.1.1 (2026-12-19). | 2026-12-19 (session 26, continued) — Two scripts of the article after D127 |

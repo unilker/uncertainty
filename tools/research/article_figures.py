@@ -537,4 +537,6 @@ if __name__ == "__main__":
     fig1()
     fig2()
     # fig3() drew Figure 4 of the first draft (consensus procedures); that part was moved to a later paper (D110).
-    graphical_abstract()
+    # graphical_abstract() drew the graphical abstract of release 0.1.1. It checks the counts it prints (ten c1
+    # findings with a shift, five of them above 0.1 U); since F57 is an error of a printed list and has no shift
+    # (D127) the counts are nine and four, so it is not drawn (D131).
