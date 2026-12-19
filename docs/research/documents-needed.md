@@ -65,7 +65,7 @@ Eksik kalanların özeti en sondaki "Hâlâ eksik olanlar" bölümündedir.
 |---|---|---|
 | 1 | Scopus veya Web of Science erişimi (kurumsal) | Makale öncesi sistematik literatür taraması (literature-review.md §4) ve yenilik iddialarının kontrolü |
 | 2 | Monte Carlo "en kısa kapsam aralığı" dağılımı üzerine önceki çalışmalar | Bulgu F3'ün yeni olup olmadığını doğrulamak (Q3) |
-| 3 | Hedef dergilerin güncel JCR/SJR çeyrek (Q) bilgisi | Dergi seçimi (publication-plan.md) |
+| 3 | Hedef dergilerin güncel JCR/SJR çeyrek (Q) bilgisi | Dergi seçimi |
 
 ## D. Kontrol edilmesi gereken basılı baskılar / errata
 

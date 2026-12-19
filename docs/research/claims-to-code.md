@@ -1,7 +1,8 @@
 # Functional statements of the article and where the program implements them
 
 Third pre-submission review, item S2.4 (research log D113). Every statement in Sections 2, 3 and Appendix A of
-`docs/article/manuscript.md` that says what the program does is listed with the code that does it and the test or
+the manuscript of release 0.1.1 (its text is not kept in the repository, D130) that says what the program does is
+listed with the code that does it and the test or
 library project that checks it. Two earlier statements had no counterpart in the code and were removed (D112): the
 "published form kept as an option" of the gamma approximation, and the use of the general function
 `q_gamma_approximation` by the bootstrap (it uses `q_gamma_approximation_nicob`). Functions that are public but not

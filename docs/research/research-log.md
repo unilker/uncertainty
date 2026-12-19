@@ -4650,3 +4650,34 @@ as the last version whose packages do not install over one another; it names v0.
 
 `docs/research/findings-index.md` of the tag lists 127 decisions: it was not written again after D128. It is
 written again with this entry.
+
+## 2026-12-19 (session 26, continued) — The texts of the article are no longer kept in the repository
+
+**D130. The article and the documents that went with it leave the repository (2026-12-19).** The repository holds
+the program, the library, the tests and the research record. The text of the article in the state of release 0.1.1
+and the documents that went with it were kept beside them. *Decision:* they are no longer kept here. Removed from
+the main branch:
+
+- `docs/article/manuscript.md` and `manuscript.tr.md`, `cover-letter.md` and `cover-letter.tr.md`, `highlights.md`,
+  `outline.md` and `measurement-literature.md`;
+- `docs/article/figures/` (the figures and the graphical abstract) and `docs/article/supplementary/` (S1 to S8 and
+  their list);
+- `docs/research/publication-plan.md` and `docs/research/review-2026-11-08.md`.
+
+Kept, and moved to the research notes, is what the scripts generate from the library and the findings:
+`docs/article/numbers.md` is now `docs/research/article-numbers.md` and `docs/article/tables.md` is
+`docs/research/article-tables.md`; `tools/research/article_stats.py`, `article_figures.py` and `article_docx.py`
+write and read them there. The scripts stay. Those that draw the figures, write the supplementary files or put a
+document together write to `docs/article/` and read a manuscript from it; that directory is now a local working
+directory which the repository ignores (`.gitignore`). Without a manuscript placed there `article_docx.py` and
+`submission_package.py` stop at the missing file.
+
+No code of the program, project of the library, reference value or test is changed. The README, the list of the
+research notes, `status.md`, `claims-to-code.md`, `documents-needed.md` and the list of the generators name the new
+places. Earlier entries of this log name the removed files at the paths they had; the entries are not changed. The
+history of the repository and the archived releases up to v0.1.5 are not changed either.
+
+Checked: `article_figures.py` writes `article-tables.md` as it was, apart from the name of the numbers file in its
+second line, and draws its figures into the ignored directory; `article_docx.py` reads the three tables from the
+new place. `article_stats.py` writes `article-numbers.md` with one row different from the file that was moved; the
+cause is older than this change and is the subject of D131.

@@ -1,4 +1,5 @@
-"""Supplementary material of the article (docs/article/supplementary/).
+"""Supplementary material of the article, written to docs/article/supplementary/ (a local working directory that
+the repository does not track, research log D130).
 
     cargo build --release -p uncertainty-cli
     python3 tools/research/article_supplementary.py

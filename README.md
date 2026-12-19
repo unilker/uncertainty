@@ -174,10 +174,11 @@ cargo run --release --example mcm_dispersion   # Monte Carlo dispersion study
 ## Research notes / Araştırma notları
 
 The project is developed as a scientific publication; decisions, findings
-and sources are recorded in [docs/research/](docs/research/). The manuscript in
-[docs/article/](docs/article/) is the version submitted with release 0.1.1 and is not
-updated with later changes of the software; later changes are described in
-[docs/release/](docs/release/).
+and sources are recorded in [docs/research/](docs/research/). The text of the article is
+not kept in this repository; the numbers and tables generated for it are in
+[docs/research/article-numbers.md](docs/research/article-numbers.md) and
+[docs/research/article-tables.md](docs/research/article-tables.md). The changes of each
+release are described in [docs/release/](docs/release/).
 
 ## Privacy / Gizlilik
 
