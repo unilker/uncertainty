@@ -1,6 +1,7 @@
 """Summary numbers for the article: library projects by section, field and source document; findings by class;
 the class-c findings by impact and status; validation-matrix rows; the compared values and their tolerances.
-Run from the repository root after `cargo build -p uncertainty-cli`; writes docs/article/numbers.md."""
+Run from the repository root after `cargo build -p uncertainty-cli`; writes docs/research/article-numbers.md
+(and docs/research/near-tolerance.md)."""
 import collections
 import glob
 import json
@@ -196,7 +197,6 @@ out += ["", "## From sources to findings", "", "| Step | Count | Definition |", 
         f"{n_open} open |"]
 out += ["", f"## Source documents ({len(docs)})", "", "| Document (first part of the citation) | Projects |", "|---|---:|"]
 out += [f"| {k} | {v} |" for k, v in docs.most_common()]
-Path("docs/article").mkdir(exist_ok=True)
-Path("docs/article/numbers.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+Path("docs/research/article-numbers.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("\n".join(out[:8]))
 print("documents:", len(docs))

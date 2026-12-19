@@ -7,7 +7,8 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `research-log.md` | dated laboratory notebook: decisions (D), findings (F), open questions (Q) |
 | `literature-review.md` | standards, methodological papers, competing software, gap analysis, search protocol |
 | `validation-matrix.md` | verification matrix: every reference case, its source, published vs. computed values, tolerances |
-| `publication-plan.md` | target journals, contribution claims, manuscript outline, checklist |
+| `article-numbers.md` | summary numbers for the article, generated from the library and the findings (`tools/research/article_stats.py`) |
+| `article-tables.md` | two tables of the article with their captions, copied from `article-numbers.md` (`tools/research/article_figures.py`) |
 | `references.bib` | BibTeX of sources actually read or confirmed |
 | `findings-index.md` | generated index of all findings and decisions (`tools/research/findings_index.py`) |
 | `drive-inventory-2026-11.md` | the author's document folder: every file, its status and the order of use |

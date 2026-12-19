@@ -51,7 +51,7 @@ def primary(project):
 
 def reference_basis(project):
     r = project["expected"]["reference"]["en"]
-    if re.search(r"recomput|independent|numpy|scipy|script|tools/research|exact|grid|port of", r, re.I):
+    if re.search(r"recomput|not a printed|independent|numpy|scipy|script|tools/research|exact|grid|port of", r, re.I):
         return "partly or wholly an independent recomputation"
     if re.search(r"monte carlo|mcmc|draws|trials|bootstrap", r, re.I):
         return "printed values, some of them Monte Carlo or MCMC estimates"

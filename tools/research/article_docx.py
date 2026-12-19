@@ -3,10 +3,13 @@
     python3 tools/research/article_docx.py OUT_DIR
 
 reads docs/article/manuscript.md (English, the text of record) and docs/article/manuscript.tr.md (its Turkish
-translation), puts Figures 1-4 (docs/article/figures/*.png) and Tables 2-3 (docs/article/tables.md) at the
+translation), puts Figures 1-4 (docs/article/figures/*.png) and Tables 2-3 (docs/research/article-tables.md) at the
 markers <!-- fig1 --> ... <!-- table3 --> and converts both with pandoc. The Word files have A4 pages, 1.5 line
 spacing, continuous line numbers and page numbers, so that comments can cite a line. Run
 `python3 tools/research/article_figures.py` first if the figures or tables are out of date. Needs pandoc.
+
+The text of the article is not kept in the repository (research log D130): docs/article/ is a local working
+directory that the repository does not track, and the manuscript has to be placed there.
 """
 import re
 import subprocess
@@ -116,7 +119,7 @@ WIDTHS = {
 
 
 def tables_md():
-    md = (ART / "tables.md").read_text(encoding="utf-8")
+    md = Path("docs/research/article-tables.md").read_text(encoding="utf-8")
     out = {}
     for key, title in (("table2a", "Table 2a."), ("table2b", "Table 2b."), ("table3", "Table 3.")):
         body = md.split(f"**{title}**")[1].split("\n\n", 2)[1]
