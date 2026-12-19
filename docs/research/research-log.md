@@ -4624,3 +4624,29 @@ code, project of the library, reference value or test differs. `CITATION.cff` an
 f109450) was not released: no tag points at it.
 
 A release is created only when the commit with its version numbers is on the main branch.
+
+## 2026-12-19 (session 26, continued) — Release v0.1.5
+
+**D129. Release v0.1.5 (2026-12-19).** Tag `v0.1.5` on commit 9320032 (merge of the change of D128), archived by
+Zenodo as 10.5281/zenodo.25422790 (all versions: 10.5281/zenodo.24118311). The archive was downloaded and compared
+with the commit: 874 files, no difference (MD5 of the archive `8af5bb166eb04e673e6c9e4cbe435b3d`, as Zenodo states
+it); its files state version 0.1.5. `CITATION.cff` and the README cite it. The text of the release is
+`docs/release/v0.1.5.md` of the tag. The release has the packages for Windows, Linux, Android, macOS and iOS that
+the workflow `Package` built from the tag. They were read without being run:
+
+- each states version 0.1.5, build 6 (version resource of the Windows executable, `version.json` of the Linux
+  bundle, manifest of the Android package, `Info.plist` of the macOS and iOS applications);
+- the engine in each carries the version 0.1.5 and the commit of the tag, and has its five entry points;
+- the library in each is that of the tag (in the Windows package with the line ends of Windows);
+- the Android package has the engine for arm64, armv7 and x86-64 and Android 7.0 (API level 24) as its lowest
+  version; the macOS application is built for both processor types (macOS 12 or later); the iOS build is for
+  iPhone and iPad from iOS 15 and is not signed.
+
+The Android package of the release is signed with the debug key of its build (SHA-256 of the certificate
+`2f5003a02de0181a0c1e14c7115c474a1170c7fcf0e62c4d362e917d85199196`; the certificate names "Android Debug"): the
+repository held no release key when the tag was made (D124). The package does not install over v0.1.3, and the
+first version signed with the release key will not install over it either. `docs/android-signing.md` named v0.1.3
+as the last version whose packages do not install over one another; it names v0.1.5 now.
+
+`docs/research/findings-index.md` of the tag lists 127 decisions: it was not written again after D128. It is
+written again with this entry.
