@@ -4598,3 +4598,29 @@ F101).
   variance is 8.4.5.4.
 
 The texts of the article in `docs/article/` are those of the submitted version and are not changed.
+
+## 2026-12-19 (session 26, continued) — The tag v0.1.4 precedes its version numbers; the release is v0.1.5
+
+**D128. The release with the corrected record is v0.1.5; v0.1.4 stays as archived (2026-12-19).** The release
+`v0.1.4` was published on 2026-12-18 on commit b35ab9b, the merge of the changes of D127, before the commit that
+sets the version numbers and adds the release notes (81c94c6) was on the main branch; that commit was merged on
+2026-12-19 (f109450). Zenodo archived the tag as 10.5281/zenodo.25385850. The archive was downloaded and compared
+with the commit: 872 files, no difference (MD5 of the archive `5cb58be811ef496300a40a800cb31dff`, as Zenodo states
+it).
+
+What the tag holds: the code, the library, the tests and the research record after D127, and version 0.1.3 in
+`Cargo.toml`, `app/pubspec.yaml` (build 4), `CITATION.cff` (with the DOI of v0.1.3) and the README. A program built
+from it reports 0.1.3. It has no `docs/release/v0.1.4.md`. The workflow `Package` built the packages for Windows,
+Linux, Android and macOS from the tag; the iOS job was cancelled after fifteen minutes because no runner took it, so
+the job that attaches the packages did not run, and the release has none.
+
+An archived version cannot be changed or withdrawn, and a published tag is not moved. *Decision:* the tag and the
+archive of v0.1.4 stay as they are, and the release is made again as v0.1.5 from a commit whose version numbers,
+citation data and release notes agree with its tag. v0.1.5 differs from the tag `v0.1.4` in `Cargo.toml`,
+`Cargo.lock`, `app/pubspec.yaml` (0.1.5, build 6), `CITATION.cff`, the README, `docs/research/status.md`, this
+entry and the release notes: `docs/release/v0.1.5.md`, and `docs/release/v0.1.4.md`, which says what v0.1.4 is. No
+code, project of the library, reference value or test differs. `CITATION.cff` and the README list
+10.5281/zenodo.25385850 as v0.1.4, superseded by v0.1.5. Version 0.1.4 with build number 5 (commits 81c94c6 and
+f109450) was not released: no tag points at it.
+
+A release is created only when the commit with its version numbers is on the main branch.
