@@ -39,7 +39,7 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | bipm-isrd-08-qnmr-btmsb-d4-ba-cd3od | — | 0.998818 | +3.6e-13 | 0.0003119 | +2.2e-16 | — | — |
 | emue-e3.4-soil-lead-iso21748-rms-bias | — | 27.8 | -4.7e-14 | 1.434 | -1.9e-15 | -1.34e-03 | -1.3 |
 | emue-e3.4-soil-lead-iso21748 | — | 27.8 | -4.8e-14 | 1.397 | -1.9e-15 | -9.93e-04 | -1.0 |
-| emue-e3.8-ammonia-permeation | intermediates | 70.7959 | +0.0e+00 | 0.5978 | +0.0e+00 | -7.32e-04 | -0.7 |
+| emue-e3.8-ammonia-permeation | intermediates | 70.7959 | +0.0e+00 | 0.5992 | +0.0e+00 | -7.16e-04 | -0.7 |
 | gum5-e1-ph-temperature-interpolation-correlated | intermediates, correlations | 7.00435 | +0.0e+00 | 0.004083 | +0.0e+00 | -2.38e-03 | -2.4 |
 | gum5-e1-ph-temperature-interpolation | intermediates | 7.00435 | +0.0e+00 | 0.003222 | +0.0e+00 | +2.54e-05 | +0.0 |
 | gum5-e1-ph-two-point-25c-correlated-standards | correlations | 7.00023 | +0.0e+00 | 0.005132 | +0.0e+00 | +1.31e-03 | +1.3 |
@@ -176,7 +176,7 @@ quantile from the order statistics of Suncal's sample).
 | bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od | 0.95 | -2.9e-03 | -2.1 | -7.3e-03 | -2.0 | +3.0e-03 | +0.8 |
 | emue-e3.4-soil-lead-iso21748-rms-bias | 0.9545 | -2.3e-04 | -0.2 | -1.8e-04 | -0.1 | -4.3e-03 | -1.1 |
 | emue-e3.4-soil-lead-iso21748 | 0.9545 | -8.5e-04 | -0.6 | +1.9e-03 | +0.5 | -2.9e-03 | -0.7 |
-| emue-e3.8-ammonia-permeation | 0.9545 | +5.8e-04 | +0.4 | +3.3e-03 | +0.9 | -2.6e-03 | -0.6 |
+| emue-e3.8-ammonia-permeation | 0.9545 | +6.0e-04 | +0.4 | +2.7e-03 | +0.7 | -2.7e-03 | -0.7 |
 | gum5-e1-ph-temperature-interpolation-correlated | 0.95 | -1.8e-03 | -1.2 | +7.4e-04 | +0.2 | -7.6e-03 | -2.0 |
 | gum5-e1-ph-temperature-interpolation | 0.95 | +3.2e-04 | +0.2 | -4.9e-03 | -1.2 | -1.6e-03 | -0.5 |
 | gum5-e1-ph-two-point-25c-correlated-standards | 0.95 | -5.3e-04 | -0.4 | -6.2e-04 | -0.2 | +4.4e-03 | +1.0 |

@@ -3199,16 +3199,16 @@
     },
     "explanation": [
      {
-      "en": "The NH₃ tube loses 13.599 µg/min at 62 °C (OLS; errors-in-variables gives the same slope with u = 0.088 µg/min, the guide keeps OLS with 0.108 µg/min). The nitrogen flow is 0.3126 g/min with u_rel = 0.2 %.",
-      "tr": "NH₃ tüpü 62 °C'de 13,599 µg/min kaybeder (EKK; değişkenlerde hata regresyonu aynı eğimi u = 0,088 µg/min ile verir, rehber EKK'yı 0,108 µg/min ile tutar). Azot akışı u_bağıl = %0,2 ile 0,3126 g/min'dir."
+      "en": "The NH₃ tube loses 13.599 µg/min at 62 °C (OLS; errors-in-variables gives the same slope with u = 0.088 µg/min, the guide keeps OLS with 0.108 µg/min). The nitrogen flow is 0.3126 g/min with u_rel = 0.2 %, that is u = 0.0006252 g/min.",
+      "tr": "NH₃ tüpü 62 °C'de 13,599 µg/min kaybeder (EKK; değişkenlerde hata regresyonu aynı eğimi u = 0,088 µg/min ile verir, rehber EKK'yı 0,108 µg/min ile tutar). Azot akışı u_bağıl = %0,2 ile 0,3126 g/min'dir; yani u = 0,0006252 g/min."
      },
      {
       "en": "Molar masses of the parent gases M̄_j = Σx_ij M_i with M_i from the IUPAC intervals; they are correlated through the shared atomic weights (r(M̄₁, M̄₂) = 0.12), and x(NH₃) = 1 − x(H₂O) is correlated with M̄₁. The program obtains these correlations from the shared inputs.",
       "tr": "Ana gazların mol kütleleri M̄_j = Σx_ij M_i; M_i IUPAC aralıklarından; ortak atom ağırlıkları üzerinden ilişkilidirler (r(M̄₁, M̄₂) = 0,12); x(NH₃) = 1 − x(H₂O) de M̄₁ ile ilişkilidir. Program bu korelasyonları ortak girdilerden elde eder."
      },
      {
-      "en": "y(NH₃) = 70.80 µmol/mol, u = 0.60 µmol/mol (0.84 %), of which the permeation rate gives 88 % of the variance, the water in the ammonia 6 % and the carrier flow 5 %; (70.8 ± 1.2) µmol/mol with k = 2.",
-      "tr": "y(NH₃) = 70,80 µmol/mol, u = 0,60 µmol/mol (%0,84); varyansın %88'i permeasyon hızından, %6'sı amonyaktaki sudan, %5'i taşıyıcı akıştan gelir; k = 2 ile (70,8 ± 1,2) µmol/mol."
+      "en": "y(NH₃) = 70.80 µmol/mol, u = 0.60 µmol/mol (0.85 %), of which the permeation rate gives 88 % of the variance, the water in the ammonia 6 % and the carrier flow 6 %; (70.8 ± 1.2) µmol/mol with k = 2.",
+      "tr": "y(NH₃) = 70,80 µmol/mol, u = 0,60 µmol/mol (%0,85); varyansın %88'i permeasyon hızından, %6'sı amonyaktaki sudan, %6'sı taşıyıcı akıştan gelir; k = 2 ile (70,8 ± 1,2) µmol/mol."
      }
     ],
     "sources": [
@@ -3288,13 +3288,13 @@
       "name": "q_m2",
       "unit": "g/min",
       "description": {
-       "en": "Mass flow of the nitrogen carrier gas (thermal MFC, 250 mL/min)",
-       "tr": "Azot taşıyıcı gazın kütle akışı (termal MFC, 250 mL/min)"
+       "en": "Mass flow of the nitrogen carrier gas (thermal MFC, 250 mL/min); u = 0.2 % of the value",
+       "tr": "Azot taşıyıcı gazın kütle akışı (termal MFC, 250 mL/min); u = değerin %0,2'si"
       },
       "distribution": {
        "type": "normal",
        "mean": 0.3126,
-       "sd": 0.0006
+       "sd": 0.0006252
       }
      },
      {
@@ -3480,7 +3480,7 @@
       "tolerance": 0.001
      },
      "standard_uncertainty": {
-      "value": 0.598,
+      "value": 0.599,
       "tolerance": 0.0015
      },
      "expanded_uncertainty": {
@@ -3494,7 +3494,7 @@
       "tolerance": 0.0035
      },
      "standard_uncertainty": {
-      "value": 0.598,
+      "value": 0.599,
       "tolerance": 0.003
      }
     },

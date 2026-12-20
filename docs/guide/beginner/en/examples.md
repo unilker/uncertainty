@@ -8999,7 +8999,7 @@ To keep the equation readable, 6 intermediate quantities are calculated first:
 The model has 15 inputs. For each one we need a best value (estimate) and a **standard uncertainty** u, which says how far the true value could plausibly be from the estimate. Where the number comes from decides how u is obtained:
 
 1. **q_m1**: Permeation rate of the NH₃ tube at 62 °C (OLS slope of mass against time). Best value 13.599 µg/min with standard uncertainty u = 0.108 µg/min (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
-2. **q_m2**: Mass flow of the nitrogen carrier gas (thermal MFC, 250 mL/min). Best value 0.3126 g/min with standard uncertainty u = 0.0006 g/min (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
+2. **q_m2**: Mass flow of the nitrogen carrier gas (thermal MFC, 250 mL/min); u = 0.2 % of the value. Best value 0.3126 g/min with standard uncertainty u = 0.0006252 g/min (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 3. **x_w1**: Water in the ammonia (parent 1); x(NH₃) = 1 − x_w1. Best value 0.01 mol/mol with standard uncertainty u = 0.002 mol/mol (normal distribution: values near the estimate are the most likely; typical for a calibration certificate or for the mean of many readings).
 4. **A_H**: Standard atomic weight of H. Only limits are known: the value lies between 1.00784 and 1.00811 (1.007975 ± 0.00013500), and no value inside is more likely than another (rectangular distribution; typical for a tolerance, a specification, the resolution of a display or a drift limit). The standard uncertainty is u = a/√3 = 0.00013500/√3 = 7.79 × 10⁻⁵.
 5. **A_C**: Standard atomic weight of C. Only limits are known: the value lies between 12.0096 and 12.0116 (12.0106 ± 0.0010000), and no value inside is more likely than another (rectangular distribution; typical for a tolerance, a specification, the resolution of a display or a drift limit). The standard uncertainty is u = a/√3 = 0.0010000/√3 = 0.000577.
@@ -9034,7 +9034,7 @@ It also uses the **Monte Carlo method**: it draws 1 000 000 random values of
 With the GUM method the source gives:
 
 - estimate y = 70.796 µmol/mol
-- standard uncertainty u = 0.598 µmol/mol
+- standard uncertainty u = 0.599 µmol/mol
 - expanded uncertainty U = 1.2 µmol/mol
 
 Reference: EMUE E3.8.6 and Table E3.8.5: y(NH₃) = 7.08·10⁻⁵ mol/mol, u = 5.99·10⁻⁷ mol/mol; (70.8 ± 1.2) µmol/mol (k = 2).
