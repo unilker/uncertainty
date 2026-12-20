@@ -20,20 +20,28 @@ cause, a result with a warning, or the correct result. The cases are tests (`pro
 | joint t-distribution of indications with ν = n − N ≤ 2 as input covariance | error (the covariance matrix does not exist) | error; with the covariance of the mean: `infinite_variance_input` |
 | kink, step or stationary point of higher order at the estimates (\|x\| at 0, x/\|x\| near 0, x³ at 0) | result with `unseen_dependence` | correct result |
 | zero sensitivity coefficient with non-zero curvature (x² at 0, product of two corrections with zero estimates) | result with `zero_sensitivity` and the share of the variance missed | correct result |
-| correlation matrix not positive definite; \|r\| > 1; correlation with an unknown quantity | error | error |
+| the same with the higher-order terms, when no input has a first-order contribution | result with `zero_sensitivity`: u_c(y) comes from these terms alone, ν_eff = ∞ and k is that of the normal distribution | correct result |
+| effective degrees of freedom of zero that reach the coverage factor (contributions with finite ν that cancel exactly, with `dof_rounding: exact`) | error stating ν_eff | — |
+| correlation matrix not positive semi-definite; \|r\| > 1; correlation with an unknown quantity | error, also in a project without the Monte Carlo method and for several output quantities | error |
 | correlated inputs that are not Gaussian | result (the covariance is all the law needs) | error "unsupported" with JCGM 101 6.4.8 |
 | r = 0.999999 and r = ±1 | exact result (u = 0 for X₁ − X₂ with r = 1) | exact result |
-| negative standard deviation, limits in the wrong order, ν ≤ 0, negative scale, fewer than two observations | error naming the input | error |
+| negative standard deviation (also of a beta distribution given by mean and standard deviation), limits in the wrong order, ν ≤ 0, negative scale, fewer than two observations | error naming the input | error |
 | unknown quantity, syntax error, empty expression, quantity defined twice, malformed file | error | error |
 | too few trials for the coverage probability | — | error |
 | no uncertainty at all (constants, identical observations) | u = 0 | u = 0 |
 | combined variance above 10³⁰⁸ or below 10⁻³⁰⁸ (u outside about 10^±154) | error "result not representable" | error "result not representable" |
+| standard deviation of an input below 10⁻¹⁵⁴ or above 10¹⁵⁴ with a result of ordinary size (Y = 10¹⁷⁰ X, u(x) = 10⁻¹⁷⁰) | correct result; a contribution or a higher-order term that underflows to zero is an error "not representable" | correct result |
+| standard uncertainties with finite degrees of freedom at scales from 10⁻¹⁵⁰ to 10¹⁵⁰ | ν_eff and k as at ordinary scale | — |
 | magnitudes from 10⁻⁷⁰ to 10⁷⁰ in a product | result equal to the scaled reference to 10⁻⁹ | same |
 | interlaboratory data: empty cell | laboratory left out at that level | |
 | interlaboratory data: single result in a cell | counts in the mean, not in s_r (ISO 5725-2, 8.4.3) | |
 | interlaboratory data: one laboratory; no cell with two results; number of cells ≠ number of laboratories | error | |
 | interlaboratory data: all results identical | s_r = s_L = s_R = 0, h = 0 | |
 | interlaboratory data: gross error in one cell | Cochran's and Grubbs' tests report an outlier; nothing is excluded without the user's decision | |
+| conformity: global risks (JCGM 106 9.5) with a measurement uncertainty that is small against the process PDF, or a lognormal process with a large σ | correct result to 10⁻¹⁰ relative; the acceptance limit for a required consumer's risk is evaluated again and must give the requirement to 10⁻⁸ | |
+| conformity: a process PDF that the quadrature does not resolve to that accuracy (gamma with shape below 1; gamma with a relative standard deviation below about 0.1 %) | error "the quadrature of the global risks did not converge … the process PDF cannot be resolved" | |
+| top-down evaluation: `coverage_dof` or `dof` of the recovery of zero or below; `confidence` outside (0, 1); one recovery test without repeated results and without `dof` | error naming the field; the last says that the significance test has no degrees of freedom | |
+| validation of the GUM result with `validation_ndig` 0 | error naming the field | error |
 
 Four of these outcomes were added with this record. Before it, a t input with ν ≤ 2 and a model such as 1/X
 across zero gave a Monte Carlo standard uncertainty without any warning (3.16 for a t₂ input of scale 1 with
@@ -41,6 +49,17 @@ across zero gave a Monte Carlo standard uncertainty without any warning (3.16 fo
 gave u = 0 from the law of propagation without a warning; and identical interlaboratory results gave
 s_L = 1.2 × 10⁻¹⁶ and h = 0.94 for every laboratory from the rounding of the general mean. None of the 1841
 reference values of the library is affected: the library runs unchanged.
+
+Ten rows of the table were added or changed with D145 (research log): the two on the higher-order terms and on
+ν_eff = 0, the correlation matrix in a project without the Monte Carlo method, the beta distribution, the two on
+scales, the two on the global risks, and those on the top-down evaluation and on the validation. Before it the
+program returned a number without a warning for the coverage factor of the first of these rows (k = 12.7 for
+95 %), for the correlation matrix, for the beta distribution, in the two rows on scales and in the first row on
+the global risks; it stopped with a panic for ν_eff = 0, for the fields of the top-down evaluation and for
+`validation_ndig` 0. `known-limitations-0.1.5.md` shows each of these with the smallest input found, and
+`known-limitations.md` what remains. `project/tests/robustness.rs` has 53 tests (24 before D145); the tests of
+the global risks are in `core/tests/global_risks.rs` and those of the posterior conformance probability in
+`core/tests/posterior_conformance.rs`.
 
 ## 2. Warnings of the Monte Carlo method
 

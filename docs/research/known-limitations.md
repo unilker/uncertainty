@@ -2,7 +2,7 @@
 
 Written by `tools/research/known_limitations.py`; nothing below is typed by hand except the descriptions. Each item is a property of the program that a user should know, with the smallest project files that show it (`docs/research/limitations/`), the command, what the program returns, what a correct evaluation gives, and a workaround where there is one.
 
-Program: `KAPSAM 0.1.5 (commit f3a5abd4f479, 2026-12-20)`.
+Program: `KAPSAM 0.1.5 (commit 9c4d807079a1, 2026-12-20)`.
 
 *How the status is decided.* For every row the script evaluates a predicate on what the program does: the exit status, a named error, a warning, or a number compared with a reference value that the script computes itself with NumPy, SciPy and mpmath (never with the program). The version of the program is not used. A deterministic number agrees with its reference within 10⁻⁶ relative (probabilities: or within 10⁻¹² absolute); Monte Carlo numbers within the fraction stated in the item. A row is `present` when the program returns the wrong result without an error or a warning that says so; when the program stops with a named error instead, the row is `not present in this build` and the error is shown. An item is `present` when one of its rows is. Controls are inputs just outside the range of an item; there the program and the reference must agree in every build.
 
@@ -10,32 +10,34 @@ Program: `KAPSAM 0.1.5 (commit f3a5abd4f479, 2026-12-20)`.
 
 | No | Limitation | Rows present | Status |
 |---|---|---|---|
-| 1 | Global consumer's risk when the measurement uncertainty is very small | 9 of 9 | present |
-| 2 | The result of the search for a required consumer's risk is not verified | 4 of 4 | present |
-| 3 | Probability of acceptance and producer's risk with a lognormal prior of large sdlog | 3 of 3 | present |
-| 4 | Coverage factor when every first-order sensitivity coefficient is zero | 4 of 4 | present |
+| 1 | Global consumer's risk when the measurement uncertainty is very small | 0 of 9 | not present in this build |
+| 2 | The result of the search for a required consumer's risk is not verified | 0 of 4 | not present in this build |
+| 3 | Probability of acceptance and producer's risk with a lognormal prior of large sdlog | 0 of 3 | not present in this build |
+| 4 | Coverage factor when every first-order sensitivity coefficient is zero | 1 of 4 | present |
 | 5 | Truncation of the effective degrees of freedom to an integer | 2 of 2 | present |
 | 6 | t-distributed input with fewer than one degree of freedom | 1 of 1 | present |
-| 7 | Correlations between input quantities | 4 of 4 | present |
-| 8 | Very small and very large standard deviations | 2 of 2 | present |
-| 9 | Beta distribution with a negative standard deviation | 1 of 1 | present |
+| 7 | Correlations between input quantities | 3 of 4 | present |
+| 8 | Very small and very large standard deviations | 1 of 3 | present |
+| 9 | Beta distribution with a negative standard deviation | 0 of 1 | not present in this build |
 | 10 | Reported result: calibration and measurement capability, and an estimate outside a bound | 2 of 2 | present |
 | 11 | What the Monte Carlo warnings cover | 3 of 4 | present |
 | 12 | `kapsam check` compares only the reference values of the project's own type | 1 of 4 | present |
+| 13 | Values out of range that stop the program instead of an error | 0 of 4 | not present in this build |
+| 14 | Posterior conformance probability when the measured value lies far from the process distribution | 0 of 3 | not present in this build |
 
-Rows that are not present in this build: 11.4, 12.1, 12.2, 12.3.
+Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.13, 1.14, 2.2, 2.3, 2.4, 2.5, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 7.1, 8.2, 8.6, 9.1, 11.4, 12.1, 12.2, 12.3, 13.2, 13.3, 13.4, 13.5, 14.2, 14.3, 14.4.
 
-Controls and workarounds: all 13 agree.
+Controls and workarounds: all 16 agree.
 
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* The global consumer's risk R_C of a conformity project with a process (prior) distribution, and what is derived from it — the guard band found for `target_consumer_risk`, the acceptance limit and the name of the rule — can be wrong when the standard uncertainty u of the measuring system is very small against the distance L from the tolerance limit to the end of the range over which the program integrates the prior (mean ± 12 s.d. for a normal prior, mean + 40 s.d. for a gamma prior, exp(meanlog + 12 sdlog) for a lognormal prior). The program then returns an R_C near zero, or an acceptance limit at which the true risk is a multiple of the required one, with exit status 0 and without a warning.
 
-*Inputs concerned.* Whether R_C is right depends on the ratio L/u and on the guard band. The rows below give L/u for each input; the controls are inputs just outside the range, and the paragraph after the rows says between which values of L/u the result changes in these inputs. With the gamma prior, in the rows where R_C is wrong, u is 2 % to 4.7 % of the standard deviation of the process. No row has a normal prior; its range of integration is shorter, so that the same L/u means a smaller u. A lognormal prior meets the limitation with a larger u, because L grows as exp(12 sdlog): in the rows where R_C is wrong, u is 5 % to 10 % of the tolerance limit.
+*Inputs concerned.* Whether R_C is right depends on the ratio L/u and on the guard band. The rows below give L/u for each input; the controls are inputs just outside the range, and the paragraph after the rows says between which values of L/u the result changes in these inputs. With the gamma prior, R_C is wrong in no row of this build. No row has a normal prior; its range of integration is shorter, so that the same L/u means a smaller u. A lognormal prior meets the limitation with a larger u, because L grows as exp(12 sdlog): R_C is wrong in no row of this build.
 
-*Workaround.* The four probabilities that the program prints must satisfy P(accept) − P(conform) + R_P − R_C = 0. If this residual is not zero (in the controls 1.1–1.7 it is at most 1.8e−14), R_C is wrong; where P(accept) and R_P are right, the residual is the missing risk (last paragraph of this section; for a lognormal prior with a large sdlog see item 3). For a required R_C, check also that the R_C printed with the limit equals the requirement (item 2).
+*Workaround.* The four probabilities that the program prints must satisfy P(accept) − P(conform) + R_P − R_C = 0. If this residual is not zero (in the controls 1.1–1.7 it is at most 5.3e−13), R_C is wrong; where P(accept) and R_P are right, the residual is the missing risk (last paragraph of this section; for a lognormal prior with a large sdlog see item 3). For a required R_C, check also that the R_C printed with the limit equals the requirement (item 2).
 
 *Reference.* R_C from the integral of the header of the script, at the acceptance limit that follows from the input (the tolerance limit, the tolerance limit less 2ru, or the limit given). For a required R_C: the acceptance limit at which the integral equals the requirement (root by brentq), and the integral at the limit that the program returns.
 
@@ -43,7 +45,7 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-gamma-simple-u0.011.json`
 - Command: `kapsam run docs/research/limitations/01-gamma-simple-u0.011.json --format json`
-- The program returns: exit status 0; acceptance limit 2; R_C = 0.000493939; residual P(accept) − P(conform) + R_P − R_C = 2.136e−15; warnings: none
+- The program returns: exit status 0; acceptance limit 2; R_C = 0.000493939; residual P(accept) − P(conform) + R_P − R_C = −3.612e−13; warnings: none
 - A correct evaluation gives: R_C = 0.000493939
 - Status: control: agrees
 
@@ -51,15 +53,15 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-gamma-simple-u0.010.json`
 - Command: `kapsam run docs/research/limitations/01-gamma-simple-u0.010.json --format json`
-- The program returns: exit status 0; acceptance limit 2; R_C = 5.784953e−16; residual P(accept) − P(conform) + R_P − R_C = 0.0004497; warnings: none
+- The program returns: exit status 0; acceptance limit 2; R_C = 0.0004497337; residual P(accept) − P(conform) + R_P − R_C = −3.249e−13; warnings: none
 - A correct evaluation gives: R_C = 0.0004497337
-- Status: present
+- Status: not present in this build
 
 **1.3** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.016; guard band r = 1; L/u = 1188
 
 - Input: `docs/research/limitations/01-gamma-r1-u0.0160.json`
 - Command: `kapsam run docs/research/limitations/01-gamma-r1-u0.0160.json --format json`
-- The program returns: exit status 0; acceptance limit 1.968; R_C = 1.534654e−5; residual P(accept) − P(conform) + R_P − R_C = 2.349e−15; warnings: none
+- The program returns: exit status 0; acceptance limit 1.968; R_C = 1.534654e−5; residual P(accept) − P(conform) + R_P − R_C = −5.268e−13; warnings: none
 - A correct evaluation gives: R_C = 1.534654e−5
 - Status: control: agrees
 
@@ -67,15 +69,15 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-gamma-r1-u0.0146.json`
 - Command: `kapsam run docs/research/limitations/01-gamma-r1-u0.0146.json --format json`
-- The program returns: exit status 0; acceptance limit 1.9708; R_C = 7.042849e−15; residual P(accept) − P(conform) + R_P − R_C = 1.402e−5; warnings: none
+- The program returns: exit status 0; acceptance limit 1.9708; R_C = 1.402024e−5; residual P(accept) − P(conform) + R_P − R_C = −4.746e−13; warnings: none
 - A correct evaluation gives: R_C = 1.402024e−5
-- Status: present
+- Status: not present in this build
 
 **1.5** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.0272; guard band r = 2; L/u = 698.5
 
 - Input: `docs/research/limitations/01-gamma-r2-u0.0272.json`
 - Command: `kapsam run docs/research/limitations/01-gamma-r2-u0.0272.json --format json`
-- The program returns: exit status 0; acceptance limit 1.8912; R_C = 2.193089e−8; residual P(accept) − P(conform) + R_P − R_C = 3.006e−15; warnings: none
+- The program returns: exit status 0; acceptance limit 1.8912; R_C = 2.193089e−8; residual P(accept) − P(conform) + R_P − R_C = −3.066e−14; warnings: none
 - A correct evaluation gives: R_C = 2.193089e−8
 - Status: control: agrees
 
@@ -83,15 +85,15 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-gamma-r2-u0.0237.json`
 - Command: `kapsam run docs/research/limitations/01-gamma-r2-u0.0237.json --format json`
-- The program returns: exit status 0; acceptance limit 1.9052; R_C = 4.970378e−15; residual P(accept) − P(conform) + R_P − R_C = 1.914e−8; warnings: none
+- The program returns: exit status 0; acceptance limit 1.9052; R_C = 1.914474e−8; residual P(accept) − P(conform) + R_P − R_C = −2.348e−14; warnings: none
 - A correct evaluation gives: R_C = 1.914474e−8
-- Status: present
+- Status: not present in this build
 
 **1.7** — lognormal prior, meanlog 0, sdlog 0.4; upper limit 1.93; u = 0.0965; acceptance limit = tolerance limit; L/u = 1239
 
 - Input: `docs/research/limitations/01-lognormal-sdlog0.40.json`
 - Command: `kapsam run docs/research/limitations/01-lognormal-sdlog0.40.json --format json`
-- The program returns: exit status 0; acceptance limit 1.93; R_C = 0.004424263; residual P(accept) − P(conform) + R_P − R_C = 1.758e−14; warnings: none
+- The program returns: exit status 0; acceptance limit 1.93; R_C = 0.004424263; residual P(accept) − P(conform) + R_P − R_C = 4.816e−14; warnings: none
 - A correct evaluation gives: R_C = 0.004424263
 - Status: control: agrees
 
@@ -99,23 +101,23 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-lognormal-sdlog0.45.json`
 - Command: `kapsam run docs/research/limitations/01-lognormal-sdlog0.45.json --format json`
-- The program returns: exit status 0; acceptance limit 2.1; R_C = 3.397231e−18; residual P(accept) − P(conform) + R_P − R_C = 0.003952; warnings: none
+- The program returns: exit status 0; acceptance limit 2.1; R_C = 0.003952328; residual P(accept) − P(conform) + R_P − R_C = 2.93e−14; warnings: none
 - A correct evaluation gives: R_C = 0.003952328
-- Status: present
+- Status: not present in this build
 
 **1.9** — lognormal prior, meanlog 0, sdlog 1.5; upper limit 1; u = 0.1; acceptance limit = tolerance limit; L/u = 6.57e8
 
 - Input: `docs/research/limitations/01-lognormal-sdlog1.5.json`
 - Command: `kapsam run docs/research/limitations/01-lognormal-sdlog1.5.json --format json`
-- The program returns: exit status 0; acceptance limit 1; R_C = 0; residual P(accept) − P(conform) + R_P − R_C = 0.009995; warnings: none
+- The program returns: exit status 0; acceptance limit 1; R_C = 0.00999547; residual P(accept) − P(conform) + R_P − R_C = 1.111e−14; warnings: none
 - A correct evaluation gives: R_C = 0.00999547
-- Status: present
+- Status: not present in this build
 
 **1.10** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.02; required R_C 0.0001; L/u = 950.0
 
 - Input: `docs/research/limitations/01-target-1e-4-u0.020.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.020.json --format json`
-- The program returns: exit status 0; acceptance limit 1.9738001813427986; r = 0.655; printed R_C = 0.0001; residual 2.215e−15; warnings: none
+- The program returns: exit status 0; acceptance limit 1.9738001813427914; r = 0.655; printed R_C = 0.0001; residual −9.984e−14; warnings: none
 - A correct evaluation gives: acceptance limit 1.973800 (r = 0.6550), where R_C = 0.0001; at the limit that the program returns the risk is 0.0001 (ratio to the requirement 1.000)
 - Status: control: agrees
 
@@ -123,41 +125,41 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-target-1e-4-u0.012.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.012.json --format json`
-- The program returns: exit status 0; acceptance limit 1.9905916765922227; r = 0.392; printed R_C = 1.6e−14; residual 0.0001674; warnings: none
-- A correct evaluation gives: acceptance limit 1.987240 (r = 0.5316), where R_C = 0.0001; at the limit that the program returns the risk is 0.000167435 (ratio to the requirement 1.674)
-- Status: present
+- The program returns: exit status 0; acceptance limit 1.9872404891339763; r = 0.5316; printed R_C = 0.0001; residual −2.914e−13; warnings: none
+- A correct evaluation gives: acceptance limit 1.987240 (r = 0.5316), where R_C = 0.0001; at the limit that the program returns the risk is 0.0001 (ratio to the requirement 1.000)
+- Status: not present in this build
 
 **1.12** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.01; required R_C 0.0001; L/u = 1900
 
 - Input: `docs/research/limitations/01-target-1e-4-u0.010.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.010.json --format json`
-- The program returns: exit status 0; acceptance limit 2.0000000000000004; r = −1.11e−14; printed R_C = 0.0004497337; residual −2.038e−16; warnings: none
-- A correct evaluation gives: acceptance limit 1.990309 (r = 0.4846), where R_C = 0.0001; at the limit that the program returns the risk is 0.0004497337 (ratio to the requirement 4.497)
-- Status: present
+- The program returns: exit status 0; acceptance limit 1.9903088284379837; r = 0.4846; printed R_C = 0.0001; residual −2.483e−13; warnings: none
+- A correct evaluation gives: acceptance limit 1.990309 (r = 0.4846), where R_C = 0.0001; at the limit that the program returns the risk is 0.0001 (ratio to the requirement 1.000)
+- Status: not present in this build
 
 **1.13** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.01; required R_C 1e−5; L/u = 1900
 
 - Input: `docs/research/limitations/01-target-1e-5-u0.010.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-5-u0.010.json --format json`
-- The program returns: exit status 0; acceptance limit 2.0000000000000004; r = −1.11e−14; printed R_C = 0.0004497337; residual −2.038e−16; warnings: none
-- A correct evaluation gives: acceptance limit 1.980137 (r = 0.9931), where R_C = 1e−5; at the limit that the program returns the risk is 0.0004497337 (ratio to the requirement 44.973)
-- Status: present
+- The program returns: exit status 0; acceptance limit 1.9801371439401647; r = 0.9931; printed R_C = 1e−5; residual −2.991e−13; warnings: none
+- A correct evaluation gives: acceptance limit 1.980137 (r = 0.9931), where R_C = 1e−5; at the limit that the program returns the risk is 1e−5 (ratio to the requirement 1.000)
+- Status: not present in this build
 
 **1.14** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.001; required R_C 1e−5; L/u = 19000
 
 - Input: `docs/research/limitations/01-target-1e-5-u0.001.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-5-u0.001.json --format json`
-- The program returns: exit status 0; acceptance limit 2.0; r = −1.11e−13; printed R_C = 0; residual 4.561e−5; warnings: none
-- A correct evaluation gives: acceptance limit 1.999025 (r = 0.4873), where R_C = 1e−5; at the limit that the program returns the risk is 4.560924e−5 (ratio to the requirement 4.561)
-- Status: present
+- The program returns: exit status 0; acceptance limit 1.999025449977053; r = 0.4873; printed R_C = 1e−5; residual −3.182e−14; warnings: none
+- A correct evaluation gives: acceptance limit 1.999025 (r = 0.4873), where R_C = 1e−5; at the limit that the program returns the risk is 1e−5 (ratio to the requirement 1.000)
+- Status: not present in this build
 
-*Where the result changes in these inputs.* gamma prior, no guard band: R_C agrees at L/u = 1727 (1.1) and is wrong at 1900 (1.2); guard band r = 1: R_C agrees at L/u = 1188 (1.3) and is wrong at 1301 (1.4); guard band r = 2: R_C agrees at L/u = 698.5 (1.5) and is wrong at 801.7 (1.6); lognormal prior, no guard band: R_C agrees at L/u = 1239 (1.7) and is wrong at 2089 (1.8). With sdlog 1.5 (1.9) it is wrong.
+*Where the result changes in these inputs.* gamma prior, no guard band: R_C agrees at L/u = 1727 (1.1) and agrees at 1900 (1.2); guard band r = 1: R_C agrees at L/u = 1188 (1.3) and agrees at 1301 (1.4); guard band r = 2: R_C agrees at L/u = 698.5 (1.5) and agrees at 801.7 (1.6); lognormal prior, no guard band: R_C agrees at L/u = 1239 (1.7) and agrees at 2089 (1.8). With sdlog 1.5 (1.9) it agrees.
 
-*The residual as a diagnostic.* In the rows 1.1–1.9 where R_C is wrong, R_C plus the residual of the program's own numbers differs from the reference R_C by at most 9.7e−7 relative.
+*The residual as a diagnostic.* No row 1.1–1.9 has a wrong R_C in this build, so there is nothing to diagnose.
 
 ## 2. The result of the search for a required consumer's risk is not verified
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* With `target_consumer_risk` the program searches the guard-band multiplier r by bisection and reports the result without checking that the risk at that r equals the requirement. The R_C printed with the result can differ from the requirement, and the rule can be reported as `guarded_rejection` (with |r| below 1e-10) although the input asks for `guarded_acceptance`; the report nevertheless states that r was found for the required risk.
 
@@ -181,40 +183,40 @@ Controls and workarounds: all 13 agree.
 - Input: `docs/research/limitations/01-target-1e-4-u0.012.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.012.json --format json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.012.json`
-- The program returns: exit status 0; printed R_C = 1.6e−14 against the requirement 0.0001; rule `guarded_acceptance`, r = 0.392; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk 0.01 %."
+- The program returns: exit status 0; printed R_C = 0.0001 against the requirement 0.0001; rule `guarded_acceptance`, r = 0.5316; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk 0.01 %."
 - A correct evaluation gives: R_C = 0.0001 with the rule `guarded_acceptance`, or an error that the requirement cannot be met
-- Status: present
+- Status: not present in this build
 
 **2.3** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.01; required R_C 0.0001; L/u = 1900
 
 - Input: `docs/research/limitations/01-target-1e-4-u0.010.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.010.json --format json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-4-u0.010.json`
-- The program returns: exit status 0; printed R_C = 0.0004497337 against the requirement 0.0001; rule `guarded_rejection`, r = −1.11e−14; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk 0.01 %."
+- The program returns: exit status 0; printed R_C = 0.0001 against the requirement 0.0001; rule `guarded_acceptance`, r = 0.4846; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk 0.01 %."
 - A correct evaluation gives: R_C = 0.0001 with the rule `guarded_acceptance`, or an error that the requirement cannot be met
-- Status: present
+- Status: not present in this build
 
 **2.4** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.01; required R_C 1e−5; L/u = 1900
 
 - Input: `docs/research/limitations/01-target-1e-5-u0.010.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-5-u0.010.json --format json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-5-u0.010.json`
-- The program returns: exit status 0; printed R_C = 0.0004497337 against the requirement 1e−5; rule `guarded_rejection`, r = −1.11e−14; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk < 0.01 %."
+- The program returns: exit status 0; printed R_C = 1e−5 against the requirement 1e−5; rule `guarded_acceptance`, r = 0.9931; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk < 0.01 %."
 - A correct evaluation gives: R_C = 1e−5 with the rule `guarded_acceptance`, or an error that the requirement cannot be met
-- Status: present
+- Status: not present in this build
 
 **2.5** — gamma prior, mean 1, s.d. 0.5; upper limit 2; u = 0.001; required R_C 1e−5; L/u = 19000
 
 - Input: `docs/research/limitations/01-target-1e-5-u0.001.json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-5-u0.001.json --format json`
 - Command: `kapsam run docs/research/limitations/01-target-1e-5-u0.001.json`
-- The program returns: exit status 0; printed R_C = 0 against the requirement 1e−5; rule `guarded_rejection`, r = −1.11e−13; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk < 0.01 %."
+- The program returns: exit status 0; printed R_C = 1e−5 against the requirement 1e−5; rule `guarded_acceptance`, r = 0.4873; warnings: none; the Markdown report says: "The guard-band multiplier r was found for the required global consumer's risk < 0.01 %."
 - A correct evaluation gives: R_C = 1e−5 with the rule `guarded_acceptance`, or an error that the requirement cannot be met
-- Status: present
+- Status: not present in this build
 
 ## 3. Probability of acceptance and producer's risk with a lognormal prior of large sdlog
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* With a lognormal prior the global producer's risk R_P carries an error that grows in proportion to the upper end of the integration range, exp(meanlog + 12 sdlog), and the probability of acceptance fails once that range is too long for the depth of the quadrature. For a large sdlog both are wrong in the first digits and can exceed 1; exit status 0, no warning.
 
@@ -228,7 +230,7 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/01-lognormal-sdlog1.5.json`
 - Command: `kapsam run docs/research/limitations/01-lognormal-sdlog1.5.json --format json`
-- The program returns: exit status 0; P(accept) = 0.4986589; R_P = 0.01133653 (differences from the reference −1.67e−16 and 9.65e−9); residual 0.009995; warnings: none
+- The program returns: exit status 0; P(accept) = 0.4986589; R_P = 0.01133652 (differences from the reference 1.08e−14 and 9.63e−16); residual 1.111e−14; warnings: none
 - A correct evaluation gives: P(accept) = 0.4986589; R_P = 0.01133652
 - Status: control: agrees
 
@@ -236,25 +238,25 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/03-lognormal-sdlog2.5.json`
 - Command: `kapsam run docs/research/limitations/03-lognormal-sdlog2.5.json --format json`
-- The program returns: exit status 0; P(accept) = 0.499192; R_P = 0.007752608 (differences from the reference 1.92e−7 and 0.000942); residual 0.006945; warnings: none
+- The program returns: exit status 0; P(accept) = 0.4991918; R_P = 0.006810176 (differences from the reference 1.17e−14 and 6.58e−16); residual 1.199e−14; warnings: none
 - A correct evaluation gives: P(accept) = 0.4991918; R_P = 0.006810176
-- Status: present
+- Status: not present in this build
 
 **3.3** — lognormal prior, meanlog 0, sdlog 3; upper limit 1; u = 0.1; acceptance limit = tolerance limit; L/u = 4.31e16
 
 - Input: `docs/research/limitations/03-lognormal-sdlog3.0.json`
 - Command: `kapsam run docs/research/limitations/03-lognormal-sdlog3.0.json --format json`
-- The program returns: exit status 0; P(accept) = 0.8111607; R_P = 0.3225133 (differences from the reference 0.312 and 0.317); residual 0.6337; warnings: none
+- The program returns: exit status 0; P(accept) = 0.499326; R_P = 0.005676333 (differences from the reference −3e−13 and 5.62e−16); residual −2.992e−13; warnings: none
 - A correct evaluation gives: P(accept) = 0.499326; R_P = 0.005676333
-- Status: present
+- Status: not present in this build
 
 **3.4** — lognormal prior, meanlog 0, sdlog 3.5; upper limit 1; u = 0.1; acceptance limit = tolerance limit; L/u = 1.74e19
 
 - Input: `docs/research/limitations/03-lognormal-sdlog3.5.json`
 - Command: `kapsam run docs/research/limitations/03-lognormal-sdlog3.5.json --format json`
-- The program returns: exit status 0; P(accept) = 110.0561; R_P = 109.5659 (differences from the reference 110 and 110); residual 219.1; warnings: none
+- The program returns: exit status 0; P(accept) = 0.499422; R_P = 0.004866042 (differences from the reference 2.83e−14 and 4.89e−16); residual 2.865e−14; warnings: none
 - A correct evaluation gives: P(accept) = 0.499422; R_P = 0.004866042
-- Status: present
+- Status: not present in this build
 
 ## 4. Coverage factor when every first-order sensitivity coefficient is zero
 
@@ -272,25 +274,25 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/04-zero-sensitivity.json`
 - Command: `kapsam run docs/research/limitations/04-zero-sensitivity.json --format json`
-- The program returns: exit status 0; y = 1; u = 1.41421; ν_eff = −0.0; k = 12.7062; U = 17.9693; interval [−16.9693, 18.9693]; warnings: none
+- The program returns: exit status 0; y = 1; u = 1.41421; ν_eff = ∞; k = 1.95996; U = 2.77181; interval [−1.77181, 3.77181]; warnings: `zero_sensitivity`
 - A correct evaluation gives: y = 1; u = 1.41421; ν_eff = ∞; k = 1.95996; U = 2.77181
-- Status: present
+- Status: not present in this build
 
 **4.2** — the same with `dof_rounding: exact`
 
 - Input: `docs/research/limitations/04-zero-sensitivity-exact.json`
 - Command: `kapsam run docs/research/limitations/04-zero-sensitivity-exact.json --format json`
-- The program returns: the program crashed: exit status 101; standard error: `thread 'main' panicked at core/src/special.rs:299:5: degrees of freedom must be positive`
+- The program returns: exit status 0; y = 1; u = 1.41421; ν_eff = ∞; k = 1.95996; U = 2.77181; interval [−1.77181, 3.77181]; warnings: `zero_sensitivity`
 - A correct evaluation gives: y = 1; u = 1.41421; ν_eff = ∞; k = 1.95996; U = 2.77181
-- Status: present
+- Status: not present in this build
 
 **4.3** — δY = 10⁶ (X1² + X2²), x1 = x2 = 0, u(x1) = u(x2) = 0.005, higher-order terms (unit 10⁻⁶)
 
 - Input: `docs/research/limitations/04-comparison-loss-x1-0.json`
 - Command: `kapsam run docs/research/limitations/04-comparison-loss-x1-0.json --format json`
-- The program returns: exit status 0; y = 50; u = 50; ν_eff = −0.0; k = 12.7062; U = 635.31; interval [−585.31, 685.31]; warnings: none; half-width 6.483 times the reference
+- The program returns: exit status 0; y = 50; u = 50; ν_eff = ∞; k = 1.95996; U = 97.9982; interval [−47.9982, 147.998]; warnings: `zero_sensitivity`; half-width 1 times the reference
 - A correct evaluation gives: y = 50; u = 50; ν_eff = ∞; k = 1.95996; U = 97.9982; interval [−47.9982, 147.998]
-- Status: present
+- Status: not present in this build
 
 **4.4** — Y = X1² + X2, both normal with mean 0 and s.d. 1, X2 with 4 degrees of freedom, higher-order terms
 
@@ -304,7 +306,7 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/04-zero-sensitivity-k2.json`
 - Command: `kapsam run docs/research/limitations/04-zero-sensitivity-k2.json --format json`
-- The program returns: exit status 0; y = 1; u = 1.41421; ν_eff = −0.0; k = 2; U = 2.82843; interval [−1.82843, 3.82843]; warnings: none
+- The program returns: exit status 0; y = 1; u = 1.41421; ν_eff = ∞; k = 2; U = 2.82843; interval [−1.82843, 3.82843]; warnings: `zero_sensitivity`
 - A correct evaluation gives: U = 2u = 2.82843
 - Status: the workaround works
 
@@ -373,9 +375,9 @@ Controls and workarounds: all 13 agree.
 - Input: `docs/research/limitations/07-not-positive-definite.json`
 - Command: `kapsam run docs/research/limitations/07-not-positive-definite.json --no-mcm --format json`
 - Command: `kapsam run docs/research/limitations/07-not-positive-definite.json --format json`
-- The program returns: without Monte Carlo: exit status 0, u = 2.19089, warnings: none; with Monte Carlo: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/07-not-positive-definite.json: invalid correlation: the covariance matrix of X1, X2, X3 is not positive definite [JCGM 101 C.5.2 note 2]`
+- The program returns: without Monte Carlo: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/07-not-positive-definite.json: invalid correlation: the covariance matrix of X1, X2, X3 is not positive definite [JCGM 101 C.5.2 note 2]`; with Monte Carlo: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/07-not-positive-definite.json: invalid correlation: the covariance matrix of X1, X2, X3 is not positive definite [JCGM 101 C.5.2 note 2]`
 - A correct evaluation gives: an error in both runs: the smallest eigenvalue of the matrix is −0.8
-- Status: present
+- Status: not present in this build
 
 **7.2** — Y = X1 + X2, s.d. 1 each, r(X1, X2) = 0.9 and r(X2, X1) = −0.9
 
@@ -413,13 +415,13 @@ Controls and workarounds: all 13 agree.
 
 **Status: present.**
 
-*Limitation.* (a) The standard uncertainty of an input is taken from the variance of its distribution. When the square of the standard deviation is below the range of normal double-precision numbers it loses digits and then becomes zero; the input is then treated as exactly known and the GUM standard uncertainty is 0, without a warning, also when the sensitivity coefficient is so large that the contribution is of ordinary size. (b) The Monte Carlo sampling of correlated inputs multiplies two variances; when that product overflows, the samples have no spread and the Monte Carlo standard uncertainty is 0.
+*Limitation.* (a) The standard uncertainty of an input is taken from the variance of its distribution. When the square of the standard deviation is below the range of normal double-precision numbers it loses digits and then becomes zero; the input is then treated as exactly known and the GUM standard uncertainty is 0, without a warning, also when the sensitivity coefficient is so large that the contribution is of ordinary size. (b) The Monte Carlo sampling of correlated inputs multiplies two variances; when that product overflows, the samples have no spread and the Monte Carlo standard uncertainty is 0. (c) The Welch–Satterthwaite formula has the fourth powers of the standard uncertainties; when they overflow or underflow, the effective degrees of freedom are returned as the sum of the degrees of freedom of the inputs, without a warning, and the coverage factor is too small.
 
-*Inputs concerned.* (a) standard deviations below about 1.49e−154 (the square root of the smallest normal double); the square is zero below about 1.6e−162. (b) correlated inputs with standard deviations above about 1.16e77 (the fourth root of the largest double). Quantities expressed in ordinary units are far from both.
+*Inputs concerned.* (a) standard deviations below about 1.49e−154 (the square root of the smallest normal double); the square is zero below about 1.6e−162. (b) correlated inputs with standard deviations above about 1.16e77 (the fourth root of the largest double). (c) inputs with finite degrees of freedom and a combined standard uncertainty above about 1.16e77 or below about 1.22e−77. Quantities expressed in ordinary units are far from all three.
 
 *Workaround.* Express the quantities in other units. In both cases the GUM and the Monte Carlo standard uncertainty differ, and the validation of the GUM result fails.
 
-*Reference.* u(y) = |c| u(x) for Y = cX and u(y) = c √(u₁² + u₂² + 2 r u₁ u₂) for Y = c (X1 + X2), with mpmath (30 digits) on the numbers of the file. The predicate allows 5 % for Monte Carlo values (200 000 trials).
+*Reference.* u(y) = |c| u(x) for Y = cX and u(y) = c √(u₁² + u₂² + 2 r u₁ u₂) for Y = c (X1 + X2), with mpmath (30 digits) on the numbers of the file. The predicate allows 5 % for Monte Carlo values (200 000 trials). For (c): ν_eff from the Welch–Satterthwaite formula in rational arithmetic on the numbers of the file, truncated to an integer; k = t₀.₉₇₅(ν) from SciPy, checked with mpmath.
 
 **8.1** — Y = 1e150 · X, X normal with s.d. 1e−150
 
@@ -433,9 +435,9 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/08-sd-1e-170.json`
 - Command: `kapsam run docs/research/limitations/08-sd-1e-170.json --format json`
-- The program returns: exit status 0; GUM u = 0; Monte Carlo u = 0.999264; warnings: none
+- The program returns: exit status 0; GUM u = 1; Monte Carlo u = 0.999264; warnings: none
 - A correct evaluation gives: u = 1
-- Status: present
+- Status: not present in this build
 
 **8.3** — Y = 1e−77 · (X1 + X2), both normal with s.d. 1e77, r = 0.5
 
@@ -453,9 +455,25 @@ Controls and workarounds: all 13 agree.
 - A correct evaluation gives: u = 1.73205
 - Status: present
 
+**8.5** — Y = X1 + X2, normal with s.d. 3e70 and 1e70, 2 and 100 degrees of freedom
+
+- Input: `docs/research/limitations/08-dof-sd-1e70.json`
+- Command: `kapsam run docs/research/limitations/08-dof-sd-1e70.json --format json`
+- The program returns: exit status 0; ν_eff = 2.46853; k = 4.30265, 1 times the reference; warnings: none
+- A correct evaluation gives: ν_eff = 42659345880287604079336616641834456899051442353529474334290807172/17281301016104507355813603793466343388262136157280301004952857961 = 2.46853; k = 4.30265
+- Status: control: agrees
+
+**8.6** — Y = X1 + X2, normal with s.d. 3e80 and 1e80, 2 and 100 degrees of freedom
+
+- Input: `docs/research/limitations/08-dof-sd-1e80.json`
+- Command: `kapsam run docs/research/limitations/08-dof-sd-1e80.json --format json`
+- The program returns: exit status 0; ν_eff = 2.46853; k = 4.30265, 1 times the reference; warnings: none
+- A correct evaluation gives: ν_eff = 33299958654878352593201622320494499617509080574521558736143363932900/13489813251091220399316601752886834939480542386781415064675426983041 = 2.46853; k = 4.30265
+- Status: not present in this build
+
 ## 9. Beta distribution with a negative standard deviation
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* A beta distribution given by its mean and standard deviation is accepted with a negative standard deviation; the result is that of the absolute value. Other distributions reject a negative standard deviation with an error (control).
 
@@ -469,9 +487,9 @@ Controls and workarounds: all 13 agree.
 
 - Input: `docs/research/limitations/09-beta-negative-sd.json`
 - Command: `kapsam run docs/research/limitations/09-beta-negative-sd.json --format json`
-- The program returns: exit status 0; u = 0.1; warnings: none
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/09-beta-negative-sd.json: invalid distribution: X: beta: sd > 0 required`
 - A correct evaluation gives: an error that names the standard deviation
-- Status: present
+- Status: not present in this build
 
 **9.2** — Y = X, X normal with mean 0.5 and s.d. −0.1
 
@@ -609,6 +627,102 @@ Controls and workarounds: all 13 agree.
 - The program returns: exit status 0; trials = 20000
 - A correct evaluation gives: trials = 1000
 - Status: present
+
+## 13. Values out of range that stop the program instead of an error
+
+**Status: not present in this build.**
+
+*Limitation.* Four values of a project file that are outside the range of what they stand for reach a routine that does not accept them, and the program stops with a panic (exit status 101 and a message of the Rust runtime) instead of an error that names the field: degrees of freedom of zero or below for the coverage factor of a top-down evaluation (`coverage_dof`) and for the significance test of its recovery (`dof`), a confidence of that test outside (0, 1), and zero significant digits for the validation of the GUM result (`validation_ndig`). A recovery block with one test without repeated results has no degrees of freedom for the significance test (Σ(nᵢ − 1) = 0 and N − 1 = 0) and stops in the same way, although every value of the file is in range.
+
+*Inputs concerned.* Top-down projects with `coverage_probability` and `coverage_dof`, or with a `recovery` block; projects with one or several output quantities that state `validation_ndig`. No result is returned, so no wrong number is reported.
+
+*Workaround.* State values in range; for a single recovery test without repeated results state `dof` of the recovery block.
+
+*Reference.* None is needed for the four values out of range: the correct outcome is an error that names the field. Control: the coverage factor for 19 degrees of freedom, t₀.₉₇₅(19) from SciPy, checked with mpmath.
+
+**13.1** — top-down evaluation with `coverage_probability` 0.95 and `coverage_dof` 19
+
+- Input: `docs/research/limitations/13-topdown-coverage-dof-19.json`
+- Command: `kapsam run docs/research/limitations/13-topdown-coverage-dof-19.json --format json`
+- The program returns: exit status 0; k = 2.09302
+- A correct evaluation gives: k = 2.09302
+- Status: control: agrees
+
+**13.2** — the same with `coverage_dof` 0
+
+- Input: `docs/research/limitations/13-topdown-coverage-dof-0.json`
+- Command: `kapsam run docs/research/limitations/13-topdown-coverage-dof-0.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/13-topdown-coverage-dof-0.json: input 'c': coverage_dof > 0 required`
+- A correct evaluation gives: an error that names `coverage_dof`
+- Status: not present in this build
+
+**13.3** — the same without `coverage_dof`, with one recovery test given by its recovery and standard uncertainty
+
+- Input: `docs/research/limitations/13-recovery-one-test.json`
+- Command: `kapsam run docs/research/limitations/13-recovery-one-test.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/13-recovery-one-test.json: input 'u(R)': the significance test of the recovery has no degrees of freedom (one test without repeated results): give dof`
+- A correct evaluation gives: an error that says that the test has no degrees of freedom
+- Status: not present in this build
+
+**13.4** — two recovery tests, `confidence` 1 for the significance test
+
+- Input: `docs/research/limitations/13-recovery-confidence-1.json`
+- Command: `kapsam run docs/research/limitations/13-recovery-confidence-1.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/13-recovery-confidence-1.json: input 'u(R)': confidence must lie in (0, 1)`
+- A correct evaluation gives: an error that names `confidence`
+- Status: not present in this build
+
+**13.5** — Y = X1 + X2 with the Monte Carlo method and `validation_ndig` 0
+
+- Input: `docs/research/limitations/13-validation-ndig-0.json`
+- Command: `kapsam run docs/research/limitations/13-validation-ndig-0.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/13-validation-ndig-0.json: input 'analysis.mcm.validation_ndig': at least one significant digit is required`
+- A correct evaluation gives: an error that names `validation_ndig`
+- Status: not present in this build
+
+## 14. Posterior conformance probability when the measured value lies far from the process distribution
+
+**Status: not present in this build.**
+
+*Limitation.* With `posterior: true` the conformance probability of a measured value is the ratio of two integrals of the process distribution (the prior) times the normal likelihood of the measured value. The integrals are evaluated with an absolute tolerance, over a range that is cut where the bulk of the prior ends (12 standard deviations of a normal prior, 12 of ln η of a lognormal prior, 40 of a gamma prior). When the measured value lies far from the process distribution both integrals are very small numbers and their ratio loses digits: from about 7 standard deviations of the predictive distribution of the measured value the probability is wrong in the third significant digit. When the posterior reaches the end of the range the part of it outside is left out, and the probability returned is that of the part inside.
+
+*Inputs concerned.* Conformity projects with a process distribution, `posterior: true` and a measured value that the process distribution makes practically impossible (at 7 standard deviations of the predictive distribution the probability of a value that far is below 10⁻¹¹). Such a value puts the process distribution or the measurement in doubt before it says anything about the item; the program gives no message about it. For measured values within 6 standard deviations the probability agrees with the reference to 10⁻⁹ or better (control 14.1; tests of `core/tests/posterior_conformance.rs`).
+
+*Workaround.* None in the program. For a normal prior the posterior is normal, with mean and variance by precision weighting, and the probability can be computed by hand.
+
+*Reference.* Normal prior: the closed form of the normal posterior. Gamma prior: Gauss–Legendre quadrature of prior times likelihood with mpmath at 30 digits, the integrand divided by its largest value on a grid.
+
+**14.1** — prior N(1, 0.1), u = 0.1, upper limit 1.3, measured value 1.71 (5.0 predictive standard deviations from the process mean)
+
+- Input: `docs/research/limitations/14-posterior-normal-5sd.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-normal-5sd.json --format json`
+- The program returns: exit status 0; conformance probability 0.218338317, relative difference from the reference 2.4e-15; warnings: none
+- A correct evaluation gives: conformance probability 0.218338317
+- Status: control: agrees
+
+**14.2** — prior N(1, 0.02), u = 0.1, upper limit 1.02, measured value 1.82 (8.0 predictive standard deviations)
+
+- Input: `docs/research/limitations/14-posterior-normal-8sd.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-normal-8sd.json --format json`
+- The program returns: exit status 0; conformance probability 0.278149231, relative difference from the reference 1.4e-14; warnings: none
+- A correct evaluation gives: conformance probability 0.278149231
+- Status: not present in this build
+
+**14.3** — prior N(10, 0.05), u = 0.2, tolerance interval [9.95, 10.05], measured value 11.8 (8.7 predictive standard deviations)
+
+- Input: `docs/research/limitations/14-posterior-two-sided.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-two-sided.json --format json`
+- The program returns: exit status 0; conformance probability 0.123996034, relative difference from the reference 1.7e-14; warnings: none
+- A correct evaluation gives: conformance probability 0.123996034
+- Status: not present in this build
+
+**14.4** — gamma prior with mean 1 and s.d. 0.5, u = 0.05, upper limit 21.48, measured value 21.5 (41 standard deviations of the prior above its mean)
+
+- Input: `docs/research/limitations/14-posterior-gamma-41sd.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-gamma-41sd.json --format json`
+- The program returns: exit status 0; conformance probability 0.418012121, relative difference from the reference 1.1e-13; warnings: none
+- A correct evaluation gives: conformance probability 0.418012121
+- Status: not present in this build
 
 ## Note. One Monte Carlo reference value of the library is not safe for every seed
 

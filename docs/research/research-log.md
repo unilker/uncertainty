@@ -5284,3 +5284,227 @@ Checked: `python3 -W error tools/research/known_limitations.py --bin <binary>` e
 binary give the same file byte for byte. The run takes 3 to 4 minutes of processor time, most of it for the 60 seeds of
 the note (four processes at a time; 102 s and 132 s on four cores shared with other jobs); `--quick` leaves that
 count out (27 s). No code of the program, reference value, tolerance or test is changed.
+
+## 2026-12-20 (session 27, continued) — The engine: integrals of the conformity assessment, effective degrees of freedom, checks of the inputs
+
+**D145. Six changes of the numerical engine, each with tests that fail before it (2026-12-20).** D144 lists what
+the program does wrong. The rows of that list in which the program returns a wrong number without a message, or
+stops without an error, are corrected here where they lie in three places: the integration of the global risks
+(items 1 to 3), the effective degrees of freedom (rows 4.1 to 4.3) and three checks of the inputs (rows 7.1, 8.2
+and 9.1). Three more of the same kinds were found afterwards, by a sweep of values out of range and by examining
+what the first changes had left as they were; they are corrected too and are rows 8.6, 13.2 to 13.5 and 14.2 to
+14.4 of the list. Nothing else of the engine is changed; what stays is listed at the end of this entry and in
+`known-limitations.md`.
+
+*Order of work.* For every change the tests were written first, with reference values computed outside the
+program, and run on the code before the change, where they fail (16, 14, 9, 3, 1 and 6 tests for the six changes;
+two more tests were added to the second and the third change while they were made, and they fail on the earlier
+code too). Then the code was changed. The expected results were written down before the runs. No project of
+`library/`, reference value, tolerance, seed or line of an existing test is changed: the difference of the test
+directories and of `library/` between the two states has added lines only.
+
+**1. Global risks (JCGM 106:2012, 9.5).** The consumer's and the producer's risk were integrated over the whole
+range of the process distribution, with an integrand set to zero on one side of the tolerance limit, break points
+at the limits only and an absolute tolerance. When the standard uncertainty u of the measuring system is small
+against the width of the process distribution, the consumer's risk comes from a strip of a few u beyond the limit,
+and the quadrature did not see it. The four parts (accepted and rejected, inside and outside the tolerance
+interval) are now integrated separately over their own regions, with break points at every tolerance and
+acceptance limit and at ± k u around them (k up to 8); a lognormal prior is integrated over ln η. Each integral is
+refined to a relative accuracy of 10⁻¹⁰ within a budget of 4 000 000 evaluations of the integrand, and an integral
+that does not reach it is an error. The parts are compared with the distribution function of the process
+distribution (inside and outside the tolerance interval, 10⁻⁹). The search for the guard band of a required
+consumer's risk computes the risk again at the limit that it returns and reports an error if it differs from the
+requirement by more than 10⁻⁸ relative.
+
+| Input | Release 0.1.5 | This build | Reference |
+|---|---|---|---|
+| gamma prior (mean 1, s.d. 0.5), upper limit 2, u = 0.01, simple acceptance: R_C | 5.78 × 10⁻¹⁶ | 0.00044973372183416 | 0.0004497337218341521 |
+| the same, required R_C = 10⁻⁴: acceptance limit | 2.0000000000000004 (risk 4.497 times the requirement) | 1.9903088284379837 | 1.990309 |
+| the same, required R_C = 10⁻⁵: acceptance limit | risk 44.97 times the requirement | 1.9801371439401647 | 1.980137 |
+| lognormal prior, sdlog 1.5, u at 5 % of the limit: R_C | 0 | 0.00999546970086894 | 0.009995469700868368 |
+| lognormal prior, sdlog 3.5: P(accept) | 110.06 | 0.4994219767151595 | 0.4994219767151313 |
+
+The reference values of the tests are written by three scripts (`tools/research/conformity/`): every integral by
+two routes that share no code with the program and none with each other beyond the formulae of the risks (mpmath,
+Gauss–Legendre at 40 digits on the original axis; SciPy QUADPACK on a transformed axis with its own break points),
+and the roots of R_C(A) = requirement by `brentq` on the second route, evaluated again with the first. Running the
+scripts gives the values of the tests digit for digit. Over thirteen inputs (gamma, normal and lognormal priors,
+one- and two-sided, with and without a required risk) the largest relative difference between the program and the
+reference is 6.0 × 10⁻¹³. `core/tests/global_risks.rs` has 19 tests.
+
+*Inputs that are now refused.* A process distribution that the quadrature does not resolve to 10⁻¹⁰ is an error
+that names the integral and the estimated error, and no longer a result. Measured on the input of the first row
+with other standard deviations of the gamma prior: s.d. 1.05 and 1.2 (shape 0.91 and 0.69, a density that is
+unbounded at zero) are evaluated and agree with the reference to 2 × 10⁻¹³; s.d. 1.3 (shape 0.59) and above are
+refused, where release 0.1.5 returned R_C = 3.6 × 10⁻⁹⁰ and smaller (for s.d. 1.2: 3.7 × 10⁻⁷⁷ against
+0.000475567) and took 4 s and 16 s for s.d. 2 and 3. On the narrow side, s.d. 0.001 gives R_C = 0 at once and
+s.d. 0.0008 and 0.0005 are refused in less than half a second; release 0.1.5 had not ended after 60 s for any of
+the three. These limits belong to this input (limit 2, u = 0.01) and are not a rule in terms of the shape.
+
+**2. Effective degrees of freedom without a first-order contribution.** When no input has a first-order
+contribution (Y = X1² + X2² at X1 = X2 = 0), the Welch–Satterthwaite formula has no component. The limit
+ν_eff ≤ Σ ν_i was then applied with an empty sum, whose value is −0: ν_eff = −0, truncated to 1, k = 12.71 for
+95 %; with `dof_rounding: exact` the same value reached the quantile of the t-distribution and the program stopped
+with a panic (exit status 101). ν_eff is now infinite when the formula has no component, and k is that of the
+normal distribution. The limit and the truncation are unchanged wherever there is a component. Degrees of freedom
+of zero that still reach a coverage factor (contributions with finite degrees of freedom that cancel exactly, with
+`dof_rounding: exact`, or in the k of a test uncertainty ratio) are an error by name. The case is flagged in every
+mode with the warning `zero_sensitivity`; with the higher-order terms the text says that u_c(y) comes from these
+terms alone and that the coverage factor is the normal one. An input that the model does not use is not flagged.
+
+**3. Three checks of the inputs.** (a) A beta distribution given by its mean and standard deviation used only the
+square of the standard deviation, so that −0.1 was taken as 0.1; a standard deviation that is negative, zero or
+not a number is now the error `beta: sd > 0 required`. (b) A correlation matrix that no joint distribution can
+have was refused by the Monte Carlo sampler only; the law of propagation of uncertainty used it as given. It is
+now checked when the model is built, for one and for several output quantities, in every mode, group by group of
+correlated inputs, with the text of the sampler. Singular matrices (|r| = 1) stay valid. (c) The standard
+uncertainty of an input was the square root of its variance, and a standard deviation below about 10⁻¹⁵⁴ has a
+variance that underflows: Y = 10¹⁷⁰ X with u(X) = 10⁻¹⁷⁰ gave u(y) = 0 and k = 12.7 without a message, and a
+standard deviation above 10¹⁵⁴ gave an overflow error for a result of ordinary size. The standard deviation is now
+taken from the distribution scaled by a power of two when the variance is not a normal floating-point number; in
+the ordinary range the bits are those of before. What cannot be represented is an error by name, and three cases
+that were silent are added to it: a product c·u(x) that underflows to zero, second-order terms whose square
+underflows, and higher-order terms of an input whose variance is out of range while the model is not linear in
+it.
+
+**4. Degrees of freedom and probabilities out of range in a top-down project; zero digits of validation.** Found
+by the sweep below and by reading the code that it pointed to. In a top-down project a `coverage_dof` of zero or
+less, a `dof` of the recovery of zero or less, a `confidence` of the recovery outside (0, 1), and one recovery
+test without repeated results and without `dof` (its significance test then has no degrees of freedom) reached
+the quantile of the t-distribution and stopped the program with a panic; `analysis.mcm.validation_ndig` = 0
+stopped it at an assertion. All five are now errors that name the field (`coverage_dof > 0 required`,
+`dof > 0 required`, `confidence must lie in (0, 1)`, "the significance test of the recovery has no degrees of
+freedom (one test without repeated results): give dof", "at least one significant digit is required").
+
+**5. Effective degrees of freedom at extreme scales.** The Welch–Satterthwaite formula was evaluated with fourth
+powers. For Y = X1 + X2 with standard uncertainties 3s (ν = 2) and s (ν = 100) the value does not depend on s:
+ν_eff = 10000/4051 = 2.4685, k = 4.3027. For s ≥ 10⁷⁷ and s ≤ 10⁻¹⁰⁰ the fourth powers left the range and the
+program returned ν_eff = 102 (the limit Σ ν_i), k = 1.9835, without a message, although u_c(y) was right. When a
+fourth power or the sum is not a normal floating-point number the formula is now evaluated on the ratios
+u_i²(y)/u_c²(y); in the ordinary range the expression and its bits are those of before. A test over nine scales
+from 10⁻¹⁵⁰ to 10¹⁵⁰ compares ν_eff to 10⁻¹² relative.
+
+**6. Posterior conformance probability (JCGM 106:2012, 6.2 and Annex A).** With `posterior: true` the conformance
+probability of a measured value is the ratio of two integrals of the process distribution times the normal
+likelihood. The first change had left this function with the earlier integrator; it was examined afterwards
+against the closed form for a normal prior. The integrals were evaluated with an absolute tolerance of 10⁻¹⁵ per
+piece, with an integrand set to zero outside the tolerance interval, over a range cut where the bulk of the prior
+ends (12 standard deviations of a normal prior or of ln η of a lognormal prior, 40 of a gamma prior). When the
+measured value lies far from the process distribution both integrals are very small numbers (10⁻¹¹ at seven
+standard deviations of the predictive distribution of the measured value), and the ratio lost its digits; when
+the posterior reached the end of the range, the part outside was left out.
+
+| Input | Release 0.1.5 | This build | Reference |
+|---|---|---|---|
+| prior N(1, 0.1), u = 0.1, upper limit 1.3, measured value 1.71 (5.0 predictive s.d.) | 0.218338316837447 | 0.218338316837446 | 0.218338316837446 |
+| prior N(1, 0.02), u = 0.1, upper limit 1.02, measured value 1.82 (8.0 predictive s.d.) | 0.280228 | 0.278149230637371 | 0.278149230637367 |
+| prior N(10, 0.05), u = 0.2, tolerance interval [9.95, 10.05], measured value 11.8 (8.7 predictive s.d.) | 0.124800 | 0.123996034060965 | 0.123996034060967 |
+| gamma prior (mean 1, s.d. 0.5), u = 0.05, upper limit 21.48, measured value 21.5 (41 s.d. of the prior above its mean) | 1 | 0.418012120568298 | 0.418012120568252 |
+
+For measured values within six standard deviations the earlier values agree with the reference to 10⁻⁹ or better
+(first row); the cases that were wrong are measured values that the process distribution makes practically
+impossible, where the probability was wrong in the third significant digit, or equal to 1 instead of 0.42 in the
+last row. The posterior is now integrated over the tolerance interval and over the rest of the range separately,
+on the axis of integration of the process distribution, with the quadrature of the first change: each integral to
+a relative accuracy of 10⁻¹⁰ and an error by name if it is not reached. The range is where the likelihood is not
+zero in floating-point arithmetic (40 u around the measured value), cut only where the prior is zero (40 standard
+deviations of a normal density) or the quantity has no values; break points at ± k u around the measured value
+and at the location of the prior ± k times its scale. The earlier integrator has no caller left and is removed.
+The reference values are printed by `tools/research/conformity/posterior_reference.py`: two quadratures with
+mpmath at 40 digits and, for a normal prior, the closed form of the normal posterior; over 25 cases with normal,
+lognormal and gamma priors the three agree to 5 × 10⁻³⁴ relative. `core/tests/posterior_conformance.rs` has ten
+tests on these cases and requires every probability within 10⁻⁹ relative. The first form of the change still
+differed by 3.7 × 10⁻⁷ in one case (the cut of the range); the tolerance of the test was kept and the range was
+changed.
+
+*The sweep.* `tools/research/out_of_range_sweep.py` sets every numeric value that a project of the library states
+to 0 and to −1 (names of probabilities also to 1 and 2), one representative per path of the field, and puts each
+of the 235 names of numeric fields of the project format, with the same values, into every kind of object of the
+library projects, so that optional fields that no project states are reached: 79 427 runs, one value changed per
+run. A run is counted as bad when the exit status is not 0, 1 or 2 (101 is a panic) or when it does not end
+within 120 s. Release 0.1.5: 20 runs with exit status 101
+(`validation_ndig` 0: 4; `coverage_dof` and the `dof` of the recovery at 0 and −1: 8; `confidence` of the recovery
+at −1, 0, 1 and 2: 8), 455 with 0 and 78 952 with 2. This build: none with 101, 454 with 0 and 78 973 with 2. The
+recovery test without degrees of freedom was not found by the sweep (it needs a list of one test and no `dof`)
+but by reading the function that the sweep pointed to. The sweep shows that these values do not stop the program;
+it does not show that the results of the runs that end with 0 are right, and it changes one field at a time.
+
+*What changes in the results of the library.* Every project was run with the build before the changes and with
+this build (Monte Carlo with the seeds of the files) and the JSON outputs were compared leaf by leaf. 272 of the
+284 projects are identical. Nine conformity projects with a process distribution change in the global risks, and
+one of them (`gum5-e10-tspm-specific-risks`) also in the posterior conformance probabilities, by at most
+2.3 × 10⁻¹² relative (four of `gum5-e10-tspm-*`, `jcgm106-9.5-ball-bearings`, `jcgm106-9.5-precision-resistors`,
+three of `tur-guard-band-*`). The three projects
+`jcgm101-9.4-comparison-loss-x000*` change in ν_eff, k, U and the interval: U = 98.00, 0 and 131.84 in place of
+635.31, 0 and 854.72 (unit 10⁻⁶), and two of them gain the warning. The Monte Carlo results are identical in all
+twelve. The changes 3, 4 and 5 change no output. `kapsam check library`: 284 passed, 1839 reference values recorded
+and 1839 compared, as before. The chapter of worked examples of the guide (`docs/guide/en|tr/examples.md`,
+written by `kapsam catalogue`) prints k and U of the three projects and was generated again; no other line of it
+changes.
+
+*The interval of JCGM 101:2008, 9.4.2, for x₁ = 0.* With change 2 the program gives 50 ± 98 (unit 10⁻⁶) for the
+GUM uncertainty framework with higher-order terms; builds up to 0.1.5 gave 50 ± 635 (D144). The two sources print
+intervals of the same half-width, 1.96 × 50, with different centres: [−98, 98] in Table 8 of JCGM 101:2008
+(centre 0) and [−48, 148] in Table 16.1 of JCGM GUM-5:2026 (centre 50). The output quantity is then 50 × 10⁻⁶
+times an exponential variable of mean 1, P(δY ≤ b) = 1 − exp(−b/50): the first interval has 85.9 % of it, the
+second 94.8 %, and no value of the quantity is negative. Neither interval is taken as a reference value, and no
+new one is added: the centre (0 or 50), the half-width and the coverage are stated separately in the row S1-9.4.2
+of `validation-matrix.md`, which is the only row of the matrix that changes. The statement of D144 on this row
+("not reproduced") holds for release 0.1.5; with this build the interval of GUM-5 is reproduced and that of
+JCGM 101 is not.
+
+*The list of known limitations.* The script has a thirteenth item (values out of range that stop the program: rows
+13.2 to 13.5 with a control), a fourteenth (the posterior conformance probability: rows 14.2 to 14.4 with a
+control) and two more rows in item 8 (the effective degrees of freedom at s = 10⁷⁰, control, and 10⁸⁰). It now has
+57 input files (46 before), 130 runs of the program, and decides 48 rows, 15 controls and one workaround. Both
+records were written again:
+
+| Record | Program | Items present | Rows present | Controls and workaround |
+|---|---|---|---|---|
+| `known-limitations-0.1.5.md` | release 0.1.5, the binary of the release | 14 of 14 | 47 of 48 | all 16 agree |
+| `known-limitations.md` | this build | 8 of 14 | 14 of 48 | all 16 agree |
+
+D144 says that the record of 0.1.5 "is not written again". It was written again here, with the same binary,
+because rows were added to the script; the 40 rows that it had have the status that they had. Of the 47 rows
+present in release 0.1.5, 33 are not present with this build: 30 by the six changes of this entry (16, 3, 3, 4, 1
+and 3 rows) and 3 by D140 (rows 12.1 to 12.3); row 11.4 is present with neither. With this build the items 1, 2,
+3, 9, 13 and 14 are not present. Present are: 4.4 (mixed case Y = X1² + X2, ν_eff 4 against 36), 5.1 and 5.2
+(truncation of ν_eff), 6.1 (t input with ν < 1), 7.2, 7.3 and 7.5 (a pair given twice; r = 1 with cancellation; r
+= 1 − 10⁻¹³ sampled as 1), 8.4 (two correlated inputs with s.d. 10⁷⁸ in the Monte Carlo method), 10.1 and 10.3
+(reported result), 11.1 to 11.3 (what the Monte Carlo warnings cover) and 12.4 (`--trials` in a multicomponent
+conformity project).
+
+*Spreadsheets.* `spreadsheet-check.md` written again: 187 workbooks, 4633 compared values, 3651 computed and 982
+repeated (4631 and 3649 before), all in agreement. The two more values are in the workbook of
+`jcgm101-9.4-comparison-loss-x000-correlated` (10 values, 6 computed; 8 and 4 before). The row of
+`iso5725-2-c1-sulfur-in-coal-reml` reads 1.6 × 10⁻⁵ at h (4, 4) in place of 2.3 × 10⁻⁵ at k (4, 2): the build
+before the changes of this entry gives the same row in the same environment, so this difference does not come
+from them; the committed record had last been written on 2026-11-11. Both values are inside the tolerance of the
+check.
+
+*Tests and coverage.* `cargo test`: 333 passed, 0 failed, 1 ignored (267 passed before this entry; 25, 11, 16, 3,
+1 and 10 tests added by the six changes). `project/tests/robustness.rs` has 53 tests (24 before); `robustness.md`
+has ten rows added or changed. `README.md` gives the number of tests as 333 (it gave 260, the number of release
+0.1.5). `test-coverage.md` written again: the tests execute 95.1 % of the lines of the engine (9340 lines; 95.1 %
+of 8900 in the record before), 86.4 % of all lines of Rust code (85.7 %) and 92.2 % without the files tested
+outside `cargo test` (92.0 %); the command line, 0 % in the record before (written for release 0.1.2, D119), is at
+29.9 % through the tests of `kapsam check` (D140). `cargo fmt --check` and `cargo clippy --all-targets -- -D
+warnings` are clean. Time of `kapsam check library`, two runs each on the same machine, measured with the build of
+the first three changes: 43.4 s and 43.7 s before, 45.2 s and 45.5 s after; the nine conformity projects with a
+process distribution together 0.42 s before and 0.14 s after.
+
+*Found and not changed.* (i) The propagation of covariances for several output quantities (JCGM 102) has no guard
+for variances out of range. (ii) A product of a mixed second derivative and a covariance can underflow when two
+inputs differ by more than about 150 orders of magnitude. (iii) With `dof_rounding: exact`, contributions that
+almost cancel give a ν_eff near zero and a coverage factor without practical meaning: Y = X1 − X2, s.d. 1 and
+ν = 5 each, r = 0.999999 gives ν_eff = 1.0 × 10⁻¹¹ and k = 1.3 × 10¹⁵⁴, with the warning
+`welch_satterthwaite_correlated`; with truncation k = 12.71; r = 1 with `exact` is the error of change 2. (iv) A
+`dof` of zero stated for a precision given directly is accepted. (v) The rows of the list that are present in
+this build, above. The version number is not changed by this entry.
+
+Checked: the six sets of tests fail on the code before their change and pass after it (logs kept with the working
+files, not in the repository); `cargo test --no-fail-fast` exits 0; `kapsam check library` exits 0; `python3 -W
+error tools/research/known_limitations.py --bin <binary>` exits 0 with both binaries; `python3
+tools/research/out_of_range_sweep.py --bin <binary>` exits 0 with this build and 1 with release 0.1.5; the scripts
+of `tools/research/conformity/` (three for the global risks, one for the posterior conformance probability) give
+the reference values of the tests.
