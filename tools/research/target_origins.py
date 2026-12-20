@@ -103,7 +103,7 @@ rows = []
 n_recorded = n_executed = 0
 per_project = {}
 for f in files:
-    project = json.load(open(f, encoding="utf-8"))
+    project = json.loads(Path(f).read_text(encoding="utf-8"))
     stem = Path(f).stem
     paths = recorded(project.get("expected", {}))
     checks = results[f]

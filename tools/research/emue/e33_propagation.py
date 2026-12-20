@@ -15,6 +15,7 @@ The content of the validation sample is x = A + B·y_s with u²(x) = g V g' + B�
 """
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares
@@ -66,7 +67,7 @@ for stem, v_x in CASES.items():
     print(stem)
     print("  " + ", ".join(f"{k} = {v:.10g}" for k, v in r.items()))
     if "--check" in sys.argv:
-        e = json.load(open(f"library/chemistry/{stem}.json", encoding="utf-8"))["expected"]["calibration"]
+        e = json.loads(Path(f"library/chemistry/{stem}.json").read_text(encoding="utf-8"))["expected"]["calibration"]
         pairs = [("b0", e["params"][0]), ("b1", e["params"][1]), ("x", e["samples"]["validation"]["x"]),
                  ("u", e["samples"]["validation"]["u"])]
         if "u_params" in e:

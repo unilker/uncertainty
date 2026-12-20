@@ -1601,8 +1601,8 @@ koepke2017-half-life-cs137	consensus.u	14.61	1.83	printed in the source		Koepke 
 koepke2017-half-life-cs137	consensus.tau	52.19	0.01	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-half-life-cs137	consensus.q	335.6	0.01	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-half-life-cs137	consensus.bootstrap_u	16.3	0.4	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
-koepke2017-half-life-cs137	consensus.interval_lower	10938	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project	recomputation named
-koepke2017-half-life-cs137	consensus.interval_upper	11004.5	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project	recomputation named
+koepke2017-half-life-cs137	consensus.interval_lower	10938	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
+koepke2017-half-life-cs137	consensus.interval_upper	11004.5	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
 koepke2017-half-life-cs137	consensus.linear_pool_mean	10935.59	6.6	printed in the source		Koepke et al. (2017), Table 4 (× 365.25 d)	recomputation named
 koepke2017-half-life-cs137	consensus.linear_pool_u	339.68	7.6	printed in the source		Koepke et al. (2017), Table 4 (× 365.25 d)	recomputation named
 koepke2017-half-life-cs137	consensus.linear_pool_lower	9705.1	20	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
@@ -1614,8 +1614,8 @@ koepke2017-half-life-sr90	consensus.u	40.18	1.83	printed in the source		Koepke e
 koepke2017-half-life-sr90	consensus.tau	104.67	0.01	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-half-life-sr90	consensus.q	400.3	0.01	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-half-life-sr90	consensus.bootstrap_u	40.2	0.72	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
-koepke2017-half-life-sr90	consensus.interval_lower	10410	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project	recomputation named
-koepke2017-half-life-sr90	consensus.interval_upper	10577.4	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project	recomputation named
+koepke2017-half-life-sr90	consensus.interval_lower	10410	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
+koepke2017-half-life-sr90	consensus.interval_upper	10577.4	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
 koepke2017-half-life-sr90	consensus.linear_pool_mean	10475.37	6.7	printed in the source		Koepke et al. (2017), Table 4 (× 365.25 d)	recomputation named
 koepke2017-half-life-sr90	consensus.linear_pool_u	281.24	7.5	printed in the source		Koepke et al. (2017), Table 4 (× 365.25 d)	recomputation named
 koepke2017-half-life-sr90	consensus.linear_pool_lower	9923.1	20	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
@@ -1628,8 +1628,8 @@ koepke2017-newtonian-constant-g	consensus.tau	0.000946	5e-07	independent script	
 koepke2017-newtonian-constant-g	consensus.q	319.1	0.05	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-newtonian-constant-g	consensus.u_knapp_hartung	0.0003066	1e-07	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-newtonian-constant-g	consensus.bootstrap_u	0.000279	6e-06	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
-koepke2017-newtonian-constant-g	consensus.interval_lower	6.67322	1e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project	recomputation named
-koepke2017-newtonian-constant-g	consensus.interval_upper	6.67435	1e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project	recomputation named
+koepke2017-newtonian-constant-g	consensus.interval_lower	6.67322	1e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project	recomputation named
+koepke2017-newtonian-constant-g	consensus.interval_upper	6.67435	1e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project	recomputation named
 koepke2017-newtonian-constant-g	consensus.linear_pool_mean	6.67367	2.5e-05	printed in the source		Koepke et al. (2017), Table 2	recomputation named
 koepke2017-newtonian-constant-g	consensus.linear_pool_u	0.00124	1.2e-05	printed in the source		Koepke et al. (2017), Table 2	recomputation named
 koepke2017-newtonian-constant-g	consensus.linear_pool_lower	6.67118	6.1e-05	printed in the source		Koepke et al. (2017), Table 2	recomputation named

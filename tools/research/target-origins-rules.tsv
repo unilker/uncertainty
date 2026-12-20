@@ -79,7 +79,8 @@ m3003-k5-weighing-machine-200g	gum\.estimate	script	tools/research/derived_value
 m3003-k5-weighing-machine-200g	.*	script	tools/research/c1_standalone.py	root sum of squares of the contributions of K.5.9 (F56); M3003 prints 0.150 mg and 0.300 mg
 koepke2017-newtonian-constant-g	consensus\.(tau|q|u_knapp_hartung|bootstrap_u|degrees_of_equivalence\[.*)	script	tools/research/consensus/koepke2017.py	independent NumPy computation
 koepke2017-half-life-*	consensus\.(tau|q|bootstrap_u|linear_pool_(lower|upper))	script	tools/research/consensus/koepke2017.py	independent NumPy computation
-koepke2017-*	consensus\.interval_(lower|upper)	script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval is stated separately in the project
+koepke2017-newtonian-constant-g	consensus\.interval_(lower|upper)	script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project
+koepke2017-half-life-*	consensus\.interval_(lower|upper)	script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval
 koepke2017-newtonian-constant-g	.*	printed		Koepke et al. (2017), Table 2
 koepke2017-half-life-*	.*	printed		Koepke et al. (2017), Table 4 (× 365.25 d)
 merkatas2019-newtonian-constant-g-shades	.*	printed		Merkatas et al. (2019), Table 4; the exact grid agrees

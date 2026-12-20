@@ -14,13 +14,14 @@ import json
 import math
 import statistics
 import sys
+from pathlib import Path
 
 import numpy as np
 from scipy import stats
 
 
 def project(stem):
-    return json.load(open(glob.glob(f"library/*/{stem}.json")[0], encoding="utf-8"))
+    return json.loads(Path(glob.glob(f"library/*/{stem}.json")[0]).read_text(encoding="utf-8"))
 
 
 OUT = []  # (project, path under expected, value, how)
