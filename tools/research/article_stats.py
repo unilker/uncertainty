@@ -237,22 +237,25 @@ import sys as _sys
 _sys.path.insert(0, str(Path(__file__).parent))
 import sources as _sources  # noqa: E402
 prim, kinds, basis, basis_values = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+kind_values = collections.Counter()
 nchecks = collections.Counter(f for f, _ in checks)
 for f in sorted(glob.glob("library/*/*.json")):
     p = json.loads(Path(f).read_text(encoding="utf-8"))
     name, kind = _sources.primary(p)
     prim[(kind, name)] += 1
     kinds[kind] += 1
+    kind_values[kind] += nchecks[f]
     b = _sources.reference_basis(p)
     basis[b] += 1
     basis_values[b] += nchecks[f]
 out += ["", f"## Primary sources ({sum(1 for kk, _ in prim if kk != 'constructed')} documents and "
               f"{kinds['constructed']} constructed test cases; the first source of each project)", "",
-        "| Kind | Documents | Projects |", "|---|---:|---:|"]
+        "| Kind | Documents | Projects | Reference values |", "|---|---:|---:|---:|"]
 for k in ("guidance", "reference data", "paper or book", "constructed", "unpublished"):
     if not kinds[k]:
         continue
-    out.append(f"| {_sources.KIND_TEXT[k]} | {sum(1 for kk, _ in prim if kk == k)} | {kinds[k]} |")
+    out.append(f"| {_sources.KIND_TEXT[k]} | {sum(1 for kk, _ in prim if kk == k)} | {kinds[k]} | "
+               f"{kind_values[k] if checks else '—'} |")
 out += ["", "| Basis of the reference values | Projects | Values |", "|---|---:|---:|"]
 out += [f"| {k} | {v} | {basis_values[k] if checks else '—'} |" for k, v in basis.most_common()]
 # The counting chain (review item 12).

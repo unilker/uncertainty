@@ -174,12 +174,12 @@ Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance 
 
 ## Primary sources (36 documents and 3 constructed test cases; the first source of each project)
 
-| Kind | Documents | Projects |
-|---|---:|---:|
-| guidance document or standard | 25 | 253 |
-| BIPM reference data report | 5 | 9 |
-| journal paper or book | 6 | 19 |
-| test case constructed for this work | 1 | 3 |
+| Kind | Documents | Projects | Reference values |
+|---|---:|---:|---:|
+| guidance document or standard | 25 | 253 | 1668 |
+| BIPM reference data report | 5 | 9 | 25 |
+| journal paper or book | 6 | 19 | 128 |
+| test case constructed for this work | 1 | 3 | 18 |
 
 | Basis of the reference values | Projects | Values |
 |---|---:|---:|
