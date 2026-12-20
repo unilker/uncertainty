@@ -5508,3 +5508,73 @@ error tools/research/known_limitations.py --bin <binary>` exits 0 with both bina
 tools/research/out_of_range_sweep.py --bin <binary>` exits 0 with this build and 1 with release 0.1.5; the scripts
 of `tools/research/conformity/` (three for the global risks, one for the posterior conformance probability) give
 the reference values of the tests.
+
+## 2026-12-20 (session 27, continued) — Test coverage: the record and the continuous-integration job did not measure the same thing
+
+**D146. The coverage record states what it was measured with, and the measurement no longer depends on a setting
+of the runner (2026-12-20).** For the code of D145 the `coverage` job of the continuous integration printed
+94.6 % of the lines of `core/`; the record written for that code (`test-coverage.md`) says 95.1 %. The job compares its
+figure with the limit of 90 % and with nothing else, so it passed. Script, code and tests are the same in both.
+The difference was measured apart into two causes:
+
+| Measurement of the code of D145 (cargo-llvm-cov 0.9.4) | Lines of `core/` | `core/`, lines / % | All Rust code, lines / % | Without the files tested outside `cargo test` / % | Warning of the report tool |
+|---|---:|---:|---:|---:|---|
+| rustc 1.97.0, incremental compilation on (the record of D145) | 9340 | 95.1 | 86.4 | 92.2 | none |
+| rustc 1.100.1, incremental compilation on | 8963 | 94.9 | 85.9 | 91.8 | none |
+| rustc 1.100.1, incremental compilation off, two builds | 8963 | 94.6 | 85.8 | 91.7 | 238 and 242 functions have mismatched data |
+| the job (rustc 1.100.1, incremental compilation off) | not printed | 94.6 | not printed | not printed | not shown by the script |
+
+(i) *The version of the compiler.* The record of D145, like those of D115 and D119, was written on the development
+machine with rustc 1.97.0; the runners use the stable compiler of the day, 1.100.1. The compiler decides what
+counts as a line. For the same code the two versions count 9340 and 8963 lines in `core/` (the number of lines
+differs in 53 of the 56 files), and the share executed is 95.1 % and 94.9 %. The record did not say with which
+compiler it had been measured.
+
+(ii) *Incremental compilation.* The action that installs the toolchain on the runners sets `CARGO_INCREMENTAL=0`.
+With incremental compilation off, 22 lines that the tests execute are reported as not executed:
+`core/src/mcm.rs` 51–60 (`McmOptions::default`, called 292 times according to the profile of the same run),
+`project/src/lib.rs` 451 (`Evaluation::model`, 12 and 7 calls in its two builds) and 11 lines of
+`core/src/topdown.rs`, which are not the same lines in two builds: `binomial_inhomogeneity_rsd`,
+`recovery_difference_statistic` and `target_uncertainty_from_interval` (4, 3 and 3 calls) in one,
+`metrological_compatibility` (2 calls) in the other. With incremental compilation off the library built for the
+tests holds no code of these functions (no symbol in the library file; with incremental compilation on there is
+one): the compiler places their code in the programs that call them. The report tool (`llvm-cov`) then cannot
+match the records of some 240 functions with the profile and says so in a warning; for the functions above, lines
+that were executed come out with a count of zero. The script kept the output of the tool to itself, so the
+warning was never seen.
+
+Two other explanations were tested and rejected, the expected outcome written down before each run. The C library
+of the system: the instrumented test programs, run with the loader and the libraries of glibc 2.43 (Ubuntu 26.04,
+the system of the runners) in place of glibc 2.39, give a summary that is identical byte for byte. The place of
+the checkout and of the target directory: a clone at the path that the runners use gives 94.6 % with incremental
+compilation off, and so does the worktree used for the other measurements once incremental compilation is off
+there.
+
+The job was added on 2026-12-17. In the 53 runs on pushes since then that printed a figure, it printed 94.5 %
+(6 runs), 94.3 % (11) and 94.6 % (36) for successive states of the code, each time with rustc 1.100.1 and
+incremental compilation off. The figures written in D115 (95.1 %, 85.3 % and 91.6 %), in D119 (95.1 %, 85.7 % and
+92.0 %) and in D145 (95.1 %, 86.4 % and 92.2 %; 29.9 % for the command line) are measurements with rustc 1.97.0
+and incremental compilation on. They are right for that compiler; they are not what the job printed for the same
+commits, and the records did not say so.
+
+Changed:
+
+- `tools/research/test_coverage.py` measures with incremental compilation on whatever the environment says, stops
+  with status 1 if the report tool warns of mismatched data, writes the versions of the compiler and of
+  cargo-llvm-cov into the record and prints them, with the figures for `core/` and for all code, where the job
+  shows them.
+- `test-coverage.md` is written again with rustc 1.100.1, the compiler of the runners: 94.9 % of the 8963 lines of
+  `core/`, 85.9 % of the 23 035 lines of Rust code, 91.8 % without the files tested outside `cargo test`; the
+  command line 28.0 %.
+- No test and no line of the program is changed, and the limit of the job stays at 90 % of the lines of `core/`.
+
+When the stable compiler changes, the figure of the job can again differ from the record in the last digit. The
+record now names the compiler it was written with, and the job prints the one it used.
+
+Checked: run as the job runs it, with `CARGO_INCREMENTAL=0` in the environment, the corrected script exits 0, gives
+no warning and writes the record of this entry, whose tables are those of the first measurement with rustc
+1.100.1; with a stand-in for `cargo` that prints the warning of the report tool it stops with status 1 and writes
+no record; with incremental compilation on, each of the six functions named above has a symbol in the library
+file of its crate, and with it off none has; the lines and the numbers of calls are read from the line report and
+from the profile of each run (`cargo llvm-cov report --lcov`, `llvm-profdata show`). The logs of the runs are kept
+with the working files, not in the repository.
