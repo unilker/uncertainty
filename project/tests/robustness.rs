@@ -401,6 +401,59 @@ fn large_and_small_magnitudes_within_range_are_exact() {
 }
 
 // ---------------------------------------------------------------------------
+// Conformity assessment: global risks (JCGM 106 9.5)
+// ---------------------------------------------------------------------------
+
+/// A conformity project without a model: tolerance, measuring system and process PDF.
+fn conformity(spec: Value) -> Value {
+    json!({
+        "format": "uncertainty-calculations/project",
+        "version": 1,
+        "metadata": {"id": "robustness", "title": {"en": "robustness", "tr": "dayanıklılık"}},
+        "conformity": spec,
+    })
+}
+
+/// Gamma prior with mean 1 and standard deviation 0.5, Y ≤ 2, and a measurement uncertainty of 0.01: the
+/// acceptance limit for a consumer's risk of 10⁻⁴ lies 0.0097 inside the tolerance limit (reference by independent
+/// quadrature, see core/tests/global_risks.rs); the risk reported is the one recomputed at that limit.
+#[test]
+fn acceptance_limit_for_a_target_consumer_risk_with_a_small_measurement_uncertainty() {
+    let p = conformity(json!({
+        "quantity": "Y", "upper": 2.0, "u": 0.01, "rule": "guarded_acceptance", "target_consumer_risk": 1e-4,
+        "process": {"distribution": "gamma", "mean": 1.0, "sd": 0.5},
+    }));
+    let r = evaluate(&p).unwrap();
+    let c = &r["conformity"];
+    assert!((f(&c["acceptance"]["upper"]) - 1.990308828437984).abs() < 1e-11, "{}", c["acceptance"]["upper"]);
+    assert!((f(&c["r"]) / 0.48455857810080755 - 1.0).abs() < 1e-8, "{}", c["r"]);
+    assert_eq!(c["rule"], json!("guarded_acceptance"));
+    assert!((f(&c["global"]["consumer_risk"]) / 1e-4 - 1.0).abs() < 1e-8, "{}", c["global"]["consumer_risk"]);
+    // A target above the share of non-conforming items names the option and the cause.
+    let mut q = p.clone();
+    q["conformity"]["target_consumer_risk"] = json!(0.5);
+    let e = error(&q);
+    assert!(e.contains("conformity.target_consumer_risk") && e.contains("cannot be reached"), "{e}");
+}
+
+/// Lognormal prior over many decades (σ of ln η = 3.5, median 1), Y ≤ 1 accepted up to 1, u = 0.1.
+#[test]
+fn global_risks_with_a_wide_lognormal_prior_are_probabilities() {
+    let p = conformity(json!({
+        "quantity": "Y", "upper": 1.0, "acceptance_upper": 1.0, "u": 0.1,
+        "process": {"distribution": "lognormal", "meanlog": 0.0, "sdlog": 3.5},
+    }));
+    let r = evaluate(&p).unwrap();
+    let g = &r["conformity"]["global"];
+    assert!((f(&g["accepted"]) / 0.4994219767151313 - 1.0).abs() < 1e-6, "{}", g["accepted"]);
+    assert!((f(&g["consumer_risk"]) / 0.004288019091162906 - 1.0).abs() < 1e-6, "{}", g["consumer_risk"]);
+    assert!((f(&g["producer_risk"]) / 0.00486604237603165 - 1.0).abs() < 1e-6, "{}", g["producer_risk"]);
+    for k in ["accepted", "conforming", "consumer_risk", "producer_risk"] {
+        assert!((0.0..=1.0).contains(&f(&g[k])), "{k} = {}", g[k]);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Interlaboratory data (ISO 5725-2)
 // ---------------------------------------------------------------------------
 
