@@ -1347,8 +1347,21 @@ fn recovery(r: &RecoverySpec) -> Result<RecoveryResult, ProjectError> {
         (true, None) => return Err(err(name, "s(R̄) needs at least two recovery tests")),
         (false, _) => mr.standard_uncertainty,
     };
+    if r.confidence.is_nan() || r.confidence <= 0.0 || r.confidence >= 1.0 {
+        return Err(err(name, "confidence must lie in (0, 1)"));
+    }
+    if r.dof.is_some_and(|nu| nu.is_nan() || nu <= 0.0) {
+        return Err(err(name, "dof > 0 required"));
+    }
     let dof =
         r.dof.unwrap_or(if r.include_sd_of_recoveries || dof_sum == 0.0 { tests.len() as f64 - 1.0 } else { dof_sum });
+    if dof <= 0.0 {
+        // one recovery test without repeated results: Σ(nᵢ − 1) = 0 and N − 1 = 0
+        return Err(err(
+            name,
+            "the significance test of the recovery has no degrees of freedom (one test without repeated results): give dof",
+        ));
+    }
     let sig = td::recovery_significance(&td::MeanRecovery { standard_uncertainty: u_used, ..mr }, dof, r.confidence);
     let corrected = match r.correction {
         CorrectionRule::IfSignificant => sig.significant,
@@ -1471,7 +1484,13 @@ pub fn evaluate(spec: &TopDownSpec) -> Result<TopDownAnalysis, ProjectError> {
     }
     let k = match (spec.coverage_factor, spec.coverage_probability) {
         (Some(k), None) if k > 0.0 => k,
-        (None, Some(p)) if p > 0.0 && p < 1.0 => coverage_factor(p, spec.coverage_dof.unwrap_or(f64::INFINITY)),
+        (None, Some(p)) if p > 0.0 && p < 1.0 => {
+            let nu = spec.coverage_dof.unwrap_or(f64::INFINITY);
+            if nu.is_nan() || nu <= 0.0 {
+                return Err(err(&spec.quantity, "coverage_dof > 0 required"));
+            }
+            coverage_factor(p, nu)
+        }
         (None, None) => 2.0,
         _ => return Err(err(&spec.quantity, "give either coverage_factor > 0 or a coverage_probability in (0, 1)")),
     };

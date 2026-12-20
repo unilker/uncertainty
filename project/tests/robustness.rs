@@ -865,3 +865,105 @@ fn a_gross_error_is_found_by_the_outlier_tests_and_not_removed_silently() {
     assert!(l["excluded"].as_array().unwrap().is_empty());
     assert!(f(&l["s_R"]) > 10.0);
 }
+
+/// A top-down project (precision and recovery, MUPR) with the fields of `topdown` and of `recovery` given.
+fn top_down(topdown: Value, recovery: Value) -> Value {
+    let mut r = json!({
+        "name": "u(R)",
+        "tests": [
+            {"type": "given", "recovery_percent": 98.0, "u_percent": 1.5},
+            {"type": "given", "recovery_percent": 101.0, "u_percent": 1.5},
+        ],
+    });
+    for (k, v) in recovery.as_object().unwrap() {
+        r[k] = v.clone();
+    }
+    let mut td = json!({
+        "quantity": "c",
+        "precision": [{"name": "s", "data": {"type": "given", "sd_percent": 5.0}}],
+        "recovery": r,
+    });
+    for (k, v) in topdown.as_object().unwrap() {
+        td[k] = v.clone();
+    }
+    json!({
+        "format": "uncertainty-calculations/project",
+        "version": 1,
+        "metadata": {"id": "robustness", "title": {"en": "robustness", "tr": "dayanıklılık"}},
+        "topdown": td,
+    })
+}
+
+/// The text of the error of a project that must not be evaluated.
+fn refused(p: &Value) -> String {
+    match evaluate(p) {
+        Err(e) => e,
+        Ok(_) => panic!("an error was expected, the project was evaluated"),
+    }
+}
+
+/// Degrees of freedom that are zero or negative and probabilities outside (0, 1) reach the quantile of the
+/// t-distribution in a top-down project. Each must be an error that names the field, not a stop of the program.
+#[test]
+fn degrees_of_freedom_and_probabilities_out_of_range_are_errors_in_a_top_down_project() {
+    // controls: the same project with values in range is evaluated
+    let k = |p: &Value| f(&evaluate(p).unwrap()["topdown"]["coverage_factor"]);
+    assert!((k(&top_down(json!({"coverage_probability": 0.95, "coverage_dof": 19}), json!({}))) - 2.093).abs() < 5e-4);
+    assert!(
+        (k(&top_down(json!({"coverage_probability": 0.95}), json!({"dof": 5, "confidence": 0.99}))) - 1.960).abs()
+            < 5e-4
+    );
+
+    for nu in [0.0, -1.0] {
+        let e = refused(&top_down(json!({"coverage_probability": 0.95, "coverage_dof": nu}), json!({})));
+        assert!(e.contains("coverage_dof"), "coverage_dof = {nu}: {e}");
+        let e = refused(&top_down(json!({}), json!({"dof": nu})));
+        assert!(e.contains("dof > 0"), "recovery dof = {nu}: {e}");
+    }
+    for p in [0.0, 1.0, -1.0, 2.0] {
+        let e = refused(&top_down(json!({}), json!({"confidence": p})));
+        assert!(e.contains("confidence"), "recovery confidence = {p}: {e}");
+    }
+}
+
+/// One recovery test without repeated results leaves the significance test of the recovery without degrees of
+/// freedom (Σ(nᵢ − 1) = 0 and N − 1 = 0). The program must say so and ask for `dof`; with `dof` given it runs.
+#[test]
+fn a_single_recovery_test_without_degrees_of_freedom_is_an_error_that_asks_for_them() {
+    let one = json!([{"type": "given", "recovery_percent": 98.0, "u_percent": 1.5}]);
+    let e = refused(&top_down(json!({}), json!({"tests": one})));
+    assert!(e.contains("degrees of freedom") && e.contains("dof"), "{e}");
+    let r = evaluate(&top_down(json!({}), json!({"tests": one, "dof": 9}))).unwrap();
+    assert_eq!(f(&r["topdown"]["recovery"]["dof"]), 9.0);
+    // one test with repeated results has its own degrees of freedom
+    let repeated =
+        json!([{"type": "reference", "mean": 98.0, "sd": 2.0, "n": 6, "reference": 100.0, "u_reference": 0.5}]);
+    let r = evaluate(&top_down(json!({}), json!({"tests": repeated}))).unwrap();
+    assert_eq!(f(&r["topdown"]["recovery"]["dof"]), 5.0);
+}
+
+/// `validation_ndig` is the number of significant digits of u(y) in the validation of the GUM result
+/// (JCGM 101 7.9.2, 8.1); zero digits define no numerical tolerance. An error, in projects with one and with
+/// several output quantities; one digit is valid.
+#[test]
+fn validation_with_zero_significant_digits_is_an_error() {
+    let mut p = project("X1 + X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[]);
+    p["analysis"]["mcm"]["validation_ndig"] = json!(1);
+    assert!(evaluate(&p).unwrap()["validation"]["validated"].is_boolean());
+    p["analysis"]["mcm"]["validation_ndig"] = json!(0);
+    assert!(error(&p).contains("validation_ndig"), "{}", error(&p));
+
+    let mut m = json!({
+        "format": "uncertainty-calculations/project",
+        "version": 1,
+        "metadata": {"id": "robustness", "title": {"en": "robustness", "tr": "dayanıklılık"}},
+        "multivariate": {
+            "inputs": [{"name": "X1", "distribution": normal(1.0, 0.1)}, {"name": "X2", "distribution": normal(2.0, 0.1)}],
+            "outputs": [{"name": "Y1", "expression": "X1 + X2"}, {"name": "Y2", "expression": "X1 - X2"}],
+        },
+        "analysis": {"gum": {}, "mcm": {"trials": 200000, "seed": 1, "validation_ndig": 0}},
+    });
+    assert!(refused(&m).contains("validation_ndig"), "{}", refused(&m));
+    m["analysis"]["mcm"]["validation_ndig"] = json!(2);
+    assert!(evaluate(&m).is_ok());
+}

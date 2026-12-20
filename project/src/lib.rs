@@ -554,6 +554,9 @@ pub fn run_model(p: &Project, overrides: &Overrides) -> Result<Analysis, Project
     if p.analysis.gum.as_ref().is_some_and(|g| g.dominant_rectangular && g.coverage_factor.is_some()) {
         return Err(input_err("analysis.gum.dominant_rectangular", "cannot be combined with coverage_factor"));
     }
+    if p.analysis.mcm.as_ref().is_some_and(|m| m.validation_ndig == 0) {
+        return Err(input_err("analysis.mcm.validation_ndig", "at least one significant digit is required"));
+    }
     let model = build_model(p)?;
     let gum = match &p.analysis.gum {
         Some(spec) => Some(gum::evaluate(&model, &gum_options(spec))?),

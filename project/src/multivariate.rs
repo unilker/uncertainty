@@ -191,6 +191,9 @@ pub fn evaluate(
     if analysis.gum.as_ref().is_some_and(|g| g.coverage_factor.is_some() || g.higher_order) {
         return Err(err("analysis.gum", "coverage_factor and higher_order do not apply to several output quantities"));
     }
+    if analysis.mcm.as_ref().is_some_and(|m| m.validation_ndig == 0) {
+        return Err(err("analysis.mcm.validation_ndig", "at least one significant digit is required"));
+    }
     let gum = match &analysis.gum {
         Some(_) => Some(multivariate::gum(&model, p)?),
         None => None,
