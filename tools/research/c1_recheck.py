@@ -24,7 +24,9 @@ START = {
            "entered in the budget S13.10.",
     "F28": "The equation printed in E4 with the printed Δ, p, T and R_s, evaluated by hand; not the NUM example file.",
     "F29": "The measurement equation of E3 with the estimates and standard uncertainties stated there, propagated by "
-           "the first-order formula (GUM Eq. (10)); not the NUM example file and not a Monte Carlo evaluation.",
+           "the conventional formula that the example names (Equation (13) of the GUM; for the uncorrelated inputs "
+           "of E3 it is Equation (10)), by hand or in a spreadsheet; not the NUM example file and not a Monte Carlo "
+           "evaluation.",
     "F75": "U(W) at the lower limit of intervals 2 and 3 from the exact formula with the α² and β² printed in H2.4/A, "
            "then the first-order approximation between the limits of each interval (7.5.2-3f).",
     "F39": "The flour components of Table C.4, combined by the formula of C.3; compare with the printed u and U.",
