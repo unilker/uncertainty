@@ -39,7 +39,7 @@ cause, a result with a warning, or the correct result. The cases are tests (`pro
 | interlaboratory data: all results identical | s_r = s_L = s_R = 0, h = 0 | |
 | interlaboratory data: gross error in one cell | Cochran's and Grubbs' tests report an outlier; nothing is excluded without the user's decision | |
 | conformity: global risks (JCGM 106 9.5) with a measurement uncertainty that is small against the process PDF, or a lognormal process with a large σ | correct result to 10⁻¹⁰ relative; the acceptance limit for a required consumer's risk is evaluated again and must give the requirement to 10⁻⁸ | |
-| conformity: a process PDF that the quadrature does not resolve to that accuracy (gamma with shape below 1; gamma with a relative standard deviation below about 0.1 %) | error "the quadrature of the global risks did not converge … the process PDF cannot be resolved" | |
+| conformity: a process PDF that the quadrature does not resolve to that accuracy (measured on the input of D145, a gamma PDF of mean 1 with an upper limit of 2 and u = 0.01: refused for a shape of 0.59 and below and for a relative standard deviation of 0.08 % and below; shapes of 0.91 and 0.69 are evaluated and agree with the reference) | error "the quadrature of the global risks did not converge … the process PDF cannot be resolved" | |
 | top-down evaluation: `coverage_dof` or `dof` of the recovery of zero or below; `confidence` outside (0, 1); one recovery test without repeated results and without `dof` | error naming the field; the last says that the significance test has no degrees of freedom | |
 | validation of the GUM result with `validation_ndig` 0 | error naming the field | error |
 
