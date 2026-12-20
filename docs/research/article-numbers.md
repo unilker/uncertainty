@@ -161,16 +161,16 @@ With an indicator: 11 of 13 (the others concern a printed list or data table, no
 
 ## Compared values and their tolerances
 
-1841 values compared in 284 projects (all reference values of the library, Monte Carlo included). Tolerance basis, inferred from the decimal form of the reference value:
+1839 values compared in 284 projects (all reference values of the library, Monte Carlo included). Tolerance basis, inferred from the decimal form of the reference value:
 
 | Basis of the tolerance | Values |
 |---|---:|
 | half a unit in the last digit | 932 |
 | wider (justified in the project's reference or notes) | 402 |
-| Monte Carlo dispersion | 265 |
+| Monte Carlo dispersion | 263 |
 | up to one unit in the last digit | 242 |
 
-Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance over the 1743 values with a non-zero tolerance: median 0.221, 90 % 0.792, 99 % 0.976, maximum 1.000. The other 98 values are counts and decisions (accepted or rejected, passed or failed) compared for equality; all are equal.
+Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance over the 1741 values with a non-zero tolerance: median 0.220, 90 % 0.792, 99 % 0.976, maximum 1.000. The other 98 values are counts and decisions (accepted or rejected, passed or failed) compared for equality; all are equal.
 
 ## Primary sources (36 documents and 3 constructed test cases; the first source of each project)
 
@@ -184,8 +184,8 @@ Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance 
 | Basis of the reference values | Projects | Values |
 |---|---:|---:|
 | printed values | 205 | 1217 |
-| partly or wholly an independent recomputation | 58 | 477 |
-| printed values, some of them Monte Carlo or MCMC estimates | 21 | 147 |
+| partly or wholly an independent recomputation | 58 | 476 |
+| printed values, some of them Monte Carlo or MCMC estimates | 21 | 146 |
 
 ## From sources to findings
 
@@ -194,7 +194,7 @@ Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance 
 | Primary sources | 36 | the first source of each project: 25 guidance documents and standards, 5 BIPM reference data reports, 6 journal papers and books (one book); 3 projects are test cases constructed for this work |
 | Projects | 284 | project files in `library/`; one worked example may give several (variants) |
 | Worked examples reproduced | 227 | worked examples or variants reproduced; 96 of these rows name one of 81 findings |
-| Compared values | 1841 | reference values checked at every test run |
+| Compared values | 1839 | reference values checked at every test run |
 | Findings | 101 | F1–F102 of the research log without the withdrawn F92 (a, b, c, n; a finding may cover several examples) |
 | Class-c findings | 34 | 29 settled (13 c1, 9 c2, 6 m, 1 e; Table 6 lists the c1 findings), 5 open |
 

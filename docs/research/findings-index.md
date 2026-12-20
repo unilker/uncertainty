@@ -119,7 +119,7 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (136)
+## Decisions (144)
 
 | D | Decision | Session |
 |---|---|---|
@@ -259,3 +259,11 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | D134 | Classes re-examined against their definitions; what counts as a final result (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
 | D135 | "Independently checked" is what the form of D108 records (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
 | D136 | The standalone script also recomputes the power function of ISO 6143 Example 3 (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D137 | A Monte Carlo dispersion statistic is not a reference value where a sampled input has no fourth moment: the rule applied to the whole library (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D138 | EMUE E3.8: the uncertainty of the carrier flow as the source states it (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D139 | The origin of every recorded reference value, and what the counts of the classifier mean (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D140 | `kapsam check`: a recorded reference value that is not compared is an error (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D141 | The generators set against the library (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D142 | The interval ends of the DerSimonian–Laird bootstrap in the three projects of Koepke et al. (2017) are derived values (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D143 | The seed test with four blocks of twenty seeds, counted for every seed-dependent reference value (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D144 | The known limitations are kept as a record that a script writes from runs of the program (2026-12-20). | 2026-12-20 (session 27, continued) — Known limitations of the program: inputs, a script and a generated record |

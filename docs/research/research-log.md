@@ -4834,3 +4834,453 @@ program gives and differs from the printed value by 0.015 %; the Gauss–Newton 
 are inside the "about 1 % relative" that B.2.4 allows for different settings. `c1-standalone.tsv` is unchanged.
 Checked: `python3 -W error tools/research/c1_standalone.py` (assertions on x, u(x) and the printed parameters of
 both functions).
+
+
+## 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds
+
+**D137. A Monte Carlo dispersion statistic is not a reference value where a sampled input has no fourth moment:
+the rule applied to the whole library (2026-12-20).** D112 withdrew the Monte Carlo standard deviations and
+correlations of the projects of JCGM 102 9.4 and of the two t₃ projects of NIST TN 1900 E13, and named the cause:
+inputs that are t-distributed with ν = 3. The rule was applied to the projects in which the seed test had found a
+value outside its tolerance, not to every project that the cause covers.
+
+*The rule, written before the scan.* A standard deviation, standard uncertainty, covariance or correlation
+obtained from Monte Carlo sampling is not a reference value if one of the sampled inputs of the project comes from
+a distribution without a fourth moment (Student t with ν ≤ 4; scaled and shifted t included; a component with
+ν ≤ 4 of a Linear Pool included). Estimates, medians and interval endpoints based on quantiles remain. The
+program samples a Type A evaluation of n indications as t with ν = n − 1, a pooled evaluation with the pooled ν,
+and the indications of a multivariate model as a joint t with ν = n − N; these are inputs in the sense of the
+rule.
+
+*The scan.* `tools/research/heavy_tail_targets.py` reads every project, lists the sampled inputs with ν ≤ 4 and
+the recorded Monte Carlo values that are dispersion statistics. 29 projects have such an input; 23 of them record
+no Monte Carlo value at all. Two recorded values were under the rule, the two that were expected:
+`consensus.linear_pool_u` of `nicob-pcb28-sediment-degrees-of-freedom` (1.55 ± 0.1 ng/g; Lab 4 has ν = 2, so the
+pool has no variance) and `mcm.standard_uncertainty` of `nist-tn1900-e11-step-attenuator` (0.0224 ± 0.0002 dB;
+L_S is t₃). Both are withdrawn as reference values; the program still shows them. The values that remain in
+these two projects are means and interval endpoints.
+
+*What the two values did before the withdrawal.* With the eighty seeds of `mc-seeds.md` that set no tolerance the
+pool standard deviation of PCB 28 was outside its tolerance once (seed 91008, ∣Δ∣/tolerance 1.04) and the
+standard uncertainty of E11 never (largest 0.58). With the seeds 30001–31000 the first was outside 4 times in
+1000 (largest ratio 2.85) and the second 8 times in 1000 (largest 2.82). The counts are in
+`docs/research/heavy-tail-targets.md`.
+
+*A statistic that is not under the rule.* The first version of the scan also marked `consensus.bootstrap_u` of
+the PCB 28 project. The parametric bootstrap of the DerSimonian–Laird procedure draws the laboratory values from
+normal distributions and uses ν only for the standard uncertainties that enter the weights
+(`core/src/consensus.rs`); its result has all moments. With the seeds 30001–30300 its standard deviation over
+seeds was 0.0022 ng/g with a kurtosis of 2.96 and no value outside the tolerance, against a kurtosis of 78.9 for
+the pool standard deviation. The scan names the statistics of each kind of evaluation explicitly; the rule text
+was not changed.
+
+*For information.* One Monte Carlo mean is recorded in a project with an input of ν ≤ 2:
+`consensus.linear_pool_mean` of the PCB 28 project (33.6 ± 0.1 ng/g). The mean of t₂ exists and the rule does
+not cover it; with the seeds 30001–30300 it was never outside its tolerance (largest ∣Δ∣/tolerance 0.54, kurtosis
+over seeds 2.6). It stays.
+
+*Counts.* The library has 1839 reference values (was 1841), 263 of them Monte Carlo values in 60 projects (was
+265). `mc_tolerances.py` names the two values in `HEAVY_TAILED`, so that a later `--write` does not restore them;
+the generators of the two projects no longer write them. `kapsam check library`: 284 passed, 1839 values. With the
+program of v0.1.5 the results of the two projects are unchanged apart from the comparison that is no longer made;
+no other project changes.
+
+Checked: `heavy_tail_targets.py --check` (no value under the rule); all 284 projects before and after with the
+same program (1841 and 1839 comparisons, all within tolerance, two files differ, by the withdrawn comparison
+only); `mc_resolution.py`; the catalogue of the guide, the beginner's guide and the library bundle of the
+application written again by their own tools.
+
+**D138. EMUE E3.8: the uncertainty of the carrier flow as the source states it (2026-12-20).** The project
+`emue-e3.8-ammonia-permeation` gave the nitrogen flow as 0.3126 g/min with u = 0.0006 g/min and compared the
+combined standard uncertainty with 0.598 µmol/mol, although Table E3.8.5 prints 5.99·10⁻⁷ mol/mol. The source
+states the uncertainty of the flow as a relative value, 0.2 %; 0.2 % of 0.3126 g/min is 0.0006252 g/min, and the
+project had rounded it to one digit (a relative 0.192 %). The difference between 0.598 and the printed 0.599 came
+from this rounding of an input, not from the source and not from the program.
+
+The input is now u(q_m2) = 0.0006252 g/min. Nothing else of the model changes; the seed and the number of trials
+stay; no tolerance is changed.
+
+| Reference value | before: reference ± tolerance (program) | after: reference ± tolerance (program) |
+|---|---|---|
+| `gum.estimate` | 70.796 ± 0.001 (70.795906) | unchanged |
+| `gum.standard_uncertainty` | 0.598 ± 0.0015 (0.597828) | **0.599** ± 0.0015 (0.599151) |
+| `gum.expanded_uncertainty` | 1.2 ± 0.05 (1.195656) | 1.2 ± 0.05 (1.198302) |
+| `mcm.estimate` | 70.796 ± 0.0035 (70.796262) | 70.796 ± 0.0035 (70.796287) |
+| `mcm.standard_uncertainty` | 0.598 ± 0.003 (0.597750) | **0.599** ± 0.003 (0.599077) |
+
+The reference for u is now the printed digit. The independent first-order propagation with numerical derivatives
+(`tools/research/emue/e38_permeation.py`, NumPy, the program is not used) gives 70.795906 and 0.599151 with the
+stated input and 0.597828 with the rounded one. The shares of the variance are 88 % for the permeation rate, 6 %
+for the water in the ammonia and 6 % for the carrier flow (was 5 %); the relative standard uncertainty is 0.85 %
+(was 0.84 %; the source prints 0.8 %). The explanation of the project, the generator, the validation matrix and
+the two rows of the project in `benchmark-suncal.md` follow (Suncal: u = 0.5992, relative difference 0; the other
+rows of that record are unchanged, the run times are left as recorded).
+
+Checked: all 284 projects with the same program before and after: 1839 comparisons, all within tolerance; one
+project differs, this one. The generator writes the project file as it is in the library apart from the tolerance
+of `mcm.estimate` (0.003 in the generator, 0.0035 in the library: D141).
+
+**D139. The origin of every recorded reference value, and what the counts of the classifier mean (2026-12-20).** Question: where does each recorded reference value come from, and do the counts "1364 printed, 477 recomputed"
+describe origins?
+
+Done. `tools/research/target_origins.py` writes one row per recorded reference value
+(`docs/research/target-origins.tsv`, summary in `target-origins.md`): project, name of the check, value, tolerance,
+class of origin, script or program, basis. The classes are: printed in the source; independent script; program
+first, then script; external program; origin open. The class comes from the first matching rule of the hand-kept
+file `tools/research/target-origins-rules.tsv` (91 rules); a value without a rule is "printed in the source" if the
+reference statement of its project names only printed values (`sources.py`, `reference_basis`), and every value of
+a project whose statement names a recomputation must have a rule. The script counts the recorded values from the
+JSON files without the program and fails unless rows = checks executed = values recorded in every project
+(1839 = 1839 = 1839), every rule is used and every script named exists.
+
+Result (library after D137 and D138, engine of v0.1.5):
+
+| Class of origin | Values | Projects |
+|---|---:|---:|
+| printed in the source | 1520 | 269 |
+| independent script | 262 | 51 |
+| program first, then script | 30 | 3 |
+| external program (Suncal 1.7.1) | 18 | 3 |
+| origin open | 9 | 8 |
+
+Against the classifier of reference statements: printed statement 205 projects / 1217 values (1166 printed, 49 by
+script, 2 open); printed with Monte Carlo 21 / 146 (135, 5, 6 open); recomputation named 58 / 476 (219 printed, 208
+by script, 30 program first, 18 external, 1 open). The statement counts were 1217 / 147 / 477 at v0.1.5 (1364 and
+477 of 1841) and are 1217 / 146 / 476 now (1363 and 476 of 1839); no project changed its class. They count
+statements of projects, not origins: 62 values of 20 projects with a printed statement are not printed in the
+source, and 219 values of 48 projects whose statement names a recomputation are printed. By origin 1520 of 1839
+values are printed and 319 are not.
+
+Checked for this entry (each script was run; none calls the program):
+
+- EMUE E3.3, two variants, 11 values: recorded from the program (F90). `e33_wtls.py` (diagonal weights) gives A, B
+  and x of both variants. The three values that had no script — u(b0, b1) = −1.3001, u(x) = 4.519 and 4.350 — and
+  u(b0), u(b1) are now given by the new `tools/research/emue/e33_propagation.py` (refit, central differences, law of
+  propagation with and without the printed covariances of the contents): −1.30009, 4.51941, 4.35027, 16.8893,
+  0.0797798, all inside the recorded tolerances; the differences from the program's values are in the sixth digit
+  (step of the differences).
+- GUM-5 Example 4, 19 values: recorded from the program (generator comment "Analytic derivatives (program)");
+  `ex4_composition.py` gives the eight estimates, the eight uncertainties and the three correlation coefficients
+  to the digits it prints.
+- Three guard-band projects, 18 values: the recorded numbers are the 17-digit output of Suncal 1.7.1
+  (`tur_guard_bands.py`, CASES); Suncal 1.7.1 run here returns the same 17 digits, and `tur_risks.py` (SciPy)
+  agrees to ten digits. The reference statement of the three projects names the SciPy integration first and
+  Suncal second; by origin the order is the reverse.
+- `jcgm101-9.4-…-correlated-higher-order`, three projects: `gum.estimate` and `gum.standard_uncertainty` are the
+  closed form for bivariate normal inputs, E = x₁² + 2u², V = 4x₁²u² + 4u⁴(1 + r²) with u = 0.005, r = 0.9:
+  67.26812, 120.51971, 504.50471 (× 10⁻⁶), now in `tools/research/derived_values.py`.
+- New `tools/research/derived_values.py`: 30 values of 14 projects that were neither printed nor computed by a
+  script (Table 1 of TR 569: 9; the three projects above: 6; TN 1900 E3 first-order u; TN 1900 E8 trapezoid end
+  points; √103 of JCGM 101 9.2.4; s_Rw of TR 569 Example 12; TR 537 §6.1: 2; χ² of MUPR B6; C_m of JCGM 106 7.4;
+  IUPAC 5C beta quantiles; IUPAC 4H percentiles by NumPy Monte Carlo; the estimates of M3003 K.5 and EA-4/02 S13).
+  The script was written before its first comparison; all 30 values were inside the recorded tolerances at the
+  first run.
+
+Findings of this entry (nothing was changed for them):
+
+1. `jcgm101-9.2.3-additive-rectangular`: the interval end points are recorded as "analytic end points ±3.8812".
+   The formula quoted in the project's own note, 2√3(2 − (3/5)^(1/4)), gives 3.8794; JCGM 101 Table 3 prints 3.88.
+   The difference, 0.0018, is inside the Monte Carlo tolerance (0.016 and 0.018), so the check passes with either
+   number; the recorded number is not the analytic one. Class: origin open (2 values).
+2. Seven yes/no values `mcm.gum_validated` (TN 1900 E3, E4, E8, E9; NUM §3, §8, §11) are not printed in their
+   sources and have no script: the recorded value is the program's outcome. Class: origin open. The five values of
+   the same name in the JCGM 101 projects are the entries of the guide's tables.
+3. An earlier count, "at least 51 derived values in 12 projects with a printed statement", was a lower bound: it is
+   62 values in 20 projects by this table (E3.8 now has 2 instead of 4, since its u is the printed 0.599).
+4. The class "printed in the source" of a value without a rule rests on the reference statement of the project;
+   the documents were not read again. Two scans support it (values with seven or more significant digits;
+   statements with a word of derivation); a value that is recorded with more digits than printed counts as printed
+   only if its tolerance is at least half a unit of the last printed digit.
+
+Files: `tools/research/target_origins.py`, `target-origins-rules.tsv`, `derived_values.py`,
+`emue/e33_propagation.py`, `tools/research/README.md`; `docs/research/target-origins.tsv`, `target-origins.md`.
+
+**D140. `kapsam check`: a recorded reference value that is not compared is an error (2026-12-20).** A project
+records its reference values under `expected`, by kind of evaluation. `kapsam check` compared the sections that
+belong to the evaluations a run had made and passed over the others without a word: a section of another kind of
+evaluation, Monte Carlo values in a project whose Monte Carlo evaluation is switched off, conformity values in a
+project without a conformity assessment. Such a project was reported as passed, and the count of reference values
+of the library rested on the assumption that every recorded value is compared.
+
+*The rule, written before the test and before the change.* A recorded reference value is every entry under
+`expected` that states a value to be compared: an object with a value and a tolerance, a yes/no outcome, a bare
+count; the `level` of a top-down level and the texts are identifiers. For every project the command counts the
+recorded values and the comparisons it made. If a recorded value was not compared the project fails, the section
+is named and the exit status is 1. With `--no-mcm` the Monte Carlo values are not compared, as documented; the
+summary line now says how many.
+
+*The cases* (program of v0.1.5 → required): (a) a measurement model with a correct `expected.gum` and a section
+`expected.topdown`: "ok (2 values)", exit 0 → FAIL, the section named, exit 1; (b) a model whose only recorded
+values are in `expected.topdown`: "no reference values", exit 0 → FAIL; (c) a model with `"mcm": null` and a
+value in `expected.mcm`: ok → FAIL; (d) a model without a conformity assessment and with `expected.conformity`:
+ok → FAIL; (e) `--no-mcm` on a project with `expected.mcm`: stays ok, the summary states the number of Monte
+Carlo values not compared; (f) a complete project: ok, the summary states "reference values: N recorded, N
+compared"; (g) the library: every project passes with recorded = compared.
+
+*Test first.* `cli/tests/check_completeness.rs` holds the cases a to f, `project/tests/library.rs` case g. With
+the unmodified program the six tests of the first file fail (a to d by the exit status, e and f by the missing
+summary line); with the change they pass.
+
+*A correction of the test, not of the rule.* The first version of the test wrote the analysis of case c as
+`{ "gum": { … } }`. Without the key `mcm` the program runs the Monte Carlo method with its defaults
+(`project/src/schema.rs`), so the Monte Carlo value was compared and the project passed — correctly; the input was
+not case c. The analysis of the cases a to d is now `{ "gum": { … }, "mcm": null }`. The expected behaviour was not
+changed; the corrected file was run against the unmodified program again (six tests fail) before it was run
+against the change (six pass).
+
+*The change.* `project::recorded_references` lists the recorded values of a project from `expected` as it is
+stored, without running anything; `project::completeness` sets them against the comparisons made, section by
+section (the Monte Carlo part of a multivariate model and its two validation outcomes are sections of their own);
+a section with fewer comparisons than recorded values is reported with both numbers. `kapsam check` prints
+`reference value recorded, not compared` under a failing project, counts such a project as failed, and ends with
+the line of the totals. The numerical engine (`core/`) is unchanged, and so is every result.
+
+*The library.* `kapsam check library`: 284 passed, 0 failed; reference values: 1839 recorded, 1839 compared.
+No project of the library had a value that was not compared: the count 1839 (1841 before D137) was the count of
+comparisons and is also the count of recorded values. `kapsam check library --no-mcm`: 281 passed, 3 without a
+compared value (TN 1900 E11 and the two Student projects of E13, which record Monte Carlo values only), 1626
+compared, 213 Monte Carlo values not compared (150 in `expected.mcm`, 57 in the Monte Carlo part of multivariate
+models, 6 validation outcomes of regions; 54 projects). The 263 seed-dependent values under the tolerance rule of
+D113 are a different count: they include the bootstrap and Linear Pool values of consensus evaluations, which
+`--no-mcm` does not switch off.
+
+Checked: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --no-fail-fast` (the
+workspace), `kapsam check library` with and without `--no-mcm`. The guide describes the rule in the section on
+`expected` and in the table of commands (English and Turkish).
+
+Files: `project/src/lib.rs`, `cli/src/main.rs`, `cli/tests/check_completeness.rs`, `project/tests/library.rs`,
+`docs/guide/en/07-project-files.md`, `docs/guide/tr/07-proje-dosyasi.md`, `docs/guide/en/02-getting-started.md`,
+`docs/guide/tr/02-baslarken.md`.
+
+**D141. The generators set against the library (2026-12-20).** The JSON files of `library/` are the maintained
+source; the scripts of `tools/generators` wrote them and are kept so that every number can be traced
+(`tools/generators/README.md`). Files were corrected by hand after generation, and tolerances were reset by
+`mc_tolerances.py --write`, so a generator need not write what the library holds. How far the two differ had not
+been recorded, and one generator could not be run.
+
+*The check.* `tools/research/generator_check.py` copies the generators (and the two test files of `core/` that
+two of them read) into an empty directory, runs all 38 scripts in a fixed order into an empty copy of the library
+and classes each of the 284 library files: identical; texts differ only; model, data or analysis differs; a
+tolerance differs; set of reference values differs; not generated. It fails if a generator fails, if a reference
+value that both have differs, if a tolerance differs for a value that is not a Monte Carlo or bootstrap value or
+is wider from the generator, and, with `--check`, if `docs/research/generator-check.md` is not current. It needs
+no program and takes a few seconds.
+
+*Expected, written before the first run* (from a regeneration on the library of v0.1.5): identical 200, texts 23,
+tolerances 41 files with 133 values, set 16, not generated 4, no value that differs; and, with the generator of
+ISO 5725-3 J.2 made to run, 201 identical and 3 not generated.
+
+*Result.*
+
+| | Files |
+|---|---:|
+| identical | 201 |
+| texts differ only | 23 |
+| model, data or analysis differs | 0 |
+| a tolerance differs | 41 |
+| set of reference values differs | 16 |
+| not generated | 3 |
+
+No reference value that the library and a generator both have differs. The two projects of `laboratory/`
+(`ume_procedure.py`) are identical. The first run of the script stopped at that generator, because the copy had
+no `laboratory/` directory; the directory was added to the check.
+
+*ISO 5725-3 J.2.* `iso5725.py` read the data of level 1 from a file outside the repository. It now holds the 19
+triples of the library project (laboratory 20 is removed as an outlier). The expectation "byte for byte" was not
+met at the first run: the note of the project had been rewritten by hand in the library after generation, so the
+file came out in the class "texts differ only" (200 identical, 24 texts). The note in the generator was replaced
+by the note of the library; then the generator writes both ISO 5725-3 files as they are in the library (201 and
+23). The library file was not touched.
+
+*Tolerances.* 133 tolerances differ, in 50 files (41 in the class of that name, the others in files that also
+differ in the set of values). All belong to Monte Carlo, bootstrap or Linear Pool values and all are wider in the
+library: a generator writes the documented tolerance, the library carries max(documented tolerance, h + 5 s over
+eleven seeds) (D113). The library is the reference here; no tolerance of the library was changed and the
+generators were not edited to carry the wider ones. As a test of the direction, `mc_tolerances.py` was run
+without `--write` on the library as it is: 263 Monte Carlo values in 60 projects, 0 tolerances that the rule
+would change, 0 values it would remove. The expectation written before that run allowed one change, in EMUE E3.8,
+whose input was corrected in D138 while its tolerances were kept; there was none.
+
+*Sets of reference values.* In 9 of the 16 files the library has values that the generator does not write, added
+by hand after generation (10 values: the robust mean and standard deviation of ISO 13528 E4; the Kragten
+uncertainty of QUAM A1 to A5; the GUM estimate of the three uncorrelated projects of JCGM 101 9.4). In the other
+7 the generator still writes values that were withdrawn as reference values (16 values: the ten Monte Carlo
+standard deviations and correlations of the two projects of JCGM 102 9.4, the Monte Carlo standard uncertainty of
+the two Student projects of TN 1900 E13 and the outcome of the validation of NUM §10 and TN 1900 E1, D112; the
+two Monte Carlo values of GUM-5 Example 14, D113). `mc_tolerances.py --write` removes these sixteen by its lists
+(`HEAVY_TAILED`, `OTHER_QUANTITY`, `SEED_DEPENDENT_VALIDATION`); this was read in the script, the removal from a
+generator's output was not run. The generators of the two projects of D137 no longer write the withdrawn values;
+the seven generators of D112 and D113 were not edited in this entry.
+
+*Not generated.* The three projects `jcgm101-9.4-comparison-loss-x0{00,10,50}-correlated-higher-order` have no
+generator; their GUM values are in `derived_values.py` (D139).
+
+Consequence for the use of the generators, now in their README: after a generator has written a project with a
+Monte Carlo value, `mc_tolerances.py --write` has to be run before the file replaces the one in the library, and
+the output has to be compared with the committed file (`generator_check.py` does that for all files at once).
+
+Checked: `generator_check.py` and `generator_check.py --check` (deterministic); `kapsam check library` (284
+passed, 1839 values; no library file is changed by this entry).
+
+Files: `tools/research/generator_check.py`, `docs/research/generator-check.md`, `tools/generators/iso5725.py`,
+`tools/generators/README.md`, `tools/research/README.md`, `docs/research/README.md`.
+
+**D142. The interval ends of the DerSimonian–Laird bootstrap in the three projects of Koepke et al. (2017) are
+derived values (2026-12-20).** The three projects (`koepke2017-newtonian-constant-g`, `koepke2017-half-life-cs137`,
+`koepke2017-half-life-sr90`) record the ends of the 95 % interval of the parametric bootstrap. These six values are
+not printed numbers: they are the percentiles of an independent NumPy bootstrap of 10⁵ replicates
+(`tools/research/consensus/koepke2017.py`, seed 1), rounded. Run again for this entry, the script gives
+(6.673224, 6.674354) for G, (29.94668, 30.12882) a for ¹³⁷Cs and (28.50086, 28.95935) a for ⁹⁰Sr; the recorded
+values are 6.67322 and 6.67435, 10938.0 and 11004.5 d, 10410.0 and 10577.4 d (× 365.25 d). The source prints an
+interval for G only, (6.673 20, 6.674 40), with one digit less; the project of G states it in its reference
+statement, the two half-life projects record no printed interval.
+
+The table of origins (`target-origins.tsv`, D139) classes the six values as "independent script". Its rule said
+for all three projects that the printed interval is stated separately in the project; that holds for G only. The
+rule is split in two and the table written again; no class and no count changes (1520, 262, 30, 18, 9). The seed
+report (`mc-seeds.md`, D143) uses the same wording.
+
+What this means for the seed test: such a reference is one sample estimate, rounded to its last digit, and its
+tolerance was set in the project (D89 to D93), not by the rule of D113. For G the tolerance is one unit of the
+last recorded digit (10⁻⁵), and the rounding of the lower end alone takes 0.4 of it (6.673224 recorded as
+6.67322). Over the eighty seeds of the seed report the mean of the program's lower end lies 0.59 tolerances above
+the reference with a seed-to-seed standard deviation of 0.29 tolerances; 6 of 80 seeds are outside, 4 of 80 for the
+upper end, 1 of 80 for each end of ⁹⁰Sr and none for ¹³⁷Cs. The program and the script agree; the counts describe
+a tolerance that is narrow for a reference of this kind. No reference value and no tolerance was changed after
+these runs.
+
+Files: `tools/research/target-origins-rules.tsv`, `docs/research/target-origins.md`, `target-origins.tsv`;
+`tools/research/mc_seeds.py`, `docs/research/mc-seeds.md`. Three scripts (`target_origins.py`, `derived_values.py`,
+`emue/e33_propagation.py`) now close the project files they read, so that they run without a message under
+`python3 -W error`.
+
+**D143. The seed test with four blocks of twenty seeds, counted for every seed-dependent reference value
+(2026-12-20).** `mc-seeds.md` tested the tolerances of the Monte Carlo values with the twenty seeds 201–210 and
+301–310 and counted the values that were given the tolerance rule of D113. Two things were not in it: further
+seeds, and the reference values that depend on the seed without being under the rule — the intervals of the
+consensus bootstrap, the Bayesian consensus values, degrees of equivalence and a multicomponent risk, whose
+tolerances were set in the projects (D89 to D93).
+
+`tools/research/mc_seeds.py` now runs every project with a seed-dependent reference value (61 projects) with the
+seeds 101–110 (which enter the tolerances and are no test of them), with the twenty seeds above and with three
+further blocks of twenty seeds, 4001–4020, 54001–54020 and 91001–91020, and counts two sets separately: the 263
+Monte Carlo values under the rule (60 projects) and the 42 other seed-dependent values (6 projects, 5 of them
+also in the first set).
+
+*Expected, written before the run of record.* From a count on the library of v0.1.5 (265 values under the rule):
+0, 0, 0 and 2 comparisons outside the tolerance of 5300 per block; for the other values 3, 2, 6 and 3 of 840.
+After D137, which withdrew two values under the rule: 263 values, 5260 comparisons per block, 0, 0, 0 and 1
+outside (the comparison that goes with the withdrawal is the pool standard deviation of PCB 28, seed 91008); the
+other set unchanged, 14 of 3360; 12 yes/no values that never change and 21 values that repeat the sequence of
+another value, so 230 distinct sequences; the two Monte Carlo values of EMUE E3.8 (new references, tolerances
+kept, D138) inside their tolerance in every seed.
+
+*Result.* As expected in every number.
+
+| Seeds | Under the rule: outside / comparisons | largest ∣Δ∣/tol | Other values: outside / comparisons | largest ∣Δ∣/tol |
+|---|---:|---:|---:|---:|
+| 201–210, 301–310 | 0 / 5260 | 0.97 | 3 / 840 | 1.02 |
+| 4001–4020 | 0 / 5260 | 0.91 | 2 / 840 | 1.15 |
+| 54001–54020 | 0 / 5260 | 0.89 | 6 / 840 | 1.27 |
+| 91001–91020 | 1 / 5260 | 1.03 | 3 / 840 | 1.07 |
+| all eighty | 1 / 21 040 | | 14 / 3360 | |
+
+With the seeds 101–110: 2630 comparisons, none outside, largest ratio 0.88. The one comparison outside under the
+rule is a Monte Carlo mean, `multivariate.mcm.estimate[Theta]` of `jcgm102-9.3-polar-x001-correlated` with seed
+91004: −0.562973 against −0.556 ± 0.0068. The 14 comparisons of the other set come from five values of three
+projects: the lower and the upper end of the bootstrap interval of G (6 and 4 of 80 seeds), the two ends of ⁹⁰Sr
+(1 and 1; D142 for the kind of reference these are) and the global consumer risk of EMUE E2.1
+(0.0018 ± 0.0001; 2 of 80, the mean of the program's result 0.36 tolerances above the reference, its standard
+deviation over seeds 0.31 tolerances). The other 37 values of this set were inside their tolerance in all eighty
+seeds. A seed gives the same random stream in every project, so the comparisons of one seed are not independent
+trials, and the counts are not estimates of a probability per comparison.
+
+*What was not done.* No tolerance, no seed, no rule and no reference value was changed after these runs. The five
+values of the other set have tolerances that were not set from the dispersion over seeds; whether the rule of D113
+is to be applied to them is a separate decision, to be taken before a further set of seeds is run, not from these
+counts.
+
+Checked: the run of record (15 min on four cores, no run failed); an earlier run of the same script on the same
+library gave the same numbers in every table (the two reports differ in the sentence on the Koepke projects only,
+which was reworded between them); `kapsam check library`: 284 passed, 1839 values.
+
+Files: `tools/research/mc_seeds.py`, `docs/research/mc-seeds.md`, `tools/research/README.md`,
+`docs/research/README.md`.
+
+## 2026-12-20 (session 27, continued) — Known limitations of the program: inputs, a script and a generated record
+
+**D144. The known limitations are kept as a record that a script writes from runs of the program (2026-12-20).**
+Until now what the program does wrong or does not check was spread over this log and `robustness.md`. There is now
+one list that a user can read and anyone can rerun:
+
+- `docs/research/limitations/`: 46 project files in the program's own format, each the smallest input found that
+  shows one behaviour, together with controls just outside the range of each item. Every file that runs the Monte
+  Carlo method has a fixed seed.
+- `tools/research/known_limitations.py --bin <binary>`: runs the program on these files (119 runs,
+  `RAYON_NUM_THREADS=1`), decides for every row whether the limitation is present, and writes the record.
+- `docs/research/known-limitations.md`: the record. Per item: the statement, the inputs concerned, a workaround
+  where there is one, how the reference is computed; per row: the input file, the command, what the program
+  returns, what a correct evaluation gives, the status.
+
+*How a status is decided.* By a predicate on what the program does: the exit status, a named error, a warning, or a
+number compared with a reference that the script computes itself (NumPy, SciPy, mpmath; never the program). The
+version string is not used, so the same script run with a later build shows which rows that build has removed
+(`not present in this build`); a row whose output cannot be read is `not determined`. A row is `present` when the
+program returns the wrong result without an error or a warning that says so. The global risks are integrated twice
+(Gauss–Legendre with NumPy, tanh-sinh with mpmath at 30 digits; the script stops if they differ by more than 10⁻⁹
+relative); t quantiles from SciPy are checked with the incomplete beta function of mpmath; the standard
+uncertainties of the small models are in rational arithmetic. The predicates and the expected results were written
+down before the program was run on the inputs; none was changed afterwards.
+
+*Result with release 0.1.5* (`KAPSAM 0.1.5 (commit 9320032b8db9, 2026-12-19)`, the binary of the release): 12 items,
+39 of 40 rows present, all 12 controls agree, the one workaround that is tested works. This record is kept as
+`docs/research/known-limitations-0.1.5.md` and is not written again.
+
+| No | Limitation | Smallest input, what the program returns, and the reference |
+|---|---|---|
+| 1 | global consumer's risk R_C when u is very small against the range L over which the prior is integrated | gamma prior (mean 1, s.d. 0.5), upper limit 2, u = 0.01 (L/u = 1900): R_C = 5.8 × 10⁻¹⁶, reference 0.0004497337; right at u = 0.011 (L/u = 1727). With a guard band r = 1 wrong at L/u = 1301, r = 2 at 802. Lognormal prior, sdlog 0.45, u at 5 % of the limit: 3.4 × 10⁻¹⁸ against 0.003952; sdlog 1.5: 0 against 0.009995. For a required R_C of 10⁻⁴ (u = 0.01) the limit returned is 2.0000000000000004 where the risk is 4.497 times the requirement (reference limit 1.990309); for 10⁻⁵, 44.97 times (1.980137) |
+| 2 | the search for a required R_C is not verified | the same files: printed R_C 1.6 × 10⁻¹⁴, 0.0004497 or 0 against the requirement; rule reported as `guarded_rejection` in three of four; the report still says that r was found for the required risk |
+| 3 | P(accept) and R_P with a lognormal prior of large sdlog | sdlog 2.5: R_P 0.007753 against 0.006810; sdlog 3: P(accept) 0.8112, R_P 0.3225 against 0.4993, 0.005676; sdlog 3.5: 110.06 and 109.57. Control sdlog 1.5: R_P off by 9.7 × 10⁻⁹ |
+| 4 | coverage factor when every first-order sensitivity is zero (`higher_order`) | Y = X1², X1 ~ N(0, 1): ν_eff −0.0, k = 12.71, U = 17.97 against ∞, 1.96, 2.772; with `dof_rounding: exact` the program panics (exit 101). Mixed case Y = X1² + X2 (ν₂ = 4): ν_eff 4 against 36, U 1.369 times too large. Stating `coverage_factor` works |
+| 5 | truncation of ν_eff | two equal components with ν = 1: ν_eff 1.9999999999999993, k = 12.71 against 4.303; a single t₇ input: 6.9999999999999991, k 2.447 against 2.365 |
+| 6 | t input with ν < 1 | ν = 0.5: Monte Carlo 95 % interval ±13.0 (it holds 82.2 %), k = 12.71, against ±164.56 |
+| 7 | correlations | a matrix with smallest eigenvalue −0.8 passes without Monte Carlo (u = 2.19), error with it; a pair given twice: the last value wins, no message; r = 1 with cancellation and a third input of s.d. 10⁻⁹: GUM u = 0; r = 1 − 10⁻¹³ sampled as 1: Monte Carlo u 1.0 × 10⁻¹³ against 4.47 × 10⁻⁷ (right at 1 − 10⁻¹²) |
+| 8 | very small and very large standard deviations | s.d. 10⁻¹⁷⁰ with sensitivity 10¹⁷⁰: GUM u = 0 against 1 (right at 10⁻¹⁵⁰); two correlated inputs with s.d. 10⁷⁸: Monte Carlo u = 0 against 1.732 (right at 10⁷⁷) |
+| 9 | beta distribution with a negative standard deviation | s.d. −0.1 accepted, u = 0.1; the normal distribution rejects it |
+| 10 | reported result | CMC 1.04 reported as "± 1.0" (1.06 as "± 1.1"); estimate 1.2 with `upper_bound` 1: `bounded.gum_interval` = [1.1804, 1], report "(1.200 +0.000/−0.020)" |
+| 11 | what the Monte Carlo warnings cover | atan of a Cauchy input: warning that u must not be reported, although u = 0.9077 against π/√12 = 0.9069; 1/X with X ~ N(1, 0.1): no warning; adaptive procedure with `max_trials` 1000: 10 000 trials |
+| 12 | `kapsam check` and `--trials` | a reference value in the section of another project type, or under `expected.mcm` when Monte Carlo does not run, is skipped and the project counts as passed (`ok … (1 values)`) or as having none; `--trials 1000` is not applied to a multicomponent conformity project (20 000 used) |
+
+*The current build.* `docs/research/known-limitations.md` is written with the build of the day and again whenever
+the program changes. With the build that has D140 the rows 12.1 to 12.3 (reference values that `kapsam check`
+passed over) are no longer present, 36 of 40 rows remain, and item 12 stays for `--trials` (row 12.4).
+
+*Not reproduced.* One row (11.4): that a run of the adaptive procedure which did not converge says so only in the
+field `converged` of the JSON output. The Markdown report of 0.1.5 has the line "⚠ the adaptive procedure did not
+reach the requested tolerance". What holds is that the list `warnings` of the JSON output has no entry for it. The
+row stays in the record with the status `not present in this build`.
+
+*A statement of this log that does not hold for release 0.1.5.* The entry on JCGM GUM-5:2026, Example 16, says of
+the intervals of the GUM uncertainty framework with higher-order terms (Table 16.1): "The program gives [−48, 148],
+[−69, 369], [1565, 3535]". For the second and third row that is what 0.1.5 gives ([−69.13, 369.13],
+[1565.13, 3534.87]). For the first row, x₁ = 0, it gives [−585.31, 685.31]: the estimate 50 and the standard
+uncertainty 50 are right, but ν_eff comes out as −0.0 and the coverage factor is 12.71 instead of 1.96 (item 4,
+row 4.3, which has the model and the data of `jcgm101-9.4-comparison-loss-x000`). The interval of that row,
+[−98, 98] in Table 8 of JCGM 101:2008 and [−48, 148] in Table 16.1 of GUM-5, is therefore not reproduced. The
+library does not compare it: the three projects with x₁ = 0 have reference values for the estimate, the standard
+uncertainty and the Monte Carlo results only, so `kapsam check` passes. Where the validation matrix lists "G2" for
+these cases it means the estimate and the standard uncertainty.
+
+*Note on one reference value.* `emue-e2.1-multicomponent-medication` compares a Monte Carlo result of 2 × 10⁶
+trials, the total global consumer's risk, with 0.0018 ± 0.0001. A NumPy run of 4 × 10⁷ trials gives 0.001832
+(standard error 0.000007); one run of the program has a standard error of 0.000030, so that a run with another
+seed falls outside the interval with a probability of about 1.2 %. With the seed of the file (1) the program gives
+0.0017985 and the comparison passes; with the seed 54004 it gives 0.0019055 and fails. Over the 60 seeds
+4001–4020, 54001–54020 and 91001–91020: mean 0.001836, 1 outside. This is a property of the tolerance of the
+reference value, not of the program; `--trials` cannot raise the number of trials of this project type (item 12).
+
+Checked: `python3 -W error tools/research/known_limitations.py --bin <binary>` exits 0 with the binary of release
+0.1.5 (`--out docs/research/known-limitations-0.1.5.md`) and with the current build; two runs with the same
+binary give the same file byte for byte. The run takes 3 to 4 minutes of processor time, most of it for the 60 seeds of
+the note (four processes at a time; 102 s and 132 s on four cores shared with other jobs); `--quick` leaves that
+count out (27 s). No code of the program, reference value, tolerance or test is changed.
