@@ -437,6 +437,15 @@ impl MultivariateBuilder {
             correlation[i][j] = c.r;
             correlation[j][i] = c.r;
         }
+        // The correlations of indication values follow from the data and are positive semi-definite by
+        // construction; those that are stated are checked.
+        if !self.correlations.is_empty() {
+            let stated: Vec<usize> = (0..n).filter(|&i| !students.iter().any(|g| g.0.contains(&i))).collect();
+            let block: Vec<Vec<f64>> =
+                stated.iter().map(|&i| stated.iter().map(|&j| correlation[i][j]).collect()).collect();
+            let names: Vec<&str> = stated.iter().map(|&i| inputs[i].name.as_str()).collect();
+            crate::model::check_correlation_matrix(&block, &names)?;
+        }
         let model = MultivariateModel {
             inputs,
             correlation,

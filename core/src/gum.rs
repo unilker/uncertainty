@@ -257,6 +257,8 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     }
 
     let mut higher_order_var = 0.0;
+    // Largest |∂²f/∂x_i∂x_j| u(x_i) u(x_j): the size of the second-order terms as a contribution to u_c(y).
+    let mut second_order_amplitude = 0.0_f64;
     if options.higher_order {
         if model.inputs.iter().any(|q| !q.distribution.is_gaussian() && u_nonzero(q)) {
             warnings.push(GumWarning::HigherOrderNonGaussian);
@@ -279,6 +281,32 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         let second_exprs: Vec<Vec<Expr>> =
             active.iter().map(|&i| active.iter().map(|&j| first[i].diff(j)).collect()).collect();
         let h: Vec<Vec<f64>> = second_exprs.iter().map(|row| row.iter().map(|e| e.eval(&x)).collect()).collect();
+        // The terms are formed from variances and covariances. Where one of these underflows or overflows
+        // although the standard uncertainties do not, the terms cannot be formed; that matters unless every
+        // second and third derivative with respect to the input is zero at the estimates.
+        let out_of_range = |a: usize| {
+            (0..m).any(|b| (a == b || model.correlation[active[a]][active[b]] != 0.0) && !sigma[a][b].is_normal())
+        };
+        let nonlinear = |a: usize| {
+            (0..m).any(|b| h[a][b] != 0.0 || (0..m).any(|k| second_exprs[a][b].diff(active[k]).eval(&x) != 0.0))
+        };
+        let lost: Vec<&str> = (0..m)
+            .filter(|&a| out_of_range(a) && nonlinear(a))
+            .map(|a| model.inputs[active[a]].name.as_str())
+            .collect();
+        if !lost.is_empty() {
+            return Err(UncError::NotRepresentable(format!(
+                "the higher-order terms need the variances and covariances of {}, which underflow or overflow; \
+                 express the quantities in other units",
+                lost.join(", ")
+            )));
+        }
+        for a in 0..m {
+            for b in 0..m {
+                let (ua, ub) = (u[active[a]], u[active[b]]);
+                second_order_amplitude = second_order_amplitude.max(h[a][b].abs() * ua.max(ub) * ua.min(ub));
+            }
+        }
         // ½ tr((HΣ)²)
         let hs: Vec<Vec<f64>> =
             (0..m).map(|a| (0..m).map(|b| (0..m).map(|k| h[a][k] * sigma[k][b]).sum()).collect()).collect();
@@ -362,10 +390,14 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         ));
     }
     // Underflow: even the largest contribution has a square below the
-    // smallest normal number. (A variance of exactly zero from contributions
-    // of ordinary size, e.g. X1 − X2 with r = 1, is a legitimate result.)
-    let largest = ui_y.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
-    if largest > 0.0 && largest * largest < f64::MIN_POSITIVE {
+    // smallest normal number, or is itself lost as the product of a
+    // sensitivity coefficient and a standard uncertainty that are not zero.
+    // (A variance of exactly zero from contributions of ordinary size, e.g.
+    // X1 − X2 with r = 1, is a legitimate result; a contribution that is lost
+    // beside one of ordinary size is negligible.)
+    let lost = (0..n).any(|i| c[i] != 0.0 && u[i] != 0.0 && ui_y[i] == 0.0);
+    let largest = ui_y.iter().fold(second_order_amplitude, |a, v| a.max(v.abs()));
+    if (largest > 0.0 || lost) && largest * largest < f64::MIN_POSITIVE {
         return Err(UncError::NotRepresentable(
             "the combined variance underflows; express the quantities in other units".into(),
         ));

@@ -217,6 +217,10 @@ pub fn to_distribution(name: &str, d: &DistributionSpec) -> Result<Distribution,
             let (alpha, beta) = match (alpha, beta, mean, sd) {
                 (Some(al), Some(be), None, None) => (al, be),
                 (None, None, Some(m), Some(s)) => {
+                    // Only the square of the standard deviation enters the method of moments.
+                    if s.is_nan() || s <= 0.0 {
+                        return Err(UncError::InvalidDistribution(format!("{name}: beta: sd > 0 required")).into());
+                    }
                     // Method of moments on the unit interval.
                     let (mu, v) = ((m - a) / (b - a), (s / (b - a)).powi(2));
                     let c = mu * (1.0 - mu) / v - 1.0;

@@ -226,6 +226,59 @@ fn invalid_correlations_are_errors() {
     assert!(e.contains("Z"), "{e}");
 }
 
+/// The law of propagation uses the correlation matrix as it is given; a matrix that no joint distribution can
+/// have is refused there as it is in the Monte Carlo method.
+#[test]
+fn invalid_correlation_matrix_is_an_error_without_monte_carlo() {
+    let r = [("X1", "X2", 0.9), ("X1", "X3", 0.9), ("X2", "X3", -0.9)];
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let with_mcm = error(&project("X1 + X2 + X3", &three, &r));
+    let e = error(&without_mcm(project("X1 + X2 + X3", &three, &r)));
+    assert!(e.contains("invalid correlation") && e.contains("not positive definite"), "{e}");
+    assert_eq!(e, with_mcm);
+    // Inputs that are not normal have no joint distribution to sample from, but the matrix is checked all the same.
+    let rect = json!({"type": "rectangular", "lower": -1.0, "upper": 1.0});
+    let mixed = [("X1", rect), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let e = error(&without_mcm(project("X1 + X2 + X3", &mixed, &r)));
+    assert!(e.contains("invalid correlation") && e.contains("not positive definite"), "{e}");
+}
+
+/// The same for a model with several output quantities (JCGM 102).
+#[test]
+fn invalid_correlation_matrix_is_an_error_for_several_outputs_without_monte_carlo() {
+    let r = [("X1", "X2", 0.9), ("X1", "X3", 0.9), ("X2", "X3", -0.9)];
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let mut p = without_mcm(project("X1 + X2 + X3", &three, &r));
+    let mut model = p.as_object_mut().unwrap().remove("model").unwrap();
+    model.as_object_mut().unwrap().remove("output");
+    model["outputs"] = json!([{"name": "Y1", "expression": "X1 + X3"}, {"name": "Y2", "expression": "X2 + X3"}]);
+    p["multivariate"] = model;
+    let outcome = parse(&p.to_string())
+        .map_err(|e| e.to_string())
+        .and_then(|p| run(&p, &Overrides::default()).map(|_| ()).map_err(|e| e.to_string()));
+    let e = outcome.expect_err("an error was expected");
+    assert!(e.contains("invalid correlation") && e.contains("not positive definite"), "{e}");
+}
+
+/// A singular correlation matrix (an input fully determined by the others) is valid in every mode.
+#[test]
+fn singular_correlation_matrix_is_valid_without_monte_carlo() {
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    let r = evaluate(&without_mcm(project("X1 - X2", &two, &[("X1", "X2", 1.0)]))).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
+    let r = evaluate(&without_mcm(project("X1 + X2", &two, &[("X1", "X2", -1.0)]))).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
+    // X2 = X1, and X3 correlated with both by 0.5: positive semi-definite with one zero eigenvalue.
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let c = [("X1", "X2", 1.0), ("X1", "X3", 0.5), ("X2", "X3", 0.5)];
+    let exact = (3.0_f64 + 2.0 * (1.0 + 0.5 + 0.5)).sqrt();
+    let r = evaluate(&project("X1 + X2 + X3", &three, &c)).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - exact).abs() < 1e-12);
+    assert!((f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.01);
+    let r = evaluate(&without_mcm(project("X1 + X2 + X3", &three, &c))).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - exact).abs() < 1e-12);
+}
+
 #[test]
 fn correlated_inputs_without_a_joint_distribution_are_refused_in_monte_carlo() {
     let rect = json!({"type": "rectangular", "lower": -1.0, "upper": 1.0});
@@ -276,6 +329,32 @@ fn invalid_distributions_are_errors() {
         let e = error(&project("X1", &[("X1", d.clone())], &[]));
         assert!(e.contains(needle), "{d}: {e}");
     }
+}
+
+/// A beta distribution given by its mean and standard deviation: a negative standard deviation is the same
+/// error as for a normal distribution, not a distribution fitted to its square.
+#[test]
+fn beta_with_a_negative_standard_deviation_is_an_error() {
+    let reference = error(&project("X1", &[("X1", normal(0.5, -0.1))], &[]));
+    assert!(reference.starts_with("invalid distribution: X1: normal"), "{reference}");
+    let e = error(&project("X1", &[("X1", json!({"type": "beta", "mean": 0.5, "sd": -0.1}))], &[]));
+    assert!(e.starts_with("invalid distribution: X1: beta") && e.contains("sd > 0"), "{e}");
+}
+
+#[test]
+fn beta_with_a_negative_standard_deviation_between_other_limits_is_an_error() {
+    let d = json!({"type": "beta", "mean": 5.0, "sd": -1.0, "lower": 0.0, "upper": 10.0});
+    let e = error(&project("X1", &[("X1", d)], &[]));
+    assert!(e.starts_with("invalid distribution: X1: beta") && e.contains("sd > 0"), "{e}");
+}
+
+/// A standard deviation of zero is the same error; the positive value is accepted as before.
+#[test]
+fn beta_with_a_standard_deviation_of_zero_is_an_error() {
+    let e = error(&project("X1", &[("X1", json!({"type": "beta", "mean": 0.5, "sd": 0.0}))], &[]));
+    assert!(e.starts_with("invalid distribution: X1: beta") && e.contains("sd > 0"), "{e}");
+    let r = evaluate(&project("X1", &[("X1", json!({"type": "beta", "mean": 0.5, "sd": 0.1}))], &[])).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 0.1).abs() < 1e-15);
 }
 
 #[test]
@@ -398,6 +477,93 @@ fn large_and_small_magnitudes_within_range_are_exact() {
     // not turn a representable result into an error.
     let r = evaluate(&project("X1 + X2", &[("X1", normal(1.0, 1.0)), ("X2", normal(0.0, 1e-170))], &[])).unwrap();
     assert_eq!(f(&r["gum"]["standard_uncertainty"]), 1.0);
+}
+
+/// A standard uncertainty far below 10⁻¹⁵⁴ has a square that is not a floating-point number, but its product
+/// with a sensitivity coefficient can be of ordinary size: Y = 10¹⁷⁰·X with u(X) = 10⁻¹⁷⁰ has u(Y) = 1.
+#[test]
+fn standard_uncertainties_whose_squares_are_out_of_range_are_propagated() {
+    let r = evaluate(&project("1e170 * X1", &[("X1", normal(0.0, 1e-170))], &[])).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 1.0).abs() < 1e-12, "{}", r["gum"]["standard_uncertainty"]);
+    assert_eq!(r["gum"]["effective_dof"], json!("inf"));
+    assert!((f(&r["gum"]["coverage_factor"]) - 1.959964).abs() < 5e-7);
+    assert!((f(&r["mcm"]["standard_uncertainty"]) - 1.0).abs() < 0.01);
+    // A square that is a subnormal number keeps only a few digits.
+    let r = evaluate(&project("1e160 * X1", &[("X1", normal(0.0, 1e-160))], &[])).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 1.0).abs() < 1e-12, "{}", r["gum"]["standard_uncertainty"]);
+    // Beside a contribution of ordinary size.
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1e-170))];
+    let r = evaluate(&project("X1 + 1e170 * X2", &two, &[])).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 2.0_f64.sqrt()).abs() < 1e-12);
+    // Every distribution, at both ends of the range: (distribution with scale s, standard deviation / s).
+    let kinds = |s: f64| -> Vec<(Value, f64)> {
+        vec![
+            (normal(0.0, s), 1.0),
+            (json!({"type": "rectangular", "lower": -s, "upper": s}), (1.0_f64 / 3.0).sqrt()),
+            (json!({"type": "triangular", "lower": -s, "upper": s}), (1.0_f64 / 6.0).sqrt()),
+            (json!({"type": "arcsine", "lower": -s, "upper": s}), (1.0_f64 / 2.0).sqrt()),
+            (json!({"type": "trapezoidal", "lower": -s, "upper": s, "beta": 0.5}), (5.0_f64 / 24.0).sqrt()),
+            (json!({"type": "curvilinear_trapezoid", "lower": -s, "upper": s, "d": 0.5 * s}), 13.0_f64.sqrt() / 6.0),
+            (json!({"type": "exponential", "mean": s}), 1.0),
+            (json!({"type": "gamma", "shape": 4.0, "scale": s}), 2.0),
+            (json!({"type": "beta", "alpha": 2.0, "beta": 2.0, "lower": 0.0, "upper": s}), (1.0_f64 / 20.0).sqrt()),
+        ]
+    };
+    for (s, model) in [(1e-170, "1e170 * X1"), (1e170, "1e-170 * X1")] {
+        for (d, sd) in kinds(s) {
+            let r = evaluate(&without_mcm(project(model, &[("X1", d.clone())], &[]))).unwrap();
+            let u = f(&r["gum"]["standard_uncertainty"]);
+            assert!((u / sd - 1.0).abs() < 1e-9, "{d}: u = {u}, expected {sd}");
+        }
+    }
+}
+
+/// A product c·u(x) that underflows is not a zero uncertainty.
+#[test]
+fn contributions_that_underflow_are_errors_not_zero_uncertainties() {
+    let e = error(&without_mcm(project("1e-200 * X1", &[("X1", normal(0.0, 1e-200))], &[])));
+    assert!(e.contains("not representable") && e.contains("underflows"), "{e}");
+    // The second-order term of Y = X² with u(X) = 10⁻¹⁰⁰ is √2·10⁻²⁰⁰; its square underflows.
+    let mut p = without_mcm(project("X1^2", &[("X1", normal(0.0, 1e-100))], &[]));
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    let e = error(&p);
+    assert!(e.contains("not representable") && e.contains("underflows"), "{e}");
+    // Beside a contribution of ordinary size the same terms are negligible, and the result is exact.
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1e-200))];
+    let r = evaluate(&without_mcm(project("X1 + 1e-200 * X2", &two, &[]))).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 1.0);
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1e-100))];
+    let mut p = without_mcm(project("X1 + X2^2", &two, &[]));
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 1.0);
+}
+
+/// The higher-order terms are formed from the variances of the inputs. Where a variance underflows although the
+/// standard uncertainty does not, a term that the model needs is the correct value or an error, not zero; a model
+/// that is linear in that input needs no such term.
+#[test]
+fn higher_order_terms_with_a_variance_out_of_range_are_not_lost() {
+    // Y = 10¹⁷⁰·X1·X2 at X1 = X2 = 0 with u(X1) = 10⁻¹⁷⁰ and u(X2) = 1: u(Y) = 1, from the second-order term alone.
+    let two = [("X1", normal(0.0, 1e-170)), ("X2", normal(0.0, 1.0))];
+    let mut p = without_mcm(project("1e170 * X1 * X2", &two, &[]));
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    match evaluate(&p) {
+        Ok(r) => {
+            let u = f(&r["gum"]["standard_uncertainty"]);
+            assert!((u - 1.0).abs() < 1e-12, "u = {u}, expected 1");
+        }
+        Err(e) => assert!(e.contains("not representable"), "{e}"),
+    }
+    // The same input in a linear model, with the higher-order terms asked for.
+    let mut p = without_mcm(project("1e170 * X1 + X2", &two, &[]));
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    let r = evaluate(&p).unwrap();
+    assert!(
+        (f(&r["gum"]["standard_uncertainty"]) - 2.0_f64.sqrt()).abs() < 1e-12,
+        "{}",
+        r["gum"]["standard_uncertainty"]
+    );
 }
 
 // ---------------------------------------------------------------------------
