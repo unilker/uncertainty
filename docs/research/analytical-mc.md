@@ -29,8 +29,8 @@ errors. The number of statistics beyond the 95 % point is larger than the 5 expe
 because the statistics of one case are correlated (three of them belong to case C); a direct test of the
 generators with 2.4 × 10¹⁰ draws (below) shows no bias in the quantities concerned.
 
-**Resolution.** A bias would have been detected at about three standard errors, that is, at the following fractions
-of the standard uncertainty (largest value over the cases):
+**Resolution.** What the test resolves is given by the standard error of a comparison, stated here as a fraction of
+the standard uncertainty (largest value over the cases); a bias below a few standard errors is not excluded:
 
 | Statistic | Cases | Beyond the 95 % point | Largest standard error / u | Largest deviation / u |
 |---|---|---|---|---|
