@@ -11,6 +11,8 @@
 //! Gauss–Legendre quadrature with 40-digit arithmetic (mpmath) on pieces split at the limits and at ± k·u_m around
 //! them, and QUADPACK (SciPy) on a transformed axis (ln η for a lognormal prior). The guard bands are the roots of
 //! R_C(A) = target found by Brent's method on the second route and checked on the first.
+//! The scripts are `tools/research/conformity/global_risks_reference.py`, `global_risks_reference_more.py` and
+//! `global_risks_reference_narrow.py`; they print every reference value below and do not use this program.
 //!
 //! The cases are those in which the integrand is hard to resolve: a measurement uncertainty that is small against
 //! the width of the process PDF (the consumer's risk comes from a strip of a few u_m outside the tolerance limit),
