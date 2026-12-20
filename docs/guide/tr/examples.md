@@ -1536,7 +1536,7 @@ Bir sedimentte PCB 28 (2,4,4'-triklorobifenil) kütle kesri; altı laboratuvar s
 **Notlar:**
 
 - Katılımcılar 6. örnekteki sırayla Lab 1 – Lab 6 olarak kodlanmıştır.
-- Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un kuyrukları kalındır ve örnek standart sapması kararsızdır (basılı 1,55, program 1,51 ng/g).
+- Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un varyansı yoktur; bu yüzden ondan alınan bir örneğin standart sapması yakınsamaz (basılı 1,55 ng/g; program, projenin tohumuyla 1,51 ng/g). Değer gösterilir ama basılı değerle karşılaştırılmaz (araştırma günlüğü D137; docs/research/heavy-tail-targets.md); havuzun ortalaması ve %95 aralığı referans değer olarak kalır.
 - Örnek 7'deki hiyerarşik Bayes satırı (33,6, 0,79 ng/g) belirtilen ν_j ile σ_j için önseller kullanır; program bunu uygulamaz (araştırma günlüğü D68).
 
 **Çalıştırma:** `kapsam run library/chemistry/nicob-pcb28-sediment-degrees-of-freedom.json --lang tr`
@@ -4131,6 +4131,7 @@ TN 1900 E11: EA-4/02 S7 Monte Carlo yöntemiyle yeniden değerlendirilir; baskı
 
 - TN 1900, L_S'nin t₃ dağılımını standart sapması u = 0,0091 dB olacak şekilde ölçekler (ölçek 0,0091/√3 dB). JCGM 101 6.4.9 ise ölçek olarak s/√n = 0,0091 dB alır, yani standart sapma 0,0158 dB olur. Bir t girdisinin GUM belirsizliği ölçeği olduğundan GUM değerlendirmesi kapatılmıştır; EA-4/02 GUM sonucu 'ea402-s7-step-attenuator-30db' projesindedir.
 - TN 1900, sızıntı terimi δL_K'yı ±0,003 dB üzerinde arksinüs olarak modeller (u = 0,0021 dB) ve EA-4/02 S7.12'deki 0,0017 dB'in dikdörtgen dağılıma karşılık geldiğini, oysa EA-4/02'nin terimi U biçimli olarak nitelediğini belirtir.
+- Basılı Monte Carlo standart belirsizliği, u = 0,0224 dB, karşılaştırılmaz: L_S, ν = 3 serbestlik dereceli t dağılımlıdır; dördüncü momenti yoktur, bu yüzden örnek standart sapması yavaş yakınsar ve her tohum için geçerli sabit bir tolerans yoktur (araştırma günlüğü D137; docs/research/heavy-tail-targets.md). Program, projenin tohumuyla 0,02249 dB verir. Tahmin ve aralık referans değer olarak kalır.
 
 **Çalıştırma:** `kapsam run library/electrical/nist-tn1900-e11-step-attenuator.json --lang tr`
 

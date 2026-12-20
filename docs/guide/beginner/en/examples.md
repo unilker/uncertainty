@@ -7617,7 +7617,7 @@ It also uses the **Monte Carlo method**: it draws 2 000 000 random values of
 
 #### Finally: what the source expects
 
-Reference: NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷).
+Reference: NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷); u is not compared (t₃ input, see the notes).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 
@@ -11952,7 +11952,7 @@ Several procedures are available (DerSimonian–Laird, Linear Pool, hierarchical
 
 #### Finally: what the source expects
 
-Reference: NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, 1.55, (31.4, 36.3) ng/g (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.
+Reference: NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 

@@ -7617,7 +7617,7 @@ Ayrıca **Monte Carlo yöntemini** kullanır: her girdinin dağılımından 2 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷).
+Kaynak: NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷); u karşılaştırılmaz (t₃ girdi, notlara bakınız).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -11952,7 +11952,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, 1,55, (31,4, 36,3) ng/g (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü.
+Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 

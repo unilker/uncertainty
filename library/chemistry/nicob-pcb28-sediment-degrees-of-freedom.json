@@ -37,8 +37,8 @@
         "tr": "Katılımcılar 6. örnekteki sırayla Lab 1 – Lab 6 olarak kodlanmıştır."
       },
       {
-        "en": "The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has heavy tails and its sample standard deviation is unstable (printed 1.55, program 1.51 ng/g).",
-        "tr": "Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un kuyrukları kalındır ve örnek standart sapması kararsızdır (basılı 1,55, program 1,51 ng/g)."
+        "en": "The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has no variance, so the standard deviation of a sample of it does not converge (printed 1.55 ng/g; program 1.51 ng/g with the project's seed). It is shown but not compared with the printed value (research log D137; docs/research/heavy-tail-targets.md); the mean and the 95 % interval of the pool remain reference values.",
+        "tr": "Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un varyansı yoktur; bu yüzden ondan alınan bir örneğin standart sapması yakınsamaz (basılı 1,55 ng/g; program, projenin tohumuyla 1,51 ng/g). Değer gösterilir ama basılı değerle karşılaştırılmaz (araştırma günlüğü D137; docs/research/heavy-tail-targets.md); havuzun ortalaması ve %95 aralığı referans değer olarak kalır."
       },
       {
         "en": "The hierarchical Bayesian row of Exhibit 7 (33.6, 0.79 ng/g) uses priors for the σ_j with the stated ν_j, which the program does not implement (research log D68).",
@@ -120,10 +120,6 @@
       },
       "linear_pool_mean": {
         "value": 33.6,
-        "tolerance": 0.1
-      },
-      "linear_pool_u": {
-        "value": 1.55,
         "tolerance": 0.1
       },
       "linear_pool_lower": {
@@ -286,8 +282,8 @@
       }
     },
     "reference": {
-      "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, 1.55, (31.4, 36.3) ng/g (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
-      "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, 1,55, (31,4, 36,3) ng/g (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
+      "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
+      "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
     }
   }
 }

@@ -3,14 +3,14 @@
 Written by `tools/research/mc_resolution.py`. The library compares Monte Carlo results with reference values
 within a tolerance (rule: `mc-seeds.md`). This record states what those comparisons can and cannot detect.
 
-265 Monte Carlo reference values in 60 projects.
+263 Monte Carlo reference values in 60 projects.
 
 ## 1. Reference values by kind of statistic
 
 | Statistic | Reference values |
 |---|---:|
 | mean | 64 |
-| standard deviation | 65 |
+| standard deviation | 63 |
 | interval endpoint | 80 |
 | coverage factor or region | 6 |
 | correlation | 9 |
@@ -26,7 +26,7 @@ The sampling standard error assumes a normal output.
 | Statistic | Values | Tolerance / u(y): median | 90 % | largest | Tolerance / standard error: median | smallest |
 |---|---:|---:|---:|---:|---:|---:|
 | mean | 33 | 1 % | 3.1 % | 7.7 % | 12 | 3.6 |
-| standard deviation | 35 | 0.78 % | 3 % | 6.1 % | 13 | 3.4 |
+| standard deviation | 34 | 0.75 % | 3 % | 6.1 % | 13 | 3.4 |
 | interval endpoint | 62 | 3.6 % | 7.4 % | 8.9 % | 16 | 3.0 |
 
 8 values of outputs at a bound of their distribution (a shortest interval that starts at zero, a quantity restricted to an interval) are not in the table: there the normal formula for the standard error does not apply.

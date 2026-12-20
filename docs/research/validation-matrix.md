@@ -5,10 +5,17 @@ the program against published examples (VIM 2.44), not the validation of a labor
 
 Every reference case is an automated test (`cargo test`). A case passes only
 if the engine reproduces the published value within the stated tolerance.
-For the Monte Carlo outputs of the library projects the tolerance is at least
-the distance of the mean over eleven seeds from the reference value plus five
-standard deviations over those seeds (`tools/research/mc_tolerances.py`), tested
-with twenty further seeds (`tools/research/mc_seeds.py`; D112); the core tests
+For the Monte Carlo outputs of the library projects the tolerance is the larger
+of the tolerance documented in the project and h + 5 s, rounded up to two
+significant digits, where h is half a unit in the last digit of the reference
+value and s the standard deviation of the program's result over eleven seeds
+(`tools/research/mc_tolerances.py`, D113); it is tested with seeds that set no
+tolerance (`tools/research/mc_seeds.py`, `docs/research/mc-seeds.md`). A Monte
+Carlo standard deviation, covariance or correlation is not a reference value
+where a sampled input is t-distributed with ν ≤ 4, because its sample value
+converges too slowly, or not at all, for a fixed tolerance
+(`tools/research/heavy_tail_targets.py`, `docs/research/heavy-tail-targets.md`;
+D112, D137). The core tests
 use ≈ 5 standard deviations measured with `core/examples/mcm_dispersion.rs`
 (20 independent seeds, M = 2 × 10⁶) plus the rounding of the published value. Where published MCM values carry their own sampling noise, the
 primary reference is an analytic solution or an independent 2 × 10⁸-trial
@@ -116,7 +123,7 @@ Test files: `core/tests/gum_examples.rs`, `core/tests/jcgm101_examples.rs`,
 | TN-E4 | Pitot tube (power law) | 40.64 m/s, u 0.25 m/s, [40.17, 41.13] | 57.48 m/s, u 0.348 m/s (= printed × √2) | ✅ (F28) |
 | TN-E8 | M_r(CO₂), two rectangular inputs | 44.0094, u 0.0007, exact [44.0080, 44.0108] | same (exact 44.008045, 44.010755) | ✅ (F32) |
 | TN-E9 | cadmium standard (QUAM A1, rectangular P, triangular V) | 1002.7 mg/L, u ≈ 0.9, [1001.0, 1004.4] | 0.864; same interval | ✅ (F30) |
-| TN-E11 | step attenuator (EA S7, arcsine δL_M, δL_D, δL_K; t₃ L_S) | 30.043 dB, u 0.0224 dB, [30.006, 30.081] | same (MCM only) | ✅ (F31) |
+| TN-E11 | step attenuator (EA S7, arcsine δL_M, δL_D, δL_K; t₃ L_S) | 30.043 dB, u 0.0224 dB, [30.006, 30.081] | 30.043, [30.006, 30.081] (MCM only); u not compared (t₃ input, D137; 0.0225 with the project's seed) | ✅ (F31) |
 | TN-E13 | thermal expansion, Gaussian / t₃ inputs, 95 % / 99 % | 1.73e-5, u 0.18e-5 K⁻¹; (1.38, 2.07), (1.27, 2.18), (1.40, 2.05), (1.15, 2.30) | same (4 projects); the MCM standard deviation of the t₃ projects is shown but not checked (D112) | ✅ (F31) |
 
 ## NIST Uncertainty Machine manual v1.4 (2020) and GUM H.2 — library projects
@@ -376,7 +383,7 @@ recomputed by an independent script. The spreadsheet's own uncertainties differ 
 | KOEPKE17-CS | Koepke et al. 2017 Tables 3–4, half-life of ¹³⁷Cs (19 results) | DL 30.04 (0.04) a; LP 29.94 (0.93) a | 30.037 (0.045) a; 29.94 (0.93) a | ✅ |
 | KOEPKE17-SR | Koepke et al. 2017 Tables 3–4, half-life of ⁹⁰Sr (11 results) | DL 28.73 (0.11) a; LP 28.68 (0.77) a | 28.730 (0.110) a; 28.69 (0.77) a | ✅ |
 | NICOB-CO60 | NIST Consensus Builder manual §4.4, ⁶⁰Co, 19 laboratories: DL bootstrap, Linear Pool, Bayes; leave-one-out and bilateral DoE of DL, LP and Bayes (numpy port of the NICOB source, 10⁶ draws) | DL 7062, u 4, (7053, 7071) kBq; LP 7064, 29, (7012, 7127); Bayes 7062, 5, (7053, 7072); DoE: D exact (LP: within the MC error of the pool mean), U95 from the port | 7062.06, 4.33, (7053.4, 7070.7); 7063.8, 29.2, (7012.6, 7127.2); 7062.03, 4.59, (7053.1, 7071.4); DoE U95 within 0.7 % (DL) and 1.0 % (LP, Bayes) of the port; significant pairs as the port | ✅ |
-| NICOB-PCB28 | NIST Consensus Builder manual §4.2, PCB 28, 6 laboratories with ν (one ν = 2) | DL 33.6, u 0.77, (32.0, 35.2) ng/g; LP 33.6, 1.55, (31.4, 36.3) | 33.600, 0.751, (32.06, 35.15); 33.64, 1.51, (31.44, 36.28); DoE U95 within 1.7 % of the port | ✅ except F99 |
+| NICOB-PCB28 | NIST Consensus Builder manual §4.2, PCB 28, 6 laboratories with ν (one ν = 2) | DL 33.6, u 0.77, (32.0, 35.2) ng/g; LP 33.6, 1.55, (31.4, 36.3) | 33.600, 0.751, (32.06, 35.15); 33.64, (31.44, 36.28); standard deviation of the pool not compared (ν = 2: no variance, D137; 1.51 with the project's seed); DoE U95 within 1.7 % of the port | ✅ except F99 |
 
 ## Example library (project files)
 

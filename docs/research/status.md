@@ -13,7 +13,7 @@ kalındığını ve sırada ne olduğunu kaydeder.
 | | |
 |---|---|
 | Program | **KAPSAM** (D92); Rust motoru (`core`, `project`), `kapsam` komut satırı aracı, C arayüzü, Flutter uygulaması (Windows, Linux, macOS, Android, iOS) |
-| Kütüphane | **284** kendi kendini doğrulayan proje, 36 kaynak (25 kılavuz ve standart) ve 3 kurulmuş sınama durumu, **1841** referans değer; hepsi tolerans içinde; Monte Carlo toleransları programın referanstan uzaklığına bağlı olmayan kuralla, 20 bağımsız tohumla sınandı (D113) |
+| Kütüphane | **284** kendi kendini doğrulayan proje, 36 kaynak (25 kılavuz ve standart) ve 3 kurulmuş sınama durumu, **1839** referans değer; hepsi tolerans içinde; Monte Carlo toleransları programın referanstan uzaklığına bağlı olmayan kuralla, 20 bağımsız tohumla sınandı (D113) |
 | Bağımsız denetimler | Suncal 1.7.1 ile **164** proje, 169 karşılaştırma (D93); **187** elektronik tablo doğrulama dosyası, 4631 değer, LibreOffice'te CI'da (D94); kalibrasyon uydurması boyunca Monte Carlo, 8 proje × 10⁶ (D97) |
 | Testler | **260** Rust testi (kapalı biçimli çözümlere karşı Monte Carlo ve ikinci mertebe testleri ile 24 dayanıklılık testi dahil; çekirdekte satır kapsamı %95), **39** Flutter testi (ikisi telefon, dördü tablet boyutunda, beşi telefon ve tablette kayıtlı projeler için) |
 | Rehber | *Uncertainty from scratch* / *Sıfırdan belirsizlik* (TR/EN), 121 ders, 284 örneğin açıklaması |

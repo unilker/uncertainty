@@ -105,7 +105,9 @@ pc = {n: f"Lab {i}" for i, n in enumerate(PCB_LABS, 1)}
 r = REF["pcb28"]
 sig = [k for k, (b, u) in r["loo"][1].items() if abs(b) > u]
 expected = {"mean": chk(33.6, 0.05), "bootstrap_u": chk(0.77, 0.03), "interval_lower": chk(32.0, 0.1), "interval_upper": chk(35.2, 0.1),
-            "linear_pool_mean": chk(33.6, 0.1), "linear_pool_u": chk(1.55, 0.1),
+            # The printed standard deviation of the pool, 1.55 ng/g, is not a reference value: with ν = 2 the pool has
+            # no variance (D137, tools/research/heavy_tail_targets.py).
+            "linear_pool_mean": chk(33.6, 0.1),
             "linear_pool_lower": chk(31.4, 0.1), "linear_pool_upper": chk(36.3, 0.1),
             "leave_one_out": doe("loo", r["loo"][0], PCB_LABS, pc),
             "bilateral": doe("loo", r["loo"][1], sig + ["IRMM|KRISS"], pc),
@@ -122,8 +124,8 @@ write("chemistry", "nicob-pcb28-sediment-degrees-of-freedom",
                          f"Sonlu ν'li sonuçlar için t dağılımlı sapmalarla birini dışarıda bırakan eşdeğerlik dereceleri; 15 iki taraflı çiftten {len(sig)}'i sıfırdan anlamlı biçimde farklıdır.")],
        "tags": ["nicob", "consensus", "degrees-of-equivalence", "leave-one-out", "bilateral", "degrees-of-freedom", "linear-pool"],
        "notes": [T("Participants are coded Lab 1 to Lab 6 in the order of Exhibit 6.", "Katılımcılar 6. örnekteki sırayla Lab 1 – Lab 6 olarak kodlanmıştır."),
-                 T("The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has heavy tails and its sample standard deviation is unstable (printed 1.55, program 1.51 ng/g).",
-                   "Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un kuyrukları kalındır ve örnek standart sapması kararsızdır (basılı 1,55, program 1,51 ng/g)."),
+                 T("The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has no variance, so the standard deviation of a sample of it does not converge (printed 1.55 ng/g; program 1.51 ng/g with the project's seed). It is shown but not compared with the printed value (research log D137; docs/research/heavy-tail-targets.md); the mean and the 95 % interval of the pool remain reference values.",
+                   "Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un varyansı yoktur; bu yüzden ondan alınan bir örneğin standart sapması yakınsamaz (basılı 1,55 ng/g; program, projenin tohumuyla 1,51 ng/g). Değer gösterilir ama basılı değerle karşılaştırılmaz (araştırma günlüğü D137; docs/research/heavy-tail-targets.md); havuzun ortalaması ve %95 aralığı referans değer olarak kalır."),
                  T("The hierarchical Bayesian row of Exhibit 7 (33.6, 0.79 ng/g) uses priors for the σ_j with the stated ν_j, which the program does not implement (research log D68).",
                    "Örnek 7'deki hiyerarşik Bayes satırı (33,6, 0,79 ng/g) belirtilen ν_j ile σ_j için önseller kullanır; program bunu uygulamaz (araştırma günlüğü D68).")],
        "sources": [{"document": MANUAL, "section": "§4.2, Exhibits 6 and 7; §A.2, §A.4, §A.5.1", "url": URL}]},
@@ -131,5 +133,5 @@ write("chemistry", "nicob-pcb28-sediment-degrees-of-freedom",
        "results": [{"name": pc[n], "value": x, "u": u, "dof": nu} for n, x, u, nu in zip(PCB_LABS, PCB_X, PCB_U, PCB_NU)],
        "linear_pool": True, "leave_one_out": True, "bilateral": True, "trials": 100000, "seed": 1},
       expected,
-      T("NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, 1.55, (31.4, 36.3) ng/g (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
-        "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, 1,55, (31,4, 36,3) ng/g (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."))
+      T("NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
+        "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."))

@@ -48,6 +48,10 @@
       {
         "en": "TN 1900 models the leakage δL_K as arcsine on ±0.003 dB (u = 0.0021 dB) and remarks that the 0.0017 dB of EA-4/02 S7.12 corresponds to a rectangular distribution, although EA-4/02 calls the term U-shaped.",
         "tr": "TN 1900, sızıntı terimi δL_K'yı ±0,003 dB üzerinde arksinüs olarak modeller (u = 0,0021 dB) ve EA-4/02 S7.12'deki 0,0017 dB'in dikdörtgen dağılıma karşılık geldiğini, oysa EA-4/02'nin terimi U biçimli olarak nitelediğini belirtir."
+      },
+      {
+        "en": "The printed Monte Carlo standard uncertainty, u = 0.0224 dB, is not compared: L_S is t-distributed with ν = 3, which has no fourth moment, so the sample standard deviation converges slowly and no fixed tolerance holds for every seed (research log D137; docs/research/heavy-tail-targets.md). With the project's seed the program gives 0.02249 dB. The estimate and the interval remain reference values.",
+        "tr": "Basılı Monte Carlo standart belirsizliği, u = 0,0224 dB, karşılaştırılmaz: L_S, ν = 3 serbestlik dereceli t dağılımlıdır; dördüncü momenti yoktur, bu yüzden örnek standart sapması yavaş yakınsar ve her tohum için geçerli sabit bir tolerans yoktur (araştırma günlüğü D137; docs/research/heavy-tail-targets.md). Program, projenin tohumuyla 0,02249 dB verir. Tahmin ve aralık referans değer olarak kalır."
       }
     ]
   },
@@ -200,10 +204,6 @@
         "value": 30.043,
         "tolerance": 0.00059
       },
-      "standard_uncertainty": {
-        "value": 0.0224,
-        "tolerance": 0.0002
-      },
       "interval_low": {
         "value": 30.006,
         "tolerance": 0.00059
@@ -214,8 +214,8 @@
       }
     },
     "reference": {
-      "en": "NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷).",
-      "tr": "NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷)."
+      "en": "NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷); u is not compared (t₃ input, see the notes).",
+      "tr": "NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷); u karşılaştırılmaz (t₃ girdi, notlara bakınız)."
     }
   }
 }
