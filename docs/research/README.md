@@ -26,6 +26,10 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `test-coverage.md` | share of the Rust code executed by the tests, per crate and file (`tools/research/test_coverage.py`) |
 | `c1-standalone.tsv` | the thirteen settled c1 findings recomputed without the program, with the indicators on the unrounded and on the rounded basis (`tools/research/c1_standalone.py --tsv`) |
 | `iso17025-mapping.md` | ISO/IEC 17025:2017 clauses on uncertainty, reporting and software, mapped to the program and its gaps |
+| `mc-seeds.md` | the seed-dependent reference values under other seeds: the values under the tolerance rule and the others, in four blocks of twenty seeds (`tools/research/mc_seeds.py`) |
+| `heavy-tail-targets.md` | projects with a sampled input without a fourth moment and the Monte Carlo dispersion statistics that are not reference values there (`tools/research/heavy_tail_targets.py`) |
+| `target-origins.tsv`, `target-origins.md` | origin of every recorded reference value: printed in the source, independent script, program first and then script, external program, origin open (`tools/research/target_origins.py`) |
+| `generator-check.md` | what the generators of `tools/generators` write, set against the library: identical files and every kind of difference (`tools/research/generator_check.py`) |
 
 Rules: cite primary sources by clause; mark anything not yet read as
 *to verify*; never edit past log entries — add a new dated entry instead;

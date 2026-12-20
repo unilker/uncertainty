@@ -33,8 +33,13 @@ project("library/chemistry/iso5725-3-j1-carbon-steel.json", "iso5725-3-j1-carbon
   {"topdown": {"components": {"s_I(TO)": chk(2.87e-3, 0.005e-3)}},
    "reference": T("ISO 5725-3:2023 J.1.2 (s_I(TO) = 2.87 × 10⁻³ %).", "ISO 5725-3:2023 J.1.2 (s_I(TO) = 2,87 × 10⁻³ %).")})
 
-rows = {int(k): v for k, v in json.load(open("/tmp/claude-0/-home-user-uncertainty/ce684ba1-ace2-51bd-a3d6-42372cfaa0dd/scratchpad/vanadium.json")).items()}
-lv1 = [rows[l][0:3] for l in sorted(rows) if l != 20]
+# Table J.2, level 1: y₁, y₂ (day 1) and y₃ (day 2) of laboratories 1 to 19; laboratory 20 is removed as an outlier
+# (Cochran). The data of the other levels are not used by the project.
+lv1 = [[0.0091, 0.0102, 0.0098], [0.01, 0.01, 0.009], [0.0095, 0.009, 0.0094], [0.008, 0.0083, 0.0077],
+       [0.01, 0.01, 0.01], [0.0089, 0.0094, 0.0094], [0.0098, 0.0099, 0.0101], [0.0096, 0.0094, 0.0099],
+       [0.0104, 0.0094, 0.01], [0.0107, 0.0118, 0.0097], [0.01, 0.01, 0.009], [0.0109, 0.0115, 0.0097],
+       [0.01, 0.0095, 0.0095], [0.0096, 0.0096, 0.01], [0.0099, 0.0091, 0.0082], [0.0098, 0.01, 0.0095],
+       [0.0105, 0.0102, 0.0112], [0.0103, 0.0105, 0.0118], [0.0098, 0.0096, 0.0104]]
 project("library/chemistry/iso5725-3-j2-vanadium-steel.json", "iso5725-3-j2-vanadium-steel",
   T("Vanadium in steel: staggered-nested design, level 1 (ISO 5725-3 J.2)", "Çelikte vanadyum: kademeli iç içe tasarım, düzey 1 (ISO 5725-3 J.2)"),
   T("ISO 5725-3:2023 J.2: 20 laboratories, two results on one day and one on the next; analysis of variance gives s_r, the time-different intermediate precision s_I(T) and s_R.",
@@ -46,8 +51,8 @@ project("library/chemistry/iso5725-3-j2-vanadium-steel.json", "iso5725-3-j2-vana
    T("From the expected mean squares, s_r² = MS_e = 0.145, s₍₁₎² = (3/4)(MS₁ − MS_e) = 0.218 and s₀² = (MS₀ − MS_e − (5/3)s₍₁₎²)/3 = 0.278 (× 10⁻⁶): s_r = 0.381, s_I(T) = 0.603 and s_R = 0.801 (× 10⁻³ %).",
      "Beklenen kareler ortalamalarından s_r² = MS_e = 0,145, s₍₁₎² = (3/4)(MS₁ − MS_e) = 0,218 ve s₀² = (MS₀ − MS_e − (5/3)s₍₁₎²)/3 = 0,278 (× 10⁻⁶): s_r = 0,381, s_I(T) = 0,603 ve s_R = 0,801 (× 10⁻³ %).")],
   "Annex J.2, Tables J.2–J.5", ["staggered-nested", "anova", "steel"],
-  [T("Levels 1 and 2 of Table J.5 are reproduced exactly from Table J.2; levels 3, 4 and 5, and s_R at level 6, are not reproduced from the printed data with the stated outlier exclusions (research log F40). The column 'Average (%)' of Table J.5 carries a spurious factor 10⁻³.",
-     "Tablo J.5'in 1. ve 2. düzeyleri Tablo J.2'den tam olarak yeniden üretilir; 3., 4. ve 5. düzeyler ile 6. düzeydeki s_R, belirtilen aykırı değer çıkarmalarıyla basılı verilerden yeniden üretilemez (araştırma günlüğü F40). Tablo J.5'teki 'Average (%)' sütunu fazladan bir 10⁻³ çarpanı taşır.")],
+  [T("Table J.2 of ISO 5725-3:2023 differs from Table D.2 of ISO 5725-3:1994 in 15 entries (12 at level 3, where the second day-1 result of laboratories 7–20 repeats the first, one at level 4 and two at level 5); level 1, used here, is the same in both. The 1994 data reproduce Table J.5 exactly at levels 1–5 (core test staggered_nested_iso_5725_3_1994_levels_3_to_6). At level 6, s₍₁₎² is negative: s_I(T) = s_r is printed, but the printed s_R = 15.962 × 10⁻³ % keeps the negative s₍₁₎²; with s₍₁₎² = 0 throughout, s_R = 16.331 × 10⁻³ % (research log F40); the printed value equals the REML estimate (D108). Laboratory 2 is a Cochran outlier at level 6 (C = 0.585 against 0.496 at 1 %) and is retained without a stated reason; without it s_R = 14.7 × 10⁻³ % (D109). The column 'Average (%)' of Table J.5 carries a spurious factor 10⁻³.",
+     "ISO 5725-3:2023 Tablo J.2, ISO 5725-3:1994 Tablo D.2'den 15 girişte farklıdır (12'si 3. düzeyde: 7–20. laboratuvarların 1. gündeki ikinci sonucu birincisinin tekrarıdır; biri 4., ikisi 5. düzeyde); burada kullanılan 1. düzey her iki baskıda aynıdır. 1994 verileri Tablo J.5'i 1–5. düzeylerde tam olarak yeniden üretir (çekirdek testi staggered_nested_iso_5725_3_1994_levels_3_to_6). 6. düzeyde s₍₁₎² negatiftir: s_I(T) = s_r basılmıştır; ancak basılı s_R = 15,962 × 10⁻³ % negatif s₍₁₎²'yi tutar; her yerde s₍₁₎² = 0 alınırsa s_R = 16,331 × 10⁻³ % olur (araştırma günlüğü F40); basılı değer REML kestirimine eşittir (D108). 2. laboratuvar 6. düzeyde Cochran aykırısıdır (C = 0,585; %1 kritik değeri 0,496) ve gerekçe belirtilmeden tutulmuştur; çıkarılırsa s_R = 14,7 × 10⁻³ % olur (D109). Tablo J.5'teki 'Average (%)' sütunu fazladan bir 10⁻³ çarpanı taşır.")],
   {"quantity": "w(V)", "unit": "% m/m", "levels": [0.0098],
    "precision": [{"name": "s_I(T)", "data": {"type": "staggered_nested", "results": lv1, "estimate": "intermediate"}}]},
   {"topdown": {"components": {"s_I(T)": chk(0.603e-3, 0.0005e-3)}},
