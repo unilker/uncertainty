@@ -28,7 +28,8 @@ The script lists, for every library project, the sampled inputs with ν ≤ 4 an
 with --check it fails if any such value is recorded. For information it lists the Monte Carlo means recorded in
 projects with an input of ν ≤ 2 (not under the rule). Unless --no-seeds is given it also runs the values that were
 withdrawn by this rule (WITHDRAWN) with other seeds and counts how often the withdrawn reference value would have
-been missed. Writes docs/research/heavy-tail-targets.md.
+been missed. Writes docs/research/heavy-tail-targets.md; with --no-seeds the record is left as it is and the scan is
+only printed (continuous integration: --check --no-seeds).
 """
 import argparse
 import glob
@@ -157,7 +158,8 @@ def main():
                              f"{max(abs(v - ref) for v in vals) / tol:.2f} | {vals[len(vals) // 2]:.6g} | {vals[-1]:.6g} |")
         lines += ["", "Origin of the former reference values: "
                   + "; ".join(f"{pid}: {o}" for pid, (_, _, _, _, o) in WITHDRAWN.items()) + "."]
-    Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if not a.no_seeds:  # the record has the section on the seeds; a run without it must not replace the record
+        Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     if a.check and under_rule:
         sys.exit("values under the rule are recorded as reference values: " + ", ".join(f"{p}:{w}" for p, w in under_rule))
