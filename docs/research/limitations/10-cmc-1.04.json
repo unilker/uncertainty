@@ -1,0 +1,32 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Calibration and measurement capability with three significant digits"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 1,
+          "sd": 0.01
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  },
+  "reporting": {
+    "cmc": {
+      "expanded": 1.04
+    }
+  }
+}

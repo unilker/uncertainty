@@ -1,0 +1,45 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Standard deviations 1e77 with a correlation (control)"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "1e-77 * (X1 + X2)"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1e+77
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1e+77
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 0.5
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

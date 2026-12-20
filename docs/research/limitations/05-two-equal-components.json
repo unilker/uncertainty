@@ -1,0 +1,37 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Two equal components with one degree of freedom each"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.45
+        },
+        "dof": 1
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.45
+        },
+        "dof": 1
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

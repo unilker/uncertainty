@@ -1,0 +1,45 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Correlation 1 - 1e-13"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 - X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 0.9999999999999
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

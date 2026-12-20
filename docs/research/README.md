@@ -30,6 +30,8 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `heavy-tail-targets.md` | projects with a sampled input without a fourth moment and the Monte Carlo dispersion statistics that are not reference values there (`tools/research/heavy_tail_targets.py`) |
 | `target-origins.tsv`, `target-origins.md` | origin of every recorded reference value: printed in the source, independent script, program first and then script, external program, origin open (`tools/research/target_origins.py`) |
 | `generator-check.md` | what the generators of `tools/generators` write, set against the library: identical files and every kind of difference (`tools/research/generator_check.py`) |
+| `known-limitations.md`, `limitations/` | known limitations of the program: for each the range of inputs, the smallest project file that shows it, the command, what the program returns, an independent reference value, whether it is present in the build that was run, and a workaround (`tools/research/known_limitations.py`); written again when the program changes |
+| `known-limitations-0.1.5.md` | the same record written with the binary of release 0.1.5; kept as it is |
 
 Rules: cite primary sources by clause; mark anything not yet read as
 *to verify*; never edit past log entries — add a new dated entry instead;

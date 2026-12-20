@@ -1,0 +1,30 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Standard deviation 1e-150 (control)"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "1e150 * X"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1e-150
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Beta distribution given by mean and a negative standard deviation"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "beta",
+          "mean": 0.5,
+          "sd": -0.1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}
