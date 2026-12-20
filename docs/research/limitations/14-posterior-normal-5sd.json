@@ -1,0 +1,24 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Posterior conformance probability, normal prior, measured value 5 predictive s.d. from the process mean"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "upper": 1.3,
+    "u": 0.1,
+    "process": {
+      "distribution": "normal",
+      "mean": 1,
+      "sd": 0.1
+    },
+    "posterior": true,
+    "results": [
+      {
+        "name": "y = 1.71",
+        "value": 1.71
+      }
+    ]
+  }
+}

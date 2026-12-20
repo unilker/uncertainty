@@ -1,0 +1,24 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Posterior conformance probability, gamma prior, measured value 41 s.d. of the prior above its mean"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "upper": 21.48,
+    "u": 0.05,
+    "process": {
+      "distribution": "gamma",
+      "mean": 1,
+      "sd": 0.5
+    },
+    "posterior": true,
+    "results": [
+      {
+        "name": "y = 21.5",
+        "value": 21.5
+      }
+    ]
+  }
+}

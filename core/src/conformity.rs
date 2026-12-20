@@ -403,6 +403,25 @@ impl Process {
         }
     }
 
+    /// Interval of the axis of integration outside which the density is zero in floating-point arithmetic (a
+    /// normal density 40 standard deviations from its mean) or the quantity has no values (gamma PDF: η ≤ 0).
+    /// [`Process::axis_range`] holds the bulk of the probability; a posterior PDF can lie outside it.
+    fn axis_bounds(&self) -> (f64, f64) {
+        match *self {
+            Process::Normal { mean, sd } => (mean - 40.0 * sd, mean + 40.0 * sd),
+            Process::Gamma { .. } => (0.0, f64::INFINITY),
+            Process::Lognormal { meanlog, sdlog } => (meanlog - 40.0 * sdlog, meanlog + 40.0 * sdlog),
+        }
+    }
+
+    /// Location and scale of the density on the axis of integration.
+    fn axis_location_scale(&self) -> (f64, f64) {
+        match *self {
+            Process::Normal { mean, sd } | Process::Gamma { mean, sd } => (mean, sd),
+            Process::Lognormal { meanlog, sdlog } => (meanlog, sdlog),
+        }
+    }
+
     fn validate(&self) -> Result<(), UncError> {
         let (m, s) = match *self {
             Process::Normal { mean, sd } | Process::Gamma { mean, sd } => (mean, sd),
@@ -438,51 +457,6 @@ pub struct GlobalRisks {
     pub producer: f64,
 }
 
-/// Adaptive Simpson step on [a, b] with the function values (fa, fm, fb) at
-/// a, the midpoint and b.
-fn simpson(
-    f: &impl Fn(f64) -> f64,
-    (a, b): (f64, f64),
-    (fa, fm, fb): (f64, f64, f64),
-    whole: f64,
-    tol: f64,
-    depth: u32,
-) -> f64 {
-    let m = 0.5 * (a + b);
-    let (lm, rm) = (0.5 * (a + m), 0.5 * (m + b));
-    let (flm, frm) = (f(lm), f(rm));
-    let left = (m - a) / 6.0 * (fa + 4.0 * flm + fm);
-    let right = (b - m) / 6.0 * (fm + 4.0 * frm + fb);
-    if depth == 0 || (left + right - whole).abs() <= 15.0 * tol {
-        left + right + (left + right - whole) / 15.0
-    } else {
-        simpson(f, (a, m), (fa, flm, fm), left, tol / 2.0, depth - 1)
-            + simpson(f, (m, b), (fm, frm, fb), right, tol / 2.0, depth - 1)
-    }
-}
-
-/// ∫ f over [a, b] split at `breaks`, by adaptive Simpson quadrature.
-fn integrate(f: impl Fn(f64) -> f64, a: f64, b: f64, breaks: &[f64]) -> f64 {
-    let mut pts = vec![a, b];
-    pts.extend(breaks.iter().copied().filter(|x| *x > a && *x < b));
-    pts.sort_by(f64::total_cmp);
-    pts.windows(2)
-        .map(|w| {
-            // Further subdivision so that narrow features are not missed.
-            let n = 64;
-            (0..n)
-                .map(|i| {
-                    let (x0, x1) =
-                        (w[0] + (w[1] - w[0]) * i as f64 / n as f64, w[0] + (w[1] - w[0]) * (i + 1) as f64 / n as f64);
-                    let (f0, fm, f1) = (f(x0), f(0.5 * (x0 + x1)), f(x1));
-                    let whole = (x1 - x0) / 6.0 * (f0 + 4.0 * fm + f1);
-                    simpson(&f, (x0, x1), (f0, fm, f1), whole, 1e-15, 40)
-                })
-                .sum::<f64>()
-        })
-        .sum()
-}
-
 /// Relative accuracy required of each integral of the global risks: the estimated error of the quadrature (the
 /// sum of the error estimates of its intervals) over the integral of the integrand, which is not negative.
 const RISK_ACCURACY: f64 = 1e-10;
@@ -504,7 +478,8 @@ struct Refinement {
     error: f64,
 }
 
-/// Adaptive Simpson step as [`simpson`], for an integrand that is not negative, with an account of the error.
+/// Adaptive Simpson step on [a, b] with the function values (fa, fm, fb) at a, the midpoint and b, for an
+/// integrand that is not negative, with an account of the error.
 /// An interval is accepted when its error estimate is within `tol`, its share of the error allowed for the whole
 /// integral, or within a quarter of [`RISK_ACCURACY`] of its own integral. An interval that is given up
 /// (recursion depth or evaluation budget spent, or a value that is not finite) is counted with the error
@@ -676,24 +651,50 @@ fn global_risks_with(
 /// Conformance probability from the posterior PDF g(η | η_m) ∝ g₀(η)·h(η_m | η)
 /// with the process PDF as prior g₀ and a normal likelihood of standard
 /// deviation u (JCGM 106 6.2, Annex A; JCGM GUM-5:2026 10.6.4).
+///
+/// The posterior is integrated over the tolerance interval and over the rest
+/// of the range separately, each to a relative accuracy of 10⁻¹⁰ (estimated
+/// error of the quadrature); it is an error, not a result, if an integral
+/// does not reach that accuracy. When the measured value lies far from the
+/// process PDF the integrals are very small numbers, and the probability is
+/// their ratio.
 pub fn posterior_conformance_probability(process: &Process, y: f64, u: f64, t: &Tolerance) -> Result<f64, UncError> {
     process.validate()?;
     if !(y.is_finite() && u > 0.0 && u.is_finite()) {
         return Err(invalid("finite measured value and positive uncertainty required"));
     }
-    let (lo, hi) = process.support();
-    let (lo, hi) = (lo.max(y - 40.0 * u), hi.min(y + 40.0 * u));
+    // Range on the axis of integration of the process PDF (ln η for a lognormal prior): where the likelihood is
+    // not zero in floating-point arithmetic, cut where the prior is. It is not cut at the bulk of the prior: a
+    // measured value far from it puts the posterior PDF where the prior has almost no probability.
+    let (lo, hi) = process.axis_bounds();
+    let (lo, hi) = (lo.max(process.coordinate(y - 40.0 * u)), hi.min(process.coordinate(y + 40.0 * u)));
     if !(lo < hi) {
         return Err(invalid("the measured value lies outside the support of the process PDF"));
     }
-    let mut breaks: Vec<f64> = [t.lower, t.upper].into_iter().flatten().collect();
-    breaks.extend((-8..=8).map(|k| y + k as f64 * u));
-    let post = |x: f64| process.pdf(x) * normal_pdf((y - x) / u);
-    let total = integrate(post, lo, hi, &breaks);
+    // Break points over a few u around the measured value and over the scale of the prior around its location,
+    // so that the narrower of the two is resolved whatever the ratio of their widths.
+    let (location, scale) = process.axis_location_scale();
+    let mut breaks: Vec<f64> =
+        (-8..=8).map(|k| process.coordinate(y + k as f64 * u)).filter(|z| z.is_finite()).collect();
+    breaks.extend((-40..=40).map(|k| location + k as f64 * scale));
+    let post = |z: f64| process.axis_density(z) * normal_pdf((y - process.value(z)) / u);
+    let step = (hi - lo) / 64.0;
+    let part = |p: f64, q: f64| {
+        quadrature(post, p, q, &breaks, step).map_err(|_| {
+            UncError::Unsupported(format!(
+                "conformity: the quadrature of the posterior PDF did not converge (relative accuracy required \
+                 {RISK_ACCURACY:.0e}); the conformance probability cannot be evaluated for this process PDF and \
+                 measured value"
+            ))
+        })
+    };
+    let tl = t.lower.map_or(lo, |x| process.coordinate(x).clamp(lo, hi));
+    let tu = t.upper.map_or(hi, |x| process.coordinate(x).clamp(lo, hi));
+    let inside = part(tl, tu)?;
+    let total = inside + part(lo, tl)? + part(tu, hi)?;
     if !(total > 0.0) {
         return Err(invalid("the prior and the likelihood do not overlap"));
     }
-    let inside = integrate(|x| if t.contains(x) { post(x) } else { 0.0 }, lo, hi, &breaks);
     Ok((inside / total).clamp(0.0, 1.0))
 }
 

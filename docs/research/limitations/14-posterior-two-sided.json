@@ -1,0 +1,25 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Posterior conformance probability, two-sided tolerance, measured value 8.7 predictive s.d. from the process mean"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "lower": 9.95,
+    "upper": 10.05,
+    "u": 0.2,
+    "process": {
+      "distribution": "normal",
+      "mean": 10,
+      "sd": 0.05
+    },
+    "posterior": true,
+    "results": [
+      {
+        "name": "y = 11.8",
+        "value": 11.8
+      }
+    ]
+  }
+}

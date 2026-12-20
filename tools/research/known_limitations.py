@@ -400,6 +400,7 @@ TITLES = {
     "11": "What the Monte Carlo warnings cover",
     "12": "`kapsam check` compares only the reference values of the project's own type",
     "13": "Values out of range that stop the program instead of an error",
+    "14": "Posterior conformance probability when the measured value lies far from the process distribution",
 }
 
 
@@ -1326,6 +1327,87 @@ def item_13(prog):
     return it
 
 
+def posterior_reference(c):
+    """Conformance probability of the first result from the posterior of prior × normal likelihood (no program
+    code): the normal posterior in closed form for a normal prior, Gauss–Legendre quadrature for a gamma prior."""
+    pr, y, u = c["process"], mp.mpf(str(c["results"][0]["value"])), mp.mpf(str(c["u"]))
+    tl = None if c.get("lower") is None else mp.mpf(str(c["lower"]))
+    tu = None if c.get("upper") is None else mp.mpf(str(c["upper"]))
+    if pr["distribution"] == "normal":
+        m0, s0 = mp.mpf(str(pr["mean"])), mp.mpf(str(pr["sd"]))
+        var = 1 / (1 / s0**2 + 1 / u**2)
+        mean, sd = var * (m0 / s0**2 + y / u**2), mp.sqrt(var)
+        below = lambda t: mp.erfc(-(t - mean) / sd / mp.sqrt(2)) / 2  # noqa: E731
+        return (below(tu) if tu is not None else 1) - (below(tl) if tl is not None else 0)
+    if pr["distribution"] != "gamma":
+        raise ValueError(pr["distribution"])
+    m0, s0 = mp.mpf(str(pr["mean"])), mp.mpf(str(pr["sd"]))
+    shape, rate = (m0 / s0) ** 2, m0 / s0**2
+    log_post = lambda x: (shape - 1) * mp.log(x) - rate * x - ((x - y) / u) ** 2 / 2  # noqa: E731
+    lo, hi = max(y - 40 * u, mp.mpf(0)), y + 40 * u
+    top = max(log_post(lo + (hi - lo) * i / 3200) for i in range(1, 3200))  # scaled: quad stops at an absolute error
+    post = lambda x: mp.exp(log_post(x) - top) if x > 0 else mp.mpf(0)  # noqa: E731
+
+    def integral(a, b):
+        if not a < b:
+            return mp.mpf(0)
+        return mp.quad(post, sorted({a, b} | {y + k * u / 2 for k in range(-79, 80) if a < y + k * u / 2 < b}))
+
+    return integral(max(lo, tl) if tl is not None else lo, min(hi, tu) if tu is not None else hi) / integral(lo, hi)
+
+
+def item_14(prog):
+    it = Item(
+        "14", TITLES["14"],
+        "With `posterior: true` the conformance probability of a measured value is the ratio of two integrals of "
+        "the process distribution (the prior) times the normal likelihood of the measured value. The integrals "
+        "are evaluated with an absolute tolerance, over a range that is cut where the bulk of the prior ends (12 "
+        "standard deviations of a normal prior, 12 of ln η of a lognormal prior, 40 of a gamma prior). When the "
+        "measured value lies far from the process distribution both integrals are very small numbers and their "
+        "ratio loses digits: from about 7 standard deviations of the predictive distribution of the measured value "
+        "the probability is wrong in the third significant digit. When the posterior reaches the end of the range "
+        "the part of it outside is left out, and the probability returned is that of the part inside.",
+        "Conformity projects with a process distribution, `posterior: true` and a measured value that the process "
+        "distribution makes practically impossible (at 7 standard deviations of the predictive distribution the "
+        "probability of a value that far is below 10⁻¹¹). Such a value puts the process distribution or the "
+        "measurement in doubt before it says anything about the item; the program gives no message about it. "
+        "For measured values within 6 standard deviations the probability agrees with the reference to 10⁻⁹ or "
+        "better (control 14.1; tests of `core/tests/posterior_conformance.rs`).",
+        "None in the program. For a normal prior the posterior is normal, with mean and variance by precision "
+        "weighting, and the probability can be computed by hand.",
+        "Normal prior: the closed form of the normal posterior. Gamma prior: Gauss–Legendre quadrature of prior "
+        "times likelihood with mpmath at 30 digits, the integrand divided by its largest value on a grid.")
+    rows = (("14.1", "14-posterior-normal-5sd.json", "control",
+             "prior N(1, 0.1), u = 0.1, upper limit 1.3, measured value 1.71 (5.0 predictive standard deviations "
+             "from the process mean)"),
+            ("14.2", "14-posterior-normal-8sd.json", "case",
+             "prior N(1, 0.02), u = 0.1, upper limit 1.02, measured value 1.82 (8.0 predictive standard deviations)"),
+            ("14.3", "14-posterior-two-sided.json", "case",
+             "prior N(10, 0.05), u = 0.2, tolerance interval [9.95, 10.05], measured value 11.8 (8.7 predictive "
+             "standard deviations)"),
+            ("14.4", "14-posterior-gamma-41sd.json", "case",
+             "gamma prior with mean 1 and s.d. 0.5, u = 0.05, upper limit 21.48, measured value 21.5 (41 standard "
+             "deviations of the prior above its mean)"))
+    for label, name, kind, what in rows:
+        r = prog.json(path(name))
+        ref = float(posterior_reference(spec(name)["conformity"]))
+        correct = f"conformance probability {fmt(ref, 9)}"
+        cmds = [command("run", path(name), "--format", "json")]
+        if r.exit != 0:
+            returns, wrong = failed(r), r.crashed
+        else:
+            pc = num(r.data["conformity"]["results"][0]["conformance_probability"])
+            returns = (f"exit status 0; conformance probability {fmt(pc, 9)}, relative difference from the reference "
+                       f"{abs(pc - ref) / ref:.1e}; {warn_text(warnings_in(r.data))}")
+            wrong = not agrees(pc, ref)
+        if kind == "control":
+            it.cases.append(control(label, what, path(name), cmds, returns, correct, r.exit == 0 and not wrong))
+        else:
+            remark = "" if r.exit == 0 else "The program refuses the input with an error by name instead of a number."
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong, remark=remark))
+    return it
+
+
 def e21_numpy(trials=NUMPY_TRIALS, seed=20261220):
     """Total global consumer's risk of the library project by NumPy: c ~ N(m, R∘ssᵀ), c_m = c + u_rel·|c|·e with
     e ~ N(0, R); accepted if every c_m lies in the tolerance interval, conforming if every c does."""
@@ -1546,7 +1628,7 @@ def main():
     items = []
     for function, numbers in ((items_1_2_3, "123"), (item_4, ["4"]), (item_5, ["5"]), (item_6, ["6"]),
                               (item_7, ["7"]), (item_8, ["8"]), (item_9, ["9"]), (item_10, ["10"]),
-                              (item_11, ["11"]), (item_12, ["12"]), (item_13, ["13"])):
+                              (item_11, ["11"]), (item_12, ["12"]), (item_13, ["13"]), (item_14, ["14"])):
         items.extend(build(function, prog, list(numbers)))
     trials_row = [c for it in items for c in it.cases if c.label == "12.4"]
     try:
