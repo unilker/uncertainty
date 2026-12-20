@@ -426,6 +426,13 @@ Carlo method; non-finite data.
 Reference values for self-checking projects; every value is `{ "value": …, "tolerance": … }` and is checked by
 `kapsam check`. `reference` is a text naming where the values come from.
 
+Every recorded reference value has to be compared. A value in a section that the evaluation of the project does
+not produce (for example `topdown` in a project with a `model`, `mcm` when `analysis.mcm` is `null`, or
+`conformity` without a conformity assessment) is not passed over: `kapsam check` reports the project as failed,
+names the field (`expected.topdown.levels[0].value: reference value recorded, not compared`) and ends with
+exit status 1. Its last line counts the reference values recorded and the comparisons made; with `--no-mcm` it
+also counts the Monte Carlo values that were left out.
+
 * `gum`: `estimate`, `standard_uncertainty`, `expanded_uncertainty`, `coverage_factor`, `effective_dof`,
   `kragten_uncertainty`
 * `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false)

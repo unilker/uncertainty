@@ -38,7 +38,10 @@ RUN OPTIONS:
 CHECK:
     Runs every project file (directories are searched recursively for *.json)
     and compares the results with the reference values stored in the file.
-    The exit status is 1 if any comparison fails. With --report (for example
+    The exit status is 1 if any comparison fails or if a stored reference
+    value is not compared (for example values of an evaluation that the
+    project does not perform); the last line counts the reference values
+    recorded and compared. With --report (for example
     --report verification.pdf), writes a software verification report for
     the laboratory's records: software version and commit, compiler, the
     SHA-256 of every file and of the whole set. The report is one input to
@@ -517,6 +520,9 @@ fn cmd_check(args: &[String]) -> Result<bool, String> {
         return Err("check needs at least one file or directory".into());
     }
     let (mut passed, mut failed, mut without) = (0, 0, 0);
+    // Reference values recorded in the files, comparisons executed, and Monte
+    // Carlo values left out with `--no-mcm`.
+    let (mut recorded, mut compared, mut monte_carlo_skipped) = (0, 0, 0);
     let mut items = Vec::new();
     let n_files = files.len() + lab_files.len();
     let tagged = files.iter().map(|f| (f, false)).chain(lab_files.iter().map(|f| (f, true)));
@@ -540,10 +546,22 @@ fn cmd_check(args: &[String]) -> Result<bool, String> {
             }
             Ok((p, a)) => {
                 let checks = project::check(&p, &a);
-                if checks.is_empty() {
+                // Every reference value recorded in the file must have been
+                // compared: one that was not is an error, not a pass.
+                let done = project::completeness(&p, &checks, ov.skip_mcm);
+                recorded += done.recorded;
+                compared += done.compared;
+                monte_carlo_skipped += done.monte_carlo_skipped.len();
+                let complete = done.not_compared.is_empty();
+                if complete && checks.is_empty() {
                     without += 1;
-                    println!("  --  {} (no reference values)", f.display());
-                } else if checks.iter().all(|c| c.passed) {
+                    match done.monte_carlo_skipped.len() {
+                        0 => println!("  --  {} (no reference values)", f.display()),
+                        n => {
+                            println!("  --  {} (no reference values compared; {n} Monte Carlo, --no-mcm)", f.display())
+                        }
+                    }
+                } else if complete && checks.iter().all(|c| c.passed) {
                     passed += 1;
                     println!("  ok  {} ({} values)", f.display(), checks.len());
                 } else {
@@ -554,6 +572,9 @@ fn cmd_check(args: &[String]) -> Result<bool, String> {
                             "        {}: computed {} , reference {} ± {}",
                             c.what, c.computed, c.expected, c.tolerance
                         );
+                    }
+                    for name in &done.not_compared {
+                        println!("        {name}: reference value recorded, not compared");
                     }
                 }
                 let workbook = match &workbooks {
@@ -570,18 +591,25 @@ fn cmd_check(args: &[String]) -> Result<bool, String> {
                     }
                     _ => None,
                 };
-                items.push(report::ValidationItem {
-                    file,
-                    project: Some(p),
-                    result: Ok(checks),
-                    sha256,
-                    laboratory,
-                    workbook,
-                });
+                let result = if complete {
+                    Ok(checks)
+                } else {
+                    Err(format!("reference values recorded but not compared: {}", done.not_compared.join(", ")))
+                };
+                items.push(report::ValidationItem { file, project: Some(p), result, sha256, laboratory, workbook });
             }
         }
     }
     println!("\n{passed} passed, {failed} failed, {without} without reference values ({n_files} files)");
+    let mut counts = format!("reference values: {recorded} recorded, {compared} compared");
+    if monte_carlo_skipped > 0 {
+        let s = if monte_carlo_skipped == 1 { "" } else { "s" };
+        counts += &format!(", {monte_carlo_skipped} Monte Carlo value{s} not compared (--no-mcm)");
+    }
+    if recorded > compared + monte_carlo_skipped {
+        counts += &format!(", {} not compared", recorded - compared - monte_carlo_skipped);
+    }
+    println!("{counts}");
     if let Some(path) = report_path {
         let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).unwrap_or_default();
         let date = today();

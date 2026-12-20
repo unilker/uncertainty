@@ -19,7 +19,7 @@ cargo build --release
 | Command | Purpose |
 |---|---|
 | `kapsam run <project.json>` | evaluate a project and write a report |
-| `kapsam check <files or directories>` | evaluate projects and compare them with their stored reference values (exit status 1 on failure) |
+| `kapsam check <files or directories>` | evaluate projects and compare them with their stored reference values (exit status 1 on failure, also when a stored reference value is not compared) |
 | `kapsam template [--topdown \| --proficiency \| --calibration \| --conformity \| --precision \| --multivariate \| --control-chart]` | print a minimal project file to start from |
 | `kapsam catalogue <files or directories>` | write the worked-examples chapter of this guide |
 | `kapsam --version`, `--help` | version, citation and help |

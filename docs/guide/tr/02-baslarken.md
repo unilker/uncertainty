@@ -19,7 +19,7 @@ cargo build --release
 | Komut | Amaç |
 |---|---|
 | `kapsam run <proje.json>` | bir projeyi hesaplar ve rapor yazar |
-| `kapsam check <dosyalar veya klasörler>` | projeleri hesaplar ve kayıtlı referans değerleriyle karşılaştırır (başarısızlıkta çıkış kodu 1) |
+| `kapsam check <dosyalar veya klasörler>` | projeleri hesaplar ve kayıtlı referans değerleriyle karşılaştırır (başarısızlıkta, kayıtlı bir referans değer karşılaştırılmadığında da, çıkış kodu 1) |
 | `kapsam template [--topdown \| --proficiency \| --calibration \| --conformity \| --precision \| --multivariate \| --control-chart]` | başlangıç için en küçük proje dosyasını yazdırır |
 | `kapsam catalogue <dosyalar veya klasörler>` | bu rehberin çözümlü örnekler bölümünü yazar |
 | `kapsam --version`, `--help` | sürüm, atıf ve yardım |

@@ -789,6 +789,107 @@ fn check_model(p: &Project, a: &Analysis) -> Vec<CheckOutcome> {
     out
 }
 
+/// The reference values recorded in a project and what became of them in a
+/// check: every recorded value must be compared.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Completeness {
+    /// Reference values recorded under `expected`.
+    pub recorded: usize,
+    /// Comparisons executed.
+    pub compared: usize,
+    /// Recorded Monte Carlo values that were not compared because the Monte
+    /// Carlo method was skipped on request (`--no-mcm`).
+    pub monte_carlo_skipped: Vec<String>,
+    /// Recorded values that were not compared, by their path under
+    /// `expected` (or a group with its two counts): an error.
+    pub not_compared: Vec<String>,
+}
+
+/// The reference values recorded in the project, as paths such as
+/// `expected.gum.estimate` or `expected.topdown.levels[0].value`: every
+/// number with a tolerance, every yes/no value and every bare number (a
+/// count). `reference` is the statement of the source and `level` names a
+/// level; texts are identifiers.
+pub fn recorded_references(p: &Project) -> Vec<String> {
+    fn walk(v: &serde_json::Value, path: &str, out: &mut Vec<String>) {
+        use serde_json::Value;
+        match v {
+            Value::Bool(_) => out.push(path.to_string()),
+            Value::Number(_) if !path.ends_with(".level") => out.push(path.to_string()),
+            Value::Array(items) => {
+                for (i, item) in items.iter().enumerate() {
+                    walk(item, &format!("{path}[{i}]"), out);
+                }
+            }
+            Value::Object(map) => {
+                if map.contains_key("tolerance") && map.get("value").is_some_and(Value::is_number) {
+                    out.push(path.to_string());
+                } else {
+                    for (key, item) in map {
+                        if !(path == "expected" && key == "reference") {
+                            walk(item, &format!("{path}.{key}"), out);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(Ok(v)) = p.expected.as_ref().map(serde_json::to_value) {
+        walk(&v, "expected", &mut out);
+    }
+    out
+}
+
+/// Groups of reference values that are compared or skipped together: the
+/// sections of `expected`, with the Monte Carlo view and the two validation
+/// outcomes of a multivariate model as groups of their own.
+fn reference_group(name: &str) -> &str {
+    const MULTIVARIATE: [&str; 3] =
+        ["multivariate.mcm", "multivariate.ellipsoid_validated", "multivariate.rectangle_validated"];
+    for g in MULTIVARIATE {
+        if name.strip_prefix(g).is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '['])) {
+            return g;
+        }
+    }
+    &name[..name.find(['.', '[']).unwrap_or(name.len())]
+}
+
+/// Sets the recorded reference values of a project against the comparisons
+/// of [`check`]. A group of recorded values without a comparison is an error
+/// (a section of another kind of evaluation, Monte Carlo values without a
+/// Monte Carlo analysis, conformity values without an assessment), unless it
+/// is a Monte Carlo group and the Monte Carlo method was skipped on request
+/// (`mcm_skipped`).
+pub fn completeness(p: &Project, checks: &[CheckOutcome], mcm_skipped: bool) -> Completeness {
+    let paths = recorded_references(p);
+    let mut done = Completeness { recorded: paths.len(), compared: checks.len(), ..Completeness::default() };
+    let of_path = |path: &str| reference_group(path.strip_prefix("expected.").unwrap_or(path)).to_string();
+    let mut groups: Vec<String> = Vec::new();
+    for g in paths.iter().map(|path| of_path(path)).chain(checks.iter().map(|c| reference_group(&c.what).to_string())) {
+        if !groups.contains(&g) {
+            groups.push(g);
+        }
+    }
+    for g in groups {
+        let recorded: Vec<&String> = paths.iter().filter(|path| of_path(path) == g).collect();
+        let compared = checks.iter().filter(|c| reference_group(&c.what) == g).count();
+        if compared == recorded.len() {
+            continue;
+        }
+        let monte_carlo = g == "mcm" || g.starts_with("multivariate.");
+        if compared == 0 && monte_carlo && mcm_skipped {
+            done.monte_carlo_skipped.extend(recorded.into_iter().cloned());
+        } else if compared == 0 {
+            done.not_compared.extend(recorded.into_iter().cloned());
+        } else {
+            done.not_compared.push(format!("expected.{g} ({} recorded, {compared} compared)", recorded.len()));
+        }
+    }
+    done
+}
+
 /// Stable identifier of a Monte Carlo warning in machine-readable results.
 pub fn mcm_warning_code(w: &mcm::McmWarning) -> &'static str {
     match w {
