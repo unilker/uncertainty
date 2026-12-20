@@ -254,8 +254,8 @@ of the model.
 
 | Program | median / s | shortest / s | longest / s |
 |---|---:|---:|---:|
-| KAPSAM | 0.22 | 0.08 | 1.39 |
-| Suncal 1.7.1 | 0.20 | 0.06 | 11.96 |
+| KAPSAM | 0.19 | 0.09 | 1.16 |
+| Suncal 1.7.1 | 0.16 | 0.05 | 9.49 |
 
 ## 2. Models with several outputs (JCGM 102)
 
@@ -305,21 +305,21 @@ max |u/u_Suncal − 1| = 1.6e-14; max |Δr| = 3.1e-14
 | jcgm106-8.3-speed-limit | p_c, car A | 0.00863397 | 0.00863397 | 1.1e-15 |
 | jcgm106-8.3-speed-limit | p_c, car B | 0.000106237 | 0.000106237 | 2.8e-13 |
 | jcgm106-9.5-ball-bearings | consumer risk | 0.001 | 0.001 | 1.4e-10 |
-| jcgm106-9.5-ball-bearings | producer risk | 0.0754939 | 0.0754939 | 2.1e-14 |
-| jcgm106-9.5-precision-resistors | consumer risk | 0.00987829 | 0.00987829 | 3.1e-12 |
-| jcgm106-9.5-precision-resistors | producer risk | 0.0690265 | 0.0690265 | 6.1e-13 |
+| jcgm106-9.5-ball-bearings | producer risk | 0.0754939 | 0.0754939 | 4.2e-13 |
+| jcgm106-9.5-precision-resistors | consumer risk | 0.00987829 | 0.00987829 | 8.1e-13 |
+| jcgm106-9.5-precision-resistors | producer risk | 0.0690265 | 0.0690265 | 4.8e-14 |
 | tur-guard-band-dobbert-tur2-5 | p_c, reading 0.70 | 0.933193 | 0.933193 | 2.2e-16 |
 | tur-guard-band-dobbert-tur2-5 | p_c, reading 0.95 | 0.598706 | 0.598706 | 0.0e+00 |
-| tur-guard-band-dobbert-tur2-5 | consumer risk | 0.00688318 | 0.00688318 | 1.1e-12 |
-| tur-guard-band-dobbert-tur2-5 | producer risk | 0.0521624 | 0.0521624 | 2.1e-14 |
+| tur-guard-band-dobbert-tur2-5 | consumer risk | 0.00688318 | 0.00688318 | 9.2e-13 |
+| tur-guard-band-dobbert-tur2-5 | producer risk | 0.0521624 | 0.0521624 | 3.8e-14 |
 | tur-guard-band-rp10-tur2-0 | p_c, reading 0.70 | 0.88493 | 0.88493 | 2.2e-16 |
 | tur-guard-band-rp10-tur2-0 | p_c, reading 0.95 | 0.57926 | 0.57926 | 0.0e+00 |
-| tur-guard-band-rp10-tur2-0 | consumer risk | 0.00321313 | 0.00321313 | 2.4e-12 |
-| tur-guard-band-rp10-tur2-0 | producer risk | 0.140039 | 0.140039 | 7.8e-15 |
+| tur-guard-band-rp10-tur2-0 | consumer risk | 0.00321313 | 0.00321313 | 2.3e-12 |
+| tur-guard-band-rp10-tur2-0 | producer risk | 0.140039 | 0.140039 | 9.1e-15 |
 | tur-guard-band-rss-tur1-5 | p_c, reading 0.70 | 0.81594 | 0.81594 | 2.2e-16 |
 | tur-guard-band-rss-tur1-5 | p_c, reading 0.95 | 0.559618 | 0.559618 | 2.2e-16 |
-| tur-guard-band-rss-tur1-5 | consumer risk | 0.00567865 | 0.00567865 | 9.4e-13 |
-| tur-guard-band-rss-tur1-5 | producer risk | 0.177009 | 0.177009 | 2.2e-15 |
+| tur-guard-band-rss-tur1-5 | consumer risk | 0.00567865 | 0.00567865 | 8.8e-13 |
+| tur-guard-band-rss-tur1-5 | producer risk | 0.177009 | 0.177009 | 6.9e-15 |
 | emue-e2.2-vacuum-gauge-correction-applied | p_c, f | 0.74533 | 0.74533 | 0.0e+00 |
 | emue-e2.2-vacuum-gauge-correction-ignored | p_c, f | 0.838346 | 0.838346 | 2.2e-16 |
 | emue-e2.2-vacuum-gauge-correction-in-uncertainty | p_c, f | 0.778233 | 0.778233 | 0.0e+00 |

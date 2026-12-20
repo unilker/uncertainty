@@ -5578,3 +5578,75 @@ no record; with incremental compilation on, each of the six functions named abov
 file of its crate, and with it off none has; the lines and the numbers of calls are read from the line report and
 from the profile of each run (`cargo llvm-cov report --lcov`, `llvm-profdata show`). The logs of the runs are kept
 with the working files, not in the repository.
+
+## 2026-12-20 (session 27, continued) — Version 0.1.6: the release candidate and its verification
+
+**D147. Version 0.1.6 is prepared, and the records are written again with its build (2026-12-20).** The changes of
+D132 to D146 are on the main branch (merge commits 0b7e3e9 and 554b552). The version numbers are set in a commit of
+their own (dcb7351: `Cargo.toml`, `Cargo.lock`, `app/pubspec.yaml`; 0.1.6, build 7), so that the program that
+writes the records reports this version and a commit without uncommitted changes:
+`KAPSAM 0.1.6 (commit dcb7351ace24, 2026-12-20)`. No source file of the program, project of the library, test or
+script differs between 9c4d807, the last commit that changed the engine, and dcb7351.
+
+*What was expected* was written down before the run: only the version number differs, so every record has to come
+out as it is committed, byte for byte, except the line of `known-limitations.md` that names the build and the run
+times in `benchmark-suncal.md`. The run was made on dcb7351 with rustc 1.97.0, in the order of the table; nothing
+in the working tree was written before its last row.
+
+| Check | Result |
+|---|---|
+| `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings` | no message |
+| `cargo test --no-fail-fast` | 333 passed, 0 failed, 1 ignored |
+| `kapsam check library` | 284 passed, 0 failed; 1839 reference values recorded, 1839 compared |
+| outputs of the 284 projects (`kapsam run --format json`, without the block `software`) against the build of 9c4d807 | no leaf differs |
+| `c1_standalone.py` | thirteen findings; above 0.1 on the unrounded basis F28, F75, F78, F82, at the printed digits also F21 |
+| `heavy_tail_targets.py --check --no-seeds`; `target_origins.py --check`; `derived_values.py --check` | passed; 1839 rows = 1839 checks executed = 1839 values recorded; 30 derived values, none outside its tolerance |
+| `heavy_tail_convergence.py --runs 100 --max-exp 6 --correlation --check`; `denominator_sign.py --check` | passed |
+| `generator_check.py --check` | passed; the record is as committed |
+| `mc_seeds.py` (ten, twenty and three times twenty seeds) | record as committed, byte for byte |
+| `mc_resolution.py` | 263 values in 60 projects; record as committed |
+| `known_limitations.py` (57 inputs) | 130 runs; 14 of 48 rows present; the record differs from the committed one in the line `Program:` only |
+| `out_of_range_sweep.py` | 235 field names, 79 427 runs: 454 end normally and 78 973 with an error message; none stops the program |
+| `spreadsheet_check.py` (LibreOffice 24.2.7) | 187 workbooks, 4633 compared values, none outside its tolerance; record as committed |
+| `benchmarks/suncal_compare.py` (Suncal 1.7.1) | 164 projects, 169 comparisons; **not as expected**, see below |
+| `test_coverage.py` (rustc 1.100.1, cargo-llvm-cov 0.9.4) | no warning; 94.9 % of the lines of `core`, 85.9 % of all lines; record as committed |
+| `kapsam catalogue library` in English and Turkish | the example catalogues of the guide are as committed |
+| `findings_index.py`; `article_stats.py` | 101 findings, 146 decisions; records as committed |
+
+The 39 tests of the application need Flutter; they are run by continuous integration and not by this run.
+
+*The comparison with Suncal was the one result that was not as expected.* Besides the two rows of run times, nine
+rows of the table of conformity assessments differ from the committed record in their last column, the relative
+difference between the two programs: the global consumer's and producer's risks of `jcgm106-9.5-ball-bearings`
+(producer's risk only), `jcgm106-9.5-precision-resistors` and the three `tur-guard-band-*` projects. The values
+shown with six digits are the same; the differences were between 2.2 × 10⁻¹⁵ and 3.1 × 10⁻¹² and are between
+6.9 × 10⁻¹⁵ and 2.3 × 10⁻¹². *Cause, tested and not assumed:* the committed record was last written in 948c8c6
+(D138), with the engine of v0.1.5, and was not written again after D145. Expected before the test: with the build
+of release 0.1.5 (9320032) and the library of today the script gives the committed record again, except for the
+run times. It does, byte for byte. The nine differences are therefore the change of the quadrature of the global
+risks (D145, item 1), which that entry states as at most 2.3 × 10⁻¹² relative in the outputs of the projects.
+`benchmark-suncal.md` is now the output of this run under its unchanged introduction (the first 24 lines are not
+written by the script); the run times in it are those of this run: 0.19 s in the median for the program (0.09 s
+to 1.16 s) and 0.16 s for Suncal (0.05 s to 9.49 s), where the record of D115 had 0.22 s and 0.20 s.
+
+A second difference was an effect of the run itself: `known_limitations.py` writes into the record the command
+that writes it, with the `--out` path if one is given. Written to its own path the record differs in the line
+`Program:` only.
+
+*Changed with this entry.* `docs/research/known-limitations.md` is the record of this run and names the build of
+0.1.6; `known-limitations-0.1.5.md` stays the record of release 0.1.5. `CITATION.cff`, `.zenodo.json`, the README
+and `docs/research/status.md` state version 0.1.6; the abstract of the citation file and the description for the
+archive said 1841 reference values and say 1839 (D137). `docs/research/status.md` had kept counts of v0.1.5 (260
+tests, eleven settled c1 findings "all independently checked"); it has the counts of the records now (333 tests;
+thirteen settled c1 findings, ten of them also recomputed by a second person or confirmed by another author,
+D135). A sentence of `robustness.md` on "the 1841 reference values of the library" is put in the past tense: it
+describes the library at the time of D115. `docs/release/v0.1.6.md` is the text of the release.
+`docs/research/findings-index.md` is written again with this entry, so that the index of the tag is complete
+(D129).
+
+*Not covered by this run.* The packages, which the workflow `Package` builds from the tag: they are read after the
+release, as in D129. The DOI of the version is assigned by Zenodo when the release is made and is entered
+afterwards; until then `CITATION.cff` gives the DOI of all versions. The date of release in `CITATION.cff` is
+2026-12-21 and is corrected with the DOI if the release is made on another day.
+
+A release is created only when the commit with its version numbers is on the main branch (D128).

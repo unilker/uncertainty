@@ -48,7 +48,7 @@ across zero gave a Monte Carlo standard uncertainty without any warning (3.16 fo
 2 × 10⁵ trials; 156 for 1/X); magnitudes near 10^±150 gave an infinite or a zero standard uncertainty; \|x\| at 0
 gave u = 0 from the law of propagation without a warning; and identical interlaboratory results gave
 s_L = 1.2 × 10⁻¹⁶ and h = 0.94 for every laboratory from the rounding of the general mean. None of the 1841
-reference values of the library is affected: the library runs unchanged.
+reference values that the library had then was affected: the library ran unchanged.
 
 Ten rows of the table were added or changed with D145 (research log): the two on the higher-order terms and on
 ν_eff = 0, the correlation matrix in a project without the Monte Carlo method, the beta distribution, the two on

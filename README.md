@@ -20,7 +20,7 @@ Türkçe ve İngilizce.
 
 > Author / Yazar: İlker Ün, TÜBİTAK UME ([ORCID 0000-0001-5089-4602](https://orcid.org/0000-0001-5089-4602))
 >
-> Status / Durum: **v0.1.5 — computation core, project files, reports, command-line tool, user guide; graphical interface (Linux) in development.**
+> Status / Durum: **v0.1.6 — computation core, project files, reports, command-line tool, user guide; graphical interface (Linux) in development.**
 > See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What works now / Şu an çalışanlar
@@ -211,7 +211,7 @@ Bu yazılımı veya sonuçlarını kullanıyorsanız lütfen
 [CITATION.cff](CITATION.cff) dosyasındaki şekilde **atıf yapınız**.
 
 Archived releases / Arşivlenmiş sürümler (Zenodo): all versions / tüm sürümler
-[10.5281/zenodo.24118311](https://doi.org/10.5281/zenodo.24118311); v0.1.5
+[10.5281/zenodo.24118311](https://doi.org/10.5281/zenodo.24118311) (v0.1.6 and later); v0.1.5
 [10.5281/zenodo.25422790](https://doi.org/10.5281/zenodo.25422790); v0.1.4
 [10.5281/zenodo.25385850](https://doi.org/10.5281/zenodo.25385850) (superseded by v0.1.5 / yerini v0.1.5 aldı:
 [docs/release/v0.1.4.md](docs/release/v0.1.4.md)); v0.1.3
