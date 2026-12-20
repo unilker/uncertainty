@@ -1,0 +1,174 @@
+# Origin of the reference values
+
+Written by `tools/research/target_origins.py` from the project files, the program's checks and the hand-kept rules of `tools/research/target-origins-rules.tsv`; the rows are in `target-origins.tsv` (one row per recorded reference value: project, name of the check, value, tolerance, class of origin, script or program, basis).
+
+- library projects: 284, of them with reference values: 284
+- reference values recorded in the project files: 1839
+- checks executed by the program: 1839
+- rows of the table: 1839
+
+The script fails unless these three numbers are equal in every project.
+
+## Classes of origin
+
+| Class | Values | Projects |
+|---|---:|---:|
+| printed in the source | 1520 | 269 |
+| independent script | 262 | 51 |
+| program first, then script | 30 | 3 |
+| external program | 18 | 3 |
+| origin open | 9 | 8 |
+| all | 1839 | 284 |
+
+*Printed in the source*: the number is printed in the cited document, or is a printed number converted to another unit. *Independent script*: computed from the data of the source by a script of this repository that does not call the program. *Program first, then script*: the value was recorded from the program's own result and a script that does not call the program reproduces it; such a value was not independent when it was recorded. *External program*: the output of another program. *Origin open*: none of these can be shown.
+
+What the classes rest on. For a value without a rule the class "printed in the source" rests on the reference statement of its project; the documents were not read again for this table. The rules were written from the reference statements and notes of the projects, the generators and the research scripts, and from two scans of the projects whose statement names only printed values: reference values with seven or more significant digits, and statements with a word of derivation (computed, analytic, unrounded, formula, follows). Where a value examined in this way is recorded with more digits than the source prints, it was classed as printed if its tolerance is at least half a unit of the last printed digit, and as derived if the tolerance is smaller. The yes/no values and counts are classed like the other values. The scripts named in the rules were run for this table where the next sections say so; for the other rules the script named is the place of the computation as the project states it.
+
+## The classifier of reference statements and the classes of origin
+
+`tools/research/sources.py` (`reference_basis`) reads the reference statement of a project and puts the project, with all its values, into one of three classes. The table sets these classes against the origin of the single values.
+
+| Reference statement of the project | Projects | Values | printed in the source | independent script | program first, then script | external program | origin open |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| printed values | 205 | 1217 | 1166 | 49 | 0 | 0 | 2 |
+| printed values, some of them Monte Carlo or MCMC estimates | 21 | 146 | 135 | 5 | 0 | 0 | 6 |
+| partly or wholly an independent recomputation | 58 | 476 | 219 | 208 | 30 | 18 | 1 |
+| all | 284 | 1839 | 1520 | 262 | 30 | 18 | 9 |
+
+The two classes of printed statements hold 1363 values, the class that names a recomputation 476. These are counts of projects' statements, not of origins: 62 values of 20 projects with a printed statement are not printed in the source, and 219 values of 48 projects whose statement names a recomputation are printed. By origin, 1520 of the 1839 values are printed in the source and 319 are not.
+
+History of the statement counts. v0.1.5: 205 projects with 1217 values, 21 with 147 and 58 with 477 (1364 and 477 of 1841). D137 withdrew one value of `nist-tn1900-e11-step-attenuator` (printed statement, some Monte Carlo) and one of `nicob-pcb28-sediment-degrees-of-freedom` (recomputation named); D138 changed a value, not a count. No project changed its class.
+
+## Values recorded from the program or from another program
+
+30 values were recorded from the program's own result and are reproduced by a script that does not call it; 18 values are the output of Suncal 1.7.1. The three scripts and Suncal 1.7.1 were run for this table: `e33_wtls.py` and `e33_propagation.py --check` give the eleven values of EMUE E3.3 within their tolerances (the fit to all printed digits, the uncertainties to five digits, a difference of the step of the central differences); `ex4_composition.py` gives the nineteen values of GUM-5 Example 4 to the digits it prints; `suncal.risk` of Suncal 1.7.1 gives the guard-band factors and risks to the seventeen digits recorded, and `tur_risks.py` to ten.
+
+| Project | Values | Class | Script or program | Basis |
+|---|---|---|---|---|
+| emue-e3.3-no2-analyser-dynamic-dilution | `calibration.u(b0)`, `calibration.u(b1)`, `calibration.u(b0, b1)`, `calibration.samples[validation].u` | program first, then script | `tools/research/emue/e33_propagation.py` | recorded from the program (F90); propagation through the refit by central differences reproduces them within the tolerance |
+| emue-e3.3-no2-analyser-dynamic-dilution | `calibration.b0`, `calibration.b1`, `calibration.samples[validation].x` | program first, then script | `tools/research/emue/e33_wtls.py`; `tools/research/emue/e33_propagation.py` | recorded from the program (F90); the weighted total least-squares fit with diagonal weights reproduces them |
+| emue-e3.3-no2-analyser-dynamic-dilution-covariances-ignored | `calibration.samples[validation].u` | program first, then script | `tools/research/emue/e33_propagation.py` | recorded from the program (F90); propagation through the refit by central differences reproduces them within the tolerance |
+| emue-e3.3-no2-analyser-dynamic-dilution-covariances-ignored | `calibration.b0`, `calibration.b1`, `calibration.samples[validation].x` | program first, then script | `tools/research/emue/e33_wtls.py`; `tools/research/emue/e33_propagation.py` | recorded from the program (F90); the weighted total least-squares fit with diagonal weights reproduces them |
+| gum5-e4-gravimetric-gas-mixture | 19 values: `multivariate.gum.estimate[y_Ar]`, `multivariate.gum.estimate[y_CH4]`, … | program first, then script | `tools/research/gum5/ex4_composition.py` | recorded from the program (analytic derivatives); the NumPy computation with central differences agrees to the digits it prints |
+| tur-guard-band-dobbert-tur2-5 | 6 values: `conformity.acceptance_lower`, `conformity.acceptance_upper`, … | external program | Suncal 1.7.1 | guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example |
+| tur-guard-band-rp10-tur2-0 | 6 values: `conformity.acceptance_lower`, `conformity.acceptance_upper`, … | external program | Suncal 1.7.1 | guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example |
+| tur-guard-band-rss-tur1-5 | 6 values: `conformity.acceptance_lower`, `conformity.acceptance_upper`, … | external program | Suncal 1.7.1 | guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example |
+
+## Values without a shown origin
+
+These values are neither printed in the source nor reproduced by a script of the repository.
+
+| Project | Values | Class | Script or program | Basis |
+|---|---|---|---|---|
+| jcgm101-9.2.3-additive-rectangular | `mcm.interval_low`, `mcm.interval_high` | origin open |  | stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance |
+| nist-tn1900-e3-falling-ball-viscometer | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+| nist-tn1900-e4-pitot-tube | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+| nist-tn1900-e8-molecular-weight-co2 | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+| nist-tn1900-e9-cadmium-standard | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+| num-11-stefan-boltzmann | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+| num-3-ratio-abc | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+| num-8-end-gauge-gaussian | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
+
+## Values of projects with a printed statement that are not printed in the source
+
+`tools/research/derived_values.py --check` recomputes the values it is named for and compares them with the recorded values and tolerances; it was run for this table and all its values agree.
+
+| Project | Values | Class | Script or program | Basis |
+|---|---|---|---|---|
+| emue-e2.2-vacuum-gauge-sum-model-correlated | `gum.estimate` | independent script | `tools/generators/emue.py` | Δp from the printed readings, computed in the generator |
+| emue-e2.2-vacuum-gauge-sum-model-correlation-ignored | `gum.estimate` | independent script | `tools/generators/emue.py` | Δp from the printed readings, computed in the generator |
+| emue-e3.8-ammonia-permeation | `gum.estimate`, `mcm.estimate` | independent script | `tools/research/emue/e38_permeation.py` | unrounded estimate; E3.8.6 prints 7.08 × 10⁻⁵ mol/mol |
+| jcgm101-9.2.4-additive-dominant-rectangular | `gum.standard_uncertainty` | independent script | `tools/research/derived_values.py` | √103; Table 4 prints 10.1 |
+| jcgm101-9.4-comparison-loss-x000 | 5 values: `gum.estimate`, `mcm.estimate`, … | independent script | `validation/reference_values.py` | analytic solution (non-central χ², Annex F), computed with SciPy |
+| jcgm101-9.4-comparison-loss-x000-correlated-higher-order | `gum.estimate`, `gum.standard_uncertainty` | independent script | `tools/research/derived_values.py` | closed form for bivariate normal inputs: E = x₁² + 2u², V = 4x₁²u² + 4u⁴(1 + r²); GUM-5 Table 16.2 prints two digits |
+| jcgm101-9.4-comparison-loss-x000-correlated-higher-order | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64), as in the first-order project |
+| jcgm101-9.4-comparison-loss-x010 | 5 values: `gum.estimate`, `mcm.estimate`, … | independent script | `validation/reference_values.py` | analytic solution (non-central χ², Annex F), computed with SciPy |
+| jcgm101-9.4-comparison-loss-x010-correlated-higher-order | `gum.estimate`, `gum.standard_uncertainty` | independent script | `tools/research/derived_values.py` | closed form for bivariate normal inputs: E = x₁² + 2u², V = 4x₁²u² + 4u⁴(1 + r²); GUM-5 Table 16.2 prints two digits |
+| jcgm101-9.4-comparison-loss-x010-correlated-higher-order | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64), as in the first-order project |
+| jcgm101-9.4-comparison-loss-x050 | 5 values: `gum.estimate`, `mcm.estimate`, … | independent script | `validation/reference_values.py` | analytic solution (non-central χ², Annex F), computed with SciPy |
+| jcgm101-9.4-comparison-loss-x050-correlated-higher-order | `gum.estimate`, `gum.standard_uncertainty` | independent script | `tools/research/derived_values.py` | closed form for bivariate normal inputs: E = x₁² + 2u², V = 4x₁²u² + 4u⁴(1 + r²); GUM-5 Table 16.2 prints two digits |
+| jcgm101-9.4-comparison-loss-x050-correlated-higher-order | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64), as in the first-order project |
+| jcgm106-7.4-motor-oil-viscosity | `conformity.capability_index` | independent script | `tools/research/derived_values.py` | C_m from Formula (12); the example prints p_c |
+| nist-tn1900-e3-falling-ball-viscometer | `gum.standard_uncertainty` | independent script | `tools/research/derived_values.py` | first-order law of propagation; TN 1900 gives the Monte Carlo value 1.11 mPa s |
+| nist-tn1900-e4-pitot-tube | `gum.estimate`, `gum.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `tools/generators/tn1900.py` | printed values × √2 (the factor 2 missing in the example, see the project note) |
+| tr569-ex12-pooling-sr-srw | `control_chart.precision.s_rw` | independent script | `tools/research/derived_values.py` | √(s_r² + s_between²); footnote 24 prints 0.0272 (F53) |
+| tr569-table1-zinc | 9 values: `control_chart.mean`, `control_chart.sd`, … | independent script | `tools/research/derived_values.py` | mean, s, limits and counts from the values of Table 1; TR 569 prints the chart without the numbers |
+
+## Values computed by a script in projects whose statement names a recomputation
+
+The script named is the place of the computation as the project states it. Run for this table: `derived_values.py --check`, `e38_permeation.py`, `koepke2017.py`, `isrd06_bounded.py`, `ex12_posterior.py`, `odr_check.py` and `c1_standalone.py`, each of which gives the recorded values it is named for; the stored results of `validation/reference_values.py` and `nicob_doe.py` (`reference_values.json`, `nicob_doe.json`) hold the recorded values. The generators named were not run one by one for this table; `tools/research/generator_check.py` compares what every generator writes with the library.
+
+| Project | Values | Class | Script or program | Basis |
+|---|---|---|---|---|
+| bettencourt2026-fluoranthene-arithmetic | 13 values: `topdown.recovery.mean_percent`, `topdown.recovery.standard_uncertainty_percent`, … | independent script | `tools/generators/bettencourt2026.py` | recomputed in the generator from the data of Supplementary Material 06; χ², s(R) and the weighted mean agree with the workbook |
+| bettencourt2026-fluoranthene-weighted | 13 values: `topdown.recovery.mean_percent`, `topdown.recovery.standard_uncertainty_percent`, … | independent script | `tools/generators/bettencourt2026.py` | recomputed in the generator from the data of Supplementary Material 06; χ², s(R) and the weighted mean agree with the workbook |
+| bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od | 5 values: `mcm.bounded_fraction`, `mcm.bounded_estimate`, … | independent script | `tools/research/qnmr/isrd06_bounded.py` | NumPy Monte Carlo, 10⁷ draws |
+| bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od | `gum.estimate` | independent script | `tools/research/qnmr/isrd_budgets.py` | recomputed from the printed inputs; the printed integral ratio has two digits |
+| cg18-h1-b-weighing-result | `error_function.in_use.slope[0]`, `error_function.in_use.global_slope[0]`, `error_function.in_use.beta_squared`, `error_function.in_use.minimum_weight` | independent script | `tools/generators/cg18inuse.py` | recomputed with the formulas of the guide; the printed values differ (F75, F76) |
+| cg18-h2-a-weighing-result | `error_function.in_use.expanded_at_lower[1]`, `error_function.in_use.expanded_at_lower[2]` | independent script | `tools/generators/cg18inuse.py` | recomputed with the formulas of the guide; the printed values differ (F75, F76) |
+| cg18-h3-a-weighing-result | `error_function.u_coefficients[0]` | independent script | `tools/generators/cg18inuse.py` | weighted fit of C2.2-18b; the printed value differs (F98) |
+| cg18-h3-b-weighing-result | `error_function.u_coefficients[0]`, `error_function.in_use.slope[0]`, `error_function.in_use.beta_squared` | independent script | `tools/generators/cg18inuse.py` | recomputed with the formulas of the guide; the printed values differ (F75, F76, F98) |
+| ea402-s13-ring-gauge-90mm | `gum.estimate` | independent script | `tools/research/derived_values.py` | estimate from the observations, 0.7 − 0.464 − 0.0037 µm; the budget of S13 obtains 90.000 25 mm |
+| emue-e3.4-soil-lead-iso21748-rms-bias | `gum.standard_uncertainty`, `gum.expanded_uncertainty` | independent script | `tools/generators/emue.py` | variant with the root mean square of the bias uncertainties (F87), computed in the generator |
+| emue-e6.5-ephedrine-wada-topdown | `topdown.component[u(Rw), mean of 3]`, `topdown.component[u(bias)]`, `topdown.level[10].relative_standard_percent` | independent script | `tools/generators/emue.py` | unrounded values computed in the generator; the table prints 2.4 %, 3.0 % and 3.8 % (F91) |
+| gum5-e1-ph-temperature-interpolation | `gum.standard_uncertainty`, `mcm.standard_uncertainty` | independent script | `tools/generators/gum5.py` | u for independent inputs, computed in the generator; the guide prints 0.0041 |
+| gum5-e12-between-bottle-homogeneity-bayes | `proficiency.homogeneity.s_s`, `proficiency.homogeneity.u_bb_star` | independent script | `tools/generators/gum5.py` | analysis of variance of the printed data, computed in the generator |
+| gum5-e12-between-bottle-homogeneity-bayes | `proficiency.homogeneity.tau_median`, `proficiency.homogeneity.tau_mode` | independent script | `tools/research/gum5/ex12_posterior.py` | grid posterior in NumPy; the guide prints the median with two digits |
+| gum5-e15-wire-rope-breaking-force | `mcm.standard_uncertainty` | independent script | `tools/generators/gum5.py` | standard deviation for the stated inputs, computed in the generator; the guide prints 10.1 kN |
+| gum5-e2-benzo-a-pyrene-ensemble | `gum.standard_uncertainty`, `gum.effective_dof` | independent script | `tools/generators/gum5.py` | unrounded u and the ensemble degrees of freedom (Willink 2007), computed in the generator |
+| gum5-e9-torque-slope-wls | `gum.effective_dof` | independent script | `tools/generators/gum5.py` | Welch–Satterthwaite formula computed in the generator; the guide prints 14 (F83) |
+| iso13528-e3-atrazine-algorithm-a | `proficiency.scores[1].z`, `proficiency.scores[34].z` | independent script | `tools/generators/iso13528.py` | z = (x − x*)/s* from the printed robust values |
+| iso21748-c3-aerobic-plate-count-flour | `topdown.level[relative].relative_standard_percent`, `topdown.level[relative].relative_expanded_percent` | independent script | `tools/generators/iso21748.py` | √(2.4² + 5.0² + 3.0²) from the printed inputs, computed in the generator; Table C.4 prints 6.4 % and 12.8 % |
+| iso6143-b3-no-ndir-exponential | `calibration.u(b0)`, `calibration.u(b1)`, `calibration.u(b2)`, `calibration.samples[S1].u` | independent script | `tools/generators/odr_check.py` | ODRPACK (scipy.odr, cov_beta) for the same data; the printed u(b) of B_LEAST are about 39 times too small |
+| iupac2024-4h-cadmium-standard-beta-mcm | `mcm.interval_low`, `mcm.interval_high` | independent script | `tools/research/derived_values.py` | percentiles by NumPy Monte Carlo, 10⁷ draws; the example prints U95 = 0.0017 mg/mL |
+| iupac2024-5c-benzoic-acid-purity-beta | `mcm.interval_low`, `mcm.interval_high` | independent script | `tools/research/derived_values.py` | quantiles of the beta distribution (SciPy) |
+| jcgm101-9.3-mass-calibration | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64) |
+| jcgm101-9.3-mass-calibration-higher-order | `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64) |
+| jcgm101-9.4-comparison-loss-x000-correlated | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64) |
+| jcgm101-9.4-comparison-loss-x010-correlated | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64) |
+| jcgm101-9.4-comparison-loss-x050-correlated | `mcm.estimate`, `mcm.standard_uncertainty`, `mcm.interval_low`, `mcm.interval_high` | independent script | `validation/reference_values.py` | NumPy Monte Carlo with 2 × 10⁸ trials (PCG64) |
+| koepke2017-half-life-cs137 | `consensus.interval_lower`, `consensus.interval_upper` | independent script | `tools/research/consensus/koepke2017.py` | derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval |
+| koepke2017-half-life-cs137 | 5 values: `consensus.tau`, `consensus.q`, … | independent script | `tools/research/consensus/koepke2017.py` | independent NumPy computation |
+| koepke2017-half-life-sr90 | `consensus.interval_lower`, `consensus.interval_upper` | independent script | `tools/research/consensus/koepke2017.py` | derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval |
+| koepke2017-half-life-sr90 | 5 values: `consensus.tau`, `consensus.q`, … | independent script | `tools/research/consensus/koepke2017.py` | independent NumPy computation |
+| koepke2017-newtonian-constant-g | `consensus.interval_lower`, `consensus.interval_upper` | independent script | `tools/research/consensus/koepke2017.py` | derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project |
+| koepke2017-newtonian-constant-g | 6 values: `consensus.tau`, `consensus.q`, … | independent script | `tools/research/consensus/koepke2017.py` | independent NumPy computation |
+| m3003-k3-attenuator-30db-mismatch-e5 | `gum.standard_uncertainty`, `gum.expanded_uncertainty` | independent script | `tools/research/c1_standalone.py` | formula E5 with the list of K.3.6 as printed in Editions 5 and 6 (F57) |
+| m3003-k5-weighing-machine-200g | `gum.standard_uncertainty`, `gum.expanded_uncertainty` | independent script | `tools/research/c1_standalone.py` | root sum of squares of the contributions of K.5.9 (F56); M3003 prints 0.150 mg and 0.300 mg |
+| m3003-k5-weighing-machine-200g | `gum.estimate` | independent script | `tools/research/derived_values.py` | I_X − W_S by the model of K.5.1; M3003 reports 0.10 mg (F56) |
+| m3003-k6-gauge-block-10mm-temperature-model | `gum.standard_uncertainty`, `gum.expanded_uncertainty` | independent script | `tools/research/c1_standalone.py` | data of K.6 with the model of K.6.1 (F58) |
+| mupr-b6-sediment-22-pt | `topdown.level[20].value` | independent script | `tools/generators/gen_topdown.py` | 20 mg/kg divided by the printed mean recovery |
+| mupr-b6-sediment-22-pt | `topdown.recovery.chi_squared` | independent script | `tools/research/derived_values.py` | χ² about the weighted mean of Eq. (16); Eq. (B6.7) prints 8.80 |
+| nicob-co60-activity-leave-one-out-bilateral | 56 values: `consensus.leave_one_out[Lab 1].d`, `consensus.leave_one_out[Lab 1].expanded`, … | independent script | `tools/research/consensus/nicob_doe.py` | NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure |
+| nicob-pcb28-sediment-degrees-of-freedom | 28 values: `consensus.leave_one_out[Lab 1].d`, `consensus.leave_one_out[Lab 1].expanded`, … | independent script | `tools/research/consensus/nicob_doe.py` | NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure |
+| nist-tn1900-e8-molecular-weight-co2 | `mcm.interval_low`, `mcm.interval_high` | independent script | `tools/research/derived_values.py` | closed form of the trapezoidal distribution; TN 1900 prints [44.0080, 44.0108] |
+| nordtest-6.1-one-crm | `topdown.component[u(bias)]`, `topdown.bias[u(bias)].mean_u_reference` | independent script | `tools/research/derived_values.py` | unrounded values of the handbook's formulas; the handbook prints 2.17 % and 4.1 % |
+
+## Scripts and the number of values they are named for
+
+| Script or program | Values |
+|---|---:|
+| Suncal 1.7.1 | 18 |
+| `tools/generators/bettencourt2026.py` | 26 |
+| `tools/generators/cg18inuse.py` | 10 |
+| `tools/generators/emue.py` | 7 |
+| `tools/generators/gen_topdown.py` | 1 |
+| `tools/generators/gum5.py` | 8 |
+| `tools/generators/iso13528.py` | 2 |
+| `tools/generators/iso21748.py` | 2 |
+| `tools/generators/odr_check.py` | 4 |
+| `tools/generators/tn1900.py` | 4 |
+| `tools/research/c1_standalone.py` | 6 |
+| `tools/research/consensus/koepke2017.py` | 22 |
+| `tools/research/consensus/nicob_doe.py` | 84 |
+| `tools/research/derived_values.py` | 30 |
+| `tools/research/emue/e33_propagation.py` | 11 |
+| `tools/research/emue/e33_wtls.py` | 6 |
+| `tools/research/emue/e38_permeation.py` | 2 |
+| `tools/research/gum5/ex12_posterior.py` | 2 |
+| `tools/research/gum5/ex4_composition.py` | 19 |
+| `tools/research/qnmr/isrd06_bounded.py` | 5 |
+| `tools/research/qnmr/isrd_budgets.py` | 1 |
+| `validation/reference_values.py` | 46 |
+
+A value with two scripts is counted for both.

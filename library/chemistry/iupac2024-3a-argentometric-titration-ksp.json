@@ -31,8 +31,8 @@
     ],
     "notes": [
       {
-        "en": "The equation printed in Example 4I has the right-hand side (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E) with a positive left-hand side [Ag⁺] − [Cl⁻]; solved as printed it gives 10.024 mmol/L, 0.24 % above the conventional value. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride and the mass balance gives 9.976 mmol/L; the guide states the magnitude, 0.24 %, but not its sign (research log F92).",
-        "tr": "Örnek 4I'da basılan denklemin sağ tarafı (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E), sol tarafı ise pozitif [Ag⁺] − [Cl⁻]'dir; basıldığı gibi çözülünce klasik değerin %0,24 üstünde 10,024 mmol/L verir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir ve kütle dengesi 9,976 mmol/L verir; rehber büyüklüğü (%0,24) verir, işaretini vermez (araştırma günlüğü F92)."
+        "en": "The equation of Example 4I, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), is the mass balance used here with both sides multiplied by −1. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride: the equation gives 9.976 mmol/L, 0.24 % below the conventional value, the relative difference that the guide states.",
+        "tr": "Örnek 4I'daki denklem, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), burada kullanılan kütle dengesinin iki yanı −1 ile çarpılmış biçimidir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir: denklem klasik değerin %0,24 altında 9,976 mmol/L verir; rehberin verdiği bağıl fark budur."
       }
     ],
     "sources": [

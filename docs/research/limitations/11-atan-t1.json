@@ -1,0 +1,31 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Bounded output of an input without variance"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "atan(X)"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "t",
+          "mean": 0,
+          "scale": 1,
+          "dof": 1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

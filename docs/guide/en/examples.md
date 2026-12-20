@@ -360,9 +360,9 @@ y = ṅ₁x₁/(ṅ₁ + ṅ₂) with ṅ_j = q_mj/M̄_j (E3.8.1): permeation ra
 
 **Steps:**
 
-1. The NH₃ tube loses 13.599 µg/min at 62 °C (OLS; errors-in-variables gives the same slope with u = 0.088 µg/min, the guide keeps OLS with 0.108 µg/min). The nitrogen flow is 0.3126 g/min with u_rel = 0.2 %.
+1. The NH₃ tube loses 13.599 µg/min at 62 °C (OLS; errors-in-variables gives the same slope with u = 0.088 µg/min, the guide keeps OLS with 0.108 µg/min). The nitrogen flow is 0.3126 g/min with u_rel = 0.2 %, that is u = 0.0006252 g/min.
 2. Molar masses of the parent gases M̄_j = Σx_ij M_i with M_i from the IUPAC intervals; they are correlated through the shared atomic weights (r(M̄₁, M̄₂) = 0.12), and x(NH₃) = 1 − x(H₂O) is correlated with M̄₁. The program obtains these correlations from the shared inputs.
-3. y(NH₃) = 70.80 µmol/mol, u = 0.60 µmol/mol (0.84 %), of which the permeation rate gives 88 % of the variance, the water in the ammonia 6 % and the carrier flow 5 %; (70.8 ± 1.2) µmol/mol with k = 2.
+3. y(NH₃) = 70.80 µmol/mol, u = 0.60 µmol/mol (0.85 %), of which the permeation rate gives 88 % of the variance, the water in the ammonia 6 % and the carrier flow 6 %; (70.8 ± 1.2) µmol/mol with k = 2.
 
 **Result:**
 
@@ -1354,7 +1354,7 @@ At the endpoint [Ag⁺] = √(K_sp2/[CrO₄²⁻]) and [Cl⁻] = K_sp1/[Ag⁺]; 
 
 **Notes:**
 
-- The equation printed in Example 4I has the right-hand side (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E) with a positive left-hand side [Ag⁺] − [Cl⁻]; solved as printed it gives 10.024 mmol/L, 0.24 % above the conventional value. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride and the mass balance gives 9.976 mmol/L; the guide states the magnitude, 0.24 %, but not its sign (research log F92).
+- The equation of Example 4I, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), is the mass balance used here with both sides multiplied by −1. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride: the equation gives 9.976 mmol/L, 0.24 % below the conventional value, the relative difference that the guide states.
 
 **Run:** `kapsam run library/chemistry/iupac2024-3a-argentometric-titration-ksp.json --lang en`
 
@@ -1536,7 +1536,7 @@ Mass fraction of PCB 28 (2,4,4'-trichlorobiphenyl) in a sediment, measured by si
 **Notes:**
 
 - Participants are coded Lab 1 to Lab 6 in the order of Exhibit 6.
-- The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has heavy tails and its sample standard deviation is unstable (printed 1.55, program 1.51 ng/g).
+- The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has no variance, so the standard deviation of a sample of it does not converge (printed 1.55 ng/g; program 1.51 ng/g with the project's seed). It is shown but not compared with the printed value (research log D137; docs/research/heavy-tail-targets.md); the mean and the 95 % interval of the pool remain reference values.
 - The hierarchical Bayesian row of Exhibit 7 (33.6, 0.79 ng/g) uses priors for the σ_j with the stated ν_j, which the program does not implement (research log D68).
 
 **Run:** `kapsam run library/chemistry/nicob-pcb28-sediment-degrees-of-freedom.json --lang en`
@@ -4131,6 +4131,7 @@ TN 1900 E11: EA-4/02 S7 re-evaluated with the Monte Carlo method; the dominant a
 
 - TN 1900 rescales the t₃ distribution of L_S to standard deviation u = 0.0091 dB (scale 0.0091/√3 dB). JCGM 101 6.4.9 instead uses the scale s/√n = 0.0091 dB, i.e. a standard deviation of 0.0158 dB. Because the GUM uncertainty of a t input is its scale, the GUM evaluation is switched off; the EA-4/02 GUM result is in 'ea402-s7-step-attenuator-30db'.
 - TN 1900 models the leakage δL_K as arcsine on ±0.003 dB (u = 0.0021 dB) and remarks that the 0.0017 dB of EA-4/02 S7.12 corresponds to a rectangular distribution, although EA-4/02 calls the term U-shaped.
+- The printed Monte Carlo standard uncertainty, u = 0.0224 dB, is not compared: L_S is t-distributed with ν = 3, which has no fourth moment, so the sample standard deviation converges slowly and no fixed tolerance holds for every seed (research log D137; docs/research/heavy-tail-targets.md). With the project's seed the program gives 0.02249 dB. The estimate and the interval remain reference values.
 
 **Run:** `kapsam run library/electrical/nist-tn1900-e11-step-attenuator.json --lang en`
 

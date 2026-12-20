@@ -1,0 +1,28 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "One t-distributed input with 7 degrees of freedom"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "t",
+          "mean": 0,
+          "scale": 0.45,
+          "dof": 7
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Y = X1^2 at x1 = 0, higher-order terms, exact degrees of freedom"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1^2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {
+      "higher_order": true,
+      "dof_rounding": "exact"
+    },
+    "mcm": null
+  }
+}

@@ -3199,16 +3199,16 @@
     },
     "explanation": [
      {
-      "en": "The NH₃ tube loses 13.599 µg/min at 62 °C (OLS; errors-in-variables gives the same slope with u = 0.088 µg/min, the guide keeps OLS with 0.108 µg/min). The nitrogen flow is 0.3126 g/min with u_rel = 0.2 %.",
-      "tr": "NH₃ tüpü 62 °C'de 13,599 µg/min kaybeder (EKK; değişkenlerde hata regresyonu aynı eğimi u = 0,088 µg/min ile verir, rehber EKK'yı 0,108 µg/min ile tutar). Azot akışı u_bağıl = %0,2 ile 0,3126 g/min'dir."
+      "en": "The NH₃ tube loses 13.599 µg/min at 62 °C (OLS; errors-in-variables gives the same slope with u = 0.088 µg/min, the guide keeps OLS with 0.108 µg/min). The nitrogen flow is 0.3126 g/min with u_rel = 0.2 %, that is u = 0.0006252 g/min.",
+      "tr": "NH₃ tüpü 62 °C'de 13,599 µg/min kaybeder (EKK; değişkenlerde hata regresyonu aynı eğimi u = 0,088 µg/min ile verir, rehber EKK'yı 0,108 µg/min ile tutar). Azot akışı u_bağıl = %0,2 ile 0,3126 g/min'dir; yani u = 0,0006252 g/min."
      },
      {
       "en": "Molar masses of the parent gases M̄_j = Σx_ij M_i with M_i from the IUPAC intervals; they are correlated through the shared atomic weights (r(M̄₁, M̄₂) = 0.12), and x(NH₃) = 1 − x(H₂O) is correlated with M̄₁. The program obtains these correlations from the shared inputs.",
       "tr": "Ana gazların mol kütleleri M̄_j = Σx_ij M_i; M_i IUPAC aralıklarından; ortak atom ağırlıkları üzerinden ilişkilidirler (r(M̄₁, M̄₂) = 0,12); x(NH₃) = 1 − x(H₂O) de M̄₁ ile ilişkilidir. Program bu korelasyonları ortak girdilerden elde eder."
      },
      {
-      "en": "y(NH₃) = 70.80 µmol/mol, u = 0.60 µmol/mol (0.84 %), of which the permeation rate gives 88 % of the variance, the water in the ammonia 6 % and the carrier flow 5 %; (70.8 ± 1.2) µmol/mol with k = 2.",
-      "tr": "y(NH₃) = 70,80 µmol/mol, u = 0,60 µmol/mol (%0,84); varyansın %88'i permeasyon hızından, %6'sı amonyaktaki sudan, %5'i taşıyıcı akıştan gelir; k = 2 ile (70,8 ± 1,2) µmol/mol."
+      "en": "y(NH₃) = 70.80 µmol/mol, u = 0.60 µmol/mol (0.85 %), of which the permeation rate gives 88 % of the variance, the water in the ammonia 6 % and the carrier flow 6 %; (70.8 ± 1.2) µmol/mol with k = 2.",
+      "tr": "y(NH₃) = 70,80 µmol/mol, u = 0,60 µmol/mol (%0,85); varyansın %88'i permeasyon hızından, %6'sı amonyaktaki sudan, %6'sı taşıyıcı akıştan gelir; k = 2 ile (70,8 ± 1,2) µmol/mol."
      }
     ],
     "sources": [
@@ -3288,13 +3288,13 @@
       "name": "q_m2",
       "unit": "g/min",
       "description": {
-       "en": "Mass flow of the nitrogen carrier gas (thermal MFC, 250 mL/min)",
-       "tr": "Azot taşıyıcı gazın kütle akışı (termal MFC, 250 mL/min)"
+       "en": "Mass flow of the nitrogen carrier gas (thermal MFC, 250 mL/min); u = 0.2 % of the value",
+       "tr": "Azot taşıyıcı gazın kütle akışı (termal MFC, 250 mL/min); u = değerin %0,2'si"
       },
       "distribution": {
        "type": "normal",
        "mean": 0.3126,
-       "sd": 0.0006
+       "sd": 0.0006252
       }
      },
      {
@@ -3480,7 +3480,7 @@
       "tolerance": 0.001
      },
      "standard_uncertainty": {
-      "value": 0.598,
+      "value": 0.599,
       "tolerance": 0.0015
      },
      "expanded_uncertainty": {
@@ -3494,7 +3494,7 @@
       "tolerance": 0.0035
      },
      "standard_uncertainty": {
-      "value": 0.598,
+      "value": 0.599,
       "tolerance": 0.003
      }
     },
@@ -12787,8 +12787,8 @@
     ],
     "notes": [
      {
-      "en": "The equation printed in Example 4I has the right-hand side (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E) with a positive left-hand side [Ag⁺] − [Cl⁻]; solved as printed it gives 10.024 mmol/L, 0.24 % above the conventional value. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride and the mass balance gives 9.976 mmol/L; the guide states the magnitude, 0.24 %, but not its sign (research log F92).",
-      "tr": "Örnek 4I'da basılan denklemin sağ tarafı (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E), sol tarafı ise pozitif [Ag⁺] − [Cl⁻]'dir; basıldığı gibi çözülünce klasik değerin %0,24 üstünde 10,024 mmol/L verir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir ve kütle dengesi 9,976 mmol/L verir; rehber büyüklüğü (%0,24) verir, işaretini vermez (araştırma günlüğü F92)."
+      "en": "The equation of Example 4I, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), is the mass balance used here with both sides multiplied by −1. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride: the equation gives 9.976 mmol/L, 0.24 % below the conventional value, the relative difference that the guide states.",
+      "tr": "Örnek 4I'daki denklem, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), burada kullanılan kütle dengesinin iki yanı −1 ile çarpılmış biçimidir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir: denklem klasik değerin %0,24 altında 9,976 mmol/L verir; rehberin verdiği bağıl fark budur."
      }
     ],
     "sources": [
@@ -15865,8 +15865,8 @@
       "tr": "Katılımcılar 6. örnekteki sırayla Lab 1 – Lab 6 olarak kodlanmıştır."
      },
      {
-      "en": "The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has heavy tails and its sample standard deviation is unstable (printed 1.55, program 1.51 ng/g).",
-      "tr": "Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un kuyrukları kalındır ve örnek standart sapması kararsızdır (basılı 1,55, program 1,51 ng/g)."
+      "en": "The printed bootstrap u, 0.77 ng/g, is a Monte Carlo estimate: an independent numpy evaluation with 10⁶ replicates gives 0.752 ng/g (the program 0.751), and subsamples of 10⁴ replicates spread from 0.739 to 0.767 ng/g; the tolerance includes this dispersion. With ν = 2 the Linear Pool has no variance, so the standard deviation of a sample of it does not converge (printed 1.55 ng/g; program 1.51 ng/g with the project's seed). It is shown but not compared with the printed value (research log D137; docs/research/heavy-tail-targets.md); the mean and the 95 % interval of the pool remain reference values.",
+      "tr": "Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un varyansı yoktur; bu yüzden ondan alınan bir örneğin standart sapması yakınsamaz (basılı 1,55 ng/g; program, projenin tohumuyla 1,51 ng/g). Değer gösterilir ama basılı değerle karşılaştırılmaz (araştırma günlüğü D137; docs/research/heavy-tail-targets.md); havuzun ortalaması ve %95 aralığı referans değer olarak kalır."
      },
      {
       "en": "The hierarchical Bayesian row of Exhibit 7 (33.6, 0.79 ng/g) uses priors for the σ_j with the stated ν_j, which the program does not implement (research log D68).",
@@ -15948,10 +15948,6 @@
      },
      "linear_pool_mean": {
       "value": 33.6,
-      "tolerance": 0.1
-     },
-     "linear_pool_u": {
-      "value": 1.55,
       "tolerance": 0.1
      },
      "linear_pool_lower": {
@@ -16114,8 +16110,8 @@
      }
     },
     "reference": {
-     "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, 1.55, (31.4, 36.3) ng/g (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
-     "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, 1,55, (31,4, 36,3) ng/g (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
+     "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
+     "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
     }
    }
   }
@@ -31602,6 +31598,10 @@
      {
       "en": "TN 1900 models the leakage δL_K as arcsine on ±0.003 dB (u = 0.0021 dB) and remarks that the 0.0017 dB of EA-4/02 S7.12 corresponds to a rectangular distribution, although EA-4/02 calls the term U-shaped.",
       "tr": "TN 1900, sızıntı terimi δL_K'yı ±0,003 dB üzerinde arksinüs olarak modeller (u = 0,0021 dB) ve EA-4/02 S7.12'deki 0,0017 dB'in dikdörtgen dağılıma karşılık geldiğini, oysa EA-4/02'nin terimi U biçimli olarak nitelediğini belirtir."
+     },
+     {
+      "en": "The printed Monte Carlo standard uncertainty, u = 0.0224 dB, is not compared: L_S is t-distributed with ν = 3, which has no fourth moment, so the sample standard deviation converges slowly and no fixed tolerance holds for every seed (research log D137; docs/research/heavy-tail-targets.md). With the project's seed the program gives 0.02249 dB. The estimate and the interval remain reference values.",
+      "tr": "Basılı Monte Carlo standart belirsizliği, u = 0,0224 dB, karşılaştırılmaz: L_S, ν = 3 serbestlik dereceli t dağılımlıdır; dördüncü momenti yoktur, bu yüzden örnek standart sapması yavaş yakınsar ve her tohum için geçerli sabit bir tolerans yoktur (araştırma günlüğü D137; docs/research/heavy-tail-targets.md). Program, projenin tohumuyla 0,02249 dB verir. Tahmin ve aralık referans değer olarak kalır."
      }
     ]
    },
@@ -31754,10 +31754,6 @@
       "value": 30.043,
       "tolerance": 0.00059
      },
-     "standard_uncertainty": {
-      "value": 0.0224,
-      "tolerance": 0.0002
-     },
      "interval_low": {
       "value": 30.006,
       "tolerance": 0.00059
@@ -31768,8 +31764,8 @@
      }
     },
     "reference": {
-     "en": "NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷).",
-     "tr": "NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷)."
+     "en": "NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷); u is not compared (t₃ input, see the notes).",
+     "tr": "NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷); u karşılaştırılmaz (t₃ girdi, notlara bakınız)."
     }
    }
   }

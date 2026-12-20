@@ -43,6 +43,10 @@ HEAVY_TAILED = {
     "jcgm102-9.4-resistance-reactance-alternative": ["multivariate.mcm.u[", "multivariate.mcm.r("],
     "nist-tn1900-e13-thermal-expansion-student-95": ["mcm.standard_uncertainty"],
     "nist-tn1900-e13-thermal-expansion-student-99": ["mcm.standard_uncertainty"],
+    # D137: the same rule applied to the whole library (tools/research/heavy_tail_targets.py). TN 1900 E11 has one
+    # t₃ input; one component of the Linear Pool of NICOB PCB 28 has ν = 2, so the pool has no variance at all.
+    "nist-tn1900-e11-step-attenuator": ["mcm.standard_uncertainty"],
+    "nicob-pcb28-sediment-degrees-of-freedom": ["consensus.linear_pool_u"],
 }
 # Monte Carlo results compared with a printed value of another quantity: GUM-5 Example 14 prints only the GUM
 # estimate and uncertainty, which differ from the Monte Carlo mean by the nonlinearity of the model (D113).
@@ -131,6 +135,9 @@ def remove(expected, what):
     if parts[0] == "mcm" and len(parts) == 2:
         expected.get("mcm", {}).pop(parts[1], None)
         return
+    if parts[0] == "consensus" and len(parts) == 2:
+        expected.get("consensus", {}).pop(parts[1], None)
+        return
     mc = expected["multivariate"]["mcm"]
     name = parts[2]
     if name.startswith("r("):
@@ -165,7 +172,7 @@ def main():
     docs = {f: documented(f) for f in files}
     for (f, what), v in values.items():
         stem = Path(f).stem
-        if any(what.startswith(p) for p in HEAVY_TAILED.get(stem, [])) or (
+        if any(what == p or (p.endswith(("[", "(")) and what.startswith(p)) for p in HEAVY_TAILED.get(stem, [])) or (
                 what == "mcm.gum_validated" and stem in SEED_DEPENDENT_VALIDATION) or (
                 what in OTHER_QUANTITY.get(stem, [])):
             removed.setdefault(f, []).append(what)

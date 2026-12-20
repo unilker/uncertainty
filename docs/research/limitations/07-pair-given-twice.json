@@ -1,0 +1,47 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "The same pair of quantities given twice with different correlations"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 0.9
+      },
+      {
+        "a": "X2",
+        "b": "X1",
+        "r": -0.9
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

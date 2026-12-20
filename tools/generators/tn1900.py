@@ -202,7 +202,9 @@ project("library/electrical/nist-tn1900-e11-step-attenuator.json", "nist-tn1900-
   [T("TN 1900 rescales the t₃ distribution of L_S to standard deviation u = 0.0091 dB (scale 0.0091/√3 dB). JCGM 101 6.4.9 instead uses the scale s/√n = 0.0091 dB, i.e. a standard deviation of 0.0158 dB. Because the GUM uncertainty of a t input is its scale, the GUM evaluation is switched off; the EA-4/02 GUM result is in 'ea402-s7-step-attenuator-30db'.",
      "TN 1900, L_S'nin t₃ dağılımını standart sapması u = 0,0091 dB olacak şekilde ölçekler (ölçek 0,0091/√3 dB). JCGM 101 6.4.9 ise ölçek olarak s/√n = 0,0091 dB alır, yani standart sapma 0,0158 dB olur. Bir t girdisinin GUM belirsizliği ölçeği olduğundan GUM değerlendirmesi kapatılmıştır; EA-4/02 GUM sonucu 'ea402-s7-step-attenuator-30db' projesindedir."),
    T("TN 1900 models the leakage δL_K as arcsine on ±0.003 dB (u = 0.0021 dB) and remarks that the 0.0017 dB of EA-4/02 S7.12 corresponds to a rectangular distribution, although EA-4/02 calls the term U-shaped.",
-     "TN 1900, sızıntı terimi δL_K'yı ±0,003 dB üzerinde arksinüs olarak modeller (u = 0,0021 dB) ve EA-4/02 S7.12'deki 0,0017 dB'in dikdörtgen dağılıma karşılık geldiğini, oysa EA-4/02'nin terimi U biçimli olarak nitelediğini belirtir.")],
+     "TN 1900, sızıntı terimi δL_K'yı ±0,003 dB üzerinde arksinüs olarak modeller (u = 0,0021 dB) ve EA-4/02 S7.12'deki 0,0017 dB'in dikdörtgen dağılıma karşılık geldiğini, oysa EA-4/02'nin terimi U biçimli olarak nitelediğini belirtir."),
+   T("The printed Monte Carlo standard uncertainty, u = 0.0224 dB, is not compared: L_S is t-distributed with ν = 3, which has no fourth moment, so the sample standard deviation converges slowly and no fixed tolerance holds for every seed (research log D137; docs/research/heavy-tail-targets.md). With the project's seed the program gives 0.02249 dB. The estimate and the interval remain reference values.",
+     "Basılı Monte Carlo standart belirsizliği, u = 0,0224 dB, karşılaştırılmaz: L_S, ν = 3 serbestlik dereceli t dağılımlıdır; dördüncü momenti yoktur, bu yüzden örnek standart sapması yavaş yakınsar ve her tohum için geçerli sabit bir tolerans yoktur (araştırma günlüğü D137; docs/research/heavy-tail-targets.md). Program, projenin tohumuyla 0,02249 dB verir. Tahmin ve aralık referans değer olarak kalır.")],
   {"output": {"name": "L_X", "unit": "dB", "expression": "L_S + dL_S + dL_D + dL_M + dL_K + dL_ib - dL_ia + dL_0b - dL_0a",
               "description": T("Attenuation of the 30 dB step", "30 dB kademesinin zayıflatması")},
    "inputs": [inp("L_S", "dB", "Mean of four attenuation differences", "Dört zayıflatma farkının ortalaması", t3(30.0402, 0.0091)),
@@ -215,10 +217,11 @@ project("library/electrical/nist-tn1900-e11-step-attenuator.json", "nist-tn1900-
               inp("dL_0a", "dB", "Resolution of the null detector at 0 dB", "Sıfır dedektörünün 0 dB'deki çözünürlüğü", normal(0.0, 0.002)),
               inp("dL_0b", "dB", "Resolution of the null detector at 30 dB", "Sıfır dedektörünün 30 dB'deki çözünürlüğü", normal(0.0, 0.002))]},
   {"gum": None, "mcm": {"trials": 2000000, "seed": 11, "interval": "symmetric", "coverage_probability": 0.95}},
-  {"mcm": {"estimate": chk(30.043, 0.0005), "standard_uncertainty": chk(0.0224, 0.0002),
+  # The printed u = 0.0224 dB is not a reference value: L_S is t₃ (D137, tools/research/heavy_tail_targets.py).
+  {"mcm": {"estimate": chk(30.043, 0.0005),
            "interval_low": chk(30.006, 0.0005), "interval_high": chk(30.081, 0.0005)},
-   "reference": T("NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷).",
-                  "NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷).")},
+   "reference": T("NIST TN 1900 E11: L_X = 30.043 dB, u = 0.0224 dB, 95 % interval [30.006, 30.081] dB (Monte Carlo, M = 10⁷); u is not compared (t₃ input, see the notes).",
+                  "NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷); u karşılaştırılmaz (t₃ girdi, notlara bakınız).")},
   reporting={"significant_digits": 3})
 
 # ---------------------------------------------------------------- E13

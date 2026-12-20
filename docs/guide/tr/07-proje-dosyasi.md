@@ -427,6 +427,13 @@ korelasyonlu normal olmayan girdiler; sonlu olmayan veriler.
 Kendini denetleyen projeler için referans değerler; her değer `{ "value": …, "tolerance": … }` biçimindedir ve
 `kapsam check` ile denetlenir. `reference`, değerlerin nereden geldiğini belirten metindir.
 
+Kayıtlı her referans değerin karşılaştırılması gerekir. Projenin değerlendirmesinin üretmediği bir bölümdeki
+değer (örneğin `model` içeren bir projede `topdown`, `analysis.mcm` değeri `null` iken `mcm`, uygunluk
+değerlendirmesi olmadan `conformity`) atlanmaz: `kapsam check` projeyi başarısız sayar, alanı adıyla bildirir
+(`expected.topdown.levels[0].value: reference value recorded, not compared`) ve çıkış kodu 1 ile biter. Son
+satır kayıtlı referans değerlerin ve yapılan karşılaştırmaların sayısını verir; `--no-mcm` ile dışarıda
+bırakılan Monte Carlo değerlerinin sayısı da yazılır.
+
 * `gum`: `estimate`, `standard_uncertainty`, `expanded_uncertainty`, `coverage_factor`, `effective_dof`,
   `kragten_uncertainty`
 * `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false)

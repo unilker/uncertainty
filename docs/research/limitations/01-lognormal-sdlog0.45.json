@@ -1,0 +1,17 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Lognormal prior, sdlog 0.45, u = 5 % of the limit"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "upper": 2.1,
+    "u": 0.105,
+    "process": {
+      "distribution": "lognormal",
+      "meanlog": 0,
+      "sdlog": 0.45
+    }
+  }
+}

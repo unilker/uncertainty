@@ -1,7 +1,7 @@
 """Blind recomputation form for the confirmed c1 findings (Table 4 of the article; Section 9: "the recomputation
 of at least ten of the c1 findings by a person who has not seen the code").
 
-    python3 tools/research/c1_recheck.py OUT_DIR [--round2]
+    python3 tools/research/c1_recheck.py OUT_DIR [--round2] [--only F29,F75]
 
 writes OUT_DIR/c1-recheck-form.docx (instructions in Turkish and English; for every finding the document, the
 example and the printed quantity, with empty columns for the recomputed value, the method and remarks; the
@@ -23,6 +23,12 @@ START = {
     "F21": "Δl as the mean of the five observations and the coaxiality correction from Eq. (S13.4); not the values "
            "entered in the budget S13.10.",
     "F28": "The equation printed in E4 with the printed Δ, p, T and R_s, evaluated by hand; not the NUM example file.",
+    "F29": "The measurement equation of E3 with the estimates and standard uncertainties stated there, propagated by "
+           "the conventional formula that the example names (Equation (13) of the GUM; for the uncorrelated inputs "
+           "of E3 it is Equation (10)), by hand or in a spreadsheet; not the NUM example file and not a Monte Carlo "
+           "evaluation.",
+    "F75": "U(W) at the lower limit of intervals 2 and 3 from the exact formula with the α² and β² printed in H2.4/A, "
+           "then the first-order approximation between the limits of each interval (7.5.2-3f).",
     "F39": "The flour components of Table C.4, combined by the formula of C.3; compare with the printed u and U.",
     "F40": "The raw data of Table J.2 with the stated outlier exclusions; not the summary in Table J.5.",
     "F42": "Formula (15) for y = 4950.6 with the parameters and their covariances of the example; not Table B.12.",
@@ -42,7 +48,11 @@ def findings():
     head = rows[0]
     out = [dict(zip(head, r)) for r in rows[1:]]
     out = [r for r in out if r["impact"] == "c1" and r["status"] != "open"]
-    assert len(out) == 11, len(out)  # F40 moved to class m (D108), F87 to c2 (D110)
+    assert len(out) == 13, len(out)  # F40 moved to class m (D108), F87 to c2 (D110); F29, F75 added (D134)
+    if "--only" in sys.argv:             # a form for some of the findings: --only F29,F75
+        keep = sys.argv[sys.argv.index("--only") + 1].split(",")
+        out = [r for r in out if r["F"] in keep]
+        assert len(out) == len(keep), keep
     return out
 
 
@@ -85,7 +95,8 @@ ROUND2 = "--round2" in sys.argv
 
 
 def main():
-    out = Path(next((a for a in sys.argv[1:] if not a.startswith("--")), "."))
+    skip = {sys.argv[sys.argv.index("--only") + 1]} if "--only" in sys.argv else set()
+    out = Path(next((a for a in sys.argv[1:] if not a.startswith("--") and a not in skip), "."))
     out.mkdir(parents=True, exist_ok=True)
     f = findings()
 
@@ -93,17 +104,18 @@ def main():
     doc.add_heading("Basılı nihai sonucu değiştiren bulguların (c1) bağımsız yeniden hesabı / "
                     "Independent recomputation of the c1 findings", level=1)
     doc.add_paragraph(
-        "Amaç: aşağıdaki 13 çözümlü örnekte belgede basılı olan nihai sonucun, belgenin kendi verilerinden yeniden "
+        f"Amaç: aşağıdaki {len(f)} çözümlü örnekte belgede basılı olan nihai sonucun, belgenin kendi verilerinden yeniden "
         "hesaplandığında aynı çıkıp çıkmadığını bağımsız olarak denetlemek. Lütfen KAPSAM programını, depodaki "
         "dosyaları veya makaleyi kullanmayın; yalnızca belgenin kendisini (gerekirse güncel baskısını ve yayımlanmış "
         "düzeltmelerini) ve kendi tercih ettiğiniz araçları (el hesabı, Excel, R, Python …) kullanın. Her satır için "
-        "bulduğunuz değeri, kullandığınız yöntemi ve dikkatinizi çeken noktaları yazın. En az on satır yeterlidir.")
+        "bulduğunuz değeri, kullandığınız yöntemi ve dikkatinizi çeken noktaları yazın."
+        + (" En az on satır yeterlidir." if len(f) > 10 else ""))
     doc.add_paragraph(
-        "Purpose: to check independently whether the final result printed in each of the 13 worked examples below "
+        f"Purpose: to check independently whether the final result printed in each of the {len(f)} worked examples below "
         "follows from the document's own data. Please do not use the KAPSAM program, the files of its repository or the "
         "manuscript; use only the document itself (with its current edition and published errata, if any) and tools "
-        "of your choice. For every row, record the value you obtain, the method, and any remark. At least ten rows "
-        "are needed.")
+        "of your choice. For every row, record the value you obtain, the method, and any remark."
+        + (" At least ten rows are needed." if len(f) > 10 else ""))
     if ROUND2:
         doc.add_paragraph(
             "İkinci tur: her satırda belgede basılı ara toplamlardan veya özet tablolardan değil, \"Başlangıç\" "

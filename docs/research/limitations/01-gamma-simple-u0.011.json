@@ -1,0 +1,17 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Gamma prior, simple acceptance, u = 0.011 (control)"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "upper": 2,
+    "u": 0.011,
+    "process": {
+      "distribution": "gamma",
+      "mean": 1,
+      "sd": 0.5
+    }
+  }
+}

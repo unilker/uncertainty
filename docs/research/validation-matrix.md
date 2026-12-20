@@ -5,10 +5,17 @@ the program against published examples (VIM 2.44), not the validation of a labor
 
 Every reference case is an automated test (`cargo test`). A case passes only
 if the engine reproduces the published value within the stated tolerance.
-For the Monte Carlo outputs of the library projects the tolerance is at least
-the distance of the mean over eleven seeds from the reference value plus five
-standard deviations over those seeds (`tools/research/mc_tolerances.py`), tested
-with twenty further seeds (`tools/research/mc_seeds.py`; D112); the core tests
+For the Monte Carlo outputs of the library projects the tolerance is the larger
+of the tolerance documented in the project and h + 5 s, rounded up to two
+significant digits, where h is half a unit in the last digit of the reference
+value and s the standard deviation of the program's result over eleven seeds
+(`tools/research/mc_tolerances.py`, D113); it is tested with seeds that set no
+tolerance (`tools/research/mc_seeds.py`, `docs/research/mc-seeds.md`). A Monte
+Carlo standard deviation, covariance or correlation is not a reference value
+where a sampled input is t-distributed with ν ≤ 4, because its sample value
+converges too slowly, or not at all, for a fixed tolerance
+(`tools/research/heavy_tail_targets.py`, `docs/research/heavy-tail-targets.md`;
+D112, D137). The core tests
 use ≈ 5 standard deviations measured with `core/examples/mcm_dispersion.rs`
 (20 independent seeds, M = 2 × 10⁶) plus the rounding of the published value. Where published MCM values carry their own sampling noise, the
 primary reference is an analytic solution or an independent 2 × 10⁸-trial
@@ -116,7 +123,7 @@ Test files: `core/tests/gum_examples.rs`, `core/tests/jcgm101_examples.rs`,
 | TN-E4 | Pitot tube (power law) | 40.64 m/s, u 0.25 m/s, [40.17, 41.13] | 57.48 m/s, u 0.348 m/s (= printed × √2) | ✅ (F28) |
 | TN-E8 | M_r(CO₂), two rectangular inputs | 44.0094, u 0.0007, exact [44.0080, 44.0108] | same (exact 44.008045, 44.010755) | ✅ (F32) |
 | TN-E9 | cadmium standard (QUAM A1, rectangular P, triangular V) | 1002.7 mg/L, u ≈ 0.9, [1001.0, 1004.4] | 0.864; same interval | ✅ (F30) |
-| TN-E11 | step attenuator (EA S7, arcsine δL_M, δL_D, δL_K; t₃ L_S) | 30.043 dB, u 0.0224 dB, [30.006, 30.081] | same (MCM only) | ✅ (F31) |
+| TN-E11 | step attenuator (EA S7, arcsine δL_M, δL_D, δL_K; t₃ L_S) | 30.043 dB, u 0.0224 dB, [30.006, 30.081] | 30.043, [30.006, 30.081] (MCM only); u not compared (t₃ input, D137; 0.0225 with the project's seed) | ✅ (F31) |
 | TN-E13 | thermal expansion, Gaussian / t₃ inputs, 95 % / 99 % | 1.73e-5, u 0.18e-5 K⁻¹; (1.38, 2.07), (1.27, 2.18), (1.40, 2.05), (1.15, 2.30) | same (4 projects); the MCM standard deviation of the t₃ projects is shown but not checked (D112) | ✅ (F31) |
 
 ## NIST Uncertainty Machine manual v1.4 (2020) and GUM H.2 — library projects
@@ -351,14 +358,14 @@ recomputed by an independent script. The spreadsheet's own uncertainties differ 
 | EMUE-E3.4 | EMUE E3.4, metals in soil (ISO 21748, ruggedness coefficients, zero-intercept calibration) | Tables E3.4.1–2; u′(Pb)² = 0.002 526; (27.8 ± 2.8) mg/kg; calibration u_rel 0.019 | same to rounding; RMS of u(δ̂)/x_ref 3.50 % (printed 3.3 %) → ± 2.9 | ✅ except F87 |
 | EMUE-E2.1 | EMUE E2.1, total risks of a four-component medication | R*_tot 0.0029, 0.0117, 0.0002; R_tot 0.0018 | 0.002 88, 0.011 72, 0.000 21; 0.001 80 (program), 0.001 82 (numpy) | ✅ |
 | EMUE-E2.2 | EMUE E2.2, vacuum gauge: three scenarios for a reference correction; sum model with a common temperature error | Tables E2.2.2–E2.2.7 (30 p_c values); u(Δp) 1.14/0.91 Pa, p_c 0.67/0.75 | all to 0.1 % (two rounding cases); 1.140/0.909, 0.669/0.745 | ✅ except F88 |
-| EMUE-E3.8 | EMUE E3.8, NH₃ in N₂ by permeation | y = 70.8 µmol/mol, u = 0.599 µmol/mol; E_A 59.164 kJ/mol, k₀ 43.069 µg/min, ∂ṁ/∂T 4.81·10⁻⁷ | 70.796, 0.598; E_A 56.64 kJ/mol, k₀ 9.1·10⁹, ∂ṁ/∂T 0.82 µg min⁻¹ K⁻¹ | ✅ result; F89 |
+| EMUE-E3.8 | EMUE E3.8, NH₃ in N₂ by permeation | y = 70.8 µmol/mol, u = 0.599 µmol/mol; E_A 59.164 kJ/mol, k₀ 43.069 µg/min, ∂ṁ/∂T 4.81·10⁻⁷ | 70.796, 0.599 with u(q_m2) = 0.2 % of 0.3126 g/min as stated (0.598 with the rounded 0.0006 g/min, D138); E_A 56.64 kJ/mol, k₀ 9.1·10⁹, ∂ṁ/∂T 0.82 µg min⁻¹ K⁻¹ | ✅ result; F89 |
 | EMUE-E3.3 | EMUE E3.3, NO₂ analyser, dynamic dilution with correlated reference values | V_x (E3.3.17) diag 39.5/37.0/41.2, off 1.7/2.2/3.0; A 88.94, B 4.19, V_AB (E3.3.18); validation 982.0 ± 4.7 (4.5) | diag 1.34/2.53/4.48, off 1.76/2.32/3.19; V_AB exactly (program); A 89.21 (88.94 by full WTLS); 981.95 ± 4.52 (4.35) | ✅ V_AB; F90 |
 | EMUE-E6.5 | EMUE E6.5, ephedrine in urine (WADA top-down budget and decision limit) | u_c 3.8 %; DL 11 µg/mL; Table E6.5.2 | u_c 3.89 %; DL 10.822 (rounded up to 11); means 11.83/11.67/11.47, z −0.93/−1.27/0.73 (σ = 0.5) | ✅ except F91 |
 | IUPAC24-4A | IUPAC 2024 Example 4A, water hardness | u ≈ 3 mg/L | H 96.65, u 3.18 | ✅ |
 | IUPAC24-4B | IUPAC 2024 Example 4B, silicon isotopic abundances (3 outputs) | 0.923 3873(36), 0.046 2300(22), 0.030 3827(30) | same | ✅ |
 | IUPAC24-4H | IUPAC 2024 Example 4H, cadmium standard by MCM with beta purity and triangular volume | γ 1.0027, u 0.0009, U95 0.0017 mg/mL | GUM 1.002 70 (0.000 864); MCM 1.002 70 (0.000 864), (1.001 03, 1.004 37) | ✅ |
 | IUPAC24-5C | IUPAC 2024 Example 5C, benzoic acid purity as beta(88 873.7, 7.11) | — (distribution given) | 0.999 920 (0.000 030); 95 % (0.999 851, 0.999 968) | ✅ |
-| IUPAC24-4I | IUPAC 2024 Example 4I, argentometric titration, conventional and K_sp models | 10.000 ± 0.026 mmol/L; K_sp model differs by 0.24 % | 10.000 ± 0.0255; 9.976 (mass balance) | ✅ except F92 |
+| IUPAC24-4I | IUPAC 2024 Example 4I, argentometric titration, conventional and K_sp models | 10.000 ± 0.026 mmol/L; K_sp model differs by 0.24 % | 10.000 ± 0.0255; 9.976 (0.24 % below) | ✅ |
 | IUPAC24-3E-4M | IUPAC 2024 Examples 3E, 4M, 4N, molar mass of iridium: Q test, Bayesian random-effects model (MCMC in the guide) | p = 0.0082; M = 192.2171(4) g/mol, median τ 0.0005 g/mol | p = 0.0084; 192.217 119 (0.000 440), median τ 0.000 506 (exact grid) | ✅ except F94 |
 | IUPAC24-4F | IUPAC 2024 Example 4F, CCQM-K145 Ni in bovine liver, maximum likelihood with dark uncertainty | μ̂ 2.043(15), τ̂ 0.044(14) mg/kg | 2.042 94 (0.015 44), 0.043 54 (0.014 24) | ✅ |
 | KOEPKE17-G | Koepke et al. 2017 Tables 1–2, Newtonian constant of gravitation (DL, bootstrap, Linear Pool, ML) | DL 6.673 80, 0.000 28, (6.673 20, 6.674 40); LP 6.673 67, 0.001 24, (6.671 18, 6.675 79); ML 6.673 78, 0.000 30 | DL 6.673 790, 0.000 279, (6.673 23, 6.674 35); LP 6.673 667, 0.001 243, (6.671 17, 6.675 79); ML 6.673 778, 0.000 300 | ✅ except F93 |
@@ -376,7 +383,7 @@ recomputed by an independent script. The spreadsheet's own uncertainties differ 
 | KOEPKE17-CS | Koepke et al. 2017 Tables 3–4, half-life of ¹³⁷Cs (19 results) | DL 30.04 (0.04) a; LP 29.94 (0.93) a | 30.037 (0.045) a; 29.94 (0.93) a | ✅ |
 | KOEPKE17-SR | Koepke et al. 2017 Tables 3–4, half-life of ⁹⁰Sr (11 results) | DL 28.73 (0.11) a; LP 28.68 (0.77) a | 28.730 (0.110) a; 28.69 (0.77) a | ✅ |
 | NICOB-CO60 | NIST Consensus Builder manual §4.4, ⁶⁰Co, 19 laboratories: DL bootstrap, Linear Pool, Bayes; leave-one-out and bilateral DoE of DL, LP and Bayes (numpy port of the NICOB source, 10⁶ draws) | DL 7062, u 4, (7053, 7071) kBq; LP 7064, 29, (7012, 7127); Bayes 7062, 5, (7053, 7072); DoE: D exact (LP: within the MC error of the pool mean), U95 from the port | 7062.06, 4.33, (7053.4, 7070.7); 7063.8, 29.2, (7012.6, 7127.2); 7062.03, 4.59, (7053.1, 7071.4); DoE U95 within 0.7 % (DL) and 1.0 % (LP, Bayes) of the port; significant pairs as the port | ✅ |
-| NICOB-PCB28 | NIST Consensus Builder manual §4.2, PCB 28, 6 laboratories with ν (one ν = 2) | DL 33.6, u 0.77, (32.0, 35.2) ng/g; LP 33.6, 1.55, (31.4, 36.3) | 33.600, 0.751, (32.06, 35.15); 33.64, 1.51, (31.44, 36.28); DoE U95 within 1.7 % of the port | ✅ except F99 |
+| NICOB-PCB28 | NIST Consensus Builder manual §4.2, PCB 28, 6 laboratories with ν (one ν = 2) | DL 33.6, u 0.77, (32.0, 35.2) ng/g; LP 33.6, 1.55, (31.4, 36.3) | 33.600, 0.751, (32.06, 35.15); 33.64, (31.44, 36.28); standard deviation of the pool not compared (ν = 2: no variance, D137; 1.51 with the project's seed); DoE U95 within 1.7 % of the port | ✅ except F99 |
 
 ## Example library (project files)
 

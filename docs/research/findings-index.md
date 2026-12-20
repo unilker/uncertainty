@@ -9,7 +9,8 @@ Classes of findings (D12):
 - **b**: a typographical or transcription slip without effect on the result;
 - **c**: an inconsistency affecting a printed result.
 
-Corrections to a class are recorded in later log entries; the latest one applies.
+Corrections to a class are recorded in later log entries; the latest one applies. The classes in force are
+those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) keeps its number and is marked.
 
 ## Findings (102)
 
@@ -106,7 +107,7 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F89 | EMUE E3.8 — Arrhenius parameters and notation (classes c and b; no effect on the result). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
 | F90 | EMUE E3.3 — covariance matrix of the reference values and the validation uncertainty (class c). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
 | F91 | EMUE E6.5 — Tables E6.5.1 and E6.5.2 (classes a and b). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
-| F92 | IUPAC 2024 Example 4I — sign of the endpoint correction (class c; to check against Meija et al. [14]). | 2026-11-07 (session 21, continued) — IUPAC brief guide 2024 (Possolo et al., PAC 96, 113) |
+| F92 | IUPAC 2024 Example 4I — sign of the endpoint correction (class c; to check against Meija et al. [14]). **Withdrawn (D132).** | 2026-11-07 (session 21, continued) — IUPAC brief guide 2024 (Possolo et al., PAC 96, 113) |
 | F93 | Koepke et al. 2017 Table 2 — DerSimonian–Laird consensus value of G (class a, rounding). | 2026-11-07 (session 21, continued) — Consensus values: NIST Consensus Builder, Koepke et al. 2017, IUPAC 2024 4F |
 | F94 | IUPAC 2024 Example 3E — rounding of s and of the p-value of Q (class a). | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
 | F95 | Koepke et al. 2017 Table 4 — Bayesian u for ¹³⁷Cs (class a, Monte Carlo). | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
@@ -118,7 +119,7 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (131)
+## Decisions (144)
 
 | D | Decision | Session |
 |---|---|---|
@@ -253,3 +254,16 @@ Corrections to a class are recorded in later log entries; the latest one applies
 | D129 | Release v0.1.5 (2026-12-19). | 2026-12-19 (session 26, continued) — Release v0.1.5 |
 | D130 | The article and the documents that went with it leave the repository (2026-12-19). | 2026-12-19 (session 26, continued) — The texts of the article are no longer kept in the repository |
 | D131 | The basis of the reference values of the project of F57; the graphical abstract of release 0.1.1 (2026-12-19). | 2026-12-19 (session 26, continued) — Two scripts of the article after D127 |
+| D132 | F92 is withdrawn (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D133 | Counts and indicators are written by scripts, on stated bases (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D134 | Classes re-examined against their definitions; what counts as a final result (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D135 | "Independently checked" is what the form of D108 records (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D136 | The standalone script also recomputes the power function of ISO 6143 Example 3 (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D137 | A Monte Carlo dispersion statistic is not a reference value where a sampled input has no fourth moment: the rule applied to the whole library (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D138 | EMUE E3.8: the uncertainty of the carrier flow as the source states it (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D139 | The origin of every recorded reference value, and what the counts of the classifier mean (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D140 | `kapsam check`: a recorded reference value that is not compared is an error (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D141 | The generators set against the library (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D142 | The interval ends of the DerSimonian–Laird bootstrap in the three projects of Koepke et al. (2017) are derived values (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D143 | The seed test with four blocks of twenty seeds, counted for every seed-dependent reference value (2026-12-20). | 2026-12-20 (session 27, continued) — Reference values: a rule applied to the whole library, an input of EMUE E3.8, origins, completeness of the check, generators, seeds |
+| D144 | The known limitations are kept as a record that a script writes from runs of the program (2026-12-20). | 2026-12-20 (session 27, continued) — Known limitations of the program: inputs, a script and a generated record |

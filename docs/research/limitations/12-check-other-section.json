@@ -1,0 +1,43 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Reference value in a section of another project type"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  },
+  "expected": {
+    "gum": {
+      "estimate": {
+        "value": 0,
+        "tolerance": 0
+      }
+    },
+    "topdown": {
+      "components": {
+        "test": {
+          "value": 900,
+          "tolerance": 0
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ kalındığını ve sırada ne olduğunu kaydeder.
 | | |
 |---|---|
 | Program | **KAPSAM** (D92); Rust motoru (`core`, `project`), `kapsam` komut satırı aracı, C arayüzü, Flutter uygulaması (Windows, Linux, macOS, Android, iOS) |
-| Kütüphane | **284** kendi kendini doğrulayan proje, 36 kaynak (25 kılavuz ve standart) ve 3 kurulmuş sınama durumu, **1841** referans değer; hepsi tolerans içinde; Monte Carlo toleransları programın referanstan uzaklığına bağlı olmayan kuralla, 20 bağımsız tohumla sınandı (D113) |
+| Kütüphane | **284** kendi kendini doğrulayan proje, 36 kaynak (25 kılavuz ve standart) ve 3 kurulmuş sınama durumu, **1839** referans değer; hepsi tolerans içinde; Monte Carlo toleransları programın referanstan uzaklığına bağlı olmayan kuralla, 20 bağımsız tohumla sınandı (D113) |
 | Bağımsız denetimler | Suncal 1.7.1 ile **164** proje, 169 karşılaştırma (D93); **187** elektronik tablo doğrulama dosyası, 4631 değer, LibreOffice'te CI'da (D94); kalibrasyon uydurması boyunca Monte Carlo, 8 proje × 10⁶ (D97) |
 | Testler | **260** Rust testi (kapalı biçimli çözümlere karşı Monte Carlo ve ikinci mertebe testleri ile 24 dayanıklılık testi dahil; çekirdekte satır kapsamı %95), **39** Flutter testi (ikisi telefon, dördü tablet boyutunda, beşi telefon ve tablette kayıtlı projeler için) |
 | Rehber | *Uncertainty from scratch* / *Sıfırdan belirsizlik* (TR/EN), 121 ders, 284 örneğin açıklaması |
@@ -169,7 +169,7 @@ indirilemedi; Drive klasörüne konacak:
      - GUM-5 (16 örnek; F77–F85);
      - WG1 tanımları (D61), Eurachem/CITAC uygunluk 2021 (D62, F86);
      - EMUE E1.1, E2.1 (D63), E2.2, E3.3, E3.4, E3.8, E5.1, E6.5 (F78 eki, F85 eki, F87–F91);
-     - IUPAC 2024 3A/4A/4B/4I (F92), ILAC P14 (D64), Nordtest TR 537 TR (D65);
+     - IUPAC 2024 3A/4A/4B/4I (F92; geri çekildi, D132), ILAC P14 (D64), Nordtest TR 537 TR (D65);
      - Mari 2025 ve Pradella 2026 (sözlükte "Tartışma");
      - uzlaşı değeri modülü (D66, F93): DerSimonian–Laird, Knapp–Hartung, NICOB parametrik bootstrap,
        eşdeğerlik dereceleri, doğrusal havuz, en çok olabilirlik; Koepke 2017 (G, ¹³⁷Cs, ⁹⁰Sr) ve IUPAC 4F
@@ -185,7 +185,7 @@ indirilemedi; Drive klasörüne konacak:
      QAC 2026, A2LA G104, eğitim örnekleri (Kirkup, White 2008, Leito, Kessel).
    - Açık kalan küçük işler:
      - skaler modelde ortak t dağılımı (GUM-5 Örnek 2 MCM'si);
-     - F79'u Willink 2007 metniyle, F92'yi Meija vd. ile doğrulamak;
+     - F79'u Willink 2007 metniyle doğrulamak (F92 geri çekildi, D132);
      - uzlaşıda sonlu ν_j için σ_j önselleri (NICOB §A.3), birini dışarıda bırakan ve iki taraflı eşdeğerlik dereceleri.
      - (tamam) uygulamada `consensus` formu ve şablonu (D76); homojenlikte Bayes model anahtarı ve önsel ölçekleri.
 1. **TUR'a dayalı koruma bantları — tamam (D77).** `tur_method`: RSS, Dobbert (M = 1,04 − exp(0,38 ln TUR − 0,54),

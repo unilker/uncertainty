@@ -1,0 +1,28 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Estimate outside the physical bound of the measurand"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1",
+      "upper_bound": 1
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 1.2,
+          "sd": 0.01
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Normal distribution with a negative standard deviation (control)"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.5,
+          "sd": -0.1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

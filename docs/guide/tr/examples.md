@@ -360,9 +360,9 @@ y = ṅ₁x₁/(ṅ₁ + ṅ₂), ṅ_j = q_mj/M̄_j (E3.8.1): permeasyon hızı
 
 **Adımlar:**
 
-1. NH₃ tüpü 62 °C'de 13,599 µg/min kaybeder (EKK; değişkenlerde hata regresyonu aynı eğimi u = 0,088 µg/min ile verir, rehber EKK'yı 0,108 µg/min ile tutar). Azot akışı u_bağıl = %0,2 ile 0,3126 g/min'dir.
+1. NH₃ tüpü 62 °C'de 13,599 µg/min kaybeder (EKK; değişkenlerde hata regresyonu aynı eğimi u = 0,088 µg/min ile verir, rehber EKK'yı 0,108 µg/min ile tutar). Azot akışı u_bağıl = %0,2 ile 0,3126 g/min'dir; yani u = 0,0006252 g/min.
 2. Ana gazların mol kütleleri M̄_j = Σx_ij M_i; M_i IUPAC aralıklarından; ortak atom ağırlıkları üzerinden ilişkilidirler (r(M̄₁, M̄₂) = 0,12); x(NH₃) = 1 − x(H₂O) de M̄₁ ile ilişkilidir. Program bu korelasyonları ortak girdilerden elde eder.
-3. y(NH₃) = 70,80 µmol/mol, u = 0,60 µmol/mol (%0,84); varyansın %88'i permeasyon hızından, %6'sı amonyaktaki sudan, %5'i taşıyıcı akıştan gelir; k = 2 ile (70,8 ± 1,2) µmol/mol.
+3. y(NH₃) = 70,80 µmol/mol, u = 0,60 µmol/mol (%0,85); varyansın %88'i permeasyon hızından, %6'sı amonyaktaki sudan, %6'sı taşıyıcı akıştan gelir; k = 2 ile (70,8 ± 1,2) µmol/mol.
 
 **Sonuç:**
 
@@ -1354,7 +1354,7 @@ Dönüm noktasında [Ag⁺] = √(K_sp2/[CrO₄²⁻]) ve [Cl⁻] = K_sp1/[Ag⁺
 
 **Notlar:**
 
-- Örnek 4I'da basılan denklemin sağ tarafı (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E), sol tarafı ise pozitif [Ag⁺] − [Cl⁻]'dir; basıldığı gibi çözülünce klasik değerin %0,24 üstünde 10,024 mmol/L verir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir ve kütle dengesi 9,976 mmol/L verir; rehber büyüklüğü (%0,24) verir, işaretini vermez (araştırma günlüğü F92).
+- Örnek 4I'daki denklem, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), burada kullanılan kütle dengesinin iki yanı −1 ile çarpılmış biçimidir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir: denklem klasik değerin %0,24 altında 9,976 mmol/L verir; rehberin verdiği bağıl fark budur.
 
 **Çalıştırma:** `kapsam run library/chemistry/iupac2024-3a-argentometric-titration-ksp.json --lang tr`
 
@@ -1536,7 +1536,7 @@ Bir sedimentte PCB 28 (2,4,4'-triklorobifenil) kütle kesri; altı laboratuvar s
 **Notlar:**
 
 - Katılımcılar 6. örnekteki sırayla Lab 1 – Lab 6 olarak kodlanmıştır.
-- Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un kuyrukları kalındır ve örnek standart sapması kararsızdır (basılı 1,55, program 1,51 ng/g).
+- Basılı bootstrap u, 0,77 ng/g, bir Monte Carlo tahminidir: 10⁶ tekrarlı bağımsız numpy hesabı 0,752 ng/g (program 0,751) verir ve 10⁴ tekrarlı alt örnekler 0,739 ile 0,767 ng/g arasında dağılır; tolerans bu saçılımı içerir. ν = 2 ile Linear Pool'un varyansı yoktur; bu yüzden ondan alınan bir örneğin standart sapması yakınsamaz (basılı 1,55 ng/g; program, projenin tohumuyla 1,51 ng/g). Değer gösterilir ama basılı değerle karşılaştırılmaz (araştırma günlüğü D137; docs/research/heavy-tail-targets.md); havuzun ortalaması ve %95 aralığı referans değer olarak kalır.
 - Örnek 7'deki hiyerarşik Bayes satırı (33,6, 0,79 ng/g) belirtilen ν_j ile σ_j için önseller kullanır; program bunu uygulamaz (araştırma günlüğü D68).
 
 **Çalıştırma:** `kapsam run library/chemistry/nicob-pcb28-sediment-degrees-of-freedom.json --lang tr`
@@ -4131,6 +4131,7 @@ TN 1900 E11: EA-4/02 S7 Monte Carlo yöntemiyle yeniden değerlendirilir; baskı
 
 - TN 1900, L_S'nin t₃ dağılımını standart sapması u = 0,0091 dB olacak şekilde ölçekler (ölçek 0,0091/√3 dB). JCGM 101 6.4.9 ise ölçek olarak s/√n = 0,0091 dB alır, yani standart sapma 0,0158 dB olur. Bir t girdisinin GUM belirsizliği ölçeği olduğundan GUM değerlendirmesi kapatılmıştır; EA-4/02 GUM sonucu 'ea402-s7-step-attenuator-30db' projesindedir.
 - TN 1900, sızıntı terimi δL_K'yı ±0,003 dB üzerinde arksinüs olarak modeller (u = 0,0021 dB) ve EA-4/02 S7.12'deki 0,0017 dB'in dikdörtgen dağılıma karşılık geldiğini, oysa EA-4/02'nin terimi U biçimli olarak nitelediğini belirtir.
+- Basılı Monte Carlo standart belirsizliği, u = 0,0224 dB, karşılaştırılmaz: L_S, ν = 3 serbestlik dereceli t dağılımlıdır; dördüncü momenti yoktur, bu yüzden örnek standart sapması yavaş yakınsar ve her tohum için geçerli sabit bir tolerans yoktur (araştırma günlüğü D137; docs/research/heavy-tail-targets.md). Program, projenin tohumuyla 0,02249 dB verir. Tahmin ve aralık referans değer olarak kalır.
 
 **Çalıştırma:** `kapsam run library/electrical/nist-tn1900-e11-step-attenuator.json --lang tr`
 

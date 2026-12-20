@@ -1,4 +1,4 @@
-"""Standalone recomputation of the eleven settled c1 findings (Table 6 of the article, supplement S8).
+"""Standalone recomputation of the thirteen settled c1 findings (supplement S8 of the article).
 
     python3 tools/research/c1_standalone.py [--tsv OUT.tsv]
 
@@ -12,9 +12,10 @@ two bases:
         document prints a standard uncertainty only, U = 2u; stated in the column "basis");
   dU/U  the change of the reported (expanded or standard) uncertainty, divided by the printed one.
 
-Both are absolute values, computed from the unrounded values wherever the document prints enough digits. The
-assertions fix the numbers quoted in the article; a failed assertion means that the article and this script
-disagree.
+Both are absolute values, computed from the unrounded values wherever the document prints enough digits; the
+column "rounded_basis" gives the same indicator from the values rounded to the digits the document prints. The
+script counts the findings above 0.1 on either basis. The assertions fix the numbers quoted in the article; a
+failed assertion means that the article and this script disagree.
 """
 import math
 import sys
@@ -67,6 +68,64 @@ def f28():
                 basis="U = 2 × printed u(v) = 0.50 m/s", rounded="34")
 
 
+def f29():
+    """NIST TN 1900, Example E3: viscosity from a falling-ball viscometer, μ_M = μ_C (ρ_B − ρ_M)/(ρ_B − ρ_C) t_M/t_C."""
+    x = [4.63, 2217.0, 1180.0, 810.0, 61.0, 36.6]      # μ_C / (mPa s); ρ_B, ρ_M, ρ_C / (kg/m³); t_M, t_C / s
+    u = [0.01 * 4.63, 0.5, 0.5, 0.5, 0.10 * 61.0, 0.15 * 36.6]
+
+    def model(v):
+        return v[0] * (v[1] - v[2]) / (v[1] - v[3]) * v[4] / v[5]
+
+    def deriv(i):                                      # complex step
+        v = [complex(a) for a in x]
+        v[i] += 1e-30j
+        return model(v).imag / 1e-30
+
+    y = model(x)
+    c = [deriv(i) for i in range(6)]
+    u1 = rss([ci * ui for ci, ui in zip(c, u)])        # GUM Eq. (10), independent inputs
+    share = [100 * (ci * ui / u1) ** 2 for ci, ui in zip(c, u)]
+    rng = np.random.default_rng(3)
+    sd_mc = float(model([rng.normal(a, b, 2_000_000) for a, b in zip(x, u)]).std(ddof=1))
+    close(y, 5.69, 0.005)
+    close(u1, 1.027, 0.0005)
+    for got, want in zip((share[0], share[4], share[5]), (0.31, 31.0, 69.0)):   # the shares printed by the NUM
+        close(got, want, 0.5)
+    close(sd_mc, 1.116, 0.004)                         # the document's Monte Carlo result: u = 1.11 mPa s
+    assert round(u1, 2) == 1.03
+    return dict(F="F29", document="NIST TN 1900 E3", quantity="u(μ_M) attributed to the conventional formula / (mPa s)",
+                printed="1.11", recomputed=f"{u1:.3f} (first order; Monte Carlo, 2e6 trials: {sd_mc:.2f})",
+                dy_over_U=None, dU_over_U=(1.11 - u1) / 1.11,
+                basis="standard uncertainties; 1.11 is given as the result of GUM Eq. (13), the adopted result is "
+                      "the Monte Carlo one",
+                rounded="0.072 (1.11 − 1.03 at the printed digits)")
+
+
+def f75():
+    """EURAMET cg-18 v4.0, H2.4/A: multi-interval instrument, U(W) "simplified to first order" (7.5.2-3f)."""
+    beta2, a1 = 4.589e-8, 1.717e-4                     # β² and |a₁| of the example
+    alpha2 = {2: 9.917, 3: 16.167}                     # g², intervals 2 and 3
+    limits = {2: (12000.0, 30000.0), 3: (30000.0, 60000.0)}   # g
+    printed = {2: (10.190, 3.434e-4, 5.151e-4), 3: (20.311, 3.923e-4, 5.641e-4)}   # intercept / g, slopes of U and U_gl
+    out = {}
+    for i in (2, 3):
+        lo, hi = limits[i]
+        u_lo, u_hi = (2 * math.sqrt(alpha2[i] + beta2 * r * r) for r in (lo, hi))
+        slope = (u_hi - u_lo) / (hi - lo)
+        close(slope, printed[i][1], 2e-7)              # the printed slopes of U(W) are reproduced
+        close(slope + a1, printed[i][2], 2e-7)         # and those of U_gl(W)
+        close(u_lo + a1 * lo, printed[i][0], 2e-3)     # the printed intercept is that of U_gl(W)
+        out[i] = u_lo
+    close(out[2], 8.130, 0.0005)
+    close(out[3], 15.162, 0.0005)
+    ratio = max((printed[i][0] - out[i]) / printed[i][0] for i in (2, 3))
+    return dict(F="F75", document="EURAMET cg-18 H2.4/A",
+                quantity="intercepts of the first-order U(W), intervals 2 and 3 / g", printed="10.190; 20.311",
+                recomputed=f"{out[2]:.3f}; {out[3]:.3f}", dy_over_U=None, dU_over_U=ratio,
+                basis="U(W) at the lower limit of the interval; the larger of the two (interval 3; interval 2: 0.20)",
+                rounded="0.25")
+
+
 def f39():
     """ISO 21748:2017, C.3: aerobic plate count, flour."""
     s_R, s_r, s_lab, u_prep = 5.8, 5.3, 5.0, 3.0       # % of log10(count), Tables C.3 and C.4
@@ -81,39 +140,31 @@ def f39():
                 dU_over_U=(12.8 - 2 * u_rounded) / 12.8, basis="12.8 % against 12.61 %", rounded="0.016")
 
 
-def f42():
-    """ISO 6143:2025, Example 3 (B.2.4): exponential analysis function x = b0 + b1 exp(b2 y)."""
-    x = np.array([1.0006, 1.0010, 1.9995, 3.0018, 3.9982, 4.0043, 4.9981, 5.9961, 7.9974, 7.9995, 9.9980, 10.006])
-    ux = np.array([0.00134, 0.0011, 0.0032, 0.0034, 0.0058, 0.0058, 0.0058, 0.0078, 0.0084, 0.0100, 0.0120, 0.0104])
-    y = np.array([963.7988, 966.2585, 1912.5692, 2846.9306, 3754.9386, 3764.5905, 4647.1511, 5529.9991, 7246.0082,
-                  7240.4767, 8884.6955, 8902.6916])
-    uy = np.array([14, 12.5, 16.8, 11.6, 10.8, 12.1, 14.4, 12.1, 11.9, 10.7, 10.1, 14.1])
-    n = len(x)
+def eiv_fit(x, ux, y, uy, g, dg_db, dg_dy, b_start, b_scale):
+    """Least squares with uncertainties in both variables (ISO 6143:2025, Annex A): minimises
+    S = Σ((g(b, ŷ_i) − x_i)/u(x_i))² + Σ((ŷ_i − y_i)/u(y_i))² over the parameters b and the ŷ_i (Levenberg–Marquardt).
 
-    def g(b, yy):
-        return b[0] + b[1] * np.exp(b[2] * yy)
+    Returns θ = (b, ŷ), S and two covariance matrices of θ: the Gauss–Newton one, (JᵀJ)⁻¹, and the one that keeps the
+    second derivatives of the residuals, A⁻¹ JᵀJ A⁻¹ with A = ½∇²S. The second is the propagation of the uncertainties
+    of the data through the fit (the derivative of the fitted parameters with respect to each datum, A.2): the fitted θ
+    satisfies Jᵀr = 0, the Jacobian J does not depend on the data, and so dθ/d(datum) = A⁻¹Jᵀ/u(datum). A is obtained by
+    central differences of the analytic gradient Jᵀr."""
+    n, m = len(x), len(b_start)
 
     def residuals(theta):
-        b, yh = theta[:3], theta[3:]
+        b, yh = theta[:m], theta[m:]
         return np.concatenate([(g(b, yh) - x) / ux, (yh - y) / uy])
 
     def jacobian(theta):
-        b, yh = theta[:3], theta[3:]
-        e = np.exp(b[2] * yh)
-        jac = np.zeros((2 * n, 3 + n))
-        jac[:n, 0] = 1 / ux
-        jac[:n, 1] = e / ux
-        jac[:n, 2] = b[1] * yh * e / ux
-        jac[:n, 3:] = np.diag(b[1] * b[2] * e / ux)
-        jac[n:, 3:] = np.diag(1 / uy)
+        b, yh = theta[:m], theta[m:]
+        jac = np.zeros((2 * n, m + n))
+        jac[:n, :m] = (dg_db(b, yh) / ux).T
+        jac[:n, m:] = np.diag(dg_dy(b, yh) / ux)
+        jac[n:, m:] = np.diag(1 / uy)
         return jac
 
-    # start: quadratic polynomial a0 + a1 y + a2 y², matched to the expansion of the exponential
-    a2, a1, a0 = np.polyfit(y, x, 2)
-    b2 = 2 * a2 / a1
-    b1 = a1 / b2
-    theta = np.concatenate([[a0 - b1, b1, b2], y])
-    scale = np.concatenate([[1.0, 1.0, 1e-6], np.full(n, 1.0)])  # b2 is of order 1e-5: scaled for conditioning
+    theta = np.concatenate([b_start, y])
+    scale = np.concatenate([b_scale, np.full(n, 1.0)])   # the parameters differ by orders of magnitude: scaled
     lam = 1e-3
     s = float(residuals(theta) @ residuals(theta))
     while lam < 1e10:                                  # Levenberg–Marquardt; ends when no step improves S
@@ -126,26 +177,94 @@ def f42():
             theta, s, lam = theta + step, s_new, lam / 3
         else:
             lam *= 5
+    jac = jacobian(theta)
+    outer = np.outer(scale, scale)
+    jtj = jac.T @ jac
+    cov_gn = np.linalg.inv(jtj * outer) * outer
+    hess = np.zeros((m + n, m + n))
+    for j in range(m + n):
+        h = 1e-5 * max(abs(theta[j]), scale[j])
+        d = np.zeros(m + n)
+        d[j] = h
+        hess[:, j] = (jacobian(theta + d).T @ residuals(theta + d) - jacobian(theta - d).T @ residuals(theta - d)) / (2 * h)
+    a_inv = np.linalg.inv((hess + hess.T) / 2 * outer) * outer
+    return theta, s, cov_gn, a_inv @ jtj @ a_inv
+
+
+def f42():
+    """ISO 6143:2025, Example 3 (B.2.4): exponential analysis function x = b0 + b1 exp(b2 y); as a control, the power
+    function x = b0 + b1 y^(1 + b2) of the same example, whose u(x) in Table B.12 is reproduced."""
+    x = np.array([1.0006, 1.0010, 1.9995, 3.0018, 3.9982, 4.0043, 4.9981, 5.9961, 7.9974, 7.9995, 9.9980, 10.006])
+    ux = np.array([0.00134, 0.0011, 0.0032, 0.0034, 0.0058, 0.0058, 0.0058, 0.0078, 0.0084, 0.0100, 0.0120, 0.0104])
+    y = np.array([963.7988, 966.2585, 1912.5692, 2846.9306, 3754.9386, 3764.5905, 4647.1511, 5529.9991, 7246.0082,
+                  7240.4767, 8884.6955, 8902.6916])
+    uy = np.array([14, 12.5, 16.8, 11.6, 10.8, 12.1, 14.4, 12.1, 11.9, 10.7, 10.1, 14.1])
+    ys, u_ys = 4950.6, 11.0                            # the mixture of Table B.12
+
+    def u_of_x(grad_b, slope, cov_b):                  # Formula (15)
+        return math.sqrt((slope * u_ys) ** 2 + grad_b @ cov_b @ grad_b)
+
+    # --- exponential function (the finding)
+    def g(b, yy):
+        return b[0] + b[1] * np.exp(b[2] * yy)
+
+    def dg_db(b, yy):
+        e = np.exp(b[2] * yy)
+        return np.array([np.ones_like(yy), e, b[1] * yy * e])
+
+    def dg_dy(b, yy):
+        return b[1] * b[2] * np.exp(b[2] * yy)
+
+    # start: quadratic polynomial a0 + a1 y + a2 y², matched to the expansion of the exponential
+    a2, a1, a0 = np.polyfit(y, x, 2)
+    b2 = 2 * a2 / a1
+    b1 = a1 / b2
+    theta, s, cov, cov_full = eiv_fit(x, ux, y, uy, g, dg_db, dg_dy, [a0 - b1, b1, b2], [1.0, 1.0, 1e-6])
     b = theta[:3]
-    jac = jacobian(theta) * scale
-    cov = np.linalg.inv(jac.T @ jac) * np.outer(scale, scale)
-    cov_b = cov[:3, :3]
     close(b[0], -47.963, 0.1), close(b[1], 47.969, 0.1), close(b[2], 2.1283e-5, 5e-8)   # parameters as printed
     close(s, 0.6572, 0.002)                            # S_res as printed
-    u_b = np.sqrt(np.diag(cov_b))
+    u_b = np.sqrt(np.diag(cov[:3, :3]))
     close(u_b[0], 3.18, 0.02), close(u_b[1], 3.17, 0.02), close(u_b[2], 1.274e-6, 1e-8)
-    ys, u_ys = 4950.6, 11.0                            # the mixture of Table B.12
-    xs = g(b, ys)
-    e = math.exp(b[2] * ys)
-    grad_b = np.array([1.0, e, b[1] * ys * e])
-    u_x = math.sqrt((b[1] * b[2] * e * u_ys) ** 2 + grad_b @ cov_b @ grad_b)             # Formula (15)
+    xs = float(g(b, ys))
+    grad_b, slope = dg_db(b, np.array(ys)), float(dg_dy(b, ys))
+    u_x = u_of_x(grad_b, slope, cov[:3, :3])           # Gauss–Newton covariance
+    u_x_full = u_of_x(grad_b, slope, cov_full[:3, :3])  # with the second derivatives (Annex A.2)
     close(xs, 5.3357, 0.0006)
     close(u_x, 0.014246, 0.00005)
+    close(u_x_full, 0.0142455, 5e-7)                   # the two covariances agree to six decimals here
+
+    # --- power function (control: Table B.12 prints 5.3456 and 0.014169)
+    def gp(b, yy):
+        return b[0] + b[1] * yy ** (1 + b[2])
+
+    def dgp_db(b, yy):
+        pw = yy ** (1 + b[2])
+        return np.array([np.ones_like(yy), pw, b[1] * pw * np.log(yy)])
+
+    def dgp_dy(b, yy):
+        return b[1] * (1 + b[2]) * yy ** b[2]
+
+    slope_log, icpt_log = np.polyfit(np.log(y), np.log(x), 1)               # start: x ≈ b1 y^(1 + b2)
+    with np.errstate(invalid="ignore"):                                     # a rejected trial step may give ŷ < 0
+        tp, sp, cov_p, cov_p_full = eiv_fit(x, ux, y, uy, gp, dgp_db, dgp_dy,
+                                            [0.0, math.exp(icpt_log), slope_log - 1], [0.1, 1e-4, 0.01])
+    bp = tp[:3]
+    close(bp[0], 0.1213, 0.0003), close(bp[1], 5.1211e-4, 2e-7), close(bp[2], 0.08499, 0.0002)   # as printed
+    xp = float(gp(bp, ys))
+    grad_p, slope_p = dgp_db(bp, np.array(ys)), float(dgp_dy(bp, ys))
+    u_p_gn = u_of_x(grad_p, slope_p, cov_p[:3, :3])
+    u_p = u_of_x(grad_p, slope_p, cov_p_full[:3, :3])
+    close(xp, 5.3456, 0.0006)
+    close(u_p, 0.014171, 5e-7)                         # printed 0.014169: reproduced to 0.015 %
+    close(u_p_gn, 0.014181, 5e-7)                      # the Gauss–Newton approximation differs in the fifth digit
     return dict(F="F42", document="ISO 6143:2025 Example 3", quantity="u(x) / (µmol/mol)", printed="0.013280",
                 recomputed=f"{u_x:.6f}", dy_over_U=None, dU_over_U=(u_x - 0.013280) / 0.013280,
                 basis="standard uncertainties, six printed digits (the printed value is 6.8 % below the recomputed)",
                 rounded="0.073",
-                extra=f"u(b) = {u_b[0]:.3f}, {u_b[1]:.3f}, {u_b[2]:.3e} (printed 8.1404e-2, 7.3965e-2, 3.7068e-11)")
+                extra=f"u(b) = {u_b[0]:.3f}, {u_b[1]:.3f}, {u_b[2]:.3e} (printed 8.1404e-2, 7.3965e-2, 3.7068e-11); "
+                      f"with the second derivatives of the residuals u(x) = {u_x_full:.7f}; power function of the "
+                      f"same example: x = {xp:.4f}, u(x) = {u_p:.6f} (printed 5.3456 and 0.014169; Gauss–Newton "
+                      f"{u_p_gn:.6f})")
 
 
 def f56():
@@ -407,12 +526,12 @@ def f101():
                 rounded="—", extra=f"level 3: {out[3]:.3f} against 1.739; level 4: {out[4]:.3f} against 3.524")
 
 
-FINDINGS = [f21, f28, f39, f42, f56, f57, f58, f77, f78, f82, f101]
+FINDINGS = [f21, f28, f29, f39, f42, f56, f57, f58, f75, f77, f78, f82, f101]
 
 
 def main():
     rows = [f() for f in FINDINGS]
-    assert len(rows) == 11
+    assert len(rows) == 13
 
     def num(v):
         return "—" if v is None else f"{v:.2g}" if abs(v) < 10 else f"{v:.0f}"
@@ -429,7 +548,10 @@ def main():
             r[key] = None if r[key] is None else abs(r[key])
     over = [r["F"] for r in rows if max(r["dy_over_U"] or 0, r["dU_over_U"] or 0) > 0.1]
     print(f"\nmore than 0.1 on the unrounded basis: {', '.join(over)} ({len(over)} of {len(rows)})")
-    assert over == ["F28", "F78", "F82"], over
+    assert over == ["F28", "F75", "F78", "F82"], over
+    over_r = [r["F"] for r in rows if r["rounded"] != "—" and float(r["rounded"].split()[0]) > 0.1]
+    print(f"more than 0.1 at the printed digits: {', '.join(over_r)} ({len(over_r)} of {len(rows)})")
+    assert over_r == ["F21", "F28", "F75", "F78", "F82"], over_r
     if "--tsv" in sys.argv:
         path = sys.argv[sys.argv.index("--tsv") + 1]
         with open(path, "w", encoding="utf-8") as fh:

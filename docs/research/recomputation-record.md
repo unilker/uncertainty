@@ -4,7 +4,12 @@ This supplement gives, for every finding that was classed c1 at some stage, the 
 value computed by the program and the value of the recomputation by a person who had not seen the code (Table S8.1),
 and, for every settled c1 finding, the inputs from the document, the expression used and the result (Section 3). The
 complete derivations, with the history of each finding, are in the research log of the repository
-(`docs/research/research-log.md`; findings F…, decisions D106–D112).
+(`docs/research/research-log.md`; findings F…, decisions D106–D112, D127, D132–D136).
+
+Two of the settled c1 findings, F29 and F75, were classed c1 on 2026-12-20, when every record was examined again
+against the definition of a final result (research log D134). That was after the recomputation described in
+Section 1, so they are not in Tables S8.1 and S8.2; Section 3 gives their derivations, and the script named
+under Table S8.1 recomputes them with the others.
 
 ## 1. How the recomputation was made
 
@@ -47,7 +52,7 @@ form. Class: after the recomputation and the second internal review.
 
 The recomputer's value equals the program's at the printed digits in all rows except F40, where it gives the three
 treatments, F82, where the two start from different tables of the document and agree after rounding, and F90, where
-both lie inside the range that the printed inputs allow. Every settled c1 finding is also recomputed by a script that
+both lie inside the range that the printed inputs allow. Every settled c1 finding, F29 and F75 included, is also recomputed by a script that
 does not use the program (`tools/research/c1_standalone.py`, NumPy only); its values agree with this table.
 
 **Table S8.2.** Where the form asked the recomputation to start.
@@ -70,9 +75,11 @@ does not use the program (`tools/research/c1_standalone.py`, NumPy only); its va
 
 ## 3. Derivations of the settled c1 findings
 
-The criterion (Section 4.3 of the paper): a final printed result either changes at its printed digits when the
+The criterion (Section 3.5 of the paper): a final printed result either changes at its printed digits when the
 inconsistency is corrected, even with the document's own rounding, or does not follow from the data printed in the
-document itself (F57, F101).
+document itself (F57, F101). A final result is every value that a document prints as the result of a method it
+names; this includes a value given as the result of a second method beside the adopted one (F29) and an uncertainty
+formula offered to the user of a certificate (F75).
 
 **F21. EA-4/02 S13 (gauge block, diameter of a ring).** Data: five observations of Δl with mean 49.999 536 mm; the
 coaxiality correction of Eq. (S13.4), δl_P = −0.0037 µm. The budget S13.10 enters Δl = 49.999 55 mm and
@@ -80,12 +87,26 @@ coaxiality correction of Eq. (S13.4), δl_P = −0.0037 µm. The budget S13.10 e
 (90.000 3 ± 0.000 9) mm. With the data: d_X = 40.0007 + 49.999 536 − 0.000 004 = 90.000 232 mm → (90.000 2 ± 0.000 9)
 mm. The printed digit changes (0.1 µm = 0.11 U). The text of the example itself prints the mean as 49,999 54 mm
 (S13.9) and δl_P ≅ −0,004 µm (S13.6). The entries of the budget are the same in the editions of December 1999 and
-of 2013 (Section 5, earlier editions).
+of 2013 (earlier editions: the last table of this supplement).
 
 **F28. NIST TN 1900 E4 (Pitot tube).** Stated equation v = √(2ΔR_sT/p) with Δ = 1.993 kPa, p = 101.4 kPa,
 T = 292.8 K, R_s = 287.058 J kg⁻¹ K⁻¹: v = √(2 × 1993 × 287.058 × 292.8 / 101 400) = 57.48 m/s. Printed
 v = 40.64 m/s = 57.48/√2, the value of √(ΔR_sT/p); the printed u(v) = 0.25 m/s and the intervals scale in the same
 way (relative uncertainty 0.61 % in both). Reported independently by Delker (2021, footnote 1).
+
+**F29. NIST TN 1900 E3 (viscosity, falling-ball viscometer).** Measurement equation
+μ_M = μ_C·[(ρ_B − ρ_M)/(ρ_B − ρ_C)]·(t_M/t_C) with μ_C = 4.63 mPa s (u = 0.01 μ_C), ρ_B = 2217 kg/m³,
+ρ_M = 1180 kg/m³, ρ_C = 810 kg/m³ (u = 0.5 kg/m³ each), t_M = 61 s (u = 0.10 t_M) and t_C = 36.6 s (u = 0.15 t_C):
+μ_M = 4.63 × (1037/1407) × (61/36.6) = 5.687 mPa s. The inputs are independent, and the relative sensitivity
+coefficients of μ_C, t_M and t_C are 1, 1 and −1; the three densities add 3.7 × 10⁻⁷ to the relative variance.
+By the law of propagation of uncertainty, u(μ_M)/μ_M = √(0.01² + 0.10² + 0.15² + 3.7 × 10⁻⁷) = 0.18056 and
+u(μ_M) = 1.027 mPa s, with the shares 69 % (t_C), 31 % (t_M) and 0.31 % (μ_C) of the variance. The example gives
+1.11 mPa s as the result of this formula (Equation (13) of the GUM) and calls it identical to the result of the
+Monte Carlo method. 1.11 is the Monte Carlo standard deviation (1.116 with 2 × 10⁶ trials); with the second-order
+terms the formula gives 1.099. The manual of the NIST Uncertainty Machine shows for this example u(y) = 1 with
+the same three shares (its Figure 5). The value is given as the result of a named method; the result that the
+example adopts, 5.82 mPa s with u = 1.11 mPa s from the Monte Carlo method, stands. Relative change of the
+standard uncertainty: (1.11 − 1.027)/1.11 = 0.075.
 
 **F39. ISO 21748 C.3 (flour).** Table C.4 components 2.4 %, 5.0 % and 3.0 %: u = √(2.4² + 5.0² + 3.0²) = 6.31 %
 (6.29 % with the unrounded s_L), U = 2u = 12.6 %. Printed u = 6.4 %, U = 12.8 %; the intervals of Table C.5 follow from
@@ -108,7 +129,7 @@ twice, 0.2/√3, 0.05 mg), u_c = 0.1528 mg and U = 0.3055 → 0.31 mg; this is t
 recomputer. Printed u_c = 0.150 mg, U = 0.30 mg. These are the values of Edition 3 (November 2012), in which the
 rounding at zero was ±0.005 mg (u_i = 0.003 mg) and the budget combined to 0.1500 mg. Edition 4 (October 2019) changed
 this limit to ±0.05 mg (u_i = 0.029 mg; its clause 1.5.3: "K5.4 has been amended to better reflect common experience")
-and kept u_c and U; Editions 5 and 6 print the budget of Edition 4 with the same u_c and U (Section 5, earlier editions).
+and kept u_c and U; Editions 5 and 6 print the budget of Edition 4 with the same u_c and U (earlier editions: the last table of this supplement).
 
 **F57. UKAS M3003 K.3 (attenuator, mismatch).** Formula E5 of E.9.5 with the coefficients listed in K.3.6 of
 Edition 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31) gives a mismatch
@@ -144,6 +165,19 @@ model's coefficients, u_c = 41.03 nm and U = 82.06 nm (41.02 nm and 82.03 nm wit
 u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). EA-4/02 S4 evaluates the same model as the stated model requires. The
 treatment of the two temperature terms is the same in Editions 3 to 6 (Editions 3 and 4, with ±30 nm for the
 variation in length: u_c = 39.0 nm, U = 77.9 nm).
+
+**F75. EURAMET cg-18 Version 4.0, H2.4, first situation (multi-interval instrument).** For the intervals 2 and 3
+(12 000 g to 30 000 g and 30 000 g to 60 000 g) the example gives the expanded uncertainty of a weighing result as
+U(W) = 2√(α² + β²R²), with β² = 4.589 × 10⁻⁸ and α² = 9.917 g² and 16.167 g², and then a formula "simplified to
+first order" by (7.5.2-3f): U(W) ≈ U(Max_{i−1}) + [(U(Max_i) − U(Max_{i−1}))/(Max_i − Max_{i−1})]·(R − Max_{i−1}).
+The first formula gives, at the limits of interval 2, U = 8.130 g and 14.313 g, and at those of interval 3,
+15.162 g and 26.935 g. The slopes are therefore 3.435 × 10⁻⁴ and 3.924 × 10⁻⁴, as printed (3.434 and 3.923), and
+the constants are 8.130 g and 15.162 g. The example prints 10.190 g and 20.311 g. These are the constants of the
+global uncertainty U_gl(W) = U(W) + |E_appr(R)| of the same example, with E_appr = 1.717 × 10⁻⁴·R:
+8.130 + 1.717 × 10⁻⁴ × 12 000 = 10.190 g and 15.162 + 1.717 × 10⁻⁴ × 30 000 = 20.313 g; the printed slopes of
+U_gl(W), 5.151 × 10⁻⁴ and 5.641 × 10⁻⁴, are the slopes above plus 1.717 × 10⁻⁴. The first-order formula of U(W) as
+printed is therefore too large by 2.06 g in interval 2 and by 5.15 g in interval 3, at every reading. Relative to
+the printed constant: (20.311 − 15.162)/20.311 = 0.25 (interval 2: 0.20).
 
 **F77. JCGM GUM-5 Example 15 (wire rope).** 15.3.1 assigns to F a t-distribution with mean 10 005.7 kN, scale
 u(F̄) = s/√6 = 0.7 kN and ν = 5. The Monte Carlo standard deviation is then √(u_c² − u²(F̄) + u²(F̄)·ν/(ν − 2)) =

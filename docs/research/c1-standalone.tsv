@@ -1,11 +1,13 @@
 F	document	quantity	printed	recomputed	dy_over_U	dU_over_U	basis	rounded_basis
 F21	EA-4/02 S13	d_X / mm	90.0003 (sum 90.000 254)	90.000232	0.024	—	unrounded sum of the budget against the data; U = 0.9 µm as printed	0.11 (90.0003 − 90.0002 at the printed digits)
 F28	NIST TN 1900 E4	v / (m/s)	40.64	57.48	34	—	U = 2 × printed u(v) = 0.50 m/s	34
+F29	NIST TN 1900 E3	u(μ_M) attributed to the conventional formula / (mPa s)	1.11	1.027 (first order; Monte Carlo, 2e6 trials: 1.12)	—	0.075	standard uncertainties; 1.11 is given as the result of GUM Eq. (13), the adopted result is the Monte Carlo one	0.072 (1.11 − 1.03 at the printed digits)
 F39	ISO 21748 C.3	U(flour) / %	12.8	12.58 (12.61 with the rounded s_L)	—	0.015	12.8 % against 12.61 %	0.016
 F42	ISO 6143:2025 Example 3	u(x) / (µmol/mol)	0.013280	0.014246	—	0.073	standard uncertainties, six printed digits (the printed value is 6.8 % below the recomputed)	0.073
 F56	UKAS M3003 K.5	U / mg	0.30 (u_c 0.150)	0.3055 (u_c 0.1528; 0.1525 from the rounded u_i column)	—	0.018	0.3055 mg against the printed 0.300 mg	0.033 (0.31 − 0.30 at the printed digits)
 F57	UKAS M3003 K.3	U / dB	0.049	0.0404 from the list of K.3.6 as printed (Editions 5 and 6); 0.0489 from the list of Editions 3 and 4	—	—	the coefficient list, not the result, is in error	—
 F58	UKAS M3003 K.6	U / nm	81.5	82.06 (82.03 without the second-order term)	—	0.0068	82.06 nm against the printed 81.5 nm	0.006
+F75	EURAMET cg-18 H2.4/A	intercepts of the first-order U(W), intervals 2 and 3 / g	10.190; 20.311	8.130; 15.162	—	0.25	U(W) at the lower limit of the interval; the larger of the two (interval 3; interval 2: 0.20)	0.25
 F77	JCGM GUM-5 Example 15	MCM s.d. / kN	10.1	9.93 (Monte Carlo, 2e6 trials: 9.93)	—	0.017	standard deviations, three printed digits	0.017
 F78	JCGM GUM-5 Example 1	pH_X	7.0109	7.0043	0.8	—	U = 2 × printed u = 0.0082 (1.0 with u = 0.0032 for independent inputs)	0.80
 F82	JCGM GUM-5 Example 4	u(y_CO2) / (µmol/mol)	5	3.96 (u(y_N2) = 4.72, printed 5)	—	0.21	printed to one digit: 0.12 to 0.28 for a printed value in [4.5, 5.5)	0.20

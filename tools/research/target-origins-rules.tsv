@@ -1,0 +1,106 @@
+# Hand-kept rules for tools/research/target_origins.py: the origin of recorded reference values.
+# Columns (tab-separated): project (file name pattern), value (regular expression, whole name of the check),
+# origin (printed | script | program-script | external | open), where (script paths separated by "; ", or the
+# program and its version), basis. The first rule that matches a value applies. A value of a project whose
+# reference statement names only printed values needs no rule (it is "printed"); every value of a project whose
+# statement names a recomputation needs one. A rule that matches nothing is an error.
+project	value	origin	where	basis
+
+# --- values first obtained from the program and then reproduced by a script that does not use it
+emue-e3.3-no2-analyser-dynamic-dilution*	calibration\.(b0|b1|samples\[validation\]\.x)	program-script	tools/research/emue/e33_wtls.py; tools/research/emue/e33_propagation.py	recorded from the program (F90); the weighted total least-squares fit with diagonal weights reproduces them
+emue-e3.3-no2-analyser-dynamic-dilution*	calibration\.(u\(b0\)|u\(b1\)|u\(b0, b1\)|samples\[validation\]\.u)	program-script	tools/research/emue/e33_propagation.py	recorded from the program (F90); propagation through the refit by central differences reproduces them within the tolerance
+gum5-e4-gravimetric-gas-mixture	.*	program-script	tools/research/gum5/ex4_composition.py	recorded from the program (analytic derivatives); the NumPy computation with central differences agrees to the digits it prints
+
+# --- values of another program
+tur-guard-band-*	.*	external	Suncal 1.7.1	guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example
+
+# --- projects whose reference statement names a recomputation: every value
+bettencourt2026-fluoranthene-*	.*	script	tools/generators/bettencourt2026.py	recomputed in the generator from the data of Supplementary Material 06; χ², s(R) and the weighted mean agree with the workbook
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	gum\.estimate	script	tools/research/qnmr/isrd_budgets.py	recomputed from the printed inputs; the printed integral ratio has two digits
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	mcm\.bounded_.*	script	tools/research/qnmr/isrd06_bounded.py	NumPy Monte Carlo, 10⁷ draws
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	gum\.bounded_(low|high)	printed		Westwood et al. (2023) 4.1.1: 999.8 +0.2/−1.5 mg/g
+bipm-isrd-*	gum\.(estimate|standard_uncertainty)	printed		assigned value and combined standard uncertainty of the table named in the project
+emue-e3.4-soil-lead-iso21748-rms-bias	gum\.estimate	printed		E3.4.7: 27.8 mg/kg
+emue-e3.4-soil-lead-iso21748-rms-bias	gum\..*	script	tools/generators/emue.py	variant with the root mean square of the bias uncertainties (F87), computed in the generator
+emue-e6.5-ephedrine-wada-topdown	.*	script	tools/generators/emue.py	unrounded values computed in the generator; the table prints 2.4 %, 3.0 % and 3.8 % (F91)
+gum5-e1-ph-temperature-interpolation	(gum|mcm)\.estimate	printed		1.9.1: pH_X = 7.0043
+gum5-e1-ph-temperature-interpolation	(gum|mcm)\.standard_uncertainty	script	tools/generators/gum5.py	u for independent inputs, computed in the generator; the guide prints 0.0041
+gum5-e12-between-bottle-homogeneity-bayes	proficiency\.homogeneity\.(u_bb_star|s_s)	script	tools/generators/gum5.py	analysis of variance of the printed data, computed in the generator
+gum5-e12-between-bottle-homogeneity-bayes	proficiency\.homogeneity\.tau_(median|mode)	script	tools/research/gum5/ex12_posterior.py	grid posterior in NumPy; the guide prints the median with two digits
+gum5-e12-between-bottle-homogeneity-bayes	.*	printed		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)
+gum5-e2-benzo-a-pyrene-ensemble	gum\.estimate	printed		budget of Example 2
+gum5-e2-benzo-a-pyrene-ensemble	gum\.(standard_uncertainty|effective_dof)	script	tools/generators/gum5.py	unrounded u and the ensemble degrees of freedom (Willink 2007), computed in the generator
+gum5-e9-torque-slope-wls	gum\.effective_dof	script	tools/generators/gum5.py	Welch–Satterthwaite formula computed in the generator; the guide prints 14 (F83)
+gum5-e9-torque-slope-wls	.*	printed		Table 9.3
+gum5-e15-wire-rope-breaking-force	mcm\.standard_uncertainty	script	tools/generators/gum5.py	standard deviation for the stated inputs, computed in the generator; the guide prints 10.1 kN
+gum5-e15-wire-rope-breaking-force	.*	printed		15.4.1
+iso13528-e3-atrazine-algorithm-a	proficiency\.scores\[.*	script	tools/generators/iso13528.py	z = (x − x*)/s* from the printed robust values
+iso13528-e3-atrazine-algorithm-a	.*	printed		Tables E.4 and E.5
+iso6143-b3-no-ndir-exponential	calibration\.(u\(b[012]\)|samples\[S1\]\.u)	script	tools/generators/odr_check.py	ODRPACK (scipy.odr, cov_beta) for the same data; the printed u(b) of B_LEAST are about 39 times too small
+iso6143-b3-no-ndir-exponential	.*	printed		B.2.4 and Table B.12
+iupac2024-3e-4m-iridium-molar-mass-bayes	.*	printed		Examples 3E and 4N (MCMC); the NumPy grid of tools/research/consensus/bayes_grid.py agrees
+iupac2024-4f-ccqm-k145-nickel-bovine-liver	.*	printed		Example 4F; SciPy agrees
+iupac2024-4h-cadmium-standard-beta-mcm	mcm\.interval_(low|high)	script	tools/research/derived_values.py	percentiles by NumPy Monte Carlo, 10⁷ draws; the example prints U95 = 0.0017 mg/mL
+iupac2024-4h-cadmium-standard-beta-mcm	.*	printed		Example 4H
+iupac2024-5c-benzoic-acid-purity-beta	mcm\.interval_(low|high)	script	tools/research/derived_values.py	quantiles of the beta distribution (SciPy)
+iupac2024-5c-benzoic-acid-purity-beta	.*	printed		Example 5C
+mupr-b6-sediment-22-pt	topdown\.recovery\.chi_squared	script	tools/research/derived_values.py	χ² about the weighted mean of Eq. (16); Eq. (B6.7) prints 8.80
+mupr-b6-sediment-22-pt	topdown\.level\[20\]\.value	script	tools/generators/gen_topdown.py	20 mg/kg divided by the printed mean recovery
+mupr-b6-sediment-22-pt	.*	printed		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)
+nicob-*	consensus\.(leave_one_out|bilateral|doe)\b.*	script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure
+nicob-pcb28-sediment-degrees-of-freedom	.*	printed		NICOB manual, Exhibit 7
+nicob-co60-activity-leave-one-out-bilateral	.*	printed		NICOB manual, Exhibit 21
+nist-tn1900-e8-molecular-weight-co2	mcm\.interval_(low|high)	script	tools/research/derived_values.py	closed form of the trapezoidal distribution; TN 1900 prints [44.0080, 44.0108]
+nist-tn1900-e8-molecular-weight-co2	mcm\.gum_validated	open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome
+nist-tn1900-e8-molecular-weight-co2	.*	printed		Example E8
+nordtest-6.1-one-crm	topdown\.bias\[u\(bias\)\]\.mean	printed		§6.1: bias 3.48 %
+nordtest-6.1-one-crm	.*	script	tools/research/derived_values.py	unrounded values of the handbook's formulas; the handbook prints 2.17 % and 4.1 %
+tr569-ex8-copper-x-review	.*	printed		Example 8 (the critical F is read from Table 3)
+jcgm101-9.4-comparison-loss-x0?0-correlated	gum\.standard_uncertainty	printed		Table 9
+jcgm101-9.4-comparison-loss-x0?0-correlated	mcm\..*	script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64)
+m3003-k3-attenuator-30db-mismatch-e5	gum\.estimate	printed		K.3.10: 30.050 dB
+m3003-k3-attenuator-30db-mismatch-e5	.*	script	tools/research/c1_standalone.py	formula E5 with the list of K.3.6 as printed in Editions 5 and 6 (F57)
+iso21748-c3-aerobic-plate-count-flour	topdown\.component\[.*	printed		Table C.3
+iso21748-c3-aerobic-plate-count-flour	.*	script	tools/generators/iso21748.py	√(2.4² + 5.0² + 3.0²) from the printed inputs, computed in the generator; Table C.4 prints 6.4 % and 12.8 %
+jcgm101-9.2.2-additive-gaussian	.*	printed		Table 2
+ea402-s13-ring-gauge-90mm	gum\.estimate	script	tools/research/derived_values.py	estimate from the observations, 0.7 − 0.464 − 0.0037 µm; the budget of S13 obtains 90.000 25 mm
+ea402-s13-ring-gauge-90mm	.*	printed		S13.10–S13.12
+m3003-k6-gauge-block-10mm-temperature-model	gum\.estimate	printed		K.6: the length of the standard; every correction has the estimate zero
+m3003-k6-gauge-block-10mm-temperature-model	.*	script	tools/research/c1_standalone.py	data of K.6 with the model of K.6.1 (F58)
+cg18-h1-*-option2	.*	printed		H1.3/A, option 2
+cg18-h1-b-weighing-result	error_function\.in_use\.(slope\[0\]|global_slope\[0\]|beta_squared|minimum_weight)	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)
+cg18-h2-a-weighing-result	error_function\.in_use\.expanded_at_lower\[[12]\]	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)
+cg18-h3-a-weighing-result	error_function\.u_coefficients\[0\]	script	tools/generators/cg18inuse.py	weighted fit of C2.2-18b; the printed value differs (F98)
+cg18-h3-b-weighing-result	error_function\.(u_coefficients\[0\]|in_use\.(slope\[0\]|beta_squared))	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)
+cg18-h?-?-weighing-result	.*	printed		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)
+jcgm101-9.3-mass-calibration*	mcm\.(estimate|standard_uncertainty|interval_low|interval_high)	script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64)
+jcgm101-9.3-mass-calibration*	.*	printed		Table 6
+m3003-k5-weighing-machine-200g	gum\.estimate	script	tools/research/derived_values.py	I_X − W_S by the model of K.5.1; M3003 reports 0.10 mg (F56)
+m3003-k5-weighing-machine-200g	.*	script	tools/research/c1_standalone.py	root sum of squares of the contributions of K.5.9 (F56); M3003 prints 0.150 mg and 0.300 mg
+koepke2017-newtonian-constant-g	consensus\.(tau|q|u_knapp_hartung|bootstrap_u|degrees_of_equivalence\[.*)	script	tools/research/consensus/koepke2017.py	independent NumPy computation
+koepke2017-half-life-*	consensus\.(tau|q|bootstrap_u|linear_pool_(lower|upper))	script	tools/research/consensus/koepke2017.py	independent NumPy computation
+koepke2017-newtonian-constant-g	consensus\.interval_(lower|upper)	script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project
+koepke2017-half-life-*	consensus\.interval_(lower|upper)	script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval
+koepke2017-newtonian-constant-g	.*	printed		Koepke et al. (2017), Table 2
+koepke2017-half-life-*	.*	printed		Koepke et al. (2017), Table 4 (× 365.25 d)
+merkatas2019-newtonian-constant-g-shades	.*	printed		Merkatas et al. (2019), Table 4; the exact grid agrees
+possolo-meija-2022-hubble-lemaitre-constant-laplace	.*	printed		Possolo & Meija (2022), p. 150 (Stan); the NumPy grid of tools/research/consensus/hubble_laplace.py agrees
+
+# --- recomputed values in projects whose reference statement names printed values
+emue-e3.8-ammonia-permeation	(gum|mcm)\.estimate	script	tools/research/emue/e38_permeation.py	unrounded estimate; E3.8.6 prints 7.08 × 10⁻⁵ mol/mol
+emue-e2.2-vacuum-gauge-sum-model-*	gum\.estimate	script	tools/generators/emue.py	Δp from the printed readings, computed in the generator
+nist-tn1900-e4-pitot-tube	(gum|mcm)\.(estimate|standard_uncertainty|interval_low|interval_high)	script	tools/generators/tn1900.py	printed values × √2 (the factor 2 missing in the example, see the project note)
+nist-tn1900-e3-falling-ball-viscometer	gum\.standard_uncertainty	script	tools/research/derived_values.py	first-order law of propagation; TN 1900 gives the Monte Carlo value 1.11 mPa s
+tr569-table1-zinc	.*	script	tools/research/derived_values.py	mean, s, limits and counts from the values of Table 1; TR 569 prints the chart without the numbers
+tr569-ex12-pooling-sr-srw	control_chart\.precision\.s_rw	script	tools/research/derived_values.py	√(s_r² + s_between²); footnote 24 prints 0.0272 (F53)
+jcgm101-9.2.4-additive-dominant-rectangular	gum\.standard_uncertainty	script	tools/research/derived_values.py	√103; Table 4 prints 10.1
+jcgm101-9.2.3-additive-rectangular	mcm\.interval_(low|high)	open		stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance
+jcgm106-7.4-motor-oil-viscosity	conformity\.capability_index	script	tools/research/derived_values.py	C_m from Formula (12); the example prints p_c
+jcgm101-9.4-comparison-loss-x0?0-correlated-higher-order	gum\.(estimate|standard_uncertainty)	script	tools/research/derived_values.py	closed form for bivariate normal inputs: E = x₁² + 2u², V = 4x₁²u² + 4u⁴(1 + r²); GUM-5 Table 16.2 prints two digits
+jcgm101-9.4-comparison-loss-x0?0-correlated-higher-order	mcm\..*	script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64), as in the first-order project
+jcgm101-9.4-comparison-loss-x0?0	gum\.standard_uncertainty	printed		Table 8
+jcgm101-9.4-comparison-loss-x0?0	.*	script	validation/reference_values.py	analytic solution (non-central χ², Annex F), computed with SciPy
+nist-tn1900-e3-falling-ball-viscometer	mcm\.gum_validated	open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome
+nist-tn1900-e4-pitot-tube	mcm\.gum_validated	open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome
+nist-tn1900-e9-cadmium-standard	mcm\.gum_validated	open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome
+num-*	mcm\.gum_validated	open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome

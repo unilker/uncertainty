@@ -39,6 +39,22 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy
       - run: python3 -W error tools/research/c1_standalone.py
+  records:
+    # The records of the reference values against the library: no Monte Carlo dispersion statistic is a reference
+    # value where an input has no fourth moment; every reference value has one row of origin and is compared by the
+    # program; the values that no source prints are recomputed without the program (NumPy, SciPy).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy
+      - run: cargo build --release -p uncertainty-cli
+      - run: python3 -W error tools/research/heavy_tail_targets.py --check --no-seeds
+      - run: python3 -W error tools/research/target_origins.py --check
+      - run: python3 -W error tools/research/derived_values.py --check
   coverage:
     # Share of the Rust code that the tests execute; the numerical engine (core/) must stay above 90 % of lines.
     runs-on: ubuntu-latest

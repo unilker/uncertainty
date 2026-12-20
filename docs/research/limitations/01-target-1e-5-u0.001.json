@@ -1,0 +1,19 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Gamma prior, required global consumer's risk 1e-05, u = 0.001"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "upper": 2,
+    "u": 0.001,
+    "rule": "guarded_acceptance",
+    "target_consumer_risk": 1e-05,
+    "process": {
+      "distribution": "gamma",
+      "mean": 1,
+      "sd": 0.5
+    }
+  }
+}

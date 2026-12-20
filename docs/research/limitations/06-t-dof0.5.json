@@ -1,0 +1,32 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "t-distributed input with 0.5 degrees of freedom"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "t",
+          "mean": 0,
+          "scale": 1,
+          "dof": 0.5
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 1000000,
+      "seed": 777,
+      "interval": "symmetric"
+    }
+  }
+}

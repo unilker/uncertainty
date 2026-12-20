@@ -1,0 +1,19 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Gamma prior, guard band r = 1, u = 0.016 (control)"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "upper": 2,
+    "u": 0.016,
+    "rule": "guarded_acceptance",
+    "r": 1,
+    "process": {
+      "distribution": "gamma",
+      "mean": 1,
+      "sd": 0.5
+    }
+  }
+}

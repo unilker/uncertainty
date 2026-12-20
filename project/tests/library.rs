@@ -2,7 +2,7 @@
 //! the results with the reference values stored in the file.
 
 use std::path::{Path, PathBuf};
-use uncertainty_project::{check, parse, report, run, Lang, Overrides};
+use uncertainty_project::{check, completeness, parse, report, run, Lang, Overrides};
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).unwrap() {
@@ -52,6 +52,43 @@ fn every_library_example_reproduces_its_reference_values() {
         }
     }
     assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// Every reference value recorded in a library project is compared: the
+/// number of comparisons equals the number of recorded values, project by
+/// project, and without the Monte Carlo method only Monte Carlo values are
+/// left out.
+#[test]
+fn every_recorded_reference_value_of_the_library_is_compared() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../library");
+    let mut files = Vec::new();
+    collect(&root, &mut files);
+    files.sort();
+    let (mut recorded, mut compared, mut skipped) = (0, 0, 0);
+    let mut failures = Vec::new();
+    for f in &files {
+        let p = parse(&std::fs::read_to_string(f).unwrap()).unwrap();
+        let id = p.metadata.id.clone().unwrap_or_default();
+        let checks = check(&p, &run(&p, &Overrides::default()).unwrap());
+        let done = completeness(&p, &checks, false);
+        recorded += done.recorded;
+        compared += done.compared;
+        if done.recorded != done.compared || !done.not_compared.is_empty() || !done.monte_carlo_skipped.is_empty() {
+            failures
+                .push(format!("{id}: {} recorded, {} compared; {:?}", done.recorded, done.compared, done.not_compared));
+        }
+        let without = Overrides { skip_mcm: true, ..Overrides::default() };
+        let checks = check(&p, &run(&p, &without).unwrap());
+        let done = completeness(&p, &checks, true);
+        skipped += done.monte_carlo_skipped.len();
+        if !done.not_compared.is_empty() || done.recorded != done.compared + done.monte_carlo_skipped.len() {
+            failures.push(format!("{id} without Monte Carlo: {:?}", done.not_compared));
+        }
+    }
+    assert!(failures.is_empty(), "{} projects:\n{}", failures.len(), failures.join("\n"));
+    assert_eq!(recorded, compared);
+    assert!(recorded >= 1839, "only {recorded} reference values");
+    assert!(skipped > 0);
 }
 
 /// The worked-examples chapter of the user guide must match the library.

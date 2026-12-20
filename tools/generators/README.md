@@ -9,6 +9,14 @@ recomputed.
   corrected by hand after generation, and those corrections are recorded in
   `docs/research/research-log.md`. Before regenerating a file, compare the
   output with the committed one.
+- `python3 tools/research/generator_check.py` runs every generator into an
+  empty copy of the library and lists, file by file, where the output differs
+  from the library (`docs/research/generator-check.md`). No reference value
+  differs. The tolerances of Monte Carlo and bootstrap values are wider in
+  the library: a generator writes the documented tolerance, and
+  `python3 tools/research/mc_tolerances.py --write` then applies the rule
+  that includes the dispersion over seeds. Three projects have no generator
+  (JCGM 101 9.4, correlated inputs with higher-order terms).
 - Run a script from the repository root, e.g.
   `python3 tools/generators/cg18inuse.py`. `gen_library.py` and
   `gen_topdown.py` take the library directory as their argument.

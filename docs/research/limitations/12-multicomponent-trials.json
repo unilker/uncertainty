@@ -1,0 +1,39 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Total global risks of two components, 20000 trials"
+  },
+  "multicomponent_conformity": {
+    "unit": "%",
+    "components": [
+      {
+        "name": "A",
+        "prior_mean": 100,
+        "prior_sd": 1,
+        "lower": 95,
+        "upper": 105
+      },
+      {
+        "name": "B",
+        "prior_mean": 100,
+        "prior_sd": 1,
+        "lower": 95,
+        "upper": 105
+      }
+    ],
+    "correlation": [
+      [
+        1,
+        0.5
+      ],
+      [
+        0.5,
+        1
+      ]
+    ],
+    "u_relative": 0.02,
+    "global_trials": 20000,
+    "seed": 1
+  }
+}

@@ -7617,7 +7617,7 @@ Ayrıca **Monte Carlo yöntemini** kullanır: her girdinin dağılımından 2 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷).
+Kaynak: NIST TN 1900 E11: L_X = 30,043 dB, u = 0,0224 dB, %95 aralığı [30,006; 30,081] dB (Monte Carlo, M = 10⁷); u karşılaştırılmaz (t₃ girdi, notlara bakınız).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -8999,7 +8999,7 @@ Denklemi okunur tutmak için önce 6 ara büyüklük hesaplanır:
 Modelde 15 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
 1. **q_m1**: 62 °C'de NH₃ tüpünün permeasyon hızı (kütle–zaman doğrusunun EKK eğimi). En iyi değer 13,599 µg/min, standart belirsizlik u = 0,108 µg/min (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **q_m2**: Azot taşıyıcı gazın kütle akışı (termal MFC, 250 mL/min). En iyi değer 0,3126 g/min, standart belirsizlik u = 0,0006 g/min (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
+2. **q_m2**: Azot taşıyıcı gazın kütle akışı (termal MFC, 250 mL/min); u = değerin %0,2'si. En iyi değer 0,3126 g/min, standart belirsizlik u = 0,0006252 g/min (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 3. **x_w1**: Amonyaktaki su (ana gaz 1); x(NH₃) = 1 − x_w1. En iyi değer 0,01 mol/mol, standart belirsizlik u = 0,002 mol/mol (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **A_H**: H standart atom ağırlığı. Yalnızca sınırlar biliniyor: değer 1,00784 ile 1,00811 arasında (1,007975 ± 0,00013500) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,00013500/√3 = 7,79 × 10⁻⁵.
 5. **A_C**: C standart atom ağırlığı. Yalnızca sınırlar biliniyor: değer 12,0096 ile 12,0116 arasında (12,0106 ± 0,0010000) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,0010000/√3 = 0,000577.
@@ -9034,7 +9034,7 @@ Ayrıca **Monte Carlo yöntemini** kullanır: her girdinin dağılımından 1 
 GUM yöntemiyle kaynak şunları verir:
 
 - tahmin y = 70,796 µmol/mol
-- standart belirsizlik u = 0,598 µmol/mol
+- standart belirsizlik u = 0,599 µmol/mol
 - genişletilmiş belirsizlik U = 1,2 µmol/mol
 
 Kaynak: EMUE E3.8.6 ve Tablo E3.8.5: y(NH₃) = 7,08·10⁻⁵ mol/mol, u = 5,99·10⁻⁷ mol/mol; (70,8 ± 1,2) µmol/mol (k = 2).
@@ -11952,7 +11952,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, 1,55, (31,4, 36,3) ng/g (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü.
+Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 

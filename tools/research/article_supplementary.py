@@ -99,6 +99,9 @@ impact = {}
 with open("docs/research/class-c-impact.tsv", encoding="utf-8") as fh:
     for r in csv.DictReader(fh, delimiter="\t"):
         impact[r["F"]] = r
+with open("docs/research/withdrawn-findings.tsv", encoding="utf-8") as fh:
+    _w = [r["F"] for r in csv.DictReader(fh, delimiter="\t")]
+WITHDRAWN = f" ({', '.join(_w)} of the research log withdrawn; not listed)" if _w else ""
 findings = []
 with open("docs/research/finding-classes.tsv", encoding="utf-8") as fh:
     for r in csv.DictReader(fh, delimiter="\t"):
@@ -112,7 +115,7 @@ for old in OUT.glob("S[12]_*.csv"):
     old.unlink()
 xlsx.table(
     OUT / "S2_findings.xlsx", "Findings",
-    f"S2. The {len(findings)} findings of the recomputation",
+    f"S2. The {len(findings)} findings of the recomputation" + WITHDRAWN,
     [("F", 7), ("Class", 7), ("Title", 70), ("Document (class c)", 34), ("Effect", 8), ("Status", 12),
      ("Quantity", 24), ("Printed", 14), ("Recomputed", 14), ("Note", 60)],
     findings,

@@ -25,9 +25,9 @@ F23	n	JCGM 101 9.2.3	JCGM 101 9.2.3 — validation on the threshold.
 F24	a	QUAM A1 with the volume sub-model (class a).	QUAM A1 with the volume sub-model (class a).
 F25	b	Nordtest TR 537 §8.2 Example A	Nordtest TR 537 §8.2 Example A — n (class b).
 F26	a	Rounded intermediates in MUPR B1 and B5 (class a).	Rounded intermediates in MUPR B1 and B5 (class a).
-F27	a	The QUAM spreadsheet values are Kragten values (class a, explanatory).	The QUAM spreadsheet values are Kragten values (class a, explanatory).
+F27	n	The QUAM spreadsheet values are Kragten values (class a, explanatory).	The QUAM spreadsheet values are Kragten values (explanatory note; no discrepancy).
 F28	c	TN 1900 E4 (Pitot tube)	TN 1900 E4 (Pitot tube) — results inconsistent with the stated equation by a factor √2 (class c).
-F29	c	TN 1900 E3 (falling-ball viscometer)	TN 1900 E3 (falling-ball viscometer) — "conventional formula" value not that of GUM eq. (10) (class c, to be confirmed).
+F29	c	TN 1900 E3 (falling-ball viscometer)	TN 1900 E3 (falling-ball viscometer) — the value attributed to the conventional formula, 1.11 mPa s, is not that of the law of propagation of uncertainty, 1.03 mPa s.
 F30	b	TN 1900 E9	TN 1900 E9 — "standard deviation 0.7 mL" for V (class b).
 F31	n	Two conventions for t-distributed inputs (methodological, for the article).	Two conventions for t-distributed inputs (methodological, for the article).
 F32	a	TN 1900 E8	TN 1900 E8 — u from rounded components (class a).
@@ -45,10 +45,10 @@ F43	b	Magnusson & Ellison (2008), Table 3	Magnusson & Ellison (2008), Table 3 �
 F44	a	ISO 13528 Table E.1	ISO 13528 Table E.1 — x* for "0.5 × ‘<’ value" (class a).
 F45	b	JCGM 106:2012 9.5.4 (ball bearings)	JCGM 106:2012 9.5.4 (ball bearings) — acceptance interval inconsistent between R_C and R_P (class b).
 F46	b	Mateos et al	Mateos et al. (2020), Tables 2 and 3 — Interval II not reproducible from the listed components (class b, to verify with the supplementary data).
-F47	a	ISO 5725-2:2019 C.1.5 and C.1.8	ISO 5725-2:2019 C.1.5 and C.1.8 — stragglers in Example 1 (class a).
-F48	a	ISO 5725-2:2019 Table C.12	ISO 5725-2:2019 Table C.12 — s_R at level 4 of Example 2 (class a).
-F49	a	ISO 5725-2:2019 Table 4	ISO 5725-2:2019 Table 4 — slope of relationship IV (class a).
-F50	a	JCGM 102:2011 7.7.2 example	JCGM 102:2011 7.7.2 example — transposed Cholesky factor (class a).
+F47	a,b	ISO 5725-2:2019 C.1.5 and C.1.8	ISO 5725-2:2019 C.1.5 and C.1.8 — stragglers in Example 1: test statistics from rounded cell values; the text counts four stragglers where the printed Grubbs values give three.
+F48	b	ISO 5725-2:2019 Table C.12	ISO 5725-2:2019 Table C.12 — s_R at level 4 of Example 2: 1.915 printed, 1.918 from the data; the reported s_R = 1.8 °C is unchanged.
+F49	a,b	ISO 5725-2:2019 Table 4	ISO 5725-2:2019 Table 4 — slope of relationship IV: 0.772 printed, 0.770 from the data; the fitted row follows from the rounded factor 0.031.
+F50	a,b	JCGM 102:2011 7.7.2 example	JCGM 102:2011 7.7.2 example — the printed Cholesky factor is the transpose; the area 40.1 of the rectangle follows from the rounded k_q.
 F51	a	JCGM 102:2011 Table 8	JCGM 102:2011 Table 8 — set 6 is a rounded average (class a).
 F52	b	TR 569 ed	TR 569 ed. 6 Chapter 7, range charts, case 1 (class b).
 F53	b	TR 569 ed	TR 569 ed. 6 Example 12, footnote 24 (class b).
@@ -70,11 +70,11 @@ F68	b	cg-18 H2	cg-18 H2 — mpe of the 60 kg test load (class b).
 F69	c	cg-18 H3	cg-18 H3 — degrees of freedom with substitution and repeatability (class c, method).
 F70	b	cg-18 H4	cg-18 H4 — tables of the error function (class b).
 F71	b	Bettencourt da Silva (2026), text against its supplement (class b).	Bettencourt da Silva (2026), text against its supplement (class b).
-F72	a	Bettencourt da Silva (2026)	Bettencourt da Silva (2026) — absolute precision of a recovery-corrected result (class a).
+F72	c	Bettencourt da Silva (2026)	Bettencourt da Silva (2026) — absolute precision of a recovery-corrected result: in interval I the precision term is not divided by the recovery (method; one cause with item B6.8 of F17).
 F73	c	Bettencourt da Silva (2026)	Bettencourt da Silva (2026) — mean recovery and its uncertainty (class c, method).
 F74	b	Delker (2021), airspeed example	Delker (2021), airspeed example — inputs exchanged (class b).
-F75	b	cg-18 H2.4/A	cg-18 H2.4/A — first-order U(W) of intervals 2 and 3 (class b).
-F76	b	cg-18 H1.4/B	cg-18 H1.4/B — tare term (class b).
+F75	c	cg-18 H2.4/A	cg-18 H2.4/A — first-order U(W) of intervals 2 and 3: the printed intercepts are those of U_gl(W).
+F76	c	cg-18 H1.4/B	cg-18 H1.4/B — tare term: formula (7.4.4-5) as printed gives twice the printed u_rel(δR_Tare); open until it is known whether the magnitudes of the quotients are meant.
 F77	c	GUM-5 Example 15	GUM-5 Example 15 — Monte Carlo standard deviation (class c).
 F78	c	GUM-5 Example 1	GUM-5 Example 1 — pH values and uncertainties (class c).
 F79	c	GUM-5 Example 2	GUM-5 Example 2 — ν_eff for correlated inputs (class c).
@@ -90,13 +90,12 @@ F88	b	EMUE E2.2	EMUE E2.2 — table slips and the worked example (class b).
 F89	b,c	EMUE E3.8	EMUE E3.8 — Arrhenius parameters and notation (classes c and b; no effect on the result).
 F90	c	EMUE E3.3	EMUE E3.3 — covariance matrix of the reference values and the validation uncertainty (class c).
 F91	a,b	EMUE E6.5	EMUE E6.5 — Tables E6.5.1 and E6.5.2 (classes a and b).
-F92	c	IUPAC 2024 Example 4I	IUPAC 2024 Example 4I — sign of the endpoint correction (class c; to check against Meija et al. [14]).
 F93	a	Koepke et al	Koepke et al. 2017 Table 2 — DerSimonian–Laird consensus value of G (class a, rounding).
 F94	a	IUPAC 2024 Example 3E	IUPAC 2024 Example 3E — rounding of s and of the p-value of Q (class a).
-F95	a	Koepke et al	Koepke et al. 2017 Table 4 — Bayesian u for ¹³⁷Cs (class a, Monte Carlo).
-F96	a	Possolo & Meija 2022, Atomic Weight of Lead	Possolo & Meija 2022, Atomic Weight of Lead — correlations of the amount fractions (class a, Monte Carlo).
-F97	b,c	BIPM ISRD qNMR budgets	BIPM ISRD qNMR budgets — internal inconsistencies of the spreadsheet tables (class b; class c for the combined uncertainty of ISRD-01 Table 6, open).
-F98	a	EURAMET cg-18 H3.4/A and H3.4/B	EURAMET cg-18 H3.4/A and H3.4/B — u(a₁) of the error function (class a, small).
+F95	n	Koepke et al	Koepke et al. 2017 Table 4 — Bayesian u for ¹³⁷Cs (Monte Carlo sampling difference; no discrepancy).
+F96	n	Possolo & Meija 2022, Atomic Weight of Lead	Possolo & Meija 2022, Atomic Weight of Lead — correlations of the amount fractions (Monte Carlo sampling difference; no discrepancy).
+F97	b,c	BIPM ISRD qNMR budgets	BIPM ISRD qNMR budgets — internal inconsistencies of the spreadsheet tables (b); the combined uncertainty of ISRD-01 Table 6 does not follow from its components (c, an intermediate value).
+F98	c	EURAMET cg-18 H3.4/A and H3.4/B	EURAMET cg-18 H3.4/A and H3.4/B — a₁ and u(a₁) of the error function lie outside the range that the printed E_j and u(E_j) allow; open, the cause is not known.
 F99	n	NICOB manual Exhibit 7 — bootstrap u of PCB 28 (class n, Monte Carlo dispersion).	NICOB manual Exhibit 7 — bootstrap u of PCB 28 (class n, Monte Carlo dispersion).
 F100	n	NICOB R code vs manual — Linear Pool degrees of equivalence (class n, methodological; for the article).	NICOB R code vs manual — Linear Pool degrees of equivalence (class n, methodological; for the article).
 F101	c	ISO 5725-3 J.2	ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (15 entries against the 1994 data); Table J.5 is not reproducible from the printed Table J.2.

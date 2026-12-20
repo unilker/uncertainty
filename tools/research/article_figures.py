@@ -164,7 +164,8 @@ def fig1():
 
 # --- Fig. 3: findings per document, and the effect of the confirmed c1 findings ------------------------------------
 C1_DOCS = {"JCGM GUM-5": "JCGM GUM-5:2026", "EMPIR EMUE": "EMPIR EMUE", "UKAS M3003": "UKAS M3003", "EA-4/02": "EA-4/02",
-           "NIST TN 1900": "NIST TN 1900", "ISO 21748": "ISO 21748", "ISO 5725": "ISO 5725", "ISO 6143": "ISO 6143"}
+           "NIST TN 1900": "NIST TN 1900", "ISO 21748": "ISO 21748", "ISO 5725": "ISO 5725", "ISO 6143": "ISO 6143",
+           "EURAMET cg-18": "EURAMET cg-18"}
 
 
 def c1_findings():
@@ -178,7 +179,8 @@ def c1_findings():
         key = next(k for k in C1_DOCS if doc.startswith(k))
         num = lambda v: float(v) if re.fullmatch(r"[0-9.]+", v) else None  # noqa: E731
         out.append((f, C1_DOCS[key], doc, num(r[7]), num(r[8])))
-    assert len(out) == 11, len(out)
+    # The count is that of article-numbers.json (article_stats.py), not a number typed here (D133).
+    assert len(out) == json.loads(NUMBERS.with_suffix(".json").read_text(encoding="utf-8"))["class_c"]["c1"], len(out)
     return out
 
 
@@ -538,5 +540,5 @@ if __name__ == "__main__":
     fig2()
     # fig3() drew Figure 4 of the first draft (consensus procedures); that part was moved to a later paper (D110).
     # graphical_abstract() drew the graphical abstract of release 0.1.1. It checks the counts it prints (ten c1
-    # findings with a shift, five of them above 0.1 U); since F57 is an error of a printed list and has no shift
-    # (D127) the counts are nine and four, so it is not drawn (D131).
+    # findings with a shift, five of them above 0.1 U); the counts have changed since (D127, D134; the present ones
+    # are in article-numbers.json), so it is not drawn (D131).
