@@ -6,6 +6,7 @@
 //! (`scipy.stats.t.ppf`, `scipy.special.erf`, ...); see
 //! `docs/research/validation-matrix.md`.
 
+use crate::error::UncError;
 use std::f64::consts::PI;
 
 const LANCZOS_G: f64 = 7.0;
@@ -337,6 +338,21 @@ pub fn student_t_quantile(p: f64, nu: f64) -> f64 {
         t = next;
     }
     t
+}
+
+/// Quantile of Student's t-distribution as [`student_t_quantile`], with an
+/// error in place of a panic where there is none: p outside (0, 1), or
+/// degrees of freedom that are zero, negative or not a number.
+pub fn try_student_t_quantile(p: f64, nu: f64) -> Result<f64, UncError> {
+    if !(p > 0.0 && p < 1.0) {
+        return Err(UncError::InvalidOption(format!("the probability of a quantile must lie in (0, 1), got {p}")));
+    }
+    if !(nu > 0.0) {
+        return Err(UncError::Unsupported(format!(
+            "Student's t-distribution has no quantile for {nu} degrees of freedom (ν > 0 is needed)"
+        )));
+    }
+    Ok(student_t_quantile(p, nu))
 }
 
 /// Coverage factor k_p for a coverage probability p (two-sided) and ν degrees
@@ -707,6 +723,24 @@ mod tests {
                 let t = student_t_quantile(p, nu);
                 assert!((student_t_cdf(t, nu) - p).abs() < 1e-13);
             }
+        }
+    }
+
+    #[test]
+    fn t_quantile_without_a_panic() {
+        for nu in [0.5, 1.0, 7.3, f64::INFINITY] {
+            for p in [0.025, 0.5, 0.975] {
+                assert_eq!(try_student_t_quantile(p, nu), Ok(student_t_quantile(p, nu)));
+            }
+        }
+        for nu in [0.0, -0.0, -3.0, f64::NAN, f64::NEG_INFINITY] {
+            match try_student_t_quantile(0.975, nu) {
+                Err(UncError::Unsupported(m)) => assert!(m.contains("degrees of freedom"), "{m}"),
+                other => panic!("ν = {nu}: {other:?}"),
+            }
+        }
+        for p in [0.0, 1.0, -0.1, 1.5, f64::NAN] {
+            assert!(matches!(try_student_t_quantile(p, 5.0), Err(UncError::InvalidOption(_))), "p = {p}");
         }
     }
 }

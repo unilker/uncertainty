@@ -5,6 +5,7 @@
 //! result. A silent wrong number is the failure these tests guard against.
 
 use serde_json::{json, Value};
+use std::path::Path;
 use uncertainty_project::{parse, report, results_json, run, Lang, Overrides};
 
 fn normal(mean: f64, sd: f64) -> Value {
@@ -436,6 +437,140 @@ fn dependence_that_the_derivatives_do_not_see_is_flagged() {
     // second-order terms, not by this check.
     let r = evaluate(&project("X1 * X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[])).unwrap();
     assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
+}
+
+/// The library projects of JCGM 101 9.4 with the estimates X1 = X2 = 0 (δY = X1² + X2², in 10⁻⁶): with the
+/// higher-order terms, without them and correlated, and correlated with them.
+fn comparison_loss_at_zero(variant: &str) -> Value {
+    let file = format!("../library/electrical/jcgm101-9.4-comparison-loss-x000{variant}.json");
+    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(file)).unwrap();
+    without_mcm(serde_json::from_str(&text).unwrap())
+}
+
+/// ν_eff = ∞ and k = 1.959 964 of the normal distribution, with the stated u and U.
+fn normal_coverage(r: &Value, u: f64, expanded: f64) {
+    let g = &r["gum"];
+    assert_eq!(g["effective_dof"], json!("inf"), "effective degrees of freedom");
+    assert!((f(&g["coverage_factor"]) - 1.959964).abs() < 5e-7, "k = {}", g["coverage_factor"]);
+    assert!((f(&g["standard_uncertainty"]) - u).abs() < 5e-4, "u = {}", g["standard_uncertainty"]);
+    assert!((f(&g["expanded_uncertainty"]) - expanded).abs() < 5e-3, "U = {}", g["expanded_uncertainty"]);
+}
+
+/// No input has a first-order contribution, so the Welch–Satterthwaite formula has no component: the effective
+/// degrees of freedom is infinite (not zero) and k is that of the normal distribution.
+fn comparison_loss_at_zero_has_normal_coverage(variant: &str, u: f64, expanded: f64, rounding: &str) {
+    let mut p = comparison_loss_at_zero(variant);
+    p["analysis"]["gum"]["dof_rounding"] = json!(rounding);
+    normal_coverage(&evaluate(&p).unwrap(), u, expanded);
+}
+
+#[test]
+fn no_first_order_contribution_higher_order() {
+    comparison_loss_at_zero_has_normal_coverage("", 50.0, 98.00, "truncate");
+}
+
+#[test]
+fn no_first_order_contribution_correlated() {
+    comparison_loss_at_zero_has_normal_coverage("-correlated", 0.0, 0.0, "truncate");
+}
+
+#[test]
+fn no_first_order_contribution_correlated_higher_order() {
+    comparison_loss_at_zero_has_normal_coverage("-correlated-higher-order", 67.268, 131.84, "truncate");
+}
+
+#[test]
+fn no_first_order_contribution_higher_order_exact_degrees_of_freedom() {
+    comparison_loss_at_zero_has_normal_coverage("", 50.0, 98.00, "exact");
+}
+
+#[test]
+fn no_first_order_contribution_correlated_exact_degrees_of_freedom() {
+    comparison_loss_at_zero_has_normal_coverage("-correlated", 0.0, 0.0, "exact");
+}
+
+#[test]
+fn no_first_order_contribution_correlated_higher_order_exact_degrees_of_freedom() {
+    comparison_loss_at_zero_has_normal_coverage("-correlated-higher-order", 67.268, 131.84, "exact");
+}
+
+fn comparison_loss_at_zero_is_flagged(variant: &str) {
+    let r = evaluate(&comparison_loss_at_zero(variant)).unwrap();
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
+}
+
+#[test]
+fn no_first_order_contribution_is_flagged_higher_order() {
+    comparison_loss_at_zero_is_flagged("");
+}
+
+#[test]
+fn no_first_order_contribution_is_flagged_correlated() {
+    comparison_loss_at_zero_is_flagged("-correlated");
+}
+
+#[test]
+fn no_first_order_contribution_is_flagged_correlated_higher_order() {
+    comparison_loss_at_zero_is_flagged("-correlated-higher-order");
+}
+
+/// Y = X² at x = 0 with the higher-order terms: u = √2 comes from the second-order term alone.
+#[test]
+fn square_at_zero_with_higher_order_terms_has_normal_coverage_and_is_flagged() {
+    let mut p = project("X1^2", &[("X1", normal(0.0, 1.0))], &[]);
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    let r = evaluate(&p).unwrap();
+    normal_coverage(&r, 2.0_f64.sqrt(), 1.959964 * 2.0_f64.sqrt());
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
+    for lang in [Lang::En, Lang::Tr] {
+        let parsed = parse(&p.to_string()).unwrap();
+        let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), lang, None);
+        let needle = if lang == Lang::En { "higher-order terms alone" } else { "yalnızca yüksek mertebe" };
+        assert!(text.contains(needle), "{lang:?}: {text}");
+    }
+}
+
+/// The first-order evaluation of Y = X² at x = 0 is flagged whatever the size of the uncertainty.
+#[test]
+fn square_at_zero_is_flagged_for_a_very_small_uncertainty() {
+    let r = evaluate(&without_mcm(project("X1^2", &[("X1", normal(0.0, 1e-100))], &[]))).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
+}
+
+/// An input that the model does not use is not flagged, with or without the higher-order terms; the combined
+/// standard uncertainty is zero with infinite degrees of freedom.
+#[test]
+fn unused_input_is_not_flagged() {
+    let mut p = project("X1 * 0 + 3", &[("X1", normal(0.0, 1.0))], &[]);
+    assert!(codes(&evaluate(&p).unwrap(), "gum").is_empty());
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    let r = evaluate(&p).unwrap();
+    assert!(codes(&r, "gum").is_empty());
+    normal_coverage(&r, 0.0, 0.0);
+}
+
+/// X1 − X2 with r = 1 and five degrees of freedom each: the contributions cancel, u_c = 0 and the
+/// Welch–Satterthwaite formula gives ν_eff = 0, for which the t-distribution has no coverage factor.
+fn cancelling_t_inputs() -> Value {
+    without_mcm(project("X1 - X2", &[("X1", t(5.0)), ("X2", t(5.0))], &[("X1", "X2", 1.0)]))
+}
+
+#[test]
+fn zero_degrees_of_freedom_are_an_error_not_a_crash() {
+    let mut p = cancelling_t_inputs();
+    p["analysis"]["gum"]["dof_rounding"] = json!("exact");
+    let e = error(&p);
+    assert!(e.contains("unsupported") && e.contains("degrees of freedom"), "{e}");
+}
+
+/// The same value reaching the coverage factor of a test uncertainty ratio.
+#[test]
+fn zero_degrees_of_freedom_in_a_test_uncertainty_ratio_are_an_error_not_a_crash() {
+    let mut p = cancelling_t_inputs();
+    p["conformity"] = json!({"lower": -1.0, "upper": 1.0, "tur_method": "rss"});
+    let e = error(&p);
+    assert!(e.contains("degrees of freedom"), "{e}");
 }
 
 // ---------------------------------------------------------------------------

@@ -490,7 +490,8 @@ pub fn evaluate(spec: &ConformitySpec, subject: Option<Subject>) -> Result<Confo
                     None => spec.dof,
                 };
                 match nu {
-                    Some(nu) if nu.is_finite() => uncertainty_core::special::student_t_quantile(0.975, nu),
+                    Some(nu) if nu.is_finite() => uncertainty_core::special::try_student_t_quantile(0.975, nu)
+                        .map_err(|e| err("tur_method", e.to_string()))?,
                     _ => uncertainty_core::special::normal_quantile(0.975),
                 }
             }

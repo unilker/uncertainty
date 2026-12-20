@@ -908,7 +908,7 @@ pub fn warning_code(w: &gum::GumWarning) -> &'static str {
     match w {
         gum::GumWarning::HigherOrderNonGaussian => "higher_order_non_gaussian",
         gum::GumWarning::WelchSatterthwaiteCorrelated => "welch_satterthwaite_correlated",
-        gum::GumWarning::ZeroSensitivity { .. } => "zero_sensitivity",
+        gum::GumWarning::ZeroSensitivity { .. } | gum::GumWarning::HigherOrderTermsAlone { .. } => "zero_sensitivity",
         gum::GumWarning::NonlinearEstimate { .. } => "nonlinear_estimate",
         gum::GumWarning::UnseenDependence { .. } => "unseen_dependence",
     }

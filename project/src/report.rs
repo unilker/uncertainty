@@ -626,6 +626,13 @@ pub fn warning_text(w: &GumWarning, lang: Lang) -> String {
             inputs.join(", "),
             format!("{change:.3e}").replace('.', ",")
         ),
+        (GumWarning::HigherOrderTermsAlone { inputs }, Lang::Tr) => format!(
+            "{} için duyarlılık katsayısı tahmin değerlerinde sıfırdır, ancak belirsizliği sıfır değildir: u_c(y) \
+             yalnızca yüksek mertebe terimlerden gelir (GUM 5.1.2 notu). Bu terimlerin Welch–Satterthwaite formülünde \
+             serbestlik derecesi yoktur; kapsam faktörü normal dağılımın kapsam faktörüdür, çıktı büyüklüğü ise normal \
+             dağılımlı olmayabilir — kapsam aralığını Monte Carlo yöntemiyle doğrulayınız",
+            inputs.join(", ")
+        ),
     }
 }
 

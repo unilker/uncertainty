@@ -14,7 +14,7 @@
 use crate::error::UncError;
 use crate::expr::{Expr, Program};
 use crate::model::Model;
-use crate::special::coverage_factor;
+use crate::special::try_student_t_quantile;
 
 /// How a non-integer effective degrees of freedom is turned into a
 /// coverage factor.
@@ -124,6 +124,12 @@ pub enum GumWarning {
     /// order (x³ at 0). Neither the first- nor the second-order evaluation
     /// sees this contribution.
     UnseenDependence { inputs: Vec<String>, change: f64 },
+    /// Higher-order terms were requested and no input has a first-order
+    /// contribution, although `inputs` are uncertain and the model is curved
+    /// in them at the estimates: u_c(y) comes from the higher-order terms
+    /// alone. The Welch–Satterthwaite formula then has no component, and the
+    /// coverage factor is that of the normal distribution.
+    HigherOrderTermsAlone { inputs: Vec<String> },
 }
 
 impl std::fmt::Display for GumWarning {
@@ -160,6 +166,14 @@ impl std::fmt::Display for GumWarning {
                  sensitivity coefficient and the second-order term are zero at the estimates (a kink, a step or a \
                  stationary point of higher order): the law of propagation of uncertainty does not see this \
                  contribution — use the Monte Carlo method",
+                inputs.join(", ")
+            ),
+            GumWarning::HigherOrderTermsAlone { inputs } => write!(
+                f,
+                "the sensitivity coefficient of {} is zero at the estimates although the uncertainty is not: u_c(y) \
+                 comes from the higher-order terms alone (GUM 5.1.2 note). These terms have no degrees of freedom in \
+                 the Welch–Satterthwaite formula; the coverage factor is that of the normal distribution, which the \
+                 output quantity need not follow — validate the coverage interval with the Monte Carlo method",
                 inputs.join(", ")
             ),
         }
@@ -376,6 +390,24 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         }
     }
 
+    // No input has a first-order contribution, although the model is curved at
+    // the estimates in inputs that are uncertain. A first-order evaluation
+    // then gives u_c(y) = 0 (flagged above unless the missed variance is out
+    // of range); with the higher-order terms u_c(y) comes from them alone.
+    if ui_y.iter().all(|v| *v == 0.0) {
+        let curved: Vec<String> = (0..n)
+            .filter(|&i| u[i] > 0.0 && (0..n).any(|j| u[j] > 0.0 && first[i].diff(j).eval(&x) != 0.0))
+            .map(|i| model.inputs[i].name.clone())
+            .collect();
+        if !curved.is_empty() {
+            if options.higher_order {
+                warnings.push(GumWarning::HigherOrderTermsAlone { inputs: curved });
+            } else if !warnings.iter().any(|w| matches!(w, GumWarning::ZeroSensitivity { .. })) {
+                warnings.push(GumWarning::ZeroSensitivity { inputs: curved, missing_share: 1.0 });
+            }
+        }
+    }
+
     let combined_var = first_order_var + correlation_var + higher_order_var;
     if !(combined_var >= 0.0) {
         return Err(UncError::ModelNotDefined(
@@ -462,9 +494,11 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     }
     let denom: f64 = components.iter().filter(|c| c.1.is_finite()).map(|&(v, nu_i)| v * v / nu_i).sum();
     let nu_eff = if denom > 0.0 { (uc.powi(4) / denom).min(f64::MAX) } else { f64::INFINITY };
-    // G.2c: ν_eff ≤ Σ ν_i (an ensemble counts once).
+    // G.2c: ν_eff ≤ Σ ν_i (an ensemble counts once). Without any first-order
+    // contribution the formula has no component and the sum no term: ν_eff
+    // is then infinite, not the value of an empty sum.
     let nu_sum: f64 = components.iter().map(|c| c.1).sum();
-    let nu_eff = nu_eff.min(nu_sum);
+    let nu_eff = if components.is_empty() { f64::INFINITY } else { nu_eff.min(nu_sum) };
 
     let (k, p) = match options.coverage {
         CoverageSpec::Factor(k) => {
@@ -482,7 +516,16 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
                 DofRounding::Truncate => nu_eff.floor().max(1.0),
                 DofRounding::Exact => nu_eff,
             };
-            (coverage_factor(p, nu_k), p)
+            // k_p = t_{(1+p)/2}(ν) [GUM G.3]. ν_eff = 0 (contributions with
+            // finite degrees of freedom that cancel in u_c(y)) has no such
+            // factor unless it is truncated to 1.
+            let k = try_student_t_quantile(0.5 * (1.0 + p), nu_k).map_err(|_| {
+                UncError::Unsupported(format!(
+                    "the effective degrees of freedom is {nu_k}: the t-distribution has no coverage factor for it \
+                     (ν_eff > 0 is needed)"
+                ))
+            })?;
+            (k, p)
         }
     };
     let mut dominant_rectangular = None;
