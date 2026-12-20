@@ -492,8 +492,23 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
             components.push((v, nu[e[0]]));
         }
     }
+    let has_finite = components.iter().any(|c| c.1.is_finite());
     let denom: f64 = components.iter().filter(|c| c.1.is_finite()).map(|&(v, nu_i)| v * v / nu_i).sum();
-    let nu_eff = if denom > 0.0 { (uc.powi(4) / denom).min(f64::MAX) } else { f64::INFINITY };
+    let uc4 = uc.powi(4);
+    let nu_eff = if !has_finite {
+        f64::INFINITY
+    } else if uc4.is_normal() && denom.is_normal() {
+        (uc4 / denom).min(f64::MAX)
+    } else {
+        // The fourth powers are outside the range of floating-point numbers although u_c(y) is not (u_c(y)
+        // beyond about 1e±77): the same formula on the ratios u_i²(y)/u_c²(y), which are of ordinary size.
+        let d: f64 = components.iter().filter(|c| c.1.is_finite()).map(|&(v, nu_i)| (v / uc / uc).powi(2) / nu_i).sum();
+        if d > 0.0 {
+            (1.0 / d).min(f64::MAX)
+        } else {
+            f64::INFINITY
+        }
+    };
     // G.2c: ν_eff ≤ Σ ν_i (an ensemble counts once). Without any first-order
     // contribution the formula has no component and the sum no term: ν_eff
     // is then infinite, not the value of an empty sum.

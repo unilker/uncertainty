@@ -653,6 +653,25 @@ fn standard_uncertainties_whose_squares_are_out_of_range_are_propagated() {
     }
 }
 
+/// The Welch–Satterthwaite formula has fourth powers of the standard uncertainties, which leave the range of
+/// floating-point numbers for u_c(y) outside about 10⁻⁷⁷ to 10⁷⁷ although u_c(y) itself is in range. The effective
+/// degrees of freedom do not depend on the unit: for Y = X1 + X2 with u(X1) = 3s (ν = 2) and u(X2) = s (ν = 100)
+/// they are 100/(81/2 + 1/100) = 10000/4051 for every s, and k = t₀.₉₇₅(2) = 4.3027 after truncation.
+#[test]
+fn effective_degrees_of_freedom_do_not_depend_on_the_scale() {
+    let exact = 10000.0 / 4051.0;
+    for s in [1e-150, 1e-100, 1e-80, 1e-77, 1.0, 1e77, 1e80, 1e100, 1e150] {
+        let mut p = without_mcm(project("X1 + X2", &[("X1", normal(0.0, 3.0 * s)), ("X2", normal(0.0, s))], &[]));
+        p["model"]["inputs"][0]["dof"] = json!(2);
+        p["model"]["inputs"][1]["dof"] = json!(100);
+        let r = evaluate(&p).unwrap();
+        let nu = f(&r["gum"]["effective_dof"]);
+        assert!((nu / exact - 1.0).abs() < 1e-12, "s = {s:e}: ν_eff = {nu}, expected {exact}");
+        assert!((f(&r["gum"]["coverage_factor"]) - 4.302652729749462).abs() < 1e-9, "s = {s:e}");
+        assert!((f(&r["gum"]["standard_uncertainty"]) / s - 10.0_f64.sqrt()).abs() < 1e-12, "s = {s:e}");
+    }
+}
+
 /// A product c·u(x) that underflows is not a zero uncertainty.
 #[test]
 fn contributions_that_underflow_are_errors_not_zero_uncertainties() {
