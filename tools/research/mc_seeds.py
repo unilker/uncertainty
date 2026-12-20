@@ -1,11 +1,15 @@
-"""Monte Carlo reference values under other seeds (internal review, D110, D112): every library project with a Monte
-Carlo check is run with ten seeds other than its own (101-110), and again with ten seeds that were not used to set any
-tolerance (201-210), and every Monte Carlo result is compared with its reference value and tolerance. Writes
-docs/research/mc-seeds.md.
+"""Monte Carlo reference values under other seeds (internal review, D110, D112): every library project with a
+seed-dependent check is run with ten seeds other than its own (101-110), with twenty seeds that were not used to set
+any tolerance (201-210, 301-310) and with three further blocks of twenty seeds (4001-4020, 54001-54020, 91001-91020;
+D143), and every seed-dependent result is compared with its reference value and tolerance. Two sets are counted
+separately: the Monte Carlo values that were given the tolerance rule of D113 (`is_mc`), and the other seed-dependent
+values (consensus intervals, Bayesian consensus values, degrees of equivalence, a multicomponent risk), whose
+tolerances were not set by that rule. Writes docs/research/mc-seeds.md.
 
     cargo build --release -p uncertainty-cli
-    python3 tools/research/mc_seeds.py
+    python3 tools/research/mc_seeds.py [--exe target/release/kapsam] [--out docs/research/mc-seeds.md]
 """
+import argparse
 import glob
 import json
 import statistics
@@ -13,9 +17,27 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-EXE = "target/release/kapsam"
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--exe", default="target/release/kapsam")
+_ap.add_argument("--out", default="docs/research/mc-seeds.md")
+_args = _ap.parse_args()
+EXE = _args.exe
 SEEDS = range(101, 111)
 FRESH = list(range(201, 211)) + list(range(301, 311))  # not used to set any tolerance (R1.5; D112)
+FURTHER = [range(4001, 4021), range(54001, 54021), range(91001, 91021)]  # three further blocks (D143)
+# What this test showed before two values were withdrawn (D137); the counts are those of the run on the library of
+# v0.1.5, with 265 values under the rule.
+HISTORY_K14 = [
+    "", "D137: the rule that a Monte Carlo standard deviation or correlation is not a reference value where a sampled "
+    "input is t-distributed with ν ≤ 4 was applied to every project (`tools/research/heavy_tail_targets.py`, "
+    "`heavy-tail-targets.md`). Two more values were withdrawn: the standard deviation of the Linear Pool of "
+    "`nicob-pcb28-sediment-degrees-of-freedom` (one laboratory has ν = 2) and the Monte Carlo standard uncertainty "
+    "of `nist-tn1900-e11-step-attenuator` (t₃ input). With these two values the test had 265 values and the four "
+    "blocks of twenty seeds of the last section gave 0, 0, 0 and 2 comparisons outside the tolerance of 5300 each "
+    "(2 of 21 200); one of the two was the pool standard deviation (seed 91008, ∣Δ∣/tolerance 1.04). The other, a "
+    "Monte Carlo mean, is still in the table below. D138: the input u(q_m2) of `emue-e3.8-ammonia-permeation` was "
+    "corrected to the value the source states; the references of its two Monte Carlo values follow the printed "
+    "digits and their tolerances are unchanged."]
 # The seven values whose tolerances were reset from the program's seed and the seeds 101-110 (D110).
 RESET = [("gum5-e14-radioactive-decay-bi207", "mcm.estimate"), ("gum5-e15-wire-rope-breaking-force", "mcm.estimate"),
          ("num-3-ratio-abc", "mcm.interval_low"), ("num-8-end-gauge-gaussian", "mcm.estimate"),
@@ -30,44 +52,67 @@ def is_mc(what):
 
 def run(job):
     f, seed = job
-    r = subprocess.run([EXE, "run", f, "--format", "json", "--seed", str(seed)], capture_output=True, text=True)
+    args = [EXE, "run", f, "--format", "json"] + ([] if seed is None else ["--seed", str(seed)])
+    r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
         return f, seed, None
-    return f, seed, [c for c in json.loads(r.stdout).get("checks", []) if is_mc(c["what"])]
+    return f, seed, json.loads(r.stdout).get("checks", [])
 
 
-files = []
-for f in sorted(glob.glob("library/*/*.json")):
-    r = subprocess.run([EXE, "run", f, "--format", "json"], capture_output=True, text=True)
-    if r.returncode == 0 and any(is_mc(c["what"]) for c in json.loads(r.stdout).get("checks", [])):
-        files.append(f)
+# The projects with a seed-dependent check: every project is run with its own seed and with the seeds 101 and 102; a
+# check is seed-dependent if its computed value differs between these runs or if it is a Monte Carlo value (`is_mc`;
+# this includes the yes/no outcomes of the GUM validation, which must not change with the seed).
+ALL = sorted(glob.glob("library/*/*.json"))
+with ThreadPoolExecutor(max_workers=4) as ex:
+    _probe = list(ex.map(run, [(f, s) for f in ALL for s in (None, 101, 102)]))
+_seen = {}
+for f, seed, checks in _probe:
+    for c in checks or []:
+        _seen.setdefault((f, c["what"]), []).append(c["computed"])
+RULE = {k for k in _seen if is_mc(k[1])}
+OTHER = {k for k, v in _seen.items() if not is_mc(k[1]) and len(set(map(repr, v))) > 1}
+files = sorted({f for f, _ in RULE | OTHER})
+N_ALL = len(_seen)
+
+RAW = {}  # (file, what) -> {seed: computed}
 
 
-def evaluate(seeds):
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        out = list(ex.map(run, [(f, s) for f in files for s in seeds]))
+def evaluate(seeds, keys):
+    """Compare the checks in `keys` with their reference values for the given seeds."""
+    todo = [(f, s) for f in files for s in seeds if (f, s) not in _done]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for f, seed, checks in ex.map(run, todo):
+            _done[(f, seed)] = checks
     ratios, fails, errors, by_value = [], [], 0, {}
-    for f, seed, checks in out:
-        if checks is None:
-            errors += 1
-            continue
-        for c in checks:
-            if c["tolerance"] > 0:
-                q = abs(c["computed"] - c["expected"]) / c["tolerance"]
-            else:  # a yes/no outcome (the GUM validation): must not change with the seed
-                q = 0.0 if c["computed"] == c["expected"] else float("inf")
-            ratios.append(q)
-            key = (Path(f).stem, c["what"])
-            by_value[key] = max(by_value.get(key, 0.0), q)
-            if q > 1:
-                fails.append((f, seed, c["what"], c["computed"], c["expected"], c["tolerance"], q))
+    for f in files:
+        for seed in seeds:
+            checks = _done[(f, seed)]
+            if checks is None:
+                errors += 1
+                continue
+            for c in checks:
+                if (f, c["what"]) not in keys:
+                    continue
+                RAW.setdefault((f, c["what"]), {})[seed] = c["computed"]
+                if c["tolerance"] > 0:
+                    q = abs(c["computed"] - c["expected"]) / c["tolerance"]
+                else:  # a yes/no outcome (the GUM validation): must not change with the seed
+                    q = 0.0 if c["computed"] == c["expected"] else float("inf")
+                ratios.append(q)
+                key = (Path(f).stem, c["what"])
+                by_value[key] = max(by_value.get(key, 0.0), q)
+                if q > 1:
+                    fails.append((f, seed, c["what"], c["computed"], c["expected"], c["tolerance"], q))
     ratios.sort()
     return ratios, fails, errors, by_value
 
 
-def summary(ratios, fails, errors, seeds):
+_done = {}
+
+
+def summary(ratios, fails, errors, seeds, what="Monte Carlo values"):
     pct = lambda p: ratios[min(len(ratios) - 1, int(p * len(ratios)))]  # noqa: E731
-    return [f"- comparisons: {len(ratios)} ({len(ratios) // len(seeds)} Monte Carlo values × {len(seeds)} seeds); "
+    return [f"- comparisons: {len(ratios)} ({len(ratios) // len(seeds)} {what} × {len(seeds)} seeds); "
             f"runs that failed: {errors}",
             f"- |Δ|/tolerance: median {statistics.median(ratios):.3f}, 90 % {pct(0.9):.3f}, 99 % {pct(0.99):.3f}, "
             f"maximum {ratios[-1]:.3f}",
@@ -81,10 +126,11 @@ def fail_table(fails):
             + [f"| {Path(f).stem} | {s} | {w} | {c:.6g} | {e:.6g} | {t:.3g} | {q:.2f} |" for f, s, w, c, e, t, q in fails])
 
 
-ratios, fails, errors, _ = evaluate(SEEDS)
-fr, ff, fe, fby = evaluate(FRESH)
+n_rule_files = len({f for f, _ in RULE})
+ratios, fails, errors, _ = evaluate(SEEDS, RULE)
+fr, ff, fe, fby = evaluate(FRESH, RULE)
 lines = ["# Monte Carlo results under other seeds", "",
-         "Written by `tools/research/mc_seeds.py`. Each of the " f"{len(files)} library projects with a Monte Carlo "
+         "Written by `tools/research/mc_seeds.py`. Each of the " f"{n_rule_files} library projects with a Monte Carlo "
          f"check was run with the ten seeds {SEEDS.start}–{SEEDS.stop - 1} instead of its own, and every Monte Carlo "
          "result was compared with its reference value and tolerance.", ""]
 lines += summary(ratios, fails, errors, SEEDS)
@@ -106,9 +152,10 @@ lines += ["", "The rule (D113): tolerance = max(documented tolerance, h + 5 s), 
           "difference pass); the GUM-5 Example 14 comparison of the Monte Carlo result with the printed GUM estimate, "
           "a different quantity, was withdrawn; and `--seed` now reaches the consensus bootstrap and the multicomponent "
           "risks, which earlier runs of this test had left at their own seed."]
+lines += HISTORY_K14
 lines += fail_table(fails)
 lines += ["", "## Seeds not used to set any tolerance", "",
-          "The same projects with the twenty seeds 201–210 and 301–310 (D112), which were not used to set any "
+          "The same projects with the twenty seeds 201–210 and 301–310 (D112, D113), which were not used to set any "
           "tolerance:", ""]
 lines += summary(fr, ff, fe, FRESH)
 lines += ["", "The seven values whose tolerances were reset in D110 (largest |Δ|/tolerance over the twenty seeds):", "",
@@ -122,5 +169,80 @@ for stem, prefix in RESET:
         why = "t₃ inputs" if stem.startswith("jcgm102") else "compared with the printed GUM estimate"
         lines.append(f"| {stem} | {prefix} | withdrawn as reference values ({why}) |")
 lines += fail_table(ff)
-Path("docs/research/mc-seeds.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+# Three further blocks of twenty seeds, and the seed-dependent values that were not given the rule (D143).
+blocks = [("201–210, 301–310", FRESH)] + [(f"{b.start}–{b.stop - 1}", b) for b in FURTHER]
+rows, all_fails = [], []
+tot = {"rule": [0, 0], "other": [0, 0]}
+for label, seeds in blocks:
+    r1, f1, e1, _ = evaluate(seeds, RULE)
+    r2, f2, e2, _ = evaluate(seeds, OTHER)
+    rows.append(f"| {label} | {len(f1)} / {len(r1)} | {max(r1):.2f} | {len(f2)} / {len(r2)} | {max(r2):.2f} |")
+    for key, f_, r_ in (("rule", f1, r1), ("other", f2, r2)):
+        tot[key][0] += len(f_)
+        tot[key][1] += len(r_)
+    all_fails += [(x, "rule") for x in f1] + [(x, "other") for x in f2]
+other_files = sorted({f for f, _ in OTHER})
+both = sorted({f for f, _ in OTHER} & {f for f, _ in RULE})
+lines += ["", "## Further seeds, and the seed-dependent values outside the rule", "",
+          f"Besides the {len(RULE)} Monte Carlo values above, {len(OTHER)} recorded values of {len(other_files)} projects "
+          "depend on the seed: intervals of the consensus bootstrap, Bayesian consensus values, degrees of equivalence "
+          "and a multicomponent risk. Their tolerances were not set by the rule above (they were set in the project "
+          "from the sampling error of the reference and of the program, D89 to D93). "
+          f"{len(both)} of these projects also hold values under the rule, so that {len(files)} projects have a "
+          "seed-dependent value. The table counts the comparisons outside the tolerance in the twenty seeds above and "
+          "in three further blocks of twenty seeds, for the two sets separately. A seed gives the same random stream "
+          "in every project, so the comparisons of one seed are not independent trials.", "",
+          "| Seeds | Values under the rule: outside / comparisons | largest ∣Δ∣/tol | Other seed-dependent values: outside / comparisons | largest ∣Δ∣/tol |",
+          "|---|---:|---:|---:|---:|"]
+lines += rows
+lines += [f"| all eighty seeds | {tot['rule'][0]} / {tot['rule'][1]} | | {tot['other'][0]} / {tot['other'][1]} | |"]
+# How many of the values under the rule are distinct sequences of results.
+seq = {}
+flags = 0
+for k in sorted(RULE):
+    v = RAW.get(k, {})
+    series = tuple(repr(v[s]) for s in sorted(v))
+    if len(set(series)) == 1:
+        flags += 1
+        continue
+    seq.setdefault(series, []).append(k)
+dup = sum(len(v) - 1 for v in seq.values())
+lines += ["", f"Of the {len(RULE)} values under the rule, {flags} did not change with the seed in any of these runs "
+          "(the yes/no outcomes of the GUM validation), and "
+          f"{dup} carry exactly the same sequence of results as another value (the same Monte Carlo sample in a variant "
+          f"of the project): {len(seq)} sequences are distinct."]
+if all_fails:
+    lines += ["", "Comparisons outside the tolerance in the eighty seeds:", "",
+              "| Project | Seed | Value | Set | Computed | Reference | Tolerance | ∣Δ∣/tol |", "|---|---|---|---|---|---|---|---|"]
+    lines += [f"| {Path(f).stem} | {s} | {w} | {'under the rule' if k == 'rule' else 'other'} | {c:.6g} | {e:.6g} | {t:.3g} | {q:.2f} |"
+              for (f, s, w, c, e, t, q), k in sorted(all_fails, key=lambda x: (x[0][1], x[0][0], x[0][2]))]
+# The values outside the rule that were outside their tolerance, by value (D143).
+by_other = {}
+for (f, s, w, c, e, t, q), k in all_fails:
+    if k == "other":
+        n, m = by_other.get((f, w, e, t), (0, 0.0))
+        by_other[(f, w, e, t)] = (n + 1, max(m, q))
+n_seeds = sum(len(b) for _, b in blocks)
+if by_other:
+    lines += ["", "The values outside the rule with a comparison outside the tolerance; the mean and the standard "
+              f"deviation are those of the program's result over the {n_seeds} seeds:", "",
+              f"| Project | Value | Reference ± tolerance | Outside, of {n_seeds} seeds | largest ∣Δ∣/tol | "
+              "(mean − reference)/tol | s.d./tol |", "|---|---|---|---:|---:|---:|---:|"]
+    for (f, w, e, t), (n, m) in sorted(by_other.items()):
+        v = list(RAW[(f, w)].values())
+        lines.append(f"| {Path(f).stem} | {w} | {e:.9g} ± {t:.3g} | {n} | {m:.2f} | "
+                     f"{(statistics.mean(v) - e) / t:+.2f} | {statistics.stdev(v) / t:.2f} |")
+    lines += ["", "The interval endpoints of the DerSimonian–Laird bootstrap in the projects of Koepke et al. (2017) are "
+              "derived values: they are compared with an independent NumPy bootstrap of 10⁵ replicates "
+              "(`tools/research/consensus/koepke2017.py`), not with a printed interval (the project of G states the "
+              "printed interval, which has fewer digits, separately; the two half-life projects record none). Such a "
+              "reference is one sample estimate, rounded to its last digit; "
+              "the last two columns give the distance of the program's mean from it and the program's seed-to-seed "
+              "standard deviation in units of the tolerance. The references and the tolerances were not changed after "
+              "these runs (D142)."]
+lines += ["", "The seed-dependent values outside the rule:", "", "| Project | Values |", "|---|---|"]
+for f in other_files:
+    lines.append(f"| {Path(f).stem} | {', '.join(sorted(w for g, w in OTHER if g == f))} |")
+Path(_args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("\n".join(lines))
