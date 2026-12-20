@@ -225,6 +225,8 @@ impl ModelBuilder {
             correlation[i][j] = c.r;
             correlation[j][i] = c.r;
         }
+        let names: Vec<&str> = self.inputs.iter().map(|q| q.name.as_str()).collect();
+        check_correlation_matrix(&correlation, &names)?;
 
         let mut ensembles: Vec<Vec<usize>> = Vec::new();
         for names in &self.ensembles {
@@ -267,6 +269,45 @@ impl ModelBuilder {
     }
 }
 
+/// Checks that a correlation matrix is one that a joint distribution can have: positive semi-definite, within
+/// rounding [JCGM 101 C.5.2 note 2]. Each group of inputs connected by non-zero correlation coefficients is
+/// checked on its own and named in the error; a singular matrix (|r| = 1, or an input determined by others) is
+/// valid.
+pub(crate) fn check_correlation_matrix(correlation: &[Vec<f64>], names: &[&str]) -> Result<(), UncError> {
+    let n = correlation.len();
+    let mut seen = vec![false; n];
+    for start in 0..n {
+        if seen[start] {
+            continue;
+        }
+        seen[start] = true;
+        let (mut stack, mut members) = (vec![start], Vec::new());
+        while let Some(i) = stack.pop() {
+            members.push(i);
+            for j in 0..n {
+                if i != j && correlation[i][j] != 0.0 && !seen[j] {
+                    seen[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        if members.len() == 1 {
+            continue;
+        }
+        members.sort_unstable();
+        let block: Vec<Vec<f64>> =
+            members.iter().map(|&i| members.iter().map(|&j| correlation[i][j]).collect()).collect();
+        if crate::mcm::cholesky(&block).is_none() {
+            let names: Vec<&str> = members.iter().map(|&i| names[i]).collect();
+            return Err(UncError::InvalidCorrelation(format!(
+                "the covariance matrix of {} is not positive definite [JCGM 101 C.5.2 note 2]",
+                names.join(", ")
+            )));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -302,5 +343,44 @@ mod tests {
             base().quantity("b", Distribution::Normal { mean: 0.0, sd: -1.0 }).output("y", "a").build(),
             Err(UncError::InvalidDistribution(_))
         ));
+    }
+
+    #[test]
+    fn correlation_matrix_must_be_positive_semi_definite() {
+        let three = |r12: f64, r13: f64, r23: f64| {
+            let mut b = Model::builder();
+            for name in ["a", "b", "c"] {
+                b = b.quantity(name, Distribution::Normal { mean: 0.0, sd: 1.0 });
+            }
+            b.correlation("a", "b", r12)
+                .correlation("a", "c", r13)
+                .correlation("b", "c", r23)
+                .output("y", "a + b + c")
+                .build()
+        };
+        // r(b, c) must lie in 2·0.9² − 1 = 0.62 … 1 for r(a, b) = r(a, c) = 0.9.
+        match three(0.9, 0.9, -0.9) {
+            Err(UncError::InvalidCorrelation(m)) => {
+                assert!(m.contains("a, b, c") && m.contains("not positive definite"), "{m}")
+            }
+            other => panic!("expected an invalid correlation, got {:?}", other.map(|m| m.correlation)),
+        }
+        assert!(matches!(three(0.9, 0.9, 0.61), Err(UncError::InvalidCorrelation(_))));
+        assert!(three(0.9, 0.9, 0.63).is_ok());
+        // Singular but valid: on the boundary, and with fully correlated inputs.
+        assert!(three(0.9, 0.9, 0.62).is_ok());
+        assert!(three(1.0, 0.5, 0.5).is_ok());
+        assert!(three(-1.0, 0.5, -0.5).is_ok());
+        assert!(three(1.0, 1.0, 1.0).is_ok());
+        // A later statement of the same pair replaces the earlier one.
+        let twice = Model::builder()
+            .quantity("a", Distribution::Normal { mean: 0.0, sd: 1.0 })
+            .quantity("b", Distribution::Normal { mean: 0.0, sd: 1.0 })
+            .correlation("a", "b", 0.3)
+            .correlation("b", "a", 0.7)
+            .output("y", "a + b")
+            .build()
+            .unwrap();
+        assert_eq!(twice.correlation[0][1], 0.7);
     }
 }

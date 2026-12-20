@@ -3566,7 +3566,7 @@ JCGM 101 9.4: comparison loss in the calibration of a microwave power meter (val
 
 **Result:**
 
-- dY = (50 ± 640) 10⁻⁶, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 12.7, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- dY = (50 ± 98) 10⁻⁶, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 1.96, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Run:** `kapsam run library/electrical/jcgm101-9.4-comparison-loss-x000.json --lang en`
 
@@ -3587,7 +3587,7 @@ JCGM 101 9.4: comparison loss in the calibration of a microwave power meter (val
 
 **Result:**
 
-- dY = (0.0 ± 0.0) 10⁻⁶, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 12.7, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- dY = (0.0 ± 0.0) 10⁻⁶, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 1.96, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Run:** `kapsam run library/electrical/jcgm101-9.4-comparison-loss-x000-correlated.json --lang en`
 
@@ -3609,7 +3609,7 @@ JCGM 101 9.4: comparison loss in the calibration of a microwave power meter (val
 
 **Result:**
 
-- dY = (50 ± 850) 10⁻⁶, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 12.7, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- dY = (50 ± 130) 10⁻⁶, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 1.96, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Run:** `kapsam run library/electrical/jcgm101-9.4-comparison-loss-x000-correlated-higher-order.json --lang en`
 

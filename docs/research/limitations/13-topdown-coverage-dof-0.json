@@ -1,0 +1,36 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Top-down evaluation, coverage factor from 0 degrees of freedom"
+  },
+  "topdown": {
+    "quantity": "c",
+    "precision": [
+      {
+        "name": "s",
+        "data": {
+          "type": "given",
+          "sd_percent": 5
+        }
+      }
+    ],
+    "recovery": {
+      "name": "u(R)",
+      "tests": [
+        {
+          "type": "given",
+          "recovery_percent": 98,
+          "u_percent": 1.5
+        },
+        {
+          "type": "given",
+          "recovery_percent": 101,
+          "u_percent": 1.5
+        }
+      ]
+    },
+    "coverage_probability": 0.95,
+    "coverage_dof": 0
+  }
+}

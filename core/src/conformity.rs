@@ -54,9 +54,21 @@ impl Acceptance {
 
     /// Probability that a measured value from N(η, u_m²) is accepted.
     fn probability(&self, eta: f64, um: f64) -> f64 {
-        let hi = self.upper.map_or(1.0, |a| normal_cdf((a - eta) / um));
-        let lo = self.lower.map_or(0.0, |a| normal_cdf((a - eta) / um));
-        (hi - lo).max(0.0)
+        let (lo, hi) = (self.lower.map(|a| (a - eta) / um), self.upper.map(|a| (a - eta) / um));
+        match lo {
+            // η below the acceptance interval: both distribution functions are close to one, and the
+            // difference of the upper tails keeps the digits of a small probability.
+            Some(lo) if lo > 0.0 => (normal_cdf(-lo) - hi.map_or(0.0, |hi| normal_cdf(-hi))).max(0.0),
+            _ => (hi.map_or(1.0, normal_cdf) - lo.map_or(0.0, normal_cdf)).max(0.0),
+        }
+    }
+
+    /// Probability that a measured value from N(η, u_m²) is rejected: the sum of the tails below and above the
+    /// acceptance interval, which keeps the digits where the probability of acceptance is close to one.
+    fn rejection_probability(&self, eta: f64, um: f64) -> f64 {
+        let below = self.lower.map_or(0.0, |a| normal_cdf((a - eta) / um));
+        let above = self.upper.map_or(0.0, |a| normal_cdf((eta - a) / um));
+        (below + above).min(1.0)
     }
 }
 
@@ -349,6 +361,67 @@ impl Process {
         }
     }
 
+    /// Whether the global risks are integrated over ζ = ln η instead of η. A lognormal PDF can span many decades
+    /// of η; the density of ζ is normal, and equal steps of ζ resolve it whatever σ is.
+    fn logarithmic_axis(&self) -> bool {
+        matches!(self, Process::Lognormal { .. })
+    }
+
+    /// Interval of the axis of integration that holds all but a negligible part of the probability.
+    fn axis_range(&self) -> (f64, f64) {
+        match *self {
+            Process::Lognormal { meanlog, sdlog } => (meanlog - 12.0 * sdlog, meanlog + 12.0 * sdlog),
+            _ => self.support(),
+        }
+    }
+
+    /// Coordinate of the value η on the axis of integration (−∞ for η ≤ 0 on the logarithmic axis).
+    fn coordinate(&self, eta: f64) -> f64 {
+        if !self.logarithmic_axis() {
+            eta
+        } else if eta > 0.0 {
+            eta.ln()
+        } else {
+            f64::NEG_INFINITY
+        }
+    }
+
+    /// Value η at a coordinate of the axis of integration.
+    fn value(&self, z: f64) -> f64 {
+        if self.logarithmic_axis() {
+            z.exp()
+        } else {
+            z
+        }
+    }
+
+    /// Probability density with respect to the coordinate of the axis of integration.
+    fn axis_density(&self, z: f64) -> f64 {
+        match *self {
+            Process::Lognormal { meanlog, sdlog } => normal_pdf((z - meanlog) / sdlog) / sdlog,
+            _ => self.pdf(z),
+        }
+    }
+
+    /// Interval of the axis of integration outside which the density is zero in floating-point arithmetic (a
+    /// normal density 40 standard deviations from its mean) or the quantity has no values (gamma PDF: η ≤ 0).
+    /// [`Process::axis_range`] holds the bulk of the probability; a posterior PDF can lie outside it.
+    fn axis_bounds(&self) -> (f64, f64) {
+        match *self {
+            Process::Normal { mean, sd } => (mean - 40.0 * sd, mean + 40.0 * sd),
+            Process::Gamma { .. } => (0.0, f64::INFINITY),
+            Process::Lognormal { meanlog, sdlog } => (meanlog - 40.0 * sdlog, meanlog + 40.0 * sdlog),
+        }
+    }
+
+    /// Location and scale of the density on the axis of integration.
+    fn axis_location_scale(&self) -> (f64, f64) {
+        match *self {
+            Process::Normal { mean, sd } | Process::Gamma { mean, sd } => (mean, sd),
+            Process::Lognormal { meanlog, sdlog } => (meanlog, sdlog),
+        }
+    }
+
     fn validate(&self) -> Result<(), UncError> {
         let (m, s) = match *self {
             Process::Normal { mean, sd } | Process::Gamma { mean, sd } => (mean, sd),
@@ -384,54 +457,111 @@ pub struct GlobalRisks {
     pub producer: f64,
 }
 
-/// Adaptive Simpson step on [a, b] with the function values (fa, fm, fb) at
-/// a, the midpoint and b.
-fn simpson(
+/// Relative accuracy required of each integral of the global risks: the estimated error of the quadrature (the
+/// sum of the error estimates of its intervals) over the integral of the integrand, which is not negative.
+const RISK_ACCURACY: f64 = 1e-10;
+
+/// Largest difference accepted between the probability that the quadrature finds inside (or outside) the
+/// tolerance interval and the one the distribution function of the process PDF gives.
+const RISK_CLOSURE: f64 = 1e-9;
+
+/// Relative tolerance within which the consumer's risk at the guard band returned by
+/// [`guard_band_for_consumer_risk`] meets the target.
+const TARGET_RISK_TOLERANCE: f64 = 1e-8;
+
+/// Function evaluations after which a quadrature stops refining.
+const QUADRATURE_BUDGET: usize = 4_000_000;
+
+/// What an adaptive quadrature spent, and the sum of the error estimates of the intervals it ended on.
+struct Refinement {
+    evaluations: usize,
+    error: f64,
+}
+
+/// Adaptive Simpson step on [a, b] with the function values (fa, fm, fb) at a, the midpoint and b, for an
+/// integrand that is not negative, with an account of the error.
+/// An interval is accepted when its error estimate is within `tol`, its share of the error allowed for the whole
+/// integral, or within a quarter of [`RISK_ACCURACY`] of its own integral. An interval that is given up
+/// (recursion depth or evaluation budget spent, or a value that is not finite) is counted with the error
+/// estimate it has.
+fn refine(
     f: &impl Fn(f64) -> f64,
     (a, b): (f64, f64),
     (fa, fm, fb): (f64, f64, f64),
     whole: f64,
     tol: f64,
     depth: u32,
+    state: &mut Refinement,
 ) -> f64 {
     let m = 0.5 * (a + b);
     let (lm, rm) = (0.5 * (a + m), 0.5 * (m + b));
     let (flm, frm) = (f(lm), f(rm));
+    state.evaluations += 2;
     let left = (m - a) / 6.0 * (fa + 4.0 * flm + fm);
     let right = (b - m) / 6.0 * (fm + 4.0 * frm + fb);
-    if depth == 0 || (left + right - whole).abs() <= 15.0 * tol {
-        left + right + (left + right - whole) / 15.0
-    } else {
-        simpson(f, (a, m), (fa, flm, fm), left, tol / 2.0, depth - 1)
-            + simpson(f, (m, b), (fm, frm, fb), right, tol / 2.0, depth - 1)
+    let delta = left + right - whole;
+    let error = delta.abs() / 15.0;
+    let converged = error <= tol || error <= 0.25 * RISK_ACCURACY * (left + right);
+    if converged || depth == 0 || state.evaluations > QUADRATURE_BUDGET || !delta.is_finite() {
+        state.error += if delta.is_finite() { error } else { f64::INFINITY };
+        return left + right + delta / 15.0;
     }
+    refine(f, (a, m), (fa, flm, fm), left, tol / 2.0, depth - 1, state)
+        + refine(f, (m, b), (fm, frm, fb), right, tol / 2.0, depth - 1, state)
 }
 
-/// ∫ f over [a, b] split at `breaks`, by adaptive Simpson quadrature.
-fn integrate(f: impl Fn(f64) -> f64, a: f64, b: f64, breaks: &[f64]) -> f64 {
+/// ∫ f over [a, b] for f ≥ 0, split at `breaks` and into parts no longer than `step`, by adaptive Simpson
+/// quadrature to the relative accuracy [`RISK_ACCURACY`]; an error if that accuracy is not reached.
+fn quadrature(f: impl Fn(f64) -> f64, a: f64, b: f64, breaks: &[f64], step: f64) -> Result<f64, UncError> {
+    if !(a < b) {
+        return Ok(0.0);
+    }
     let mut pts = vec![a, b];
     pts.extend(breaks.iter().copied().filter(|x| *x > a && *x < b));
     pts.sort_by(f64::total_cmp);
-    pts.windows(2)
-        .map(|w| {
-            // Further subdivision so that narrow features are not missed.
-            let n = 64;
-            (0..n)
-                .map(|i| {
-                    let (x0, x1) =
-                        (w[0] + (w[1] - w[0]) * i as f64 / n as f64, w[0] + (w[1] - w[0]) * (i + 1) as f64 / n as f64);
-                    let (f0, fm, f1) = (f(x0), f(0.5 * (x0 + x1)), f(x1));
-                    let whole = (x1 - x0) / 6.0 * (f0 + 4.0 * fm + f1);
-                    simpson(&f, (x0, x1), (f0, fm, f1), whole, 1e-15, 40)
-                })
-                .sum::<f64>()
-        })
-        .sum()
+    pts.dedup();
+    let mut parts = Vec::new();
+    for w in pts.windows(2) {
+        let n = ((w[1] - w[0]) / step).ceil().clamp(1.0, 64.0) as usize;
+        for i in 0..n {
+            let (x0, x1) =
+                (w[0] + (w[1] - w[0]) * i as f64 / n as f64, w[0] + (w[1] - w[0]) * (i + 1) as f64 / n as f64);
+            let (f0, fm, f1) = (f(x0), f(0.5 * (x0 + x1)), f(x1));
+            parts.push(((x0, x1), (f0, fm, f1), (x1 - x0) / 6.0 * (f0 + 4.0 * fm + f1)));
+        }
+    }
+    // The error allowed for the whole integral is shared equally among the parts. It is relative to the first
+    // estimate of the integral; if that estimate proves too large, the quadrature is repeated with the result.
+    let mut scale: f64 = parts.iter().map(|p| p.2).sum();
+    let (mut value, mut error) = (f64::NAN, f64::NAN);
+    for _ in 0..2 {
+        let tol = 0.25 * RISK_ACCURACY * scale / parts.len() as f64;
+        let mut state = Refinement { evaluations: 0, error: 0.0 };
+        value = parts.iter().map(|&(x, y, whole)| refine(&f, x, y, whole, tol, 40, &mut state)).sum();
+        error = state.error;
+        if value.is_finite() && error <= RISK_ACCURACY * value {
+            return Ok(value);
+        }
+        if !(value < scale) {
+            break;
+        }
+        scale = value;
+    }
+    Err(UncError::Unsupported(format!(
+        "conformity: the quadrature of the global risks did not converge (integral {value:.3e}, estimated error \
+         {error:.1e}, relative accuracy required {RISK_ACCURACY:.0e}); the process PDF cannot be resolved"
+    )))
 }
 
 /// Global consumer's and producer's risks for a process PDF, a normal
 /// measuring-system PDF with standard uncertainty u_m and an acceptance
 /// interval, JCGM 106 Formulae (17)–(20).
+///
+/// Each integral is evaluated to a relative accuracy of 10⁻¹⁰ (estimated
+/// error of the quadrature). It is an error, not a result, if an integral
+/// does not reach that accuracy, or if the probabilities found inside and
+/// outside the tolerance interval differ by more than 10⁻⁹ from those of the
+/// distribution function of the process PDF.
 pub fn global_risks(process: &Process, um: f64, t: &Tolerance, a: &Acceptance) -> Result<GlobalRisks, UncError> {
     if !(um > 0.0 && um.is_finite()) {
         return Err(invalid("the standard uncertainty of the measuring system must be positive"));
@@ -461,70 +591,155 @@ fn global_risks_with(
     a: &Acceptance,
 ) -> Result<GlobalRisks, UncError> {
     process.validate()?;
-    let (lo, hi) = process.support();
-    let breaks: Vec<f64> = [t.lower, t.upper, a.lower, a.upper].into_iter().flatten().collect();
-    let g = |x: f64| process.pdf(x);
-    let pa = |x: f64| {
+    // The integrals are taken over the regions that define the risks: R_C and the rejected non-conforming items
+    // outside the tolerance interval, R_P and the accepted conforming items inside it. Within a region the
+    // integrands are smooth, and they change over a few u_m around every limit: break points at the limits and
+    // at ± k·u_m around them, so that this strip is resolved however small u_m is against the process PDF.
+    let (lo, hi) = process.axis_range();
+    let mut breaks = Vec::new();
+    for limit in [t.lower, t.upper, a.lower, a.upper].into_iter().flatten() {
+        let u = um(limit);
+        breaks.extend((-8..=8).map(|k| process.coordinate(limit + k as f64 * u)).filter(|z| z.is_finite()));
+    }
+    // Probability that an item of value η is accepted (P_a) or rejected (1 − P_a); u_m = 0 is a step.
+    let decision = |z: f64, accept: bool| {
+        let x = process.value(z);
         let u = um(x);
-        if u > 0.0 {
+        if !(u > 0.0) {
+            return if a.contains(x) == accept { 1.0 } else { 0.0 };
+        }
+        if accept {
             a.probability(x, u)
-        } else if a.contains(x) {
-            1.0
         } else {
-            0.0
+            a.rejection_probability(x, u)
         }
     };
-    let accepted = integrate(|x| g(x) * pa(x), lo, hi, &breaks);
-    let consumer = integrate(|x| if t.contains(x) { 0.0 } else { g(x) * pa(x) }, lo, hi, &breaks);
-    let producer = integrate(|x| if t.contains(x) { g(x) * (1.0 - pa(x)) } else { 0.0 }, lo, hi, &breaks);
-    Ok(GlobalRisks { conforming: process.conforming(t), accepted, consumer, producer })
+    let accepted = |z: f64| process.axis_density(z) * decision(z, true);
+    let rejected = |z: f64| process.axis_density(z) * decision(z, false);
+    let step = (hi - lo) / 64.0;
+    let integrate = |f: &dyn Fn(f64) -> f64, p: f64, q: f64| quadrature(f, p, q, &breaks, step);
+    let tl = t.lower.map_or(lo, |x| process.coordinate(x).clamp(lo, hi));
+    let tu = t.upper.map_or(hi, |x| process.coordinate(x).clamp(lo, hi));
+    let accepted_conforming = integrate(&accepted, tl, tu)?;
+    let producer = integrate(&rejected, tl, tu)?;
+    let consumer = integrate(&accepted, lo, tl)? + integrate(&accepted, tu, hi)?;
+    let rejected_nonconforming = integrate(&rejected, lo, tl)? + integrate(&rejected, tu, hi)?;
+    // The parts must add up to the probabilities that the distribution function gives. A process PDF that the
+    // quadrature does not resolve (a peak between its points, a part of the probability outside its range)
+    // fails here instead of giving risks that look plausible.
+    let conforming = process.conforming(t);
+    for (found, expected, region) in [
+        (accepted_conforming + producer, conforming, "inside"),
+        (consumer + rejected_nonconforming, 1.0 - conforming, "outside"),
+    ] {
+        if !((found - expected).abs() <= RISK_CLOSURE) {
+            return Err(UncError::Unsupported(format!(
+                "conformity: the quadrature finds a probability of {found} {region} the tolerance interval, the \
+                 distribution function of the process PDF gives {expected}; the global risks cannot be evaluated \
+                 for this process PDF"
+            )));
+        }
+    }
+    Ok(GlobalRisks {
+        conforming,
+        accepted: (accepted_conforming + consumer).clamp(0.0, 1.0),
+        consumer: consumer.clamp(0.0, 1.0),
+        producer: producer.clamp(0.0, 1.0),
+    })
 }
 
 /// Conformance probability from the posterior PDF g(η | η_m) ∝ g₀(η)·h(η_m | η)
 /// with the process PDF as prior g₀ and a normal likelihood of standard
 /// deviation u (JCGM 106 6.2, Annex A; JCGM GUM-5:2026 10.6.4).
+///
+/// The posterior is integrated over the tolerance interval and over the rest
+/// of the range separately, each to a relative accuracy of 10⁻¹⁰ (estimated
+/// error of the quadrature); it is an error, not a result, if an integral
+/// does not reach that accuracy. When the measured value lies far from the
+/// process PDF the integrals are very small numbers, and the probability is
+/// their ratio.
 pub fn posterior_conformance_probability(process: &Process, y: f64, u: f64, t: &Tolerance) -> Result<f64, UncError> {
     process.validate()?;
     if !(y.is_finite() && u > 0.0 && u.is_finite()) {
         return Err(invalid("finite measured value and positive uncertainty required"));
     }
-    let (lo, hi) = process.support();
-    let (lo, hi) = (lo.max(y - 40.0 * u), hi.min(y + 40.0 * u));
+    // Range on the axis of integration of the process PDF (ln η for a lognormal prior): where the likelihood is
+    // not zero in floating-point arithmetic, cut where the prior is. It is not cut at the bulk of the prior: a
+    // measured value far from it puts the posterior PDF where the prior has almost no probability.
+    let (lo, hi) = process.axis_bounds();
+    let (lo, hi) = (lo.max(process.coordinate(y - 40.0 * u)), hi.min(process.coordinate(y + 40.0 * u)));
     if !(lo < hi) {
         return Err(invalid("the measured value lies outside the support of the process PDF"));
     }
-    let mut breaks: Vec<f64> = [t.lower, t.upper].into_iter().flatten().collect();
-    breaks.extend((-8..=8).map(|k| y + k as f64 * u));
-    let post = |x: f64| process.pdf(x) * normal_pdf((y - x) / u);
-    let total = integrate(post, lo, hi, &breaks);
+    // Break points over a few u around the measured value and over the scale of the prior around its location,
+    // so that the narrower of the two is resolved whatever the ratio of their widths.
+    let (location, scale) = process.axis_location_scale();
+    let mut breaks: Vec<f64> =
+        (-8..=8).map(|k| process.coordinate(y + k as f64 * u)).filter(|z| z.is_finite()).collect();
+    breaks.extend((-40..=40).map(|k| location + k as f64 * scale));
+    let post = |z: f64| process.axis_density(z) * normal_pdf((y - process.value(z)) / u);
+    let step = (hi - lo) / 64.0;
+    let part = |p: f64, q: f64| {
+        quadrature(post, p, q, &breaks, step).map_err(|_| {
+            UncError::Unsupported(format!(
+                "conformity: the quadrature of the posterior PDF did not converge (relative accuracy required \
+                 {RISK_ACCURACY:.0e}); the conformance probability cannot be evaluated for this process PDF and \
+                 measured value"
+            ))
+        })
+    };
+    let tl = t.lower.map_or(lo, |x| process.coordinate(x).clamp(lo, hi));
+    let tu = t.upper.map_or(hi, |x| process.coordinate(x).clamp(lo, hi));
+    let inside = part(tl, tu)?;
+    let total = inside + part(lo, tl)? + part(tu, hi)?;
     if !(total > 0.0) {
         return Err(invalid("the prior and the likelihood do not overlap"));
     }
-    let inside = integrate(|x| if t.contains(x) { post(x) } else { 0.0 }, lo, hi, &breaks);
     Ok((inside / total).clamp(0.0, 1.0))
 }
 
 /// Guard-band multiplier r (w = rU, U = 2u_m, applied to every tolerance
 /// limit) for which the global consumer's risk equals `target`
-/// (JCGM 106 9.5.4).
+/// (JCGM 106 9.5.4). The risk recomputed at the multiplier that is returned
+/// equals the target within a relative tolerance of 10⁻⁸; a target that no
+/// |r| ≤ 10 gives, or that the search does not meet, is an error.
 pub fn guard_band_for_consumer_risk(process: &Process, um: f64, t: &Tolerance, target: f64) -> Result<f64, UncError> {
     if !(target > 0.0 && target < 1.0) {
         return Err(invalid("the target consumer's risk must lie between 0 and 1"));
     }
-    let rc = |r: f64| global_risks(process, um, t, &acceptance_from_guard_band(t, 2.0 * r * um)).map(|g| g.consumer);
+    guard_band_search(
+        |r| global_risks(process, um, t, &acceptance_from_guard_band(t, 2.0 * r * um)).map(|g| g.consumer),
+        target,
+    )
+}
+
+/// Root of rc(r) = target for a consumer's risk that decreases with r, by bisection on −10 ≤ r ≤ 10; the root is
+/// accepted only if the risk there meets the target.
+fn guard_band_search(rc: impl Fn(f64) -> Result<f64, UncError>, target: f64) -> Result<f64, UncError> {
     let (mut a, mut b) = (-10.0, 10.0);
     if rc(a)? < target || rc(b)? > target {
         return Err(invalid("the target consumer's risk cannot be reached with |r| ≤ 10"));
     }
     for _ in 0..100 {
         let m = 0.5 * (a + b);
+        if !(m > a && m < b) {
+            break;
+        }
         if rc(m)? > target {
             a = m;
         } else {
             b = m;
         }
     }
-    Ok(0.5 * (a + b))
+    let r = 0.5 * (a + b);
+    let found = rc(r)?;
+    if !((found - target).abs() <= TARGET_RISK_TOLERANCE * target) {
+        return Err(invalid(format!(
+            "the search for the guard band ended at r = {r}, where the consumer's risk is {found:e} and not the \
+             target {target:e} within a relative tolerance of {TARGET_RISK_TOLERANCE:e}"
+        )));
+    }
+    Ok(r)
 }
 
 #[cfg(test)]
@@ -673,6 +888,93 @@ mod tests {
         let pc = posterior_conformance_probability(&wide, 0.225, 0.01575, &t).unwrap();
         let k = conformance_probability(&Knowledge::Normal { y: 0.225, u: 0.01575 }, &t).unwrap();
         assert!(close(pc, k, 1e-6), "{pc} {k}");
+    }
+
+    /// The probabilities that an item of value η is accepted and that it is rejected add up to one, and each
+    /// keeps its digits where it is small.
+    #[test]
+    fn acceptance_and_rejection_probabilities_keep_small_values() {
+        let a = Acceptance { lower: Some(0.0), upper: Some(1.0) };
+        for eta in [-0.1, -0.02, 0.0, 0.3, 0.99, 1.0, 1.05] {
+            let (p, q) = (a.probability(eta, 0.01), a.rejection_probability(eta, 0.01));
+            assert!(close(p + q, 1.0, 1e-15), "{eta}: {p} + {q}");
+        }
+        // Ten standard uncertainties below the lower limit: Φ(−10) − Φ(−110), not 1 − 1.
+        let tail = 7.619853024160527e-24;
+        let p = a.probability(-0.1, 0.01);
+        assert!((p / tail - 1.0).abs() < 1e-10, "{p}");
+        // Ten standard uncertainties inside it: the probability of rejection is Φ(−10) + Φ(−90), not 1 − 1.
+        let q = a.rejection_probability(0.1, 0.01);
+        assert!((q / tail - 1.0).abs() < 1e-10, "{q}");
+        // One limit only.
+        let lower = Acceptance { lower: Some(0.0), upper: None };
+        assert!((lower.probability(-0.1, 0.01) / tail - 1.0).abs() < 1e-10);
+        assert!((lower.rejection_probability(0.1, 0.01) / tail - 1.0).abs() < 1e-10);
+        let upper = Acceptance { lower: None, upper: Some(1.0) };
+        assert!((upper.probability(1.1, 0.01) / tail - 1.0).abs() < 1e-10);
+        assert!((upper.rejection_probability(0.9, 0.01) / tail - 1.0).abs() < 1e-10);
+        // Limits in the wrong order accept nothing.
+        let none = Acceptance { lower: Some(1.0), upper: Some(0.0) };
+        assert_eq!((none.probability(0.5, 0.01), none.rejection_probability(0.5, 0.01)), (0.0, 1.0));
+    }
+
+    #[test]
+    fn quadrature_reports_what_it_cannot_resolve() {
+        let step = 1.0 / 64.0;
+        let v = quadrature(|x| 3.0 * x * x, 0.0, 1.0, &[], step).unwrap();
+        assert!(close(v, 1.0, 1e-12), "{v}");
+        // The accuracy is relative: an integral of 10⁻³⁰ has the same number of digits.
+        let v = quadrature(|x| 1e-30 * (-x).exp(), 0.0, 40.0, &[0.5, 1.0, 50.0], 40.0 * step).unwrap();
+        assert!((v / 1e-30 - 1.0).abs() < 1e-10, "{v}");
+        assert_eq!(quadrature(|_| 1.0, 1.0, 1.0, &[], step).unwrap(), 0.0);
+        assert_eq!(quadrature(|_| 0.0, 0.0, 1.0, &[], step).unwrap(), 0.0);
+        // An integrable singularity at the end of the interval is not resolved to the accuracy required.
+        let singular = |x: f64| if x > 0.0 { x.powf(-0.75) } else { 0.0 };
+        let e = quadrature(singular, 0.0, 1.0, &[], step).unwrap_err().to_string();
+        assert!(e.contains("conformity") && e.contains("did not converge"), "{e}");
+        // Nor is an integrand without any smoothness in its fourth digit (the bits of x, scrambled): no interval
+        // meets its tolerance, and the evaluation budget ends the refinement.
+        let rough =
+            |x: f64| 1.0 + 1e-3 * (x.to_bits().wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 11) as f64 / 2f64.powi(53);
+        let e = quadrature(rough, 0.0, 1.0, &[], step).unwrap_err().to_string();
+        assert!(e.contains("did not converge"), "{e}");
+        // An integrand that is not finite is not integrated either.
+        let e = quadrature(|x| 1.0 / x, 0.0, 1.0, &[], step).unwrap_err().to_string();
+        assert!(e.contains("did not converge"), "{e}");
+    }
+
+    /// A gamma PDF with a relative standard deviation of 10⁻⁶ lies between the points of the quadrature, which
+    /// then finds no probability at all; the distribution function says otherwise.
+    #[test]
+    fn process_pdf_that_the_quadrature_does_not_see_is_refused() {
+        let t = Tolerance::new(None, Some(0.5)).unwrap();
+        let a = Acceptance { lower: None, upper: Some(0.5) };
+        let e = global_risks(&Process::Gamma { mean: 1.0, sd: 1e-6 }, 0.01, &t, &a).unwrap_err().to_string();
+        assert!(e.contains("conformity") && e.contains("distribution function"), "{e}");
+    }
+
+    /// The search for the guard band, on stand-ins for the consumer's risk as a function of r.
+    #[test]
+    fn guard_band_search_checks_the_risk_at_the_root() {
+        // A smooth, decreasing risk: 0.05·exp(−r) = 0.001 at r = ln 50.
+        let r = guard_band_search(|r| Ok(0.05 * (-r).exp()), 1e-3).unwrap();
+        assert!(close(r, 50.0_f64.ln(), 1e-12), "{r}");
+        // A risk with a jump across the target: the bisection ends at the jump, where the risk is 0.002 or
+        // 0.0005 and not the target.
+        let e = guard_band_search(|r| Ok(if r < 0.25 { 2e-3 } else { 5e-4 }), 1e-3).unwrap_err().to_string();
+        assert!(e.contains("conformity") && e.contains("relative tolerance"), "{e}");
+        assert!(e.contains("2e-3") || e.contains("5e-4"), "{e}");
+        // A risk that equals the target to five digits only.
+        let e = guard_band_search(|r| Ok(if r < 0.25 { 2e-3 } else { 0.99999e-3 }), 1e-3).unwrap_err().to_string();
+        assert!(e.contains("relative tolerance"), "{e}");
+        // Targets above and below every value of the risk.
+        let bounded = |r: f64| Ok(0.01 / (1.0 + r.exp()));
+        for target in [0.5, 1e-9] {
+            let e = guard_band_search(bounded, target).unwrap_err().to_string();
+            assert!(e.contains("cannot be reached"), "{e}");
+        }
+        // An error of the risk itself is passed on.
+        assert_eq!(guard_band_search(|_| Err(invalid("no risk")), 1e-3), Err(invalid("no risk")));
     }
 
     /// Eurachem/CITAC, Use of uncertainty information in compliance

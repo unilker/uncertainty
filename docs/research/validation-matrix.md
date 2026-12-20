@@ -55,7 +55,7 @@ Test files: `core/tests/gum_examples.rs`, `core/tests/jcgm101_examples.rs`,
 | S1-9.2.4 | JCGM 101 Table 4 | dominant rectangular | GUF ±19.9, MCM ±17.0; not validated (δ = 0.5) | agrees; validated only at ndig = 1 | ✅ |
 | S1-9.3 | JCGM 101 Tables 6–7 | mass calibration GUF1/GUF2/MCM | 0.0539, 0.0750, 0.0754 mg | agrees; ref. 2×10⁸: u = 0.075 484 | ✅ (F2) |
 | S1-9.3a | JCGM 101 9.3.2.2 | adaptive MCM δ/5 | 0.72×10⁶ trials | converges, same results | ✅ |
-| S1-9.4.2 | JCGM 101 Table 8 | comparison loss r = 0 (3 cases) | G1, G2, MCM | agrees with analytic χ² | ✅ (F2, F3) |
+| S1-9.4.2 | JCGM 101 Table 8 | comparison loss r = 0 (3 cases) | G1, G2, MCM | estimates, standard uncertainties and Monte Carlo intervals agree with the analytic χ² solution; the intervals of G2 are not reference values. For x₁ = 0 (unit 10⁻⁶) the sources print [−98, 98] (JCGM 101 Table 8, centre 0) and [−48, 148] (GUM-5 Table 16.1, centre 50), both of half-width 1.96 × 50; the exact distribution, P(δY ≤ b) = 1 − exp(−b/50), has 85.9 % and 94.8 % in them and no negative value. The program gives 50 ± 98 (ν_eff = ∞, k = 1.96; D145); builds up to 0.1.5 gave 50 ± 635 (k = 12.7) | ✅ (F2, F3) |
 | S1-9.4.3 | JCGM 101 Table 9 | comparison loss r = 0.9 (3 cases) | MCM | agrees with 2×10⁸ ref. | ✅ |
 | S1-9.5 | JCGM 101 Tables 10–11 | gauge block (models 36, 37) | GUF 838, 32, [745, 931]; MCM 838, 36, [745, 932] | agrees | ✅ |
 | EU-A1a | QUAM:2012 Table A1.3 | Cd standard, u(V) = 0.07 | 1002.7 mg/L, u = 0.86 (0.9) | 1002.6997, 0.8638 | ✅ |

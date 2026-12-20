@@ -399,6 +399,8 @@ TITLES = {
     "10": "Reported result: calibration and measurement capability, and an estimate outside a bound",
     "11": "What the Monte Carlo warnings cover",
     "12": "`kapsam check` compares only the reference values of the project's own type",
+    "13": "Values out of range that stop the program instead of an error",
+    "14": "Posterior conformance probability when the measured value lies far from the process distribution",
 }
 
 
@@ -961,16 +963,23 @@ def item_8(prog):
         "becomes zero; the input is then treated as exactly known and the GUM standard uncertainty is 0, without a "
         "warning, also when the sensitivity coefficient is so large that the contribution is of ordinary size. "
         "(b) The Monte Carlo sampling of correlated inputs multiplies two variances; when that product overflows, "
-        "the samples have no spread and the Monte Carlo standard uncertainty is 0.",
+        "the samples have no spread and the Monte Carlo standard uncertainty is 0. "
+        "(c) The Welch–Satterthwaite formula has the fourth powers of the standard uncertainties; when they "
+        "overflow or underflow, the effective degrees of freedom are returned as the sum of the degrees of freedom "
+        "of the inputs, without a warning, and the coverage factor is too small.",
         f"(a) standard deviations below about {fmt(math.sqrt(tiny), 3)} (the square root of the smallest normal "
         f"double); the square is zero below about {fmt(float(mp.sqrt(mp.mpf(5e-324) / 2)), 2)}. (b) correlated "
         f"inputs with standard deviations above about {fmt(huge ** 0.25, 3)} (the fourth root of the largest "
-        "double). Quantities expressed in ordinary units are far from both.",
+        "double). (c) inputs with finite degrees of freedom and a combined standard uncertainty above about "
+        f"{fmt(huge ** 0.25, 3)} or below about {fmt(tiny ** 0.25, 3)}. Quantities expressed in ordinary units are "
+        "far from all three.",
         "Express the quantities in other units. In both cases the GUM and the Monte Carlo standard uncertainty "
         "differ, and the validation of the GUM result fails.",
         "u(y) = |c| u(x) for Y = cX and u(y) = c √(u₁² + u₂² + 2 r u₁ u₂) for Y = c (X1 + X2), with mpmath (30 "
         "digits) on the numbers of the file. The predicate allows 5 % for Monte Carlo values"
-        f" ({count(trials_of('08-sd-1e-170.json'))} trials).")
+        f" ({count(trials_of('08-sd-1e-170.json'))} trials). For (c): ν_eff from the Welch–Satterthwaite formula "
+        "in rational arithmetic on the numbers of the file, truncated to an integer; k = t₀.₉₇₅(ν) from SciPy, "
+        "checked with mpmath.")
 
     for label, name, is_control in (("8.1", "08-sd-1e-150.json", True), ("8.2", "08-sd-1e-170.json", False)):
         m = spec(name)["model"]
@@ -1014,6 +1023,29 @@ def item_8(prog):
             it.cases.append(control(label, what, path(name), cmd, returns, correct, r.exit == 0 and not bad))
         else:
             it.cases.append(Case(label, what, path(name), cmd, returns, correct, bad))
+
+    for label, name, is_control in (("8.5", "08-dof-sd-1e70.json", True), ("8.6", "08-dof-sd-1e80.json", False)):
+        inputs = spec(name)["model"]["inputs"]
+        variances = [Fraction(q["distribution"]["sd"]) ** 2 for q in inputs]
+        dofs = [Fraction(q["dof"]) for q in inputs]
+        nu_exact = sum(variances) ** 2 / sum(v * v / n for v, n in zip(variances, dofs))
+        k_ref = t_quantile(float(math.floor(nu_exact)))
+        r, cmd = model_run(prog, name)
+        what = ("Y = X1 + X2, normal with s.d. " + " and ".join(val(q["distribution"]["sd"]) for q in inputs)
+                + ", " + " and ".join(str(n) for n in dofs) + " degrees of freedom")
+        if r.exit != 0:
+            returns, bad, warned = failed(r), False, []
+        else:
+            g = r.data["gum"]
+            k, warned = num(g["coverage_factor"]), g["warnings"]
+            bad = not agrees(k, k_ref)
+            returns = (f"exit status 0; ν_eff = {fmt(num(g['effective_dof']))}; k = {fmt(k)}, {k / k_ref:.4g} times "
+                       f"the reference; {warn_text(warnings_in(r.data))}")
+        correct = f"ν_eff = {nu_exact} = {fmt(float(nu_exact))}; k = {fmt(k_ref)}"
+        if is_control:
+            it.cases.append(control(label, what, path(name), cmd, returns, correct, r.exit == 0 and not bad))
+        else:
+            it.cases.append(Case(label, what, path(name), cmd, returns, correct, bad and not warned))
     return it
 
 
@@ -1250,6 +1282,132 @@ SEED_BLOCKS = ((4001, 4020), (54001, 54020), (91001, 91020))
 NUMPY_TRIALS = 40_000_000
 
 
+def item_13(prog):
+    it = Item(
+        "13", TITLES["13"],
+        "Four values of a project file that are outside the range of what they stand for reach a routine that does "
+        "not accept them, and the program stops with a panic (exit status 101 and a message of the Rust runtime) "
+        "instead of an error that names the field: degrees of freedom of zero or below for the coverage factor of a "
+        "top-down evaluation (`coverage_dof`) and for the significance test of its recovery (`dof`), a confidence "
+        "of that test outside (0, 1), and zero significant digits for the validation of the GUM result "
+        "(`validation_ndig`). A recovery block with one test without repeated results has no degrees of freedom "
+        "for the significance test (Σ(nᵢ − 1) = 0 and N − 1 = 0) and stops in the same way, although every value of "
+        "the file is in range.",
+        "Top-down projects with `coverage_probability` and `coverage_dof`, or with a `recovery` block; projects "
+        "with one or several output quantities that state `validation_ndig`. No result is returned, so no wrong "
+        "number is reported.",
+        "State values in range; for a single recovery test without repeated results state `dof` of the recovery "
+        "block.",
+        "None is needed for the four values out of range: the correct outcome is an error that names the field. "
+        "Control: the coverage factor for 19 degrees of freedom, t₀.₉₇₅(19) from SciPy, checked with mpmath.")
+    name = "13-topdown-coverage-dof-19.json"
+    r = prog.json(path(name))
+    k_ref = t_quantile(float(spec(name)["topdown"]["coverage_dof"]))
+    if r.exit != 0:
+        returns, ok = failed(r), False
+    else:
+        k = num(r.data["topdown"]["coverage_factor"])
+        returns, ok = f"exit status 0; k = {fmt(k)}", agrees(k, k_ref)
+    it.cases.append(control("13.1", "top-down evaluation with `coverage_probability` 0.95 and `coverage_dof` 19",
+                            path(name), [command("run", path(name), "--format", "json")], returns,
+                            f"k = {fmt(k_ref)}", ok))
+    rows = (("13.2", "13-topdown-coverage-dof-0.json", "the same with `coverage_dof` 0",
+             "an error that names `coverage_dof`"),
+            ("13.3", "13-recovery-one-test.json", "the same without `coverage_dof`, with one recovery test given by "
+             "its recovery and standard uncertainty", "an error that says that the test has no degrees of freedom"),
+            ("13.4", "13-recovery-confidence-1.json", "two recovery tests, `confidence` 1 for the significance test",
+             "an error that names `confidence`"),
+            ("13.5", "13-validation-ndig-0.json", "Y = X1 + X2 with the Monte Carlo method and `validation_ndig` 0",
+             "an error that names `validation_ndig`"))
+    for label, name, what, correct in rows:
+        r = prog.json(path(name))
+        returns = "exit status 0: a result is returned" if r.exit == 0 else failed(r)
+        it.cases.append(Case(label, what, path(name), [command("run", path(name), "--format", "json")], returns,
+                             correct, r.crashed or r.exit == 0))
+    return it
+
+
+def posterior_reference(c):
+    """Conformance probability of the first result from the posterior of prior × normal likelihood (no program
+    code): the normal posterior in closed form for a normal prior, Gauss–Legendre quadrature for a gamma prior."""
+    pr, y, u = c["process"], mp.mpf(str(c["results"][0]["value"])), mp.mpf(str(c["u"]))
+    tl = None if c.get("lower") is None else mp.mpf(str(c["lower"]))
+    tu = None if c.get("upper") is None else mp.mpf(str(c["upper"]))
+    if pr["distribution"] == "normal":
+        m0, s0 = mp.mpf(str(pr["mean"])), mp.mpf(str(pr["sd"]))
+        var = 1 / (1 / s0**2 + 1 / u**2)
+        mean, sd = var * (m0 / s0**2 + y / u**2), mp.sqrt(var)
+        below = lambda t: mp.erfc(-(t - mean) / sd / mp.sqrt(2)) / 2  # noqa: E731
+        return (below(tu) if tu is not None else 1) - (below(tl) if tl is not None else 0)
+    if pr["distribution"] != "gamma":
+        raise ValueError(pr["distribution"])
+    m0, s0 = mp.mpf(str(pr["mean"])), mp.mpf(str(pr["sd"]))
+    shape, rate = (m0 / s0) ** 2, m0 / s0**2
+    log_post = lambda x: (shape - 1) * mp.log(x) - rate * x - ((x - y) / u) ** 2 / 2  # noqa: E731
+    lo, hi = max(y - 40 * u, mp.mpf(0)), y + 40 * u
+    top = max(log_post(lo + (hi - lo) * i / 3200) for i in range(1, 3200))  # scaled: quad stops at an absolute error
+    post = lambda x: mp.exp(log_post(x) - top) if x > 0 else mp.mpf(0)  # noqa: E731
+
+    def integral(a, b):
+        if not a < b:
+            return mp.mpf(0)
+        return mp.quad(post, sorted({a, b} | {y + k * u / 2 for k in range(-79, 80) if a < y + k * u / 2 < b}))
+
+    return integral(max(lo, tl) if tl is not None else lo, min(hi, tu) if tu is not None else hi) / integral(lo, hi)
+
+
+def item_14(prog):
+    it = Item(
+        "14", TITLES["14"],
+        "With `posterior: true` the conformance probability of a measured value is the ratio of two integrals of "
+        "the process distribution (the prior) times the normal likelihood of the measured value. The integrals "
+        "are evaluated with an absolute tolerance, over a range that is cut where the bulk of the prior ends (12 "
+        "standard deviations of a normal prior, 12 of ln η of a lognormal prior, 40 of a gamma prior). When the "
+        "measured value lies far from the process distribution both integrals are very small numbers and their "
+        "ratio loses digits: from about 7 standard deviations of the predictive distribution of the measured value "
+        "the probability is wrong in the third significant digit. When the posterior reaches the end of the range "
+        "the part of it outside is left out, and the probability returned is that of the part inside.",
+        "Conformity projects with a process distribution, `posterior: true` and a measured value that the process "
+        "distribution makes practically impossible (at 7 standard deviations of the predictive distribution the "
+        "probability of a value that far is below 10⁻¹¹). Such a value puts the process distribution or the "
+        "measurement in doubt before it says anything about the item; the program gives no message about it. "
+        "For measured values within 6 standard deviations the probability agrees with the reference to 10⁻⁹ or "
+        "better (control 14.1; tests of `core/tests/posterior_conformance.rs`).",
+        "None in the program. For a normal prior the posterior is normal, with mean and variance by precision "
+        "weighting, and the probability can be computed by hand.",
+        "Normal prior: the closed form of the normal posterior. Gamma prior: Gauss–Legendre quadrature of prior "
+        "times likelihood with mpmath at 30 digits, the integrand divided by its largest value on a grid.")
+    rows = (("14.1", "14-posterior-normal-5sd.json", "control",
+             "prior N(1, 0.1), u = 0.1, upper limit 1.3, measured value 1.71 (5.0 predictive standard deviations "
+             "from the process mean)"),
+            ("14.2", "14-posterior-normal-8sd.json", "case",
+             "prior N(1, 0.02), u = 0.1, upper limit 1.02, measured value 1.82 (8.0 predictive standard deviations)"),
+            ("14.3", "14-posterior-two-sided.json", "case",
+             "prior N(10, 0.05), u = 0.2, tolerance interval [9.95, 10.05], measured value 11.8 (8.7 predictive "
+             "standard deviations)"),
+            ("14.4", "14-posterior-gamma-41sd.json", "case",
+             "gamma prior with mean 1 and s.d. 0.5, u = 0.05, upper limit 21.48, measured value 21.5 (41 standard "
+             "deviations of the prior above its mean)"))
+    for label, name, kind, what in rows:
+        r = prog.json(path(name))
+        ref = float(posterior_reference(spec(name)["conformity"]))
+        correct = f"conformance probability {fmt(ref, 9)}"
+        cmds = [command("run", path(name), "--format", "json")]
+        if r.exit != 0:
+            returns, wrong = failed(r), r.crashed
+        else:
+            pc = num(r.data["conformity"]["results"][0]["conformance_probability"])
+            returns = (f"exit status 0; conformance probability {fmt(pc, 9)}, relative difference from the reference "
+                       f"{abs(pc - ref) / ref:.1e}; {warn_text(warnings_in(r.data))}")
+            wrong = not agrees(pc, ref)
+        if kind == "control":
+            it.cases.append(control(label, what, path(name), cmds, returns, correct, r.exit == 0 and not wrong))
+        else:
+            remark = "" if r.exit == 0 else "The program refuses the input with an error by name instead of a number."
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong, remark=remark))
+    return it
+
+
 def e21_numpy(trials=NUMPY_TRIALS, seed=20261220):
     """Total global consumer's risk of the library project by NumPy: c ~ N(m, R∘ssᵀ), c_m = c + u_rel·|c|·e with
     e ~ N(0, R); accepted if every c_m lies in the tolerance interval, conforming if every c does."""
@@ -1470,7 +1628,7 @@ def main():
     items = []
     for function, numbers in ((items_1_2_3, "123"), (item_4, ["4"]), (item_5, ["5"]), (item_6, ["6"]),
                               (item_7, ["7"]), (item_8, ["8"]), (item_9, ["9"]), (item_10, ["10"]),
-                              (item_11, ["11"]), (item_12, ["12"])):
+                              (item_11, ["11"]), (item_12, ["12"]), (item_13, ["13"]), (item_14, ["14"])):
         items.extend(build(function, prog, list(numbers)))
     trials_row = [c for it in items for c in it.cases if c.label == "12.4"]
     try:

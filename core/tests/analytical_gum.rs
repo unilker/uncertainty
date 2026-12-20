@@ -96,6 +96,36 @@ fn sum_of_squares_at_zero() {
     }
 }
 
+/// The same model: no input has a first-order contribution, so the Welch–Satterthwaite formula has no component.
+/// The effective degrees of freedom is then infinite (not zero), the coverage factor is that of the normal
+/// distribution for either rounding of ν_eff, and the evaluation with the second-order terms says that u_c(y)
+/// comes from these terms alone.
+#[test]
+fn sum_of_squares_at_zero_has_infinite_degrees_of_freedom() {
+    use uncertainty_core::gum::DofRounding;
+    for rho in [0.0, 0.9] {
+        let mut b = Model::builder().quantity("X1", normal(0.0, 1.0)).quantity("X2", normal(0.0, 1.0));
+        if rho != 0.0 {
+            b = b.correlation("X1", "X2", rho);
+        }
+        let model = b.output("Y", "X1^2 + X2^2").build().unwrap();
+        for higher_order in [false, true] {
+            for dof_rounding in [DofRounding::Truncate, DofRounding::Exact] {
+                let g =
+                    gum::evaluate(&model, &GumOptions { higher_order, dof_rounding, ..Default::default() }).unwrap();
+                let what = format!("ρ = {rho}, higher order {higher_order}, {dof_rounding:?}");
+                assert!(g.effective_dof == f64::INFINITY, "{what}: ν_eff = {}", g.effective_dof);
+                close(g.coverage_factor, 1.959963984540054, 1e-12, &what);
+                close(g.expanded_uncertainty, 1.959963984540054 * g.combined_standard_uncertainty, 1e-12, &what);
+                assert_eq!(g.warnings.len(), 1, "{what}: {:?}", g.warnings);
+                let text = g.warnings[0].to_string();
+                assert!(text.contains("X1, X2"), "{what}: {text}");
+                assert_eq!(text.contains("higher-order terms alone"), higher_order, "{what}: {text}");
+            }
+        }
+    }
+}
+
 /// Y = X³: Var = 9μ⁴σ² + 36μ²σ⁴ + 15σ⁶, E = μ³ + 3μσ². The second-order terms give the first two terms of the
 /// variance exactly; the term of sixth order is left out.
 #[test]

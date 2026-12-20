@@ -1,0 +1,37 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Effective degrees of freedom with standard deviations of 1e70"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 3e+70
+        },
+        "dof": 2
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1e+70
+        },
+        "dof": 100
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

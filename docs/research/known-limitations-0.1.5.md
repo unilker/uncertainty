@@ -17,15 +17,17 @@ Program: `KAPSAM 0.1.5 (commit 9320032b8db9, 2026-12-19)`.
 | 5 | Truncation of the effective degrees of freedom to an integer | 2 of 2 | present |
 | 6 | t-distributed input with fewer than one degree of freedom | 1 of 1 | present |
 | 7 | Correlations between input quantities | 4 of 4 | present |
-| 8 | Very small and very large standard deviations | 2 of 2 | present |
+| 8 | Very small and very large standard deviations | 3 of 3 | present |
 | 9 | Beta distribution with a negative standard deviation | 1 of 1 | present |
 | 10 | Reported result: calibration and measurement capability, and an estimate outside a bound | 2 of 2 | present |
 | 11 | What the Monte Carlo warnings cover | 3 of 4 | present |
 | 12 | `kapsam check` compares only the reference values of the project's own type | 4 of 4 | present |
+| 13 | Values out of range that stop the program instead of an error | 4 of 4 | present |
+| 14 | Posterior conformance probability when the measured value lies far from the process distribution | 3 of 3 | present |
 
 Rows that are not present in this build: 11.4.
 
-Controls and workarounds: all 13 agree.
+Controls and workarounds: all 16 agree.
 
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
@@ -413,13 +415,13 @@ Controls and workarounds: all 13 agree.
 
 **Status: present.**
 
-*Limitation.* (a) The standard uncertainty of an input is taken from the variance of its distribution. When the square of the standard deviation is below the range of normal double-precision numbers it loses digits and then becomes zero; the input is then treated as exactly known and the GUM standard uncertainty is 0, without a warning, also when the sensitivity coefficient is so large that the contribution is of ordinary size. (b) The Monte Carlo sampling of correlated inputs multiplies two variances; when that product overflows, the samples have no spread and the Monte Carlo standard uncertainty is 0.
+*Limitation.* (a) The standard uncertainty of an input is taken from the variance of its distribution. When the square of the standard deviation is below the range of normal double-precision numbers it loses digits and then becomes zero; the input is then treated as exactly known and the GUM standard uncertainty is 0, without a warning, also when the sensitivity coefficient is so large that the contribution is of ordinary size. (b) The Monte Carlo sampling of correlated inputs multiplies two variances; when that product overflows, the samples have no spread and the Monte Carlo standard uncertainty is 0. (c) The Welch–Satterthwaite formula has the fourth powers of the standard uncertainties; when they overflow or underflow, the effective degrees of freedom are returned as the sum of the degrees of freedom of the inputs, without a warning, and the coverage factor is too small.
 
-*Inputs concerned.* (a) standard deviations below about 1.49e−154 (the square root of the smallest normal double); the square is zero below about 1.6e−162. (b) correlated inputs with standard deviations above about 1.16e77 (the fourth root of the largest double). Quantities expressed in ordinary units are far from both.
+*Inputs concerned.* (a) standard deviations below about 1.49e−154 (the square root of the smallest normal double); the square is zero below about 1.6e−162. (b) correlated inputs with standard deviations above about 1.16e77 (the fourth root of the largest double). (c) inputs with finite degrees of freedom and a combined standard uncertainty above about 1.16e77 or below about 1.22e−77. Quantities expressed in ordinary units are far from all three.
 
 *Workaround.* Express the quantities in other units. In both cases the GUM and the Monte Carlo standard uncertainty differ, and the validation of the GUM result fails.
 
-*Reference.* u(y) = |c| u(x) for Y = cX and u(y) = c √(u₁² + u₂² + 2 r u₁ u₂) for Y = c (X1 + X2), with mpmath (30 digits) on the numbers of the file. The predicate allows 5 % for Monte Carlo values (200 000 trials).
+*Reference.* u(y) = |c| u(x) for Y = cX and u(y) = c √(u₁² + u₂² + 2 r u₁ u₂) for Y = c (X1 + X2), with mpmath (30 digits) on the numbers of the file. The predicate allows 5 % for Monte Carlo values (200 000 trials). For (c): ν_eff from the Welch–Satterthwaite formula in rational arithmetic on the numbers of the file, truncated to an integer; k = t₀.₉₇₅(ν) from SciPy, checked with mpmath.
 
 **8.1** — Y = 1e150 · X, X normal with s.d. 1e−150
 
@@ -451,6 +453,22 @@ Controls and workarounds: all 13 agree.
 - Command: `kapsam run docs/research/limitations/08-sd-1e78-correlated.json --format json`
 - The program returns: exit status 0; GUM u = 1.73205; Monte Carlo u = 0; warnings: none
 - A correct evaluation gives: u = 1.73205
+- Status: present
+
+**8.5** — Y = X1 + X2, normal with s.d. 3e70 and 1e70, 2 and 100 degrees of freedom
+
+- Input: `docs/research/limitations/08-dof-sd-1e70.json`
+- Command: `kapsam run docs/research/limitations/08-dof-sd-1e70.json --format json`
+- The program returns: exit status 0; ν_eff = 2.46853; k = 4.30265, 1 times the reference; warnings: none
+- A correct evaluation gives: ν_eff = 42659345880287604079336616641834456899051442353529474334290807172/17281301016104507355813603793466343388262136157280301004952857961 = 2.46853; k = 4.30265
+- Status: control: agrees
+
+**8.6** — Y = X1 + X2, normal with s.d. 3e80 and 1e80, 2 and 100 degrees of freedom
+
+- Input: `docs/research/limitations/08-dof-sd-1e80.json`
+- Command: `kapsam run docs/research/limitations/08-dof-sd-1e80.json --format json`
+- The program returns: exit status 0; ν_eff = 102; k = 1.9835, 0.461 times the reference; warnings: none
+- A correct evaluation gives: ν_eff = 33299958654878352593201622320494499617509080574521558736143363932900/13489813251091220399316601752886834939480542386781415064675426983041 = 2.46853; k = 4.30265
 - Status: present
 
 ## 9. Beta distribution with a negative standard deviation
@@ -608,6 +626,102 @@ Controls and workarounds: all 13 agree.
 - Command: `kapsam run docs/research/limitations/12-multicomponent-trials.json --trials 1000 --format json`
 - The program returns: exit status 0; trials = 20000
 - A correct evaluation gives: trials = 1000
+- Status: present
+
+## 13. Values out of range that stop the program instead of an error
+
+**Status: present.**
+
+*Limitation.* Four values of a project file that are outside the range of what they stand for reach a routine that does not accept them, and the program stops with a panic (exit status 101 and a message of the Rust runtime) instead of an error that names the field: degrees of freedom of zero or below for the coverage factor of a top-down evaluation (`coverage_dof`) and for the significance test of its recovery (`dof`), a confidence of that test outside (0, 1), and zero significant digits for the validation of the GUM result (`validation_ndig`). A recovery block with one test without repeated results has no degrees of freedom for the significance test (Σ(nᵢ − 1) = 0 and N − 1 = 0) and stops in the same way, although every value of the file is in range.
+
+*Inputs concerned.* Top-down projects with `coverage_probability` and `coverage_dof`, or with a `recovery` block; projects with one or several output quantities that state `validation_ndig`. No result is returned, so no wrong number is reported.
+
+*Workaround.* State values in range; for a single recovery test without repeated results state `dof` of the recovery block.
+
+*Reference.* None is needed for the four values out of range: the correct outcome is an error that names the field. Control: the coverage factor for 19 degrees of freedom, t₀.₉₇₅(19) from SciPy, checked with mpmath.
+
+**13.1** — top-down evaluation with `coverage_probability` 0.95 and `coverage_dof` 19
+
+- Input: `docs/research/limitations/13-topdown-coverage-dof-19.json`
+- Command: `kapsam run docs/research/limitations/13-topdown-coverage-dof-19.json --format json`
+- The program returns: exit status 0; k = 2.09302
+- A correct evaluation gives: k = 2.09302
+- Status: control: agrees
+
+**13.2** — the same with `coverage_dof` 0
+
+- Input: `docs/research/limitations/13-topdown-coverage-dof-0.json`
+- Command: `kapsam run docs/research/limitations/13-topdown-coverage-dof-0.json --format json`
+- The program returns: the program crashed: exit status 101; standard error: `thread 'main' panicked at core/src/special.rs:299:5: degrees of freedom must be positive`
+- A correct evaluation gives: an error that names `coverage_dof`
+- Status: present
+
+**13.3** — the same without `coverage_dof`, with one recovery test given by its recovery and standard uncertainty
+
+- Input: `docs/research/limitations/13-recovery-one-test.json`
+- Command: `kapsam run docs/research/limitations/13-recovery-one-test.json --format json`
+- The program returns: the program crashed: exit status 101; standard error: `thread 'main' panicked at core/src/special.rs:299:5: degrees of freedom must be positive`
+- A correct evaluation gives: an error that says that the test has no degrees of freedom
+- Status: present
+
+**13.4** — two recovery tests, `confidence` 1 for the significance test
+
+- Input: `docs/research/limitations/13-recovery-confidence-1.json`
+- Command: `kapsam run docs/research/limitations/13-recovery-confidence-1.json --format json`
+- The program returns: the program crashed: exit status 101; standard error: `thread 'main' panicked at core/src/special.rs:345:5: coverage probability must lie in (0, 1)`
+- A correct evaluation gives: an error that names `confidence`
+- Status: present
+
+**13.5** — Y = X1 + X2 with the Monte Carlo method and `validation_ndig` 0
+
+- Input: `docs/research/limitations/13-validation-ndig-0.json`
+- Command: `kapsam run docs/research/limitations/13-validation-ndig-0.json --format json`
+- The program returns: the program crashed: exit status 101; standard error: `thread 'main' panicked at core/src/mcm.rs:450:5: assertion failed: ndig >= 1`
+- A correct evaluation gives: an error that names `validation_ndig`
+- Status: present
+
+## 14. Posterior conformance probability when the measured value lies far from the process distribution
+
+**Status: present.**
+
+*Limitation.* With `posterior: true` the conformance probability of a measured value is the ratio of two integrals of the process distribution (the prior) times the normal likelihood of the measured value. The integrals are evaluated with an absolute tolerance, over a range that is cut where the bulk of the prior ends (12 standard deviations of a normal prior, 12 of ln η of a lognormal prior, 40 of a gamma prior). When the measured value lies far from the process distribution both integrals are very small numbers and their ratio loses digits: from about 7 standard deviations of the predictive distribution of the measured value the probability is wrong in the third significant digit. When the posterior reaches the end of the range the part of it outside is left out, and the probability returned is that of the part inside.
+
+*Inputs concerned.* Conformity projects with a process distribution, `posterior: true` and a measured value that the process distribution makes practically impossible (at 7 standard deviations of the predictive distribution the probability of a value that far is below 10⁻¹¹). Such a value puts the process distribution or the measurement in doubt before it says anything about the item; the program gives no message about it. For measured values within 6 standard deviations the probability agrees with the reference to 10⁻⁹ or better (control 14.1; tests of `core/tests/posterior_conformance.rs`).
+
+*Workaround.* None in the program. For a normal prior the posterior is normal, with mean and variance by precision weighting, and the probability can be computed by hand.
+
+*Reference.* Normal prior: the closed form of the normal posterior. Gamma prior: Gauss–Legendre quadrature of prior times likelihood with mpmath at 30 digits, the integrand divided by its largest value on a grid.
+
+**14.1** — prior N(1, 0.1), u = 0.1, upper limit 1.3, measured value 1.71 (5.0 predictive standard deviations from the process mean)
+
+- Input: `docs/research/limitations/14-posterior-normal-5sd.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-normal-5sd.json --format json`
+- The program returns: exit status 0; conformance probability 0.218338317, relative difference from the reference 5.1e-15; warnings: none
+- A correct evaluation gives: conformance probability 0.218338317
+- Status: control: agrees
+
+**14.2** — prior N(1, 0.02), u = 0.1, upper limit 1.02, measured value 1.82 (8.0 predictive standard deviations)
+
+- Input: `docs/research/limitations/14-posterior-normal-8sd.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-normal-8sd.json --format json`
+- The program returns: exit status 0; conformance probability 0.280228477, relative difference from the reference 7.5e-03; warnings: none
+- A correct evaluation gives: conformance probability 0.278149231
+- Status: present
+
+**14.3** — prior N(10, 0.05), u = 0.2, tolerance interval [9.95, 10.05], measured value 11.8 (8.7 predictive standard deviations)
+
+- Input: `docs/research/limitations/14-posterior-two-sided.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-two-sided.json --format json`
+- The program returns: exit status 0; conformance probability 0.124799582, relative difference from the reference 6.5e-03; warnings: none
+- A correct evaluation gives: conformance probability 0.123996034
+- Status: present
+
+**14.4** — gamma prior with mean 1 and s.d. 0.5, u = 0.05, upper limit 21.48, measured value 21.5 (41 standard deviations of the prior above its mean)
+
+- Input: `docs/research/limitations/14-posterior-gamma-41sd.json`
+- Command: `kapsam run docs/research/limitations/14-posterior-gamma-41sd.json --format json`
+- The program returns: exit status 0; conformance probability 1, relative difference from the reference 1.4e+00; warnings: none
+- A correct evaluation gives: conformance probability 0.418012121
 - Status: present
 
 ## Note. One Monte Carlo reference value of the library is not safe for every seed

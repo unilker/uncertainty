@@ -217,6 +217,10 @@ pub fn to_distribution(name: &str, d: &DistributionSpec) -> Result<Distribution,
             let (alpha, beta) = match (alpha, beta, mean, sd) {
                 (Some(al), Some(be), None, None) => (al, be),
                 (None, None, Some(m), Some(s)) => {
+                    // Only the square of the standard deviation enters the method of moments.
+                    if s.is_nan() || s <= 0.0 {
+                        return Err(UncError::InvalidDistribution(format!("{name}: beta: sd > 0 required")).into());
+                    }
                     // Method of moments on the unit interval.
                     let (mu, v) = ((m - a) / (b - a), (s / (b - a)).powi(2));
                     let c = mu * (1.0 - mu) / v - 1.0;
@@ -549,6 +553,9 @@ pub fn run(p: &Project, overrides: &Overrides) -> Result<Evaluation, ProjectErro
 pub fn run_model(p: &Project, overrides: &Overrides) -> Result<Analysis, ProjectError> {
     if p.analysis.gum.as_ref().is_some_and(|g| g.dominant_rectangular && g.coverage_factor.is_some()) {
         return Err(input_err("analysis.gum.dominant_rectangular", "cannot be combined with coverage_factor"));
+    }
+    if p.analysis.mcm.as_ref().is_some_and(|m| m.validation_ndig == 0) {
+        return Err(input_err("analysis.mcm.validation_ndig", "at least one significant digit is required"));
     }
     let model = build_model(p)?;
     let gum = match &p.analysis.gum {
@@ -904,7 +911,7 @@ pub fn warning_code(w: &gum::GumWarning) -> &'static str {
     match w {
         gum::GumWarning::HigherOrderNonGaussian => "higher_order_non_gaussian",
         gum::GumWarning::WelchSatterthwaiteCorrelated => "welch_satterthwaite_correlated",
-        gum::GumWarning::ZeroSensitivity { .. } => "zero_sensitivity",
+        gum::GumWarning::ZeroSensitivity { .. } | gum::GumWarning::HigherOrderTermsAlone { .. } => "zero_sensitivity",
         gum::GumWarning::NonlinearEstimate { .. } => "nonlinear_estimate",
         gum::GumWarning::UnseenDependence { .. } => "unseen_dependence",
     }

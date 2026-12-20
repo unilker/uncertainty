@@ -14,7 +14,7 @@
 use crate::error::UncError;
 use crate::expr::{Expr, Program};
 use crate::model::Model;
-use crate::special::coverage_factor;
+use crate::special::try_student_t_quantile;
 
 /// How a non-integer effective degrees of freedom is turned into a
 /// coverage factor.
@@ -124,6 +124,12 @@ pub enum GumWarning {
     /// order (x³ at 0). Neither the first- nor the second-order evaluation
     /// sees this contribution.
     UnseenDependence { inputs: Vec<String>, change: f64 },
+    /// Higher-order terms were requested and no input has a first-order
+    /// contribution, although `inputs` are uncertain and the model is curved
+    /// in them at the estimates: u_c(y) comes from the higher-order terms
+    /// alone. The Welch–Satterthwaite formula then has no component, and the
+    /// coverage factor is that of the normal distribution.
+    HigherOrderTermsAlone { inputs: Vec<String> },
 }
 
 impl std::fmt::Display for GumWarning {
@@ -160,6 +166,14 @@ impl std::fmt::Display for GumWarning {
                  sensitivity coefficient and the second-order term are zero at the estimates (a kink, a step or a \
                  stationary point of higher order): the law of propagation of uncertainty does not see this \
                  contribution — use the Monte Carlo method",
+                inputs.join(", ")
+            ),
+            GumWarning::HigherOrderTermsAlone { inputs } => write!(
+                f,
+                "the sensitivity coefficient of {} is zero at the estimates although the uncertainty is not: u_c(y) \
+                 comes from the higher-order terms alone (GUM 5.1.2 note). These terms have no degrees of freedom in \
+                 the Welch–Satterthwaite formula; the coverage factor is that of the normal distribution, which the \
+                 output quantity need not follow — validate the coverage interval with the Monte Carlo method",
                 inputs.join(", ")
             ),
         }
@@ -257,6 +271,8 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     }
 
     let mut higher_order_var = 0.0;
+    // Largest |∂²f/∂x_i∂x_j| u(x_i) u(x_j): the size of the second-order terms as a contribution to u_c(y).
+    let mut second_order_amplitude = 0.0_f64;
     if options.higher_order {
         if model.inputs.iter().any(|q| !q.distribution.is_gaussian() && u_nonzero(q)) {
             warnings.push(GumWarning::HigherOrderNonGaussian);
@@ -279,6 +295,32 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         let second_exprs: Vec<Vec<Expr>> =
             active.iter().map(|&i| active.iter().map(|&j| first[i].diff(j)).collect()).collect();
         let h: Vec<Vec<f64>> = second_exprs.iter().map(|row| row.iter().map(|e| e.eval(&x)).collect()).collect();
+        // The terms are formed from variances and covariances. Where one of these underflows or overflows
+        // although the standard uncertainties do not, the terms cannot be formed; that matters unless every
+        // second and third derivative with respect to the input is zero at the estimates.
+        let out_of_range = |a: usize| {
+            (0..m).any(|b| (a == b || model.correlation[active[a]][active[b]] != 0.0) && !sigma[a][b].is_normal())
+        };
+        let nonlinear = |a: usize| {
+            (0..m).any(|b| h[a][b] != 0.0 || (0..m).any(|k| second_exprs[a][b].diff(active[k]).eval(&x) != 0.0))
+        };
+        let lost: Vec<&str> = (0..m)
+            .filter(|&a| out_of_range(a) && nonlinear(a))
+            .map(|a| model.inputs[active[a]].name.as_str())
+            .collect();
+        if !lost.is_empty() {
+            return Err(UncError::NotRepresentable(format!(
+                "the higher-order terms need the variances and covariances of {}, which underflow or overflow; \
+                 express the quantities in other units",
+                lost.join(", ")
+            )));
+        }
+        for a in 0..m {
+            for b in 0..m {
+                let (ua, ub) = (u[active[a]], u[active[b]]);
+                second_order_amplitude = second_order_amplitude.max(h[a][b].abs() * ua.max(ub) * ua.min(ub));
+            }
+        }
         // ½ tr((HΣ)²)
         let hs: Vec<Vec<f64>> =
             (0..m).map(|a| (0..m).map(|b| (0..m).map(|k| h[a][k] * sigma[k][b]).sum()).collect()).collect();
@@ -348,6 +390,24 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         }
     }
 
+    // No input has a first-order contribution, although the model is curved at
+    // the estimates in inputs that are uncertain. A first-order evaluation
+    // then gives u_c(y) = 0 (flagged above unless the missed variance is out
+    // of range); with the higher-order terms u_c(y) comes from them alone.
+    if ui_y.iter().all(|v| *v == 0.0) {
+        let curved: Vec<String> = (0..n)
+            .filter(|&i| u[i] > 0.0 && (0..n).any(|j| u[j] > 0.0 && first[i].diff(j).eval(&x) != 0.0))
+            .map(|i| model.inputs[i].name.clone())
+            .collect();
+        if !curved.is_empty() {
+            if options.higher_order {
+                warnings.push(GumWarning::HigherOrderTermsAlone { inputs: curved });
+            } else if !warnings.iter().any(|w| matches!(w, GumWarning::ZeroSensitivity { .. })) {
+                warnings.push(GumWarning::ZeroSensitivity { inputs: curved, missing_share: 1.0 });
+            }
+        }
+    }
+
     let combined_var = first_order_var + correlation_var + higher_order_var;
     if !(combined_var >= 0.0) {
         return Err(UncError::ModelNotDefined(
@@ -362,10 +422,14 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         ));
     }
     // Underflow: even the largest contribution has a square below the
-    // smallest normal number. (A variance of exactly zero from contributions
-    // of ordinary size, e.g. X1 − X2 with r = 1, is a legitimate result.)
-    let largest = ui_y.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
-    if largest > 0.0 && largest * largest < f64::MIN_POSITIVE {
+    // smallest normal number, or is itself lost as the product of a
+    // sensitivity coefficient and a standard uncertainty that are not zero.
+    // (A variance of exactly zero from contributions of ordinary size, e.g.
+    // X1 − X2 with r = 1, is a legitimate result; a contribution that is lost
+    // beside one of ordinary size is negligible.)
+    let lost = (0..n).any(|i| c[i] != 0.0 && u[i] != 0.0 && ui_y[i] == 0.0);
+    let largest = ui_y.iter().fold(second_order_amplitude, |a, v| a.max(v.abs()));
+    if (largest > 0.0 || lost) && largest * largest < f64::MIN_POSITIVE {
         return Err(UncError::NotRepresentable(
             "the combined variance underflows; express the quantities in other units".into(),
         ));
@@ -428,11 +492,28 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
             components.push((v, nu[e[0]]));
         }
     }
+    let has_finite = components.iter().any(|c| c.1.is_finite());
     let denom: f64 = components.iter().filter(|c| c.1.is_finite()).map(|&(v, nu_i)| v * v / nu_i).sum();
-    let nu_eff = if denom > 0.0 { (uc.powi(4) / denom).min(f64::MAX) } else { f64::INFINITY };
-    // G.2c: ν_eff ≤ Σ ν_i (an ensemble counts once).
+    let uc4 = uc.powi(4);
+    let nu_eff = if !has_finite {
+        f64::INFINITY
+    } else if uc4.is_normal() && denom.is_normal() {
+        (uc4 / denom).min(f64::MAX)
+    } else {
+        // The fourth powers are outside the range of floating-point numbers although u_c(y) is not (u_c(y)
+        // beyond about 1e±77): the same formula on the ratios u_i²(y)/u_c²(y), which are of ordinary size.
+        let d: f64 = components.iter().filter(|c| c.1.is_finite()).map(|&(v, nu_i)| (v / uc / uc).powi(2) / nu_i).sum();
+        if d > 0.0 {
+            (1.0 / d).min(f64::MAX)
+        } else {
+            f64::INFINITY
+        }
+    };
+    // G.2c: ν_eff ≤ Σ ν_i (an ensemble counts once). Without any first-order
+    // contribution the formula has no component and the sum no term: ν_eff
+    // is then infinite, not the value of an empty sum.
     let nu_sum: f64 = components.iter().map(|c| c.1).sum();
-    let nu_eff = nu_eff.min(nu_sum);
+    let nu_eff = if components.is_empty() { f64::INFINITY } else { nu_eff.min(nu_sum) };
 
     let (k, p) = match options.coverage {
         CoverageSpec::Factor(k) => {
@@ -450,7 +531,16 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
                 DofRounding::Truncate => nu_eff.floor().max(1.0),
                 DofRounding::Exact => nu_eff,
             };
-            (coverage_factor(p, nu_k), p)
+            // k_p = t_{(1+p)/2}(ν) [GUM G.3]. ν_eff = 0 (contributions with
+            // finite degrees of freedom that cancel in u_c(y)) has no such
+            // factor unless it is truncated to 1.
+            let k = try_student_t_quantile(0.5 * (1.0 + p), nu_k).map_err(|_| {
+                UncError::Unsupported(format!(
+                    "the effective degrees of freedom is {nu_k}: the t-distribution has no coverage factor for it \
+                     (ν_eff > 0 is needed)"
+                ))
+            })?;
+            (k, p)
         }
     };
     let mut dominant_rectangular = None;

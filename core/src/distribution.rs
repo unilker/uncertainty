@@ -177,8 +177,57 @@ impl Distribution {
     }
 
     /// Standard deviation of the distribution (MCM view), if it exists.
+    ///
+    /// It is the square root of [`Distribution::variance`] wherever the variance is a normal floating-point
+    /// number. A standard deviation below about 10⁻¹⁵⁴ or above 10¹⁵⁴ has a variance that underflows or
+    /// overflows; it is then taken from the variance of the distribution with its spread scaled by a power of
+    /// two, which is exact.
     pub fn standard_deviation(&self) -> Option<f64> {
-        self.variance().map(f64::sqrt)
+        let v = self.variance()?;
+        if v.is_normal() || v.is_nan() {
+            return Some(v.sqrt());
+        }
+        let factor = if v.is_infinite() { 2.0_f64.powi(-600) } else { 2.0_f64.powi(600) };
+        Some(self.spread_scaled(factor).variance()?.sqrt() / factor)
+    }
+
+    /// The distribution with its spread multiplied by `factor`, placed at the origin (the variance does not
+    /// depend on the location).
+    fn spread_scaled(&self, factor: f64) -> Distribution {
+        // Width of an interval: the difference of the limits if they are small, of the scaled limits if they are
+        // large, so that neither step overflows.
+        let width = |lower: f64, upper: f64| {
+            if factor > 1.0 {
+                factor * (upper - lower)
+            } else {
+                factor * upper - factor * lower
+            }
+        };
+        match *self {
+            Distribution::Constant { .. } => Distribution::Constant { value: 0.0 },
+            Distribution::Normal { sd, .. } => Distribution::Normal { mean: 0.0, sd: factor * sd },
+            Distribution::StudentT { scale, dof, .. } => {
+                Distribution::StudentT { mean: 0.0, scale: factor * scale, dof }
+            }
+            Distribution::Rectangular { lower, upper } => {
+                Distribution::Rectangular { lower: 0.0, upper: width(lower, upper) }
+            }
+            Distribution::Triangular { lower, upper } => {
+                Distribution::Triangular { lower: 0.0, upper: width(lower, upper) }
+            }
+            Distribution::Trapezoidal { lower, upper, beta } => {
+                Distribution::Trapezoidal { lower: 0.0, upper: width(lower, upper), beta }
+            }
+            Distribution::CurvilinearTrapezoid { lower, upper, d } => {
+                Distribution::CurvilinearTrapezoid { lower: 0.0, upper: width(lower, upper), d: factor * d }
+            }
+            Distribution::Arcsine { lower, upper } => Distribution::Arcsine { lower: 0.0, upper: width(lower, upper) },
+            Distribution::Exponential { mean } => Distribution::Exponential { mean: factor * mean },
+            Distribution::Gamma { shape, scale } => Distribution::Gamma { shape, scale: factor * scale },
+            Distribution::Beta { alpha, beta, lower, upper } => {
+                Distribution::Beta { alpha, beta, lower: 0.0, upper: width(lower, upper) }
+            }
+        }
     }
 
     /// Standard uncertainty used in the GUM uncertainty framework.
@@ -321,6 +370,46 @@ mod tests {
         let m = xs.iter().sum::<f64>() / n as f64;
         let v = xs.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n as f64 - 1.0);
         (m, v)
+    }
+
+    /// A standard deviation far outside 10^±154 has a variance that is zero or infinite as a floating-point
+    /// number; the standard deviation itself is returned to full precision.
+    #[test]
+    fn standard_deviation_when_the_variance_is_out_of_range() {
+        for s in [1e-170, 1e-160, 3e-155, 1e160, 1e170] {
+            let sd = |d: Distribution| d.standard_deviation().unwrap() / s;
+            assert_eq!(sd(Distribution::Normal { mean: 1.0, sd: s }), 1.0, "normal, {s}");
+            let close = |d: Distribution, expected: f64| {
+                let kind = d.kind();
+                let got = sd(d);
+                assert!((got / expected - 1.0).abs() < 1e-15, "{kind}, {s}: {got} vs {expected}");
+            };
+            close(Distribution::StudentT { mean: 0.0, scale: s, dof: 4.0 }, 2.0_f64.sqrt());
+            close(Distribution::Rectangular { lower: -s, upper: s }, (1.0_f64 / 3.0).sqrt());
+            close(Distribution::Triangular { lower: -s, upper: s }, (1.0_f64 / 6.0).sqrt());
+            close(Distribution::Trapezoidal { lower: -s, upper: s, beta: 0.5 }, (5.0_f64 / 24.0).sqrt());
+            close(Distribution::CurvilinearTrapezoid { lower: -s, upper: s, d: 0.5 * s }, 13.0_f64.sqrt() / 6.0);
+            close(Distribution::Arcsine { lower: -s, upper: s }, (1.0_f64 / 2.0).sqrt());
+            close(Distribution::Exponential { mean: s }, 1.0);
+            close(Distribution::Gamma { shape: 4.0, scale: s }, 2.0);
+            close(Distribution::Beta { alpha: 2.0, beta: 2.0, lower: 0.0, upper: s }, (1.0_f64 / 20.0).sqrt());
+            assert_eq!(Distribution::Normal { mean: 0.0, sd: s }.gum_standard_uncertainty(), s);
+        }
+        // No spread at all remains zero, and a t-distribution without a variance remains without one.
+        assert_eq!(Distribution::Normal { mean: 1e-200, sd: 0.0 }.standard_deviation(), Some(0.0));
+        assert_eq!(Distribution::Rectangular { lower: 1e200, upper: 1e200 }.standard_deviation(), Some(0.0));
+        assert_eq!(Distribution::Constant { value: 1e300 }.standard_deviation(), Some(0.0));
+        assert_eq!(Distribution::StudentT { mean: 0.0, scale: 1e-170, dof: 2.0 }.standard_deviation(), None);
+        // In the ordinary range the value is √variance to the last bit.
+        for d in [
+            Distribution::Normal { mean: 0.0, sd: 0.3 },
+            Distribution::Rectangular { lower: -0.7, upper: 1.9 },
+            Distribution::Gamma { shape: 2.5, scale: 1.3e-5 },
+            Distribution::Normal { mean: 0.0, sd: 1e-153 },
+            Distribution::Normal { mean: 0.0, sd: 1e153 },
+        ] {
+            assert_eq!(d.standard_deviation(), d.variance().map(f64::sqrt), "{d:?}");
+        }
     }
 
     #[test]
