@@ -119,7 +119,7 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (135)
+## Decisions (136)
 
 | D | Decision | Session |
 |---|---|---|
@@ -258,3 +258,4 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | D133 | Counts and indicators are written by scripts, on stated bases (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
 | D134 | Classes re-examined against their definitions; what counts as a final result (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
 | D135 | "Independently checked" is what the form of D108 records (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |
+| D136 | The standalone script also recomputes the power function of ISO 6143 Example 3 (2026-12-20). | 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts |

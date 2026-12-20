@@ -4815,3 +4815,22 @@ Checked: `python3 -W error tools/research/c1_standalone.py --tsv docs/research/c
 `python3 -I tools/research/qnmr/isrd_budgets.py` (8, 7, 5); `article_stats.py` (the counts above; the checks of the
 register against this log and of the two indicator tables); `findings_index.py`; `article_figures.py` runs to its
 end. No code of the program, reference value, tolerance or test is changed; one project note is corrected (D132).
+
+**D136. The standalone script also recomputes the power function of ISO 6143 Example 3 (2026-12-20).** For the
+exponential function (F42) `c1_standalone.py` had its own errors-in-variables fit and the Gauss–Newton covariance
+(JᵀJ)⁻¹. The statement that goes with the finding, "for the power function Table B.12 is reproduced (printed
+0.014169, recomputed 0.014171)", rested on the program alone. The script now fits both functions and gives u(x)
+with two covariance matrices: Gauss–Newton, and the one that keeps the second derivatives of the residuals,
+A⁻¹JᵀJA⁻¹ with A = ½∇²S, which is the propagation of the uncertainties of the data through the fit (Annex A.2).
+
+| Function | u(x), Gauss–Newton | u(x), with second derivatives | printed (Table B.12) |
+|---|---|---|---|
+| exponential | 0.014246 | 0.0142455 | 0.013280 |
+| power | 0.014181 | 0.014171 | 0.014169 |
+
+For the exponential function the two agree to six decimals and the finding does not depend on the choice (the printed
+value is 6.8 % below either). For the power function the value with the second derivatives, 0.014171, is the one the
+program gives and differs from the printed value by 0.015 %; the Gauss–Newton approximation differs by 0.085 %; both
+are inside the "about 1 % relative" that B.2.4 allows for different settings. `c1-standalone.tsv` is unchanged.
+Checked: `python3 -W error tools/research/c1_standalone.py` (assertions on x, u(x) and the printed parameters of
+both functions).
