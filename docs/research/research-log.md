@@ -4710,3 +4710,108 @@ was drawn.
 
 Checked: `article_stats.py` and `article_figures.py` run to their end and leave `article-numbers.md`,
 `article-tables.md` and `near-tolerance.md` unchanged; `cargo fmt --check`; `tools/research/c1_standalone.py`.
+
+## 2026-12-20 (session 27) — The record of the findings re-examined: F92 withdrawn; classes, statuses and counts
+
+Every class c entry and every entry of class a whose difference is larger than a rounding step was read again
+against its document and recomputed with scripts that do not use the program. Four decisions follow. Earlier entries
+of this log are not changed; where they disagree with the files named below, the files apply.
+
+**D132. F92 is withdrawn (2026-12-20).** F92 quoted the equation of IUPAC 2024 Example 4I with the left-hand side
+[Ag⁺] − [Cl⁻]. The equation as printed (p. 124) is
+
+    K_sp1/√(K_sp2 (V + V_E)/(c(K₂CrO₄) V)) − √(K_sp2 (V + V_E)/(c(K₂CrO₄) V)) = (c(NaCl) V − c(AgNO₃) V_E)/(V + V_E),
+
+that is, [Cl⁻] − [Ag⁺] on the left. This is the mass balance that the library project uses, with both sides
+multiplied by −1. Solved as printed it gives c(NaCl) = 9.97601 mmol/L, 0.2399 % below the conventional 10.000 mmol/L:
+the "0.24 %" of the document. The value 10.024 mmol/L of F92 follows only from the misquoted left-hand side. There is
+no inconsistency in the document, and the question put to Meija et al. [14] does not arise.
+
+- F92 keeps its number and its entry in this log and is listed in `docs/research/withdrawn-findings.tsv`; it is
+  removed from `finding-classes.tsv` and `class-c-impact.tsv`. The findings in force are 101 (identifiers F1–F102).
+- The note of the project `iupac2024-3a-argentometric-titration-ksp` (and of its generator, the bundled library and
+  the two generated lists of examples) stated the misquotation as a property of the document. It now states the
+  equation as printed. The model, the inputs, the reference values and the results of the project are not changed.
+- Row IUPAC24-4I of the validation matrix: "✅ except F92" becomes "✅".
+- `article_stats.py` checks that every F number of this log is either in the register or in the list of withdrawn
+  entries, and writes the number of findings from the register, no longer from the largest number in the log.
+
+**D133. Counts and indicators are written by scripts, on stated bases (2026-12-20).**
+
+- *Rows of the validation matrix that name a finding.* `article-numbers.md` gave "227 rows, of which 25 carry a
+  finding". The 25 were the rows whose text contains "except" or "; F"; three of them matched by accident ("; Formula
+  (12)", "; F 1.563", "; F_U") and most rows that name a finding in their status cell were not counted. The script
+  now counts the rows whose status cell names a finding and the different findings named there: 97 rows and 82
+  findings before D132, 96 rows and 81 findings after it.
+- *Size of the difference on two bases.* For the settled c1 findings `class-c-impact.tsv` carried one indicator per
+  finding, for some from the unrounded values and for others from the values rounded to the printed digits (F21:
+  0.11; F56: 0.033; F82: 0.20; F42 with the recomputed value as the divisor), while `c1-standalone.tsv` gave both.
+  The table now has four columns: |Δy|/U and |ΔU|/U from the unrounded values (`dy_over_U`, `dU_over_U`) and at the
+  printed digits (`dy_over_U_printed`, `dU_over_U_printed`). For the settled c1 findings they are the numbers of
+  `c1_standalone.py`; `article_stats.py` stops if the two files differ. The recomputed U of F58 is written as 82.1 nm
+  (82.06 nm with the second-order term; it was 82.0, the value without it).
+- *Thresholds.* The script, not the text, counts the findings above 0.1 on each basis and the size of the others.
+  With the thirteen settled c1 findings of D134: eleven have an indicator (F57 and F101 concern a printed list and a
+  data table); above 0.1 are four on the unrounded basis (F28, F75, F78, F82) and five at the printed digits (also
+  F21); the other seven are at most 7.5 % of the uncertainty on the unrounded basis, five of them below 3 %.
+- *Tolerance ratios.* The distribution of |Δ|/tolerance is over the 1743 values with a non-zero tolerance. The other
+  98 of the 1841 values are counts and decisions compared for equality, and all are equal; the script now writes both
+  numbers.
+- *One file of counts.* `article_stats.py` also writes `article-numbers.json`. `article_figures.py` takes the number
+  of settled c1 findings from it; scripts that draw figures or build supplements are to read their counts there.
+- *Family of F29.* The table of findings by document placed F29 under JCGM 100 (GUM), because the title of the entry
+  names a GUM equation; it belongs to NIST TN 1900. The title in the register no longer names the GUM.
+
+**D134. Classes re-examined against their definitions; what counts as a final result (2026-12-20).** The definitions
+are those of D12, D73, D84, D112 and D113. One point is made explicit: *a final result is every value that the
+document prints as the result of a method it names* — the reported estimate, its standard or expanded uncertainty, a
+stated decision, and also a value given as "the result of" a second method beside the adopted one or an uncertainty
+formula offered to the user of a certificate. A value that only serves to compute another printed value is
+intermediate. The rule is applied to F29, F75, F76 and F98 alike.
+
+| F | was | is | reason |
+|---|---|---|---|
+| F27 | a | n | the QUAM spreadsheet values are those of the Kragten method; there is no difference to explain |
+| F95, F96 | a | n | differences within the Monte Carlo sampling error of the source; not intermediate rounding |
+| F47 | a | a,b | Cochran statistics from rounded cell values (a); the text counts four stragglers ("at levels 2 and 4"), while the printed Grubbs statistic of level 4, 0.132, is above the critical value 0.1101: three (b; s_r and s_R unchanged) |
+| F48 | a | b | s_R at level 4: 1.915 printed, 1.91755 from the data; no rounding path gives 1.915 (the same value in the 1994 edition); the reported s_R = 1.8 °C is unchanged |
+| F49 | a | a,b | slope 0.772 printed, 0.769–0.770 from the data (b); the fitted row follows from s = 0.031 m^0.770 with the rounded factor (a) |
+| F50 | a | a,b | the printed "L" is the upper triangular factor, its transpose (b); the area 40.1 follows from k_q rounded to 2.24 (a) |
+| F72 | a | c (m) | the workbook follows Eq. (19) of MUPR 2026 as written: in interval I the precision term is not divided by the mean recovery; U = 0.1614 mg/kg at 0.1 mg/kg, against 0.2132 (+32 %) with u(X)/R̄. The printed result follows from the stated method, so it is not c1; the method is not consistent with itself (at the limit of the two intervals the precision term jumps by 1/R̄), so it is a difference of method. Item B6.8 of F17 has the same cause and is not counted as a second finding; F17 stays a,b |
+| F75 | b | c (c1) | cg-18 H2.4/A: the intercepts printed for the first-order U(W) of intervals 2 and 3, 10.190 g and 20.311 g, are those of U_gl(W); U(W) at the lower limits is 8.130 g and 15.162 g. A printed uncertainty formula that no other value depends on (slopes, U_gl and R_min are reproduced) |
+| F76 | b | c (c1, open) | cg-18 H1.4/B: formula (7.4.4-5) as printed, with the signed quotients of H1.2/B, gives u_rel(δR_Tare) = 1.155 × 10⁻⁶; the printed 5.774 × 10⁻⁷ follows with their magnitudes. With the formula as printed the slope of U_gl(W) is 4.851 instead of 4.479 × 10⁻⁶ (+8.3 %). Open until it is known which reading is meant |
+| F98 | a | c (c1, open) | cg-18 H3.4/B: a₁ = 4.287 × 10⁻⁴ and u(a₁) = 1.508 × 10⁻⁴ from the printed E_j and u(E_j), printed 4.280 and 1.485; H3.4/A: u(a₁) 3.637 against 3.627 × 10⁻⁴. The printed values lie outside the range that the rounding of the printed inputs allows, so this is not rounding. Slope of the first-order U(W) 6.113 against 6.127 × 10⁻⁴; U_gl(W) and R_min unchanged. The cause is not known |
+| F29 | c (c1, open) | c (c1) | TN 1900 E3 gives 1.11 mPa s as the result of the conventional formula and calls it identical to the Monte Carlo value. The first-order formula gives 1.027 (1.099 with the second-order terms); the output of the NIST Uncertainty Machine shown in its manual (Figure 5) has u(y) = 1 and the same contributions (0.31 %, 31 %, 69 %). 1.11 is the Monte Carlo standard deviation (1.116). The entry "F29 resolved" of session 8 (2026-10-26) had settled it; the impact table still said open |
+| F97 | b,c (c1, open) | b,c (c2) | ISRD-01 Table 6: u_c 3.96 × 10⁻⁴ printed, 4.10 × 10⁻⁴ from the inputs; an intermediate value: the assigned purity and U = 0.8 mg/g of the table do not change at the printed digits (U between 0.78 and 0.81 mg/g, whether u_c is combined from the inputs, from the printed c·u, from the printed contributions, or taken as printed) |
+
+F85 and F90 stay open c1, F63 open (m). With F92 withdrawn: 101 findings; a, b, c, n in 28, 38, 34 and 17 findings
+(18 a, 9 a,b, 1 a,c, 23 b, 6 b,c, 27 c, 17 n); class c: 29 settled (13 c1, 9 c2, 6 m, 1 e) and 5 open (F63, F76,
+F85, F90, F98).
+
+*F97, the count of tables.* The log and the article said "7 of the 11 ¹H tables … by 3–17 %". The range belongs to a
+count of 8. `tools/research/qnmr/isrd_budgets.py` now counts the row of the integral ratio by three criteria: the
+printed contribution exceeds the product of the printed c and u by more than 3 % in 8 tables (3.2 % to 16.9 %); by
+the condition the script applies to all rows (0.03 b + 2 × 10⁻⁷, c recomputed) in 7 (6.3 % to 16.9 %; ISRD-01 Table 6
+misses the threshold by 4 × 10⁻⁸); and in 5 (11.1 % to 16.9 %) the intervals allowed by the rounding of the printed
+u, c and b do not overlap, so that rounding cannot explain the difference. In ISRD-02 Table 4 and ISRD-03 Table 4,
+where u(R) is printed with one digit, rounding can explain all of it.
+
+*Recomputation without the program.* `c1_standalone.py` now recomputes F29 and F75 as well (thirteen findings).
+
+*Errata.* `errata-check.md`: EURAMET lists cg-18 as Version 4.0 (11/2015) without corrigendum or later version, and
+the BIPM lists the ISRD reports without erratum or revised version (both read on 2026-12-20).
+
+**D135. "Independently checked" is what the form of D108 records (2026-12-20).** D112 gave the status
+"independently checked" to "all 11 settled c1, F40, F80, F81, F87". The form of D108 lists thirteen entries: F21,
+F28, F39, F40, F42, F56, F57, F58, F77, F78, F82, F87, F90. F80 and F81 are not on it, and no record of a
+recomputation of them by the second person is in this repository; for F101 the record (`recomputation-record.md`,
+Table S8.1) is the statement that levels 3–5 of Table J.5 cannot be reproduced from the 2023 data, not a number. The
+status of F80, F81 and F101 is therefore "confirmed" until such a record exists. `article-numbers.md` now gives the
+class c findings by the kind of confirmation: by the author alone 14 (c1: F29, F75, F101; c2: F5, F33, F41, F81, F89,
+F97; m: F69, F72, F73, F79, F80), also by a second person or another author 12 (c1: F21, F28, F39, F42, F56, F57,
+F58, F77, F78, F82; c2: F87; m: F40), corrected by an erratum in whole or in part 3 (F10, F12, F14), open 5.
+
+Checked: `python3 -W error tools/research/c1_standalone.py --tsv docs/research/c1-standalone.tsv` (all assertions);
+`python3 -I tools/research/qnmr/isrd_budgets.py` (8, 7, 5); `article_stats.py` (the counts above; the checks of the
+register against this log and of the two indicator tables); `findings_index.py`; `article_figures.py` runs to its
+end. No code of the program, reference value, tolerance or test is changed; one project note is corrected (D132).

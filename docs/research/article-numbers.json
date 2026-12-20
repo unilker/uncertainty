@@ -1,0 +1,166 @@
+{
+ "projects": 284,
+ "matrix_rows": 227,
+ "matrix_rows_naming_a_finding": 96,
+ "findings_named_in_matrix": 81,
+ "finding_identifiers": 102,
+ "findings": 101,
+ "withdrawn": [
+  "F92"
+ ],
+ "class_combinations": {
+  "a": 18,
+  "a,b": 9,
+  "a,c": 1,
+  "b": 23,
+  "b,c": 6,
+  "c": 27,
+  "n": 17
+ },
+ "class_totals": {
+  "a": 28,
+  "b": 38,
+  "c": 34,
+  "n": 17
+ },
+ "class_c": {
+  "findings": 34,
+  "settled": 29,
+  "c1": 13,
+  "c2": 9,
+  "m": 6,
+  "e": 1,
+  "open": 5,
+  "by_kind": {
+   "c1": {
+    "author": [
+     "F29",
+     "F75",
+     "F101"
+    ],
+    "second": [
+     "F21",
+     "F28",
+     "F39",
+     "F42",
+     "F56",
+     "F57",
+     "F58",
+     "F77",
+     "F78",
+     "F82"
+    ],
+    "erratum": [],
+    "open": [
+     "F76",
+     "F85",
+     "F90",
+     "F98"
+    ]
+   },
+   "c2": {
+    "author": [
+     "F5",
+     "F33",
+     "F41",
+     "F81",
+     "F89",
+     "F97"
+    ],
+    "second": [
+     "F87"
+    ],
+    "erratum": [
+     "F10",
+     "F12"
+    ],
+    "open": []
+   },
+   "m": {
+    "author": [
+     "F69",
+     "F72",
+     "F73",
+     "F79",
+     "F80"
+    ],
+    "second": [
+     "F40"
+    ],
+    "erratum": [],
+    "open": [
+     "F63"
+    ]
+   },
+   "e": {
+    "author": [],
+    "second": [],
+    "erratum": [
+     "F14"
+    ],
+    "open": []
+   }
+  }
+ },
+ "c1_indicators": {
+  "settled": [
+   "F21",
+   "F28",
+   "F29",
+   "F39",
+   "F42",
+   "F56",
+   "F57",
+   "F58",
+   "F75",
+   "F77",
+   "F78",
+   "F82",
+   "F101"
+  ],
+  "with_indicator": [
+   "F21",
+   "F28",
+   "F29",
+   "F39",
+   "F42",
+   "F56",
+   "F58",
+   "F75",
+   "F77",
+   "F78",
+   "F82"
+  ],
+  "above_0.1_unrounded": [
+   "F28",
+   "F75",
+   "F78",
+   "F82"
+  ],
+  "above_0.1_printed_digits": [
+   "F21",
+   "F28",
+   "F75",
+   "F78",
+   "F82"
+  ],
+  "largest_of_the_others_unrounded": 0.075,
+  "others_below_0.03_unrounded": [
+   "F21",
+   "F39",
+   "F56",
+   "F58",
+   "F77"
+  ],
+  "others_below_0.03_printed_digits": [
+   "F39",
+   "F58",
+   "F77"
+  ]
+ },
+ "compared_values": {
+  "all": 1841,
+  "non_zero_tolerance": 1743,
+  "zero_tolerance": 98
+ }
+}

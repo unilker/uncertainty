@@ -1,4 +1,4 @@
-"""Standalone recomputation of the eleven settled c1 findings (Table 6 of the article, supplement S8).
+"""Standalone recomputation of the thirteen settled c1 findings (supplement S8 of the article).
 
     python3 tools/research/c1_standalone.py [--tsv OUT.tsv]
 
@@ -12,9 +12,10 @@ two bases:
         document prints a standard uncertainty only, U = 2u; stated in the column "basis");
   dU/U  the change of the reported (expanded or standard) uncertainty, divided by the printed one.
 
-Both are absolute values, computed from the unrounded values wherever the document prints enough digits. The
-assertions fix the numbers quoted in the article; a failed assertion means that the article and this script
-disagree.
+Both are absolute values, computed from the unrounded values wherever the document prints enough digits; the
+column "rounded_basis" gives the same indicator from the values rounded to the digits the document prints. The
+script counts the findings above 0.1 on either basis. The assertions fix the numbers quoted in the article; a
+failed assertion means that the article and this script disagree.
 """
 import math
 import sys
@@ -65,6 +66,64 @@ def f28():
     return dict(F="F28", document="NIST TN 1900 E4", quantity="v / (m/s)", printed="40.64",
                 recomputed=f"{v:.2f}", dy_over_U=(v - 40.64) / U, dU_over_U=None,
                 basis="U = 2 × printed u(v) = 0.50 m/s", rounded="34")
+
+
+def f29():
+    """NIST TN 1900, Example E3: viscosity from a falling-ball viscometer, μ_M = μ_C (ρ_B − ρ_M)/(ρ_B − ρ_C) t_M/t_C."""
+    x = [4.63, 2217.0, 1180.0, 810.0, 61.0, 36.6]      # μ_C / (mPa s); ρ_B, ρ_M, ρ_C / (kg/m³); t_M, t_C / s
+    u = [0.01 * 4.63, 0.5, 0.5, 0.5, 0.10 * 61.0, 0.15 * 36.6]
+
+    def model(v):
+        return v[0] * (v[1] - v[2]) / (v[1] - v[3]) * v[4] / v[5]
+
+    def deriv(i):                                      # complex step
+        v = [complex(a) for a in x]
+        v[i] += 1e-30j
+        return model(v).imag / 1e-30
+
+    y = model(x)
+    c = [deriv(i) for i in range(6)]
+    u1 = rss([ci * ui for ci, ui in zip(c, u)])        # GUM Eq. (10), independent inputs
+    share = [100 * (ci * ui / u1) ** 2 for ci, ui in zip(c, u)]
+    rng = np.random.default_rng(3)
+    sd_mc = float(model([rng.normal(a, b, 2_000_000) for a, b in zip(x, u)]).std(ddof=1))
+    close(y, 5.69, 0.005)
+    close(u1, 1.027, 0.0005)
+    for got, want in zip((share[0], share[4], share[5]), (0.31, 31.0, 69.0)):   # the shares printed by the NUM
+        close(got, want, 0.5)
+    close(sd_mc, 1.116, 0.004)                         # the document's Monte Carlo result: u = 1.11 mPa s
+    assert round(u1, 2) == 1.03
+    return dict(F="F29", document="NIST TN 1900 E3", quantity="u(μ_M) attributed to the conventional formula / (mPa s)",
+                printed="1.11", recomputed=f"{u1:.3f} (first order; Monte Carlo, 2e6 trials: {sd_mc:.2f})",
+                dy_over_U=None, dU_over_U=(1.11 - u1) / 1.11,
+                basis="standard uncertainties; 1.11 is given as the result of GUM Eq. (13), the adopted result is "
+                      "the Monte Carlo one",
+                rounded="0.072 (1.11 − 1.03 at the printed digits)")
+
+
+def f75():
+    """EURAMET cg-18 v4.0, H2.4/A: multi-interval instrument, U(W) "simplified to first order" (7.5.2-3f)."""
+    beta2, a1 = 4.589e-8, 1.717e-4                     # β² and |a₁| of the example
+    alpha2 = {2: 9.917, 3: 16.167}                     # g², intervals 2 and 3
+    limits = {2: (12000.0, 30000.0), 3: (30000.0, 60000.0)}   # g
+    printed = {2: (10.190, 3.434e-4, 5.151e-4), 3: (20.311, 3.923e-4, 5.641e-4)}   # intercept / g, slopes of U and U_gl
+    out = {}
+    for i in (2, 3):
+        lo, hi = limits[i]
+        u_lo, u_hi = (2 * math.sqrt(alpha2[i] + beta2 * r * r) for r in (lo, hi))
+        slope = (u_hi - u_lo) / (hi - lo)
+        close(slope, printed[i][1], 2e-7)              # the printed slopes of U(W) are reproduced
+        close(slope + a1, printed[i][2], 2e-7)         # and those of U_gl(W)
+        close(u_lo + a1 * lo, printed[i][0], 2e-3)     # the printed intercept is that of U_gl(W)
+        out[i] = u_lo
+    close(out[2], 8.130, 0.0005)
+    close(out[3], 15.162, 0.0005)
+    ratio = max((printed[i][0] - out[i]) / printed[i][0] for i in (2, 3))
+    return dict(F="F75", document="EURAMET cg-18 H2.4/A",
+                quantity="intercepts of the first-order U(W), intervals 2 and 3 / g", printed="10.190; 20.311",
+                recomputed=f"{out[2]:.3f}; {out[3]:.3f}", dy_over_U=None, dU_over_U=ratio,
+                basis="U(W) at the lower limit of the interval; the larger of the two (interval 3; interval 2: 0.20)",
+                rounded="0.25")
 
 
 def f39():
@@ -407,12 +466,12 @@ def f101():
                 rounded="—", extra=f"level 3: {out[3]:.3f} against 1.739; level 4: {out[4]:.3f} against 3.524")
 
 
-FINDINGS = [f21, f28, f39, f42, f56, f57, f58, f77, f78, f82, f101]
+FINDINGS = [f21, f28, f29, f39, f42, f56, f57, f58, f75, f77, f78, f82, f101]
 
 
 def main():
     rows = [f() for f in FINDINGS]
-    assert len(rows) == 11
+    assert len(rows) == 13
 
     def num(v):
         return "—" if v is None else f"{v:.2g}" if abs(v) < 10 else f"{v:.0f}"
@@ -429,7 +488,10 @@ def main():
             r[key] = None if r[key] is None else abs(r[key])
     over = [r["F"] for r in rows if max(r["dy_over_U"] or 0, r["dU_over_U"] or 0) > 0.1]
     print(f"\nmore than 0.1 on the unrounded basis: {', '.join(over)} ({len(over)} of {len(rows)})")
-    assert over == ["F28", "F78", "F82"], over
+    assert over == ["F28", "F75", "F78", "F82"], over
+    over_r = [r["F"] for r in rows if r["rounded"] != "—" and float(r["rounded"].split()[0]) > 0.1]
+    print(f"more than 0.1 at the printed digits: {', '.join(over_r)} ({len(over_r)} of {len(rows)})")
+    assert over_r == ["F21", "F28", "F75", "F78", "F82"], over_r
     if "--tsv" in sys.argv:
         path = sys.argv[sys.argv.index("--tsv") + 1]
         with open(path, "w", encoding="utf-8") as fh:

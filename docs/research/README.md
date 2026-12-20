@@ -8,6 +8,10 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `literature-review.md` | standards, methodological papers, competing software, gap analysis, search protocol |
 | `validation-matrix.md` | verification matrix: every reference case, its source, published vs. computed values, tolerances |
 | `article-numbers.md` | summary numbers for the article, generated from the library and the findings (`tools/research/article_stats.py`) |
+| `article-numbers.json` | the counts of `article-numbers.md` for the scripts that draw figures and build supplements, so that no count is typed by hand (`tools/research/article_stats.py`, D133) |
+| `finding-classes.tsv` | the register of the findings in force: class a, b, c or n of each finding (kept by hand; D12, D73, D134) |
+| `class-c-impact.tsv` | the class c findings: effect (c1, c2, m, e), status, printed and recomputed value, and the size of the difference on the unrounded basis and at the printed digits (kept by hand; D84, D133) |
+| `withdrawn-findings.tsv` | entries of the research log that are no longer findings, with the decision that withdrew each (D132) |
 | `article-tables.md` | two tables of the article with their captions, copied from `article-numbers.md` (`tools/research/article_figures.py`) |
 | `references.bib` | BibTeX of sources actually read or confirmed |
 | `findings-index.md` | generated index of all findings and decisions (`tools/research/findings_index.py`) |
@@ -20,7 +24,7 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `mc-resolution.md` | what the Monte Carlo comparisons of the library can detect: tolerances relative to u(y) and to the sampling error, kinds of statistics, features covered (`tools/research/mc_resolution.py`) |
 | `robustness.md` | behaviour outside the worked examples: invalid input, undefined models, heavy tails, results out of range (`project/tests/robustness.rs`) |
 | `test-coverage.md` | share of the Rust code executed by the tests, per crate and file (`tools/research/test_coverage.py`) |
-| `c1-standalone.tsv` | the eleven settled c1 findings recomputed without the program, with the indicators on the unrounded and on the rounded basis (`tools/research/c1_standalone.py --tsv`) |
+| `c1-standalone.tsv` | the thirteen settled c1 findings recomputed without the program, with the indicators on the unrounded and on the rounded basis (`tools/research/c1_standalone.py --tsv`) |
 | `iso17025-mapping.md` | ISO/IEC 17025:2017 clauses on uncertainty, reporting and software, mapped to the program and its gaps |
 
 Rules: cite primary sources by clause; mark anything not yet read as

@@ -1354,7 +1354,7 @@ Dönüm noktasında [Ag⁺] = √(K_sp2/[CrO₄²⁻]) ve [Cl⁻] = K_sp1/[Ag⁺
 
 **Notlar:**
 
-- Örnek 4I'da basılan denklemin sağ tarafı (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E), sol tarafı ise pozitif [Ag⁺] − [Cl⁻]'dir; basıldığı gibi çözülünce klasik değerin %0,24 üstünde 10,024 mmol/L verir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir ve kütle dengesi 9,976 mmol/L verir; rehber büyüklüğü (%0,24) verir, işaretini vermez (araştırma günlüğü F92).
+- Örnek 4I'daki denklem, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), burada kullanılan kütle dengesinin iki yanı −1 ile çarpılmış biçimidir. İndikatör ancak eşdeğerlik noktasından sonra tepki verdiğinden dönüm noktası hacmi klorürü fazla gösterir: denklem klasik değerin %0,24 altında 9,976 mmol/L verir; rehberin verdiği bağıl fark budur.
 
 **Çalıştırma:** `kapsam run library/chemistry/iupac2024-3a-argentometric-titration-ksp.json --lang tr`
 

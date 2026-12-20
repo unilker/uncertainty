@@ -1354,7 +1354,7 @@ At the endpoint [Ag⁺] = √(K_sp2/[CrO₄²⁻]) and [Cl⁻] = K_sp1/[Ag⁺]; 
 
 **Notes:**
 
-- The equation printed in Example 4I has the right-hand side (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V + V_E) with a positive left-hand side [Ag⁺] − [Cl⁻]; solved as printed it gives 10.024 mmol/L, 0.24 % above the conventional value. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride and the mass balance gives 9.976 mmol/L; the guide states the magnitude, 0.24 %, but not its sign (research log F92).
+- The equation of Example 4I, [Cl⁻] − [Ag⁺] = (c(NaCl)V(NaCl) − c(AgNO₃)V_E)/(V(NaCl) + V_E), is the mass balance used here with both sides multiplied by −1. Since the indicator responds only after the equivalence point, the endpoint volume overestimates the chloride: the equation gives 9.976 mmol/L, 0.24 % below the conventional value, the relative difference that the guide states.
 
 **Run:** `kapsam run library/chemistry/iupac2024-3a-argentometric-titration-ksp.json --lang en`
 

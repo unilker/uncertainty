@@ -169,7 +169,7 @@ indirilemedi; Drive klasörüne konacak:
      - GUM-5 (16 örnek; F77–F85);
      - WG1 tanımları (D61), Eurachem/CITAC uygunluk 2021 (D62, F86);
      - EMUE E1.1, E2.1 (D63), E2.2, E3.3, E3.4, E3.8, E5.1, E6.5 (F78 eki, F85 eki, F87–F91);
-     - IUPAC 2024 3A/4A/4B/4I (F92), ILAC P14 (D64), Nordtest TR 537 TR (D65);
+     - IUPAC 2024 3A/4A/4B/4I (F92; geri çekildi, D132), ILAC P14 (D64), Nordtest TR 537 TR (D65);
      - Mari 2025 ve Pradella 2026 (sözlükte "Tartışma");
      - uzlaşı değeri modülü (D66, F93): DerSimonian–Laird, Knapp–Hartung, NICOB parametrik bootstrap,
        eşdeğerlik dereceleri, doğrusal havuz, en çok olabilirlik; Koepke 2017 (G, ¹³⁷Cs, ⁹⁰Sr) ve IUPAC 4F
@@ -185,7 +185,7 @@ indirilemedi; Drive klasörüne konacak:
      QAC 2026, A2LA G104, eğitim örnekleri (Kirkup, White 2008, Leito, Kessel).
    - Açık kalan küçük işler:
      - skaler modelde ortak t dağılımı (GUM-5 Örnek 2 MCM'si);
-     - F79'u Willink 2007 metniyle, F92'yi Meija vd. ile doğrulamak;
+     - F79'u Willink 2007 metniyle doğrulamak (F92 geri çekildi, D132);
      - uzlaşıda sonlu ν_j için σ_j önselleri (NICOB §A.3), birini dışarıda bırakan ve iki taraflı eşdeğerlik dereceleri.
      - (tamam) uygulamada `consensus` formu ve şablonu (D76); homojenlikte Bayes model anahtarı ve önsel ölçekleri.
 1. **TUR'a dayalı koruma bantları — tamam (D77).** `tur_method`: RSS, Dobbert (M = 1,04 − exp(0,38 ln TUR − 0,54),
