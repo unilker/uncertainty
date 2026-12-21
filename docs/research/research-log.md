@@ -5722,3 +5722,50 @@ data is arithmetic that anyone can repeat. What a reply adds is what the issuing
 and how a document is corrected is for that body to decide.
 
 `docs/research/status.md` records the report. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites
+
+**D150. F79 was checked against the text of Willink (2007); the attribution of eq. (2.3) in the records is corrected
+(2026-12-21).** The entry of F79 left one check open: "the text of Willink (2007), §§3–4". The paper (*Metrologia*
+44 (2007) 340–349) has now been read in full, and eq. (2.3) was read again on page 16 of JCGM GUM-5:2026.
+
+- *What the paper states.* Result 1 (Section 4.1): input quantities estimated from the same n repeated simultaneous
+  observations form one component of uncertainty with n − 1 degrees of freedom, whatever the correlation and
+  sensitivity coefficients, because the sample covariance matrix has a Wishart distribution; Section 4.1.1 is its
+  example, H.2 of the GUM. Result 2 (Section 4.2, "Independent estimates of the variances"): after Result 1 has been
+  applied, ν_eff = u⁴(y) / Σ_i (Σ_j c_i c_j r_ij u_i u_j)²/ν_i (its eq. 26), not less than 1 (its eq. 27). Result 3:
+  the Welch–Satterthwaite formula with the numerator computed as if the inputs were uncorrelated (its eq. 29) is
+  "just as accurate unless the sensitivity coefficients and correlation coefficients cause significant cancellation".
+- *What JCGM GUM-5 prints.* Eq. (2.3) is introduced with a citation of this paper ("A generalization of the
+  Welch–Satterthwaite formula for use with correlated quantities is available [131]") and reads
+  ν_eff,r = u⁴(y) / Σ_i Σ_j r_ij² c_i² c_j² u²(x_i) u²(x_j)/ν_i. Each term of the double sum is squared, where eq. (26)
+  of the paper squares the sum over j; the two differ by the cross terms of the inner sum whenever an input with
+  finite degrees of freedom is correlated with another input. As printed, eq. (2.3) has the form of the expression
+  that the paper quotes from Lepek (2003) as one of the alternatives with which it compares its own formula (Section
+  4.2.1: denominator Σ_i Σ_j c_i² c_j² r_ij² u_i² u_j²/√(ν_i ν_j), the result kept between min ν_i and Σ ν_i), with ν_i
+  in place of √(ν_i ν_j) and without the bounds. Of that alternative the paper reports that its success rate "is low
+  in many cases". Lepek's paper itself was not read. Whether the printed form is intended or a transcription cannot
+  be told from the two documents.
+- *Numbers for Example 2* (`tools/research/review/f79_formulas.py`, from Table 2.1 of GUM-5): G.2b 5.20; eq. (2.3) as
+  printed 4.81 (printed result: 4.8); eq. (26) of the paper applied to the four inputs 3.35; eq. (29) 3.08; Result 1,
+  then eq. (26): 2.11, which is the value of the ensemble rule of the program (D58). For two components with equal
+  shares, r = 0.5 and a common ν, eq. (2.3) gives 3.6ν and eq. (26) 2ν; for estimates from the same data the exact
+  value is ν.
+- *Corrections of earlier entries.* (i) D112 (R1.3) and the note of F79 in `class-c-impact.tsv` said that eq. (2.3)
+  "is Willink's (2007) generalisation for correlated estimates with independently estimated variances (his Section
+  4.2)". That generalisation is eq. (26) of the paper, which eq. (2.3) as printed is not; the note is rewritten. The
+  form with the squared inner sum, which D112 called a wrong transcription of eq. (2.3), is the formula of the paper.
+  (ii) The entry of F79 gave Σ_i (c_i u_i Σ_j r_ij c_j u_j)²/ν_i as the result of "the delta method"; it is eq. (26)
+  of the paper, and the value 3.35 given there stands. (iii) D58 cites "§4.1.1, 'Result 2'" for the ensemble rule:
+  the rule is Result 1, in Section 4.1. Comments in the code, the guide and the project
+  `gum5-e2-benzo-a-pyrene-ensemble` cite §4.1.1, the example of that rule; they stay as they are until those files
+  change for another reason.
+- *What does not change.* The values of the program (ν_eff = 2.11, k = 4.10), the printed values (4.8 and 2.6), the
+  coverage simulation of `f79_coverage.py`, whose "eq. (2.3)" is the printed form, and the class of F79, m: the
+  printed result follows from the printed formula and the printed data, so that the finding is not an inconsistency
+  of the document with its own data. What the records state in addition is that the printed formula differs from
+  that of the cited paper, and that the procedure of that paper gives 2.11 for the example.
+- *Not reported.* F79 was not among the findings of the notes of D149.
+
+`docs/research/status.md` and `docs/research/documents-needed.md` record the check. `docs/research/findings-index.md`
+is written again with this entry.
