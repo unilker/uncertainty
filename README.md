@@ -211,7 +211,8 @@ Bu yazılımı veya sonuçlarını kullanıyorsanız lütfen
 [CITATION.cff](CITATION.cff) dosyasındaki şekilde **atıf yapınız**.
 
 Archived releases / Arşivlenmiş sürümler (Zenodo): all versions / tüm sürümler
-[10.5281/zenodo.24118311](https://doi.org/10.5281/zenodo.24118311) (v0.1.6 and later); v0.1.5
+[10.5281/zenodo.24118311](https://doi.org/10.5281/zenodo.24118311); v0.1.6
+[10.5281/zenodo.25466296](https://doi.org/10.5281/zenodo.25466296); v0.1.5
 [10.5281/zenodo.25422790](https://doi.org/10.5281/zenodo.25422790); v0.1.4
 [10.5281/zenodo.25385850](https://doi.org/10.5281/zenodo.25385850) (superseded by v0.1.5 / yerini v0.1.5 aldı:
 [docs/release/v0.1.4.md](docs/release/v0.1.4.md)); v0.1.3

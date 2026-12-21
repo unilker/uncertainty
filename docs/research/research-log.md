@@ -5650,3 +5650,39 @@ afterwards; until then `CITATION.cff` gives the DOI of all versions. The date of
 2026-12-21 and is corrected with the DOI if the release is made on another day.
 
 A release is created only when the commit with its version numbers is on the main branch (D128).
+
+## 2026-12-20 (session 27, continued) — Release v0.1.6
+
+**D148. Release v0.1.6 (dated 2026-12-21).** Tag `v0.1.6` on commit 079ae06 (merge of the change of D147), archived
+by Zenodo as 10.5281/zenodo.25466296 (all versions: 10.5281/zenodo.24118311). The archive was downloaded and
+compared with the commit: 926 files, no difference (MD5 of the archive `4d0ba9e70a10de2b08d00817b81d16e3`, as
+Zenodo states it); its files state version 0.1.6. `CITATION.cff` and the README cite it. The release was published
+on 2026-12-20 at 23:23 UTC, which is 02:23 on 2026-12-21 in Türkiye. Zenodo gives 2026-12-21 as the date of
+publication, the date that `CITATION.cff` of the tag states; the date stays (D147). The text of the release is
+`docs/release/v0.1.6.md` of the tag.
+
+The continuous integration ran on the tag as it had on the same commit of the main branch: 333 tests of the Rust
+code (one ignored), 39 tests of the application, line coverage 94.9 % of the engine and 85.9 % of all Rust code
+(rustc 1.100.1), 187 workbooks with no value outside a tolerance.
+
+The release has the packages for Windows, Linux, Android, macOS and iOS that the workflow `Package` built from the
+tag; the SHA-256 of each downloaded file is the one GitHub states for it. They were read without being run:
+
+- each states version 0.1.6, build 7 (version resource of the Windows executable, `version.json` of the Linux
+  bundle, manifest of the Android package, `Info.plist` of the macOS and iOS applications);
+- the engine in each carries the version 0.1.6 and the commit of the tag, and has its five entry points;
+- the library in each is that of the tag (in the Windows package with the line ends of Windows): 284 projects,
+  each equal to its file in `library/`, in which `kapsam check` compares 1839 reference values;
+- the Android package has the engine for arm64, armv7 and x86-64 and Android 7.0 (API level 24) as its lowest
+  version; the macOS application is built for both processor types (macOS 12 or later); the iOS build is for
+  iPhone and iPad from iOS 15 and is not signed.
+
+The Android package of the release is signed with the debug key of its build (SHA-256 of the certificate
+`24528ac01b87f66d29f11d5329ad113cbb75428dd80da95d7e677e4782a61073`; the certificate names "Android Debug"): the
+repository held no release key when the tag was made (D124), and the author decided to release without one. The
+package does not install over v0.1.5 or an earlier version, and the first version signed with the release key will
+not install over it either; the text of the release says how saved projects are taken out first.
+`docs/android-signing.md` named v0.1.5 as the last version whose packages do not install over one another; it
+names v0.1.6 now.
+
+`docs/research/status.md` records the release. `docs/research/findings-index.md` is written again with this entry.
