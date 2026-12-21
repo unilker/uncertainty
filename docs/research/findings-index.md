@@ -119,7 +119,7 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (148)
+## Decisions (149)
 
 | D | Decision | Session |
 |---|---|---|
@@ -271,3 +271,4 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | D146 | The coverage record states what it was measured with, and the measurement no longer depends on a setting of the runner (2026-12-20). | 2026-12-20 (session 27, continued) — Test coverage: the record and the continuous-integration job did not measure the same thing |
 | D147 | Version 0.1.6 is prepared, and the records are written again with its build (2026-12-20). | 2026-12-20 (session 27, continued) — Version 0.1.6: the release candidate and its verification |
 | D148 | Release v0.1.6 (dated 2026-12-21). | 2026-12-20 (session 27, continued) — Release v0.1.6 |
+| D149 | The thirteen settled c1 findings were reported to the issuing bodies on 2026-12-21 (decision of the author; replaces the time set in D90). | 2026-12-21 (session 27, continued) — The findings reported to the issuing bodies |
