@@ -5769,3 +5769,82 @@ and how a document is corrected is for that body to decide.
 
 `docs/research/status.md` and `docs/research/documents-needed.md` record the check. `docs/research/findings-index.md`
 is written again with this entry.
+
+**D151. Records completed after the release: two kinds of limitation, what the Monte Carlo comparisons detect, and
+the derivations of the c1 findings (2026-12-21).** The records listed below were checked again after the release of
+v0.1.6 and completed. The program, the library and the tests are those of the release
+(`git diff v0.1.6 -- core project cli ffi app library` is empty); no reference value and no count of the records
+changes, except where stated.
+
+- *Two kinds of limitation found after the release* (`tools/research/known_limitations.py`,
+  `docs/research/known-limitations.md`, twelve new input files in `docs/research/limitations/`). They are recorded in
+  a section "Found after the release", not in the table of the release (48 cases of 14 kinds, unchanged), and are to
+  be corrected in the next release. A1: when every first- and second-order derivative of the model is zero at the
+  estimates, the law of propagation, also with the higher-order terms, returns u = 0 (or only the contribution of
+  the other inputs) without a warning: Y = X1² X2 at x1 = x2 = 0 with standard normal inputs gives 0 against the
+  exact √3; X1² X2² gives 0 against √8; the Monte Carlo method gives 1.7320 and its validation of the GUM result
+  fails. The higher-order terms of GUM 5.1.2, note, are exact for models of degree two in normal inputs only. A2:
+  the global consumer's and producer's risks are integrated in the variable of the measured quantity; with the
+  tolerance limit and the process mean at 10¹⁵ u they are 0.61 % too large, at 10¹⁶ u 45 %, without a warning (at
+  10¹⁴ u the program stops with an error that names the cause; at 10¹² u and 10¹³ u it agrees with the closed form
+  arctan(u/s)/(2π) within 10⁻⁶). Workarounds: the Monte Carlo method (A1); limits given relative to a nominal value
+  (A2). No project of the library is concerned. The record of v0.1.5 is unchanged.
+- *What the Monte Carlo comparisons detect* (`tools/research/mc_resolution.py`, `docs/research/mc-resolution.md`,
+  new Section 2.1). The program's result of every model is shifted by the same multiple d of its u(y), and the
+  comparisons that the shifted results would fail are counted. At d = 1 %, 39 (d > 0) and 40 (d < 0) of the 67 means
+  and standard deviations fall outside their tolerances; the smallest room is 0.18 % of u(y) upwards and 0.26 %
+  downwards; 15 of the 33 means pass a shift of ±1 % in both directions. An error of about 1 % of u(y) common to all
+  models would therefore not pass the library; an error of that size in one model could.
+- *The tolerance rule of the Monte Carlo values* (`tools/research/mc_tolerances.py`, `tools/research/mc_seeds.py`,
+  `docs/research/mc-seeds.md`). The statement of the rule now says that the second term, h + 5 s, is rounded up to two
+  significant digits, that h is at most the documented tolerance and that the documented tolerance is the one of the
+  project before D112. The script also counts which term is the larger: over the 251 values with a numerical
+  tolerance, h + 5 s for 141, the documented tolerance for 102, equal for 8; it still changes no tolerance (263
+  values in 60 projects). Its docstring cited the rule as "Section 4.2 of the article"; it is Section 3.4.
+- *The closed-form test* (`docs/research/analytical-mc.md`). The expected number of statistics beyond the 95 % point
+  is 104 × 0.05 = 5.2 whether or not the statistics are independent; the correlation of the statistics of one case
+  makes the count more dispersed than a binomial count, it does not raise its expected value (the earlier text gave
+  the correlation as the reason for the excess). The eleven lie in 8 of the 21 cases. The pass criteria are written
+  out: at most 4.5 standard errors or at most 10⁻⁴ u per statistic (the endpoint of case D, t = 5.53, passes by the
+  second condition only), and at most 15 % of the statistics beyond the 95 % point with a deviation above 10⁻⁴ u
+  (9 of 104).
+- *Convergence of the Monte Carlo statistics* (`docs/research/robustness.md`,
+  `tools/research/heavy_tail_convergence.py`). For 2 < ν < 4 the typical deviation of s from σ falls as
+  M^(−(1 − 2/ν)); its root-mean-square deviation, dominated by rare runs, falls only as M^(−(ν − 2)/4). The docstring
+  of the script said that the standard deviation of the R values "does not exist either" for ν < 4; it exists (the
+  variance of s is finite, D115) but cannot be estimated reliably from 200 runs, which is why the interquartile range
+  is used. The endpoints of the shortest coverage interval converge as M^(−1/3) where the interval does not start at
+  a bound of the distribution (cube-root asymptotics, Kim and Pollard 1990); the earlier text included them among the
+  statistics that converge as M^(−1/2). The output of the script and the numbers of the record do not change.
+- *Comparison with Suncal* (`docs/research/benchmark-suncal.md`). Its introduction still said, as in D110, that the
+  reference values of the three guard-band projects "no longer come from Suncal"; D139 showed that they are the
+  17-digit output of Suncal 1.7.1, reproduced to ten digits by `tur_risks.py`. The paragraph now says so, and that the
+  comparison of their global risks with Suncal is therefore not an independent check of those values.
+- *Derivations of the c1 findings* (`docs/research/recomputation-record.md`). Added: the two earlier recomputation
+  forms (D106, D107) and why they are not counted; F21, the printed total of the budget fixes the certificate value
+  used to [40.000 691, 40.000 701) mm, over which the corrected result is 90.000 2 mm throughout; F56, the sign of the
+  error of indication (−0.10 mg from the data, 0.10 mg printed; noted, not counted, because the certificate value of
+  the standard is not printed); F57, Edition 5 also states that its appendices were "significantly revised to address
+  minor errors and to improve clarity", K.5 has an announced change of an input with u_c and U kept (F56), the
+  difference of the mismatch term comes from s11b alone, and "show" becomes "indicate"; F58, the assumptions of the
+  second-order term; F75, the printed slopes follow with β² between 4.5868 and 4.5871 × 10⁻⁸ rather than with the
+  printed 4.589 × 10⁻⁸ (no relative difference changes at its second digit); F82, the printed u_rel of 0.003 % narrows
+  the indicator to 0.21–0.28; F101, the twelve entries of level 3 are those of laboratories 7–10, 12–15 and 17–20.
+  The remark of Table S8.1 on F101 no longer says "most likely in error": the result table follows exactly from the
+  corrected 1994 data, from which the 2023 data table differs in 15 entries.
+- *F58 at the printed digits* (`tools/research/c1_standalone.py`, `c1-standalone.tsv`, `class-c-impact.tsv`,
+  `article-numbers.md`). The indicator at the printed digits was typed as 0.006; it is now computed from the
+  first-order U of the budget at its printed digit, (82.0 − 81.5)/81.5 = 0.0061. The counts do not change (4 findings
+  above 0.1 on the unrounded basis, 5 at the printed digits).
+- *Values close to their tolerance* (`tools/research/article_stats.py`, `docs/research/near-tolerance.md`). The basis
+  "half a unit in the last digit" is a tolerance of at most half a unit in the last digit of the recorded value; the
+  header says so and no longer speaks of the printed digit.
+- *Origins* (`tools/research/target-origins-rules.tsv`, `target-origins.md` and `.tsv`). The two endpoints ±3.8812 of
+  `jcgm101-9.2.3-additive-rectangular`, of origin open, are described as regression values; the analytic value 3.8794
+  lies inside their tolerance. The counts (1520 / 262 / 30 / 18 / 9) do not change.
+- *Index* (`tools/research/findings_index.py`, `findings-index.md`). A column gives the class in force of every finding
+  (`finding-classes.tsv`) and, for class c, its impact class and status (`class-c-impact.tsv`); the title of a finding
+  is that of its first entry, so that F29 is still titled "(class c, to be confirmed)" and is listed as c (c1,
+  confirmed).
+- *Corrections of earlier entries.* D127 gave the range of s11b that rounds the mismatch term to 0.022 dB as 0.088 to
+  0.094; the lower limit is 0.0872, that is 0.087 to 0.094.

@@ -1,0 +1,37 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Y = X1 X2 at x1 = x2 = 0, higher-order terms"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 * X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {
+      "higher_order": true
+    },
+    "mcm": null
+  }
+}

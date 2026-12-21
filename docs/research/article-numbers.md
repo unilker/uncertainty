@@ -149,7 +149,7 @@ The change of the reported value or of its uncertainty, divided by the printed (
 | F39 | uncertainty | 0.015 | 0.016 |
 | F42 | uncertainty | 0.073 | 0.073 |
 | F56 | uncertainty | 0.018 | 0.033 |
-| F58 | uncertainty | 0.0068 | 0.006 |
+| F58 | uncertainty | 0.0068 | 0.0061 |
 | F75 | uncertainty | 0.25 | 0.25 |
 | F77 | uncertainty | 0.017 | 0.017 |
 | F78 | estimate | 0.8 | 0.8 |

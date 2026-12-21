@@ -1,0 +1,18 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Upper limit and process mean at 10^12, u = 0.1, process s.d. 1"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "unit": "1",
+    "upper": 1000000000000.0,
+    "u": 0.1,
+    "process": {
+      "distribution": "normal",
+      "mean": 1000000000000.0,
+      "sd": 1.0
+    }
+  }
+}

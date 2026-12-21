@@ -4,7 +4,7 @@
     python3 tools/research/mc_tolerances.py [--write]
 
 Every library project with a Monte Carlo check is run with its own seed and the ten seeds 101-110. For every Monte
-Carlo value the rule of Section 4.2 of the article is applied, with terms that do not depend on how far the program's
+Carlo value the rule of Section 3.4 of the article is applied, with terms that do not depend on how far the program's
 result lies from the reference value (D113; the rule of D112 contained that distance and was withdrawn):
 
     tolerance = max(documented tolerance, h + 5 x standard deviation over the eleven seeds),
@@ -169,6 +169,7 @@ def main():
             values.setdefault(k, []).append(c["computed"])
             tol[k], ref[k] = c["tolerance"], c["expected"]
     changes, removed = {}, {}
+    larger = {"the documented tolerance": 0, "h + 5 s": 0, "equal": 0}   # which term sets the tolerance
     docs = {f: documented(f) for f in files}
     for (f, what), v in values.items():
         stem = Path(f).stem
@@ -181,12 +182,17 @@ def main():
             continue
         base = docs[f].get(what, tol[(f, what)])
         h = min(half_unit(ref[(f, what)]), base)
-        new = max(base, round_up(h + 5 * statistics.stdev(v)))
+        spread = round_up(h + 5 * statistics.stdev(v))
+        new = max(base, spread)
+        larger["equal" if abs(spread - base) <= 1e-12 * max(1.0, abs(base)) else
+               "h + 5 s" if spread > base else "the documented tolerance"] += 1
         if abs(new - tol[(f, what)]) > 1e-12 * max(1.0, abs(new)):
             changes.setdefault(f, []).append((what, tol[(f, what)], new))
     n = sum(len(c) for c in changes.values())
     print(f"{len(values)} Monte Carlo values in {len(files)} projects; {n} tolerances changed; "
           f"{sum(len(r) for r in removed.values())} values removed as reference values")
+    print(f"the larger term, over the {sum(larger.values())} values with a numerical tolerance: "
+          + "; ".join(f"{k} {n}" for k, n in larger.items()))
     for f in sorted(set(changes) | set(removed)):
         for what, old, new in changes.get(f, []):
             print(f"  {Path(f).stem}: {what} {old:.4g} -> {new:.2g} ({new / old:.2f}x)")

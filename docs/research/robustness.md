@@ -69,12 +69,18 @@ s² is a mean of squares. If a t-distributed input dominates, the squares have t
 
 - ν > 4: the central limit theorem holds for s² and s converges to σ as M^(−1/2);
 - ν = 4: the same up to a factor that grows as √(log M) (no warning);
-- 2 < ν < 4: s² is attracted to a stable law of index ν/2 and s converges as M^(−(1 − 2/ν)), that is M^(−1/3) for
-  ν = 3 (`slow_convergence_input`). The variance of s² is infinite; the variance of s is finite, because E s² = σ²;
+- 2 < ν < 4: s² is attracted to a stable law of index ν/2, and the typical deviation of s from σ (measured, for
+  example, by the interquartile range between runs) falls as M^(−(1 − 2/ν)), that is M^(−1/3) for ν = 3
+  (`slow_convergence_input`). The variance of s² is infinite; the variance of s is finite, because E s² = σ², but it
+  is dominated by rare runs, and the root-mean-square deviation of s falls only as M^(−(ν − 2)/4);
 - ν ≤ 2: σ does not exist and s grows with M (`infinite_variance_input`).
 
-The mean (for ν > 2) and the quantiles, hence the estimate and the coverage intervals, converge as M^(−1/2) in
-all these cases.
+The mean (for ν > 2) and the quantiles, hence the estimate and the probabilistically symmetric coverage interval,
+converge as M^(−1/2) in all these cases. The endpoints of the shortest coverage interval converge more slowly, as
+M^(−1/3), for any output whose shortest interval does not start at a bound of its distribution: they are located by
+minimising the width of an interval over the sorted values, an estimator with cube-root asymptotics (Kim and
+Pollard, Ann. Statist. 18 (1990) 191–219). This is why the closed-form test resolves them less well than the other
+statistics (`analytical-mc.md`).
 
 **Model values.** Heavy tails can also come from the model. For M independent values with excess kurtosis κ the
 standard error of s is about s·√((κ + 2)/(4M)). The program computes it with the sample kurtosis and warns when it
