@@ -3182,8 +3182,8 @@ budgets recomputed from their inputs by validated software.
 ## 2026-11-07 (session 21, continued) — Article skeleton
 
 **D72. One main paper; skeleton in `docs/article/outline.md`.** Software, validation and the audit of the worked
-examples go into one Q1 paper (first choice *Measurement*; *Metrologia* or *Talanta* as alternatives, quartiles
-to be verified at submission). The numbers of the paper are generated (`tools/research/article_stats.py` →
+examples go into one Q1 paper (quartiles to be verified at
+submission). The numbers of the paper are generated (`tools/research/article_stats.py` →
 `docs/article/numbers.md`): 277 projects, 36 source documents, 222 validated rows (23 with a finding), F1–F97.
 The skeleton maps every section to its evidence (F, D, validation rows), lists Figures 1–3 and Tables 1–4, and
 keeps the pre-submission checklist; the D12 class audit is now its first item (25 findings carry no class in
@@ -3522,9 +3522,9 @@ laboratories are not split into separate papers (AQA, SoftwareX) but added to th
 (methods; software design: architecture, project file, numerical implementation, quality assurance, interface),
 4–5 the validation, 6–7 what the recomputation revealed, 8 the use in laboratories (typical uses with the ISO/IEC
 17025 clauses, Table 5; software validation and technical records; statements; learning with the guide), 9
-discussion, 10 availability. Measurement's guide for authors (as indexed; the ScienceDirect page refuses automated
-access): research papers up to 30 pages, abstract at most 250 words, 3–5 highlights of at most 85 characters. The
-abstract has 222 words; the review copy has 20 pages (A4, 1.5 line spacing, 11 pt). New Figure 2 is a screenshot of
+discussion, 10 availability. The guide for authors (as indexed; the publisher's page refuses automated access):
+research papers up to 30 pages, abstract at most 250 words, 3–5 highlights of at most 85 characters. The abstract
+has 222 words; the review copy has 20 pages (A4, 1.5 line spacing, 11 pt). New Figure 2 is a screenshot of
 the application; figures renumbered (1 architecture, 2 application, 3 findings by document, 4 procedures).
 Supplementary material S1–S6 is written by `tools/research/article_supplementary.py` (S1: 286 projects, 1865
 compared values, all within tolerance; S5: the validation report of the library, to be regenerated at the release
@@ -3620,22 +3620,22 @@ NORMSINV, BETAINV), so the formulas work in every version and in LibreOffice.
   outcome (initials, date). CI: a job `spreadsheets` installs LibreOffice Calc and runs
   `tools/research/spreadsheet_check.py` on the whole library at every push; the table goes to the job summary.
 
-**D95. Use of AI declared for Measurement; independence of the checks (decision of the author, 2026-11-10).**
-*Measurement* desk-rejects papers whose research method is machine learning unless they meet four criteria; the
+**D95. Use of AI declared; independence of the checks (decision of the author, 2026-11-10).**
+Papers whose research method is machine learning are desk-rejected unless they meet four criteria; the
 paper uses no such method, but its development with an AI coding assistant needs a precise statement. Changes:
 Section 3.4 gains a bullet on development with the assistant (its output treated as unverified; correctness rests on
 values it did not produce and on the review of every discrepancy against the source); Section 9 separates two
 meanings of *independent* (another implementation, another person) and adds Table 6 (each check, who produced it,
 what it shares with the program); the claim of an AI pre-review is removed (Sections 4.3, 9, 10); Section 10 keeps
-only the availability; the Elsevier declaration on generative AI in the manuscript preparation process is added
+only the availability; the publisher's declaration on generative AI in the manuscript preparation process is added
 before the CRediT statement. A cover letter (`docs/article/cover-letter.md`, Turkish translation
-`cover-letter.tr.md`) states that the work is not a machine-learning study and why it is submitted to *Measurement*.
+`cover-letter.tr.md`) states that the work is not a machine-learning study and why it is submitted there.
 The recomputation of at least ten c1 findings by a metrologist who has not seen the code remains required before
 submission; it is the one check that is independent of both the program and the assistant.
 
-**D96. Ten papers from *Measurement* read and cited (decision of the author, 2026-11-10).** The author supplied the
-full texts of the ten candidates of `docs/article/measurement-literature.md` (licensed; used locally, not in the
-repository). Each was read in full and cited only for what it states:
+**D96. Ten papers read and cited (decision of the author, 2026-11-10).** The author supplied the full texts of the
+ten candidates of a literature list of the article (removed with the texts of the article, D130; licensed; used
+locally, not in the repository). Each was read in full and cited only for what it states:
 
 - Greif, Schrepf & Richter 2006 (PTB): validation as objective evidence that refined requirements are fulfilled; the
   case study of a GUM-supporting program included the reproduction of the GUM appendix examples, with several
@@ -3727,9 +3727,9 @@ comparison as 19 × 19 matrices by procedure and version (MRA: DL 4, Bayes 3, Li
 recomputed by the program from the library project. Sections 6.1 and 7.1 state the two new numbers (effect range of
 c1; no significant pair with the Linear Pool in the leave-one-out version).
 
-**D102. Elsevier's general author rules applied (2026-11-10).** The journal's own guide for authors
-(sciencedirect.com) refuses automated access (HTTP 403) and was not read; it is to be supplied by the author. Applied
-from Elsevier's general pages (elsevier.com, read 2026-11-10): (1) generative AI policy (updated June 2026): the
+**D102. The publisher's general author rules applied (2026-11-10).** The journal's own guide for authors refuses
+automated access (HTTP 403) and was not read; it is to be supplied by the author. Applied from the publisher's general
+pages (read 2026-11-10): (1) generative AI policy (updated June 2026): the
 declaration is a separate section at the end of the manuscript immediately before the references (moved there, after
 CRediT, competing interests and funding), and states that no image was generated with a generative AI tool (Figures
 1, 3, 4 are drawn by `article_figures.py` from the program's output; Figure 2 is a screenshot); (2) highlights: three
@@ -3743,8 +3743,8 @@ that the figure is not reduced at 190 mm: 7.1–7.3 pt), RGB, colour-blind-safe 
 Journal-specific limits (abstract length, number of keywords, article length, reference style details) wait for the
 guide.
 
-**D103. The guide for authors of Measurement applied (2026-11-10).** The author supplied the guide (PDF of the
-ScienceDirect page, 20 pages, read in full). Requirements and what was done:
+**D103. The guide for authors applied (2026-11-10).** The author supplied the guide (PDF of the publisher's page, 20
+pages, read in full). Requirements and what was done:
 
 - *Scope:* metrological terms as in the VIM and the GUM; the measurement context and a critical review of the state
   of the art; the cover letter must say how the paper meets these. VIM (JCGM 200:2012) cited in Section 2.1; the cover
@@ -3779,19 +3779,17 @@ competing-interest declaration, the recomputation of the c1 findings ("planned")
 
 **D104. Affiliation in English (decision of the author, 2026-11-10).** The 2026 papers with a TÜBİTAK UME affiliation
 in Crossref (about 35: MDPI, IEEE, ACS, RSC, IOP, Wiley, AIP, De Gruyter, BIPM) use several forms; the English name
-with the abbreviation and postal code 41470 is the most common, and the Elsevier guide asks for the full standard name
+with the abbreviation and postal code 41470 is the most common, and the guide asks for the full standard name
 or the standard abbreviation. Used from now on: "TÜBİTAK National Metrology Institute (TÜBİTAK UME), TÜBİTAK Gebze
 Yerleşkesi, Barış Mah. Dr. Zeki Acar Cad. No: 1, 41470 Gebze, Kocaeli, Türkiye" (title page, cover letter), short form
 "…, 41470 Gebze, Kocaeli, Türkiye" (manuscript author line, CITATION.cff, .zenodo.json); the street address agrees with
 the CPEM 2026 papers of the institute.
 
 **D105. Suggested reviewers (decision of the author, 2026-11-10).** Five researchers whose recent work matches the
-paper and who are not authors of a document with a c1 finding nor developers of the software compared: B. D. Hall
-(MSL New Zealand), F. R. Pennecchi (INRiM), P. M. Harris (NPL), K. Shirono (NMIJ/AIST), G. Kok (VSL). C. Elster (PTB),
-first proposed, died on 16 April 2025 (dedication in Wübbeler et al., Meas. Sci. Technol. 36 (2025) 085501) and was
-replaced by G. Kok. The cover letters list names, affiliations and expertise; the e-mail addresses (taken from the
-correspondence addresses printed in their open-access papers) are entered in the submission system and are not
-stored in the repository.
+paper and who are not authors of a document with a c1 finding nor developers of the software compared. The cover
+letters list names, affiliations and expertise; the names are not kept in the repository (D152), and the e-mail
+addresses (taken from the correspondence addresses printed in their open-access papers) are entered in the
+submission system and are not stored in the repository.
 
 **D106. First round of the independent recomputation of the c1 findings (2026-11-11).** A colleague of the author's
 institute who has not seen the code filled in the blind form (`tools/research/c1_recheck.py`) for all 13 findings and
@@ -5848,3 +5846,24 @@ changes, except where stated.
   confirmed).
 - *Corrections of earlier entries.* D127 gave the range of s11b that rounds the mismatch term to 0.022 dB as 0.088 to
   0.094; the lower limit is 0.0872, that is 0.087 to 0.094.
+
+## 2026-12-21 (session 27, continued) — Names of persons and a folder link removed from the current files
+
+**D152. Names of persons, the link of the author's document folder and the name of a publisher removed from the
+current files (decision of the author, 2026-12-21).** None of them is needed to reproduce a result, and the folder
+holds licensed documents. Removed:
+
+- the names and affiliations of the five researchers of D105, and of a sixth first proposed there; the entry now
+  states only how they were chosen;
+- the name of the person thanked in the text of `ACKNOWLEDGEMENTS` in `tools/research/submission_package.py`; the
+  author enters it when the package is built;
+- the link of the document folder of the author and the identifier of the earlier folder
+  (`drive-inventory-2026-11.md`, `sources-provenance.md`, `status.md`);
+- the name of the publication to which the article was submitted and of its publisher, in D72, D91, D95, D96, D102,
+  D103 and D104, in the release notes of v0.1.0 and v0.1.1, and in comments and fixed texts of
+  `submission_package.py`, `cover_letter_docx.py` (the addressee of the letter is now generic), `article_docx.py` and
+  `article_figures.py`.
+
+Names of authors in citations of their published work are kept (D98, the literature records). No result, record
+value, program file or library project changes. The earlier wording remains in the history of the repository, in
+its tags and in the archived copies of the releases, which are not rewritten.

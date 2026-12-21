@@ -175,8 +175,8 @@ _AFTER = re.compile(r"(?<=[\d₉₅])u\b|(?<=\s)U/k\b")
 
 
 def math_italics(md):
-    """Variables in italics (Elsevier, math formulae): quantity symbols with subscripts and single-letter symbols
-    in a mathematical context, outside code, URLs, comments and the reference list."""
+    """Variables in italics (guide for authors, math formulae): quantity symbols with subscripts and single-letter
+    symbols in a mathematical context, outside code, URLs, comments and the reference list."""
     head, sep, refs = md.partition("\n## Reference")
     if not sep:
         head, sep, refs = md.partition("\n## Kaynaklar")
@@ -242,7 +242,7 @@ def reference_docx(path, lang):
                 s = re.sub(r'<w:color w:val="[0-9A-F]+" w:themeColor="accent1"( w:themeShade="[0-9A-F]+")? />', "", s)
                 s = s.replace('<w:sz w:val="24" />\n        <w:szCs w:val="24" />',
                               '<w:sz w:val="22" />\n        <w:szCs w:val="22" />', 1)
-                # No text below 11 pt (Measurement: "a minimum font size of 11-pt"); tables stay single-spaced.
+                # No text below 11 pt (guide for authors: "a minimum font size of 11-pt"); tables stay single-spaced.
                 s = re.sub(r'<w:(sz|szCs) w:val="(\d+)" ?/>',
                            lambda m: f'<w:{m.group(1)} w:val="{max(int(m.group(2)), 22)}" />', s)
                 s = s.replace('w:val="en-US" w:eastAsia', f'w:val="{"tr-TR" if lang == "tr" else "en-GB"}" w:eastAsia', 1)
