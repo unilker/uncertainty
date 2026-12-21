@@ -5686,3 +5686,39 @@ not install over it either; the text of the release says how saved projects are 
 names v0.1.6 now.
 
 `docs/research/status.md` records the release. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-21 (session 27, continued) — The findings reported to the issuing bodies
+
+**D149. The thirteen settled c1 findings were reported to the issuing bodies on 2026-12-21 (decision of the
+author; replaces the time set in D90).** D90 had planned the notes for a later time, so that they could cite a
+published record. The author sent them on 21 December 2026 by e-mail, one note for each body; the notes cite the
+repository and its scripts instead:
+
+| Note | Sent to | Document | Findings | Questions |
+|---|---|---|---|---|
+| 1 | the author of the document, at NIST | NIST Technical Note 1900 (2015) | F28, F29 | |
+| 2 | JCGM Working Group 1, through the Executive Secretary of the JCGM at the BIPM | JCGM GUM-5:2026 | F77, F78, F82 | F85 |
+| 3 | UKAS | M3003, Edition 6 (2024) | F56, F57, F58 | |
+| 4 | the Laboratory Committee of EA, through its secretary | EA-4/02 M:2022 | F21 | |
+| 5 | the secretariat of ISO/TC 69/SC 6 | ISO 5725-3:2023 and ISO 21748:2017 | F101, F39 | |
+| 6 | the secretariat of ISO/TC 158 | ISO 6143:2025 | F42 | |
+| 7 | EURAMET TC-M, through the EURAMET Secretariat | Calibration Guide No. 18, Version 4.0 (11/2015) | F75 | F76, F98 |
+
+Each note gives the printed value, the recomputed value and the derivation from the numbers of the document, and
+names the script that repeats the recomputation without the program: `tools/research/c1_standalone.py`, and for
+Example 11 of JCGM GUM-5 `tools/research/gum5/ex11_fourier_area.py`. Before the notes were sent, the 26 recomputed
+values that they quote for the thirteen findings were compared with the output of `c1_standalone.py` at the tag
+`v0.1.6`: all agree. The three questions concern findings that are open (F85, F76, F98): the notes ask which of
+two printed values or two readings of a formula is intended, or how the printed values were obtained, and do not
+state an error.
+
+The persons and addresses were read on the pages and in the documents of the bodies on the day the notes were
+sent. The notes on the ISO standards went to the secretariats of the two committees, not through a national
+standards body.
+
+No reply had been received when this entry was written. Replies are recorded here with their dates as they
+arrive. A reply does not change the class of a finding: that a printed result does not follow from the printed
+data is arithmetic that anyone can repeat. What a reply adds is what the issuing body states or plans, and whether
+and how a document is corrected is for that body to decide.
+
+`docs/research/status.md` records the report. `docs/research/findings-index.md` is written again with this entry.

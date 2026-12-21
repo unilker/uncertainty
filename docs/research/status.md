@@ -1,6 +1,6 @@
 # Durum ve sonraki adımlar / Status and next steps
 
-Son güncelleme: **2026-12-20** (sürüm v0.1.6, D148; sürüm v0.1.6 hazırlığı ve aday üzerinde tam doğrulama koşusu, D147; kapsam ölçümü, D146; sayısal motorda altı düzeltme, D145; bilinen sınırlamalar kaydı, D144; referans değerlerin kökeni, `kapsam check` ve tohum sınaması, D137–D143; bulguların sınıfları yeniden incelendi, F92 geri çekildi, D132–D136; makale metni ve gönderim belgeleri depodan çıkarıldı, D130; F57 projesinin dayanak sınıfı, D131; sürüm v0.1.5, D129; v0.1.4 etiketi, D128; sürüm v0.1.3, D126; önceki baskılarla karşılaştırma ve F57, D127; arayüz, D122–D123; Android imza anahtarı, D124; telefonda kayıtlı projeler, D125). Bu dosya çalışmaya ara verildiğinde nerede
+Son güncelleme: **2026-12-21** (on üç sonuçlanmış c1 bulgusu yayımlayan kuruluşlara bildirildi, D149; sürüm v0.1.6, D148; sürüm v0.1.6 hazırlığı ve aday üzerinde tam doğrulama koşusu, D147; kapsam ölçümü, D146; sayısal motorda altı düzeltme, D145; bilinen sınırlamalar kaydı, D144; referans değerlerin kökeni, `kapsam check` ve tohum sınaması, D137–D143; bulguların sınıfları yeniden incelendi, F92 geri çekildi, D132–D136; makale metni ve gönderim belgeleri depodan çıkarıldı, D130; F57 projesinin dayanak sınıfı, D131; sürüm v0.1.5, D129; v0.1.4 etiketi, D128; sürüm v0.1.3, D126; önceki baskılarla karşılaştırma ve F57, D127; arayüz, D122–D123; Android imza anahtarı, D124; telefonda kayıtlı projeler, D125). Bu dosya çalışmaya ara verildiğinde nerede
 kalındığını ve sırada ne olduğunu kaydeder.
 
 - Ayrıntılı gerekçeler araştırma günlüğündedir: kararlar D…, bulgular F….
@@ -17,7 +17,7 @@ kalındığını ve sırada ne olduğunu kaydeder.
 | Bağımsız denetimler | Suncal 1.7.1 ile **164** proje, 169 karşılaştırma (D93); **187** elektronik tablo doğrulama dosyası, 4633 değer, LibreOffice'te CI'da (D94); kalibrasyon uydurması boyunca Monte Carlo, 8 proje × 10⁶ (D97) |
 | Testler | **333** Rust testi (kapalı biçimli çözümlere karşı Monte Carlo ve ikinci mertebe testleri ile 53 dayanıklılık testi dahil; çekirdekte satır kapsamı %94,9, rustc 1.100.1 ile, D146), **39** Flutter testi (ikisi telefon, dördü tablet boyutunda, beşi telefon ve tablette kayıtlı projeler için) |
 | Rehber | *Uncertainty from scratch* / *Sıfırdan belirsizlik* (TR/EN), 121 ders, 284 örneğin açıklaması |
-| Araştırma günlüğü | kararlar D1–D148, bulgular F1–F102 (F92 geri çekildi: 101 bulgu, D132; 13 sonuçlanmış c1: onu ikinci bir kişi veya başka bir yazar tarafından da yeniden hesaplandı, F29, F75 ve F101 yalnız yazar tarafından, D135; dördü sonucu yuvarlanmamış esasta 0,1 U'dan fazla değiştirir: F28, F75, F78, F82; F57 ve F101'de hatalı olan basılı veridir, D127; açık c1: F76, F85, F90, F98) |
+| Araştırma günlüğü | kararlar D1–D149, bulgular F1–F102 (F92 geri çekildi: 101 bulgu, D132; 13 sonuçlanmış c1: onu ikinci bir kişi veya başka bir yazar tarafından da yeniden hesaplandı, F29, F75 ve F101 yalnız yazar tarafından, D135; dördü sonucu yuvarlanmamış esasta 0,1 U'dan fazla değiştirir: F28, F75, F78, F82; F57 ve F101'de hatalı olan basılı veridir, D127; açık c1: F76, F85, F90, F98) |
 | Makale | metni depoda tutulmuyor (D130); üretilen sayılar `article-numbers.md`, iki tablo `article-tables.md` (`tools/research/article_stats.py`, `article_figures.py`) |
 | Dal | `claude/sleepy-hypatia-1522g6`; sürüm v0.1.6 yayımlandı (etiket 079ae06, DOI 10.5281/zenodo.25466296, D148); sürüm v0.1.5 yayımlandı (etiket 9320032, DOI 10.5281/zenodo.25422790); v0.1.4 etiketi sürüm numaraları konmadan önce b35ab9b üzerinde yayımlandı (DOI 10.5281/zenodo.25385850; dosyaları 0.1.3 yazar, paketi yok; yerini v0.1.5 aldı, D128); v0.1.3 yayımlandı (etiket d00e275, DOI 10.5281/zenodo.25372991); v0.1.2 (etiket aada6e1, DOI 10.5281/zenodo.25335611) |
 
@@ -39,8 +39,8 @@ kalındığını ve sırada ne olduğunu kaydeder.
 6. Gönderim paketi: `python3 tools/research/submission_package.py OUT` (çift aralık ve satır numaralı makale,
    ayrı şekiller, highlights, mektup, S1–S7, açık kalanların listesi `CHECKLIST.md`).
 
-**Kabulden sonra:** c1 bulgularının kuruluşlara teknik not olarak iletilmesi (D90); laboratuvar pilotu; Windows kod
-imzası.
+**Kabulden sonra:** laboratuvar pilotu; Windows kod imzası. (On üç sonuçlanmış c1 bulgusu kuruluşlara 21 Aralık
+2026'da teknik not olarak iletildi, D149; D90'daki zamanın yerini alır.)
 
 **Yazılımda ertelenenler:** ana ekranda validasyon kartı; kalibrasyon için Monte Carlo seçeneği; Carobbi'nin
 değiştirilmiş A algoritması; Frahm–Wright ölçütleri; NICOB σ_j önselleri; Laplace etkili eşdeğerlik dereceleri.
@@ -237,8 +237,9 @@ Gönderimden önce yapılacaklar:
 
 - **Lisanslı belgeler.** Lisanslı standartlar ve ücretli makale PDF'leri
   depoya konmaz. Kütüphaneye yalnızca sayısal veriler ve sonuçlar, kaynak
-  gösterilerek alınır. Kılavuzlardaki tutarsızlıklar makale kabul edildikten sonra
-  kurumlara teknik not olarak iletilir (D90); o zamana kadar günlüğe yazılır.
+  gösterilerek alınır. Kılavuzlardaki tutarsızlıklar günlüğe yazılır; on üç sonuçlanmış
+  c1 bulgusu kurumlara 21 Aralık 2026'da teknik not olarak iletildi (D149), gelen
+  yanıtlar günlüğe eklenir.
 - **Kütüphane iş akışı.**
   1. `tools/generators/<betik>.py`
   2. `python3 tools/library_index.py`
