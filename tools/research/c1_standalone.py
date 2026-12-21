@@ -345,9 +345,12 @@ def f58():
     close(u_prod, 0.94, 0.005)
     close(2 * u_first, 82.03, 0.005)
     close(2 * u_model, 82.06, 0.005)
+    at_digits = round(2 * u_first, 1)                  # the budget is first order: 82.03 -> 82.0 at the printed digit
     return dict(F="F58", document="UKAS M3003 K.6", quantity="U / nm", printed="81.5",
                 recomputed=f"{2 * u_model:.2f} ({2 * u_first:.2f} without the second-order term)", dy_over_U=None,
-                dU_over_U=(2 * u_model - 81.5) / 81.5, basis="82.06 nm against the printed 81.5 nm", rounded="0.006")
+                dU_over_U=(2 * u_model - 81.5) / 81.5, basis="82.06 nm against the printed 81.5 nm",
+                rounded=f"{(at_digits - 81.5) / 81.5:.2g} ({at_digits:.1f} − 81.5 at the printed digit, first order "
+                        f"as in the budget)")
 
 
 def f77():

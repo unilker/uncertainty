@@ -25,9 +25,17 @@ The largest |t| belongs to the lower endpoint of the shortest interval of the tw
 largest at the boundary of the support (cases D and K, exact endpoint 0): the estimate is the smallest of the 10⁶
 draws, which lies above 0 by about 2/M. This is a property of any estimate from a finite sample, of 10⁻⁶ u here, and
 the test admits it explicitly (deviations below 10⁻⁴ u pass). No other statistic deviates by more than 2.9 standard
-errors. The number of statistics beyond the 95 % point is larger than the 5 expected for independent statistics,
-because the statistics of one case are correlated (three of them belong to case C); a direct test of the
-generators with 2.4 × 10¹⁰ draws (below) shows no bias in the quantities concerned.
+errors. The number of statistics beyond the 95 % point, 11, is larger than its expected value, 104 × 0.05 = 5.2
+(the expected value does not depend on whether the statistics are independent); the statistics of one case come
+from the same runs and are correlated, so that this count is more dispersed than a binomial count would be (three
+of the eleven belong to case C, and the eleven lie in 8 of the 21 cases). A direct test of the generators with
+2.4 × 10¹⁰ draws (below) shows no bias in the quantities concerned.
+
+**Pass criteria** (`core/tests/analytical_mcm.rs`, `T_LIMIT`, `FLOOR` and the end of `check`): a statistic passes
+if it deviates from its exact value by at most 4.5 standard errors or by at most 10⁻⁴ u; the lower endpoint of the
+shortest interval of case D (t = 5.53, deviation about 10⁻⁶ u) passes by the second condition only. In addition, at
+most 15 % of the statistics may lie beyond the 95 % point of t with a deviation above 10⁻⁴ u; in the run above these
+are 9 of 104.
 
 **Resolution.** What the test resolves is given by the standard error of a comparison, stated here as a fraction of
 the standard uncertainty (largest value over the cases); a bias below a few standard errors is not excluded:

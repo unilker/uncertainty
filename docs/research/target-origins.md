@@ -60,7 +60,7 @@ These values are neither printed in the source nor reproduced by a script of the
 
 | Project | Values | Class | Script or program | Basis |
 |---|---|---|---|---|
-| jcgm101-9.2.3-additive-rectangular | `mcm.interval_low`, `mcm.interval_high` | origin open |  | stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance |
+| jcgm101-9.2.3-additive-rectangular | `mcm.interval_low`, `mcm.interval_high` | origin open |  | stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance. Without a shown origin the two values serve as regression values: they detect a change of the program's result beyond the tolerance, and the analytic value lies inside that tolerance |
 | nist-tn1900-e3-falling-ball-viscometer | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
 | nist-tn1900-e4-pitot-tube | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
 | nist-tn1900-e8-molecular-weight-co2 | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |

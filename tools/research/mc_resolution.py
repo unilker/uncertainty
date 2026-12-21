@@ -5,10 +5,14 @@ For every Monte Carlo reference value of the library the script takes the tolera
 models with one output quantity, divides it by the standard uncertainty u(y) of that output and by the sampling
 standard error of the statistic (for a normal output and the project's number of trials M: u/√M for the mean,
 u/√(2M) for the standard deviation, 2.67 u/√M for an endpoint of a 95 % interval). It also counts the reference
-values by kind of statistic and the projects by the features of their models. Writes docs/research/mc-resolution.md.
+values by kind of statistic and the projects by the features of their models, and it adds to the program's result a
+shift of a given fraction of u(y), the same for every model, and counts the comparisons that the shifted results would
+fail. Writes docs/research/mc-resolution.md.
 
-A bias of the Monte Carlo implementation smaller than the tolerance cannot be found by these comparisons; the tests
-against closed forms (core/tests/analytical_mcm.rs, docs/research/analytical-mc.md) are the sensitive ones.
+An error of the Monte Carlo implementation that is confined to one model and smaller than that model's tolerance
+cannot be found by these comparisons; an error common to all models is found at a far smaller size, because some
+comparisons have little room. The tests against closed forms (core/tests/analytical_mcm.rs,
+docs/research/analytical-mc.md) are the sensitive ones.
 
 Usage: mc_resolution.py [kapsam binary] [output.md]
 """
@@ -84,7 +88,7 @@ def main():
                 at_bound = "bounded" in c["what"] or (kind(c["what"]) == "interval endpoint" and c["expected"] == 0)
                 rows.append((Path(path).stem, c["what"], kind(c["what"]), c["tolerance"],
                              m.get("standard_uncertainty") if single else None, m.get("trials") if single else None,
-                             at_bound))
+                             at_bound, c["computed"], c["expected"]))
             # features of the project
             section = next(k for k in ("model", "multivariate", "consensus", "calibration", "conformity",
                                        "multicomponent_conformity", "proficiency", "topdown") if spec.get(k) is not None)
@@ -157,15 +161,48 @@ def main():
         out += ["", f"{exact} values of outputs at a bound of their distribution (a shortest interval that starts at "
                     "zero, a quantity restricted to an interval) are not in the table: there the normal formula for "
                     "the standard error does not apply."]
+    # a shift of the program's result by d·u(y), the same for every model: which comparisons would fail?
+    def failing(k, d):
+        return sum(1 for r in single if r[2] == k and not r[6] and abs(r[7] + d * r[4] - r[8]) > r[3])
+
+    ms = [k for k in ("mean", "standard deviation")]
+    n_ms = sum(1 for r in single if r[2] in ms and not r[6])
+    n_end = sum(1 for r in single if r[2] == "interval endpoint" and not r[6])
+    room = [((r[8] + r[3] - r[7]) / r[4], (r[7] - r[8] + r[3]) / r[4]) for r in single if r[2] in ms and not r[6]]
+    own = [r for r in single if r[2] == "mean" and not r[6]]
+    own_pass = sum(1 for r in own if all(abs(r[7] + d * r[4] - r[8]) <= r[3] for d in (0.01, -0.01)))
     out += [
         "",
-        "The tolerances are set by the number of digits to which the documents print their values (half a unit in",
-        "the last digit) far more often than by the sampling error: the median tolerance is many standard errors",
-        "wide. A systematic error of the Monte Carlo implementation of about one per cent of u(y) in a mean or a",
-        "standard deviation, or of a few per cent in an interval endpoint, would pass these comparisons. They show that",
-        "the program reproduces the published results to their printed digits. Whether the implementation is biased",
-        "beyond a few of its own sampling standard errors is tested separately, against closed forms",
-        "(`analytical-mc.md` gives the standard errors and the largest deviations); a smaller bias is not excluded.",
+        "The tolerance is set by the number of digits to which a document prints its value (half a unit in the last",
+        "digit) or by the dispersion of the program between seeds (`mc-seeds.md`); in the median it is many standard",
+        "errors wide, and for an output that is not normal the measured dispersion between seeds can be larger than",
+        "the normal formula gives.",
+        "",
+        "### 2.1 A shift common to all models",
+        "",
+        f"The program's result (with the project's own seed) is shifted by d·u(y), the same d for every model, and the",
+        f"table counts the comparisons that the shifted results would fail: of the {n_ms} means and standard",
+        f"deviations of the table above, and of its {n_end} interval endpoints.",
+        "",
+        "| d | means and standard deviations outside: d > 0 | d < 0 | interval endpoints outside: d > 0 | d < 0 |",
+        "|---:|---:|---:|---:|---:|",
+    ]
+    for d in (0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.02, 0.03):
+        out.append(f"| {100 * d:.2g} % | {failing('mean', d) + failing('standard deviation', d)} "
+                   f"| {failing('mean', -d) + failing('standard deviation', -d)} "
+                   f"| {failing('interval endpoint', d)} | {failing('interval endpoint', -d)} |")
+    out += [
+        "",
+        f"The smallest room of a mean or standard deviation is {100 * min(x[0] for x in room):.2g} % of u(y) upwards and "
+        f"{100 * min(x[1] for x in room):.2g} % downwards: a shift common to all models is detected from about this size.",
+        f"An error confined to one model is detected only if it exceeds that model's own room: {own_pass} of the",
+        f"{len(own)} means pass a shift of ±1 % of u(y) in both directions.",
+        "",
+        "The comparisons with the library therefore show that the program reproduces the published results to their",
+        "printed digits; an error of about one per cent of u(y) common to all models would not pass them, an error of",
+        "that size in one model could. Whether the implementation is biased beyond a few of its own sampling standard",
+        "errors is tested separately, against closed forms (`analytical-mc.md` gives the standard errors and the largest",
+        "deviations); a smaller bias is not excluded.",
         "",
         "## 3. What the projects with Monte Carlo reference values cover",
         "",

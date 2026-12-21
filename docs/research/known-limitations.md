@@ -29,6 +29,8 @@ Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.
 
 Controls and workarounds: all 16 agree.
 
+Found after the release (21 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: present; A2 global risks for tolerance limits far from zero: present.
+
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
 **Status: not present in this build.**
@@ -723,6 +725,131 @@ Controls and workarounds: all 16 agree.
 - The program returns: exit status 0; conformance probability 0.418012121, relative difference from the reference 1.1e-13; warnings: none
 - A correct evaluation gives: conformance probability 0.418012121
 - Status: not present in this build
+
+## Found after the release
+
+The items below were found by a further search after the release of the version above (21 December 2026). They are recorded in the same way as the items above but are not counted in the table at the top, which is the record of the search made for the release; they are to be corrected in the next release. No reference value of the library is concerned.
+
+### A1. Models whose first- and second-order terms are all zero at the estimates
+
+**Status: present.**
+
+*Limitation.* When every first- and second-order partial derivative of the model is zero at the estimates, the law of propagation, also with the higher-order terms (`higher_order: true`), returns a standard uncertainty of zero, or only the contribution of the other inputs, with exit status 0 and without a warning. The higher-order terms of the program are those of GUM 5.1.2, note: second derivatives and the third derivatives that come with them; they are exact for a model of degree two in normal inputs, not for a model of higher degree. The warning `zero_sensitivity` is given only when the higher-order terms are not zero (control A1.5).
+
+*Inputs concerned.* Models of degree three or more in which every input appears at a power whose derivatives vanish at its estimate, for example Y = X1² X2 or X1² X2² at x1 = x2 = 0; near such a point (row A1.4) the result is too small as well. No project of the library has such a model.
+
+*Workaround.* Run the Monte Carlo method as well: its standard uncertainty is right, and the validation of the GUM result (JCGM 101, clause 8) then fails and says so (row A1.6).
+
+*Reference.* Exact variances of products of powers of independent normal quantities from their raw moments, E Xᵏ = μ E Xᵏ⁻¹ + (k − 1) σ² E Xᵏ⁻², in rational arithmetic: Var(X1² X2) = E X1⁴ E X2² = μ1⁴ + 6μ1²σ1² + 3σ1⁴ for x2 = 0 and σ2 = 1, and Var(X1² X2²) = 9 − 1 = 8 for standard normal inputs.
+
+**A1.1** — Y = X1² X2, X1 and X2 normal with mean 0 and s.d. 1, higher-order terms
+
+- Input: `docs/research/limitations/A1-x1sq-x2.json`
+- Command: `kapsam run docs/research/limitations/A1-x1sq-x2.json --format json`
+- The program returns: exit status 0; y = 0; u = 0; warnings: none
+- A correct evaluation gives: u = 1.73205
+- Status: present
+
+**A1.2** — Y = X1² X2², as A1.1
+
+- Input: `docs/research/limitations/A1-x1sq-x2sq.json`
+- Command: `kapsam run docs/research/limitations/A1-x1sq-x2sq.json --format json`
+- The program returns: exit status 0; y = 0; u = 0; warnings: none
+- A correct evaluation gives: u = 2.82843
+- Status: present
+
+**A1.3** — Y = X1² X2 + 0.1 X3, all normal with mean 0 and s.d. 1, first order
+
+- Input: `docs/research/limitations/A1-x1sq-x2-plus-x3.json`
+- Command: `kapsam run docs/research/limitations/A1-x1sq-x2-plus-x3.json --format json`
+- The program returns: exit status 0; y = 0; u = 0.1; warnings: none
+- A correct evaluation gives: u = 1.73494
+- Status: present
+
+**A1.4** — Y = X1² X2 with x1 = 0.05, higher-order terms
+
+- Input: `docs/research/limitations/A1-x1sq-x2-at-0.05.json`
+- Command: `kapsam run docs/research/limitations/A1-x1sq-x2-at-0.05.json --format json`
+- The program returns: exit status 0; y = 0; u = 0.1225; warnings: none
+- A correct evaluation gives: u = 1.73638
+- Status: present
+
+**A1.5** — Y = X1 X2 at x1 = x2 = 0, higher-order terms: the second-order terms are exact
+
+- Input: `docs/research/limitations/A1-x1-x2.json`
+- Command: `kapsam run docs/research/limitations/A1-x1-x2.json --format json`
+- The program returns: exit status 0; y = 0; u = 1; warnings: `zero_sensitivity`
+- A correct evaluation gives: u = 1
+- Status: control: agrees
+
+**A1.6** — A1.1 with the Monte Carlo method (1 000 000 trials, fixed seed)
+
+- Input: `docs/research/limitations/A1-x1sq-x2-mcm.json`
+- Command: `kapsam run docs/research/limitations/A1-x1sq-x2-mcm.json --format json`
+- The program returns: law of propagation u = 0; Monte Carlo u = 1.73202; validation of the GUM result: failed
+- A correct evaluation gives: Monte Carlo u within 1 % of 1.73205; the validation fails
+- Status: the workaround works
+
+### A2. Global risks for tolerance limits far from zero
+
+**Status: present.**
+
+*Limitation.* The global risks of a conformity project are evaluated by quadrature in the variable of the measured quantity. When the tolerance limit and the process distribution lie far from zero compared with the measurement uncertainty, the points of the quadrature lose digits in double precision: the global consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program stops with an error that names the cause (row A2.1).
+
+*Inputs concerned.* Projects in which the tolerance limits and the process distribution are given in a unit in which they are about 10¹⁴ times the measurement uncertainty or more. The rows have u = 0.1, a normal process distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.
+
+*Workaround.* Give the limits and the process distribution relative to a reference value near them, for example as deviations from a nominal value (row A2.4).
+
+*Reference.* With the limit at the process mean, R_C = R_P = arctan(u/s)/(2π) = 0.0158627587153 for every b (closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²).
+
+**A2.1** — b = 10¹³, that is 10¹⁴ u
+
+- Input: `docs/research/limitations/A2-limit-1e13.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-1e13.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e13.json: input 'conformity.process': unsupported: conformity: the quadrature finds a probability of 0.49999999575708476 inside the tolerance interval, the distribution function of the process PDF gives 0.5; the global risks cannot be evaluated for this process PDF`
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: not present in this build
+- Remark: The program refuses the input with an error by name instead of a number.
+
+**A2.2** — b = 10¹⁴
+
+- Input: `docs/research/limitations/A2-limit-1e14.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-1e14.json --format json`
+- The program returns: exit status 0; R_C = 0.0159600495; R_P = 0.0159600495 (+0.61 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: present
+
+**A2.3** — b = 10¹⁵
+
+- Input: `docs/research/limitations/A2-limit-1e15.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-1e15.json --format json`
+- The program returns: exit status 0; R_C = 0.0230223664; R_P = 0.0230223664 (+45 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: present
+
+**A2.4** — b = 0: the same project relative to b
+
+- Input: `docs/research/limitations/A2-limit-0.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-0.json --format json`
+- The program returns: exit status 0; R_C = 0.0158627587; R_P = 0.0158627587 (+2e-12 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: the workaround works
+
+**A2.5** — b = 10¹¹
+
+- Input: `docs/research/limitations/A2-limit-1e11.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-1e11.json --format json`
+- The program returns: exit status 0; R_C = 0.0158627588; R_P = 0.0158627588 (+2.4e-07 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: control: agrees
+
+**A2.6** — b = 10¹²
+
+- Input: `docs/research/limitations/A2-limit-1e12.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-1e12.json --format json`
+- The program returns: exit status 0; R_C = 0.015862762; R_P = 0.015862762 (+2.1e-05 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: control: agrees
 
 ## Note. One Monte Carlo reference value of the library is not safe for every seed
 

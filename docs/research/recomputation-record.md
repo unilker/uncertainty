@@ -27,6 +27,13 @@ The recomputation is therefore independent of the program's code and of its auth
 this reason Section 3 gives each settled c1 finding as a few lines of arithmetic with the numbers printed in the
 document, which a reader can repeat by hand.
 
+Two earlier forms are not counted (research log D106, D107). Another colleague of the institute filled in a first
+form, which did not name the point at which to start, and a second, which did; both marked all thirteen printed
+values as reproduced, mostly without intermediate steps. In nine rows of the first form the value was taken from a
+total or table printed in the document, that is from the value whose derivation the finding questions, and in four
+rows the arithmetic written on the form gives the program's value, not the printed one. The recomputation of this
+supplement is the third form.
+
 ## 2. Printed, program and recomputed values
 
 **Table S8.1.** The 13 findings of the recomputation form (classed c1 when the form was written) and F101, which was
@@ -48,7 +55,7 @@ form. Class: after the recomputation and the second internal review.
 | F40 | ISO 5725-3:2023 J.5, level 6 | s_R / (% × 10⁻³) | 15.962 | 16.331 | 15.962, 16.331 or 16.781 | m | three defensible treatments of a negative variance (Section 4) |
 | F87 | EMUE E3.4 | U(Pb) / (mg/kg) | 2.8 | 2.9 | 2.87 → 2.9 | c2 | with u′ rounded to 5 %, as the example rounds, 2.8 follows too |
 | F90 | EMUE E3.3 | u (validation) / (nmol/mol) | 4.7 | 4.52 | 4.47 | open | the printed (rounded) inputs allow 4.14–4.78 |
-| F101 | ISO 5725-3:2023 J.2/J.5, level 5 | s_r / (% × 10⁻³) | 6.237 | 14.715 (2023 data); 6.237 (1994 data) | not reproducible from the 2023 data | c1 | the result table does not follow from the data table printed with it; it follows from the corrected 1994 data, so the 2023 data table is most likely in error |
+| F101 | ISO 5725-3:2023 J.2/J.5, level 5 | s_r / (% × 10⁻³) | 6.237 | 14.715 (2023 data); 6.237 (1994 data) | not reproducible from the 2023 data | c1 | the result table does not follow from the data table printed with it; it follows exactly from the corrected 1994 data, from which the 2023 data table differs in 15 entries |
 
 The recomputer's value equals the program's at the printed digits in all rows except F40, where it gives the three
 treatments, F82, where the two start from different tables of the document and agree after rounding, and F90, where
@@ -85,7 +92,10 @@ formula offered to the user of a certificate (F75).
 coaxiality correction of Eq. (S13.4), δl_P = −0.0037 µm. The budget S13.10 enters Δl = 49.999 55 mm and
 δl_P = +0.000 004 mm and obtains d_X = 40.0007 + 49.999 55 + 0.000 004 = 90.000 25 mm, reported as
 (90.000 3 ± 0.000 9) mm. With the data: d_X = 40.0007 + 49.999 536 − 0.000 004 = 90.000 232 mm → (90.000 2 ± 0.000 9)
-mm. The printed digit changes (0.1 µm = 0.11 U). The text of the example itself prints the mean as 49,999 54 mm
+mm. The printed digit changes (0.1 µm = 0.11 U). The printed total of the budget, 90.000 25 mm, fixes the
+certificate value that the budget used to between 40.000 691 and 40.000 701 mm (a value of 40.000 72 mm would give
+90.000 27 mm); over that whole range the corrected result is 90.000 2 mm, so an unprinted digit of the certificate
+value does not explain the difference. The text of the example itself prints the mean as 49,999 54 mm
 (S13.9) and δl_P ≅ −0,004 µm (S13.6). The entries of the budget are the same in the editions of December 1999 and
 of 2013 (earlier editions: the last table of this supplement).
 
@@ -130,12 +140,15 @@ recomputer. Printed u_c = 0.150 mg, U = 0.30 mg. These are the values of Edition
 rounding at zero was ±0.005 mg (u_i = 0.003 mg) and the budget combined to 0.1500 mg. Edition 4 (October 2019) changed
 this limit to ±0.05 mg (u_i = 0.029 mg; its clause 1.5.3: "K5.4 has been amended to better reflect common experience")
 and kept u_c and U; Editions 5 and 6 print the budget of Edition 4 with the same u_c and U (earlier editions: the last table of this supplement).
+A second point is noted and not counted: with the data of the example (indication 199.999 9 g with the 200 g standard
+applied) the model gives an error of indication of −0.10 mg, and the example reports 0.10 mg; the certificate value
+of the standard is not printed, so the sign cannot be decided from the example.
 
 **F57. UKAS M3003 K.3 (attenuator, mismatch).** Formula E5 of E.9.5 with the coefficients listed in K.3.6 of
 Edition 6 (Γ_G = Γ_L = 0.03, s11a = s11b = 0.05, s22a = 0.05, s22b = 0.01, s21a = 1, s21b = 0.31) gives a mismatch
 standard deviation M = 0.0170 dB; the budget uses 0.022 dB. With 0.0170 dB and the other components of the budget
 unchanged, u_c = 0.0202 dB and U = 0.040 dB; printed U = 0.049 dB. This is the value of the program and of the
-recomputer. The earlier editions show that the list, not the result, is in error:
+recomputer. The earlier editions indicate that the list, not the result, is in error:
 
 | Edition | s11b | s21b | E5 with the list / dB | Budget / dB | u_c / dB | U / dB | Reported |
 |---|---|---|---|---|---|---|---|
@@ -148,8 +161,12 @@ The other six entries of the list, formula E5 and the budget are the same in the
 the u_i of the drift term, 0.0016 dB to 0.0012 dB, and with it u_c and ν_eff). In Appendix K.3, the two entries are
 the only data of the example that differ between Editions 4 and 5 (the references to equations and the wording of
 the paragraph on repeatability differ as well); Edition 5 states that its equation fonts were converted throughout
-(1.5). Three facts of the example itself agree with the earlier list. With the other
-coefficients as printed, a mismatch term that rounds to 0.022 dB requires s11b between 0.088 and 0.094. The measured
+and that its appendices, K among them, were "significantly revised to address minor errors and to improve clarity"
+(1.5); it names no change of K.3. In K.5, Edition 4 changed an input and left u_c and U as they were, and announced
+that change (F56); the change of K.3 in Edition 5 is not announced. The difference between 0.017 dB and 0.022 dB
+comes from s11b alone (0.0170 dB with s11b = 0.05 and s21b = 0.031; 0.0219 dB with s11b = 0.09 and s21b = 0.31).
+Three facts of the example itself agree with the earlier list. With the other
+coefficients as printed, a mismatch term that rounds to 0.022 dB requires s11b between 0.087 and 0.094. The measured
 attenuation, 30.05 dB, corresponds to |s21b| = 10^(−30.05/20) = 0.031; 0.31 is the transmission of a 10 dB step. The
 effective degrees of freedom printed since Edition 4, "> 150", follow from u_c = 0.0245 dB with the repeatability
 0.009 dB and ν = 3 (165), not from 0.0202 dB (76). EA-4/02 S7, a measurement of the same kind, lists s11 = 0,09 and
@@ -162,7 +179,9 @@ Edition 5.
 sensitivity and contributes L·u(Δα)·u(ΔT) = 0.94 nm through the second-order term. The budget instead evaluates Δt
 through Δα (±1.6 nm) and adds it linearly to the ΔT term (±4 nm) as "correlated" (±5.6 nm, triangular). With the
 model's coefficients, u_c = 41.03 nm and U = 82.06 nm (41.02 nm and 82.03 nm without the second-order term); printed
-u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). EA-4/02 S4 evaluates the same model as the stated model requires. The
+u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). The second-order term assumes that Δα and ΔT are independent and centred on
+zero, as their rectangular distributions in the budget are; without it U is 82.03 nm instead of 82.06 nm, 0.7 % above
+the printed value either way. EA-4/02 S4 evaluates the same model as the stated model requires. The
 treatment of the two temperature terms is the same in Editions 3 to 6 (Editions 3 and 4, with ±30 nm for the
 variation in length: u_c = 39.0 nm, U = 77.9 nm).
 
@@ -172,7 +191,9 @@ U(W) = 2√(α² + β²R²), with β² = 4.589 × 10⁻⁸ and α² = 9.917 g² 
 first order" by (7.5.2-3f): U(W) ≈ U(Max_{i−1}) + [(U(Max_i) − U(Max_{i−1}))/(Max_i − Max_{i−1})]·(R − Max_{i−1}).
 The first formula gives, at the limits of interval 2, U = 8.130 g and 14.313 g, and at those of interval 3,
 15.162 g and 26.935 g. The slopes are therefore 3.435 × 10⁻⁴ and 3.924 × 10⁻⁴, as printed (3.434 and 3.923), and
-the constants are 8.130 g and 15.162 g. The example prints 10.190 g and 20.311 g. These are the constants of the
+the constants are 8.130 g and 15.162 g. (The printed slopes follow at their printed digits with β² between 4.5868 × 10⁻⁸
+and 4.5871 × 10⁻⁸ rather than with the printed 4.589 × 10⁻⁸; with β² = 4.587 × 10⁻⁸ the constant of interval 3 is 15.159 g, and none of the relative differences below changes at its
+second digit.) The example prints 10.190 g and 20.311 g. These are the constants of the
 global uncertainty U_gl(W) = U(W) + |E_appr(R)| of the same example, with E_appr = 1.717 × 10⁻⁴·R:
 8.130 + 1.717 × 10⁻⁴ × 12 000 = 10.190 g and 15.162 + 1.717 × 10⁻⁴ × 30 000 = 20.313 g; the printed slopes of
 U_gl(W), 5.151 × 10⁻⁴ and 5.641 × 10⁻⁴, are the slopes above plus 1.717 × 10⁻⁴. The first-order formula of U(W) as
@@ -193,10 +214,13 @@ the document prints the correct intermediate value 7.0043 itself (0.80 U).
 (20 inputs; dominated by the atomic weights of N, C and O) gives u(y_CO₂) = 3.96 µmol/mol, which rounds to 4; with the
 means and standard deviations of the means of Table 4.1 it gives 3.91 → 4. Printed: 5 µmol/mol (u_rel 0.003 %,
 recomputed 0.0020 %). With u(r̂_j) = 2 mg for the three weighings the result would be 4.50 → 5; the document does
-not state such a value. u(y_N₂) = 4.72 → 5 agrees with the printed value.
+not state such a value. The printed relative uncertainty, 0.003 %, of y_CO₂ = 200 345 µmol/mol restricts the
+unrounded value behind the printed 5 to between 5.0 and 5.5 µmol/mol, so that the relative change lies between
+0.21 and 0.28. u(y_N₂) = 4.72 → 5 agrees with the printed value.
 
 **F101. ISO 5725-3:2023 Tables J.2 and J.5 (vanadium in steel).** Table J.2 of the 2023 edition differs from Table D.2
-of the 1994 edition in 15 entries: 12 at level 3 (the second day-1 result of laboratories 7–20 repeats the first), 1 at
+of the 1994 edition in 15 entries: 12 at level 3 (laboratories 7–10, 12–15 and 17–20, where the second day-1 result
+of 2023 repeats the first; for laboratories 11 and 16 the two results are equal in 1994 as well), 1 at
 level 4 (laboratory 18) and 2 at level 5 (laboratories 2 and 3). Table J.5, carried over unchanged, is reproduced
 exactly from the 1994 data with the stated exclusions, but not from the 2023 Table J.2: at level 5, s_r = 14.715 ×
 10⁻³ % from the 2023 data against the printed 6.237 × 10⁻³ %; at level 3, 0.652 against 1.739. The printed results do

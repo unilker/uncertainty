@@ -20,7 +20,7 @@ for models with several outputs). The end of the comparison gives the probabilit
 independent standard normal |z| values is at least as large as the one observed, so the dispersion can be judged
 against sampling error alone (review 2026-11-08, item 15); several comparisons are variants of one model, so this is a guide rather than a test.
 
-The reference values of the three guard-band projects (tur-guard-band-*) no longer come from Suncal: they are computed from the published guard-band formulas and the JCGM 106 risk integrals with SciPy (`tools/research/conformity/tur_risks.py`, D110), so the comparison of those projects with Suncal is not circular.
+The reference values of the three guard-band projects (tur-guard-band-*) are the output of Suncal 1.7.1 (D139); a SciPy script (`tools/research/conformity/tur_risks.py`, D110) reproduces them to ten digits from the published guard-band formulas and the JCGM 106 risk integrals. For the global consumer's and producer's risks of these projects, the comparison with Suncal below is therefore not an independent check of the reference values; the independent check is the SciPy integration. (Until D151 this paragraph said that the values no longer came from Suncal; D139 had shown that they do.)
 
 Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multivariate models, 6 calibrations, 18 conformity assessments; 5 projects are compared both as a model and as a conformity assessment: emue-e2.2-vacuum-gauge-correction-applied, emue-e2.2-vacuum-gauge-correction-ignored, emue-e2.2-vacuum-gauge-correction-in-uncertainty, emue-e2.2-vacuum-gauge-sum-model-correlated, emue-e2.2-vacuum-gauge-sum-model-correlation-ignored).
 

@@ -18,7 +18,10 @@ and the quantiles (for every ν) converge as M^(-1/2).
 
 The spread is measured by the interquartile range of the R values divided by
 1.349 (equal to the standard deviation for a normal law), because for ν < 4
-the standard deviation of the R values does not exist either.
+the standard deviation of the R values, although finite, is dominated by rare
+samples: it falls only as M^(-(ν-2)/4) and cannot be estimated reliably from
+R = 200 samples.  The interquartile range measures the typical deviation,
+which falls as M^(-(1-2/ν)).
 
 A correlation coefficient is bounded and its variance is always finite, but it
 converges no faster: the sample covariance of two quantities that share a

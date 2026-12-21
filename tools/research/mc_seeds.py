@@ -134,11 +134,12 @@ lines = ["# Monte Carlo results under other seeds", "",
          f"check was run with the ten seeds {SEEDS.start}–{SEEDS.stop - 1} instead of its own, and every Monte Carlo "
          "result was compared with its reference value and tolerance.", ""]
 lines += summary(ratios, fails, errors, SEEDS)
-lines += ["", "The rule (D113): tolerance = max(documented tolerance, h + 5 s), where the documented tolerance is the one "
-          "stated in the project (half a unit in the last printed digit and, for a reference that is itself a Monte Carlo "
-          "or MCMC estimate, its sampling error), h is half a unit in the last digit of the reference value and s is the "
-          "standard deviation of the program's result over the project's own seed and the seeds 101–110 "
-          "(`tools/research/mc_tolerances.py`). No term depends on the distance between the program's result and the "
+lines += ["", "The rule (D113): tolerance = max(documented tolerance, h + 5 s), the second term rounded up to two "
+          "significant digits, where the documented tolerance is the one stated in the project before D112 (half a unit "
+          "in the last printed digit and, for a reference that is itself a Monte Carlo or MCMC estimate, its sampling "
+          "error), h is half a unit in the last digit of the reference value, at most the documented tolerance, and s is "
+          "the standard deviation of the program's result over the project's own seed and the seeds 101–110 "
+          "(`tools/research/mc_tolerances.py`, which also states which of the two terms is the larger). No term depends on the distance between the program's result and the "
           "reference value. Because the seeds 101–110 enter the tolerance, the run above is not a test of it; the test "
           "is the run with seeds that set no tolerance, below.", "",
           "History. D110: the first run of this test found 20 comparisons from 7 values outside their tolerance; their "

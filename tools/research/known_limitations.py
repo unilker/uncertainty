@@ -16,7 +16,11 @@ The reference values are computed here and never with the program:
   by more than 1e-9 relative.  The acceptance limit for a required R_C is the root found by SciPy's brentq;
 * quantiles of the normal and the t-distribution from SciPy, checked with the incomplete beta function of mpmath;
 * standard uncertainties of the small models in exact rational arithmetic on the numbers of the project files;
-* the total global consumer's risk of the note at the end by a NumPy Monte Carlo run with a fixed seed.
+* the total global consumer's risk of the note at the end by a NumPy Monte Carlo run with a fixed seed;
+* for the items found after the release (section "Found after the release" of the record, not counted in its
+  table): the variances of products of powers of independent normal quantities from their raw moments in rational
+  arithmetic (item A1), and the global risks for a limit at the mean of a normal process, arctan(u/s)/(2π), checked
+  with an mpmath quadrature (item A2).
 
 The predicates and the expected results were written down before the program was run on the inputs.  Controls are
 inputs just outside the range of an item; the reference and the program must agree there in every build.
@@ -1515,6 +1519,155 @@ def note_e21(prog, quick, trials_fixed):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Found after the release: A1, A2
+# ---------------------------------------------------------------------------------------------------------------
+AFTER_TITLE = "## Found after the release"
+AFTER_DATE = "21 December 2026"
+TITLES["A1"] = "Models whose first- and second-order terms are all zero at the estimates"
+TITLES["A2"] = "Global risks for tolerance limits far from zero"
+
+
+def normal_moment(k, mu, sd):
+    """E X^k for X normal with mean mu and standard deviation sd, in rational arithmetic."""
+    mu, sd = Fraction(mu), Fraction(sd)
+    m = [Fraction(1), mu]
+    for j in range(2, k + 1):
+        m.append(mu * m[j - 1] + (j - 1) * sd * sd * m[j - 2])
+    return m[k]
+
+
+def monomial_variance(powers):
+    """Variance of a product of powers of independent normal quantities [(power, mean, s.d.), …]."""
+    e1 = e2 = Fraction(1)
+    for a, mu, sd in powers:
+        e1 *= normal_moment(a, mu, sd)
+        e2 *= normal_moment(2 * a, mu, sd)
+    return e2 - e1 * e1
+
+
+def item_a1(prog):
+    it = Item(
+        "A1", TITLES["A1"],
+        "When every first- and second-order partial derivative of the model is zero at the estimates, the law of "
+        "propagation, also with the higher-order terms (`higher_order: true`), returns a standard uncertainty of "
+        "zero, or only the contribution of the other inputs, with exit status 0 and without a warning. The "
+        "higher-order terms of the program are those of GUM 5.1.2, note: second derivatives and the third "
+        "derivatives that come with them; they are exact for a model of degree two in normal inputs, not for a "
+        "model of higher degree. The warning `zero_sensitivity` is given only when the higher-order terms are not "
+        "zero (control A1.5).",
+        "Models of degree three or more in which every input appears at a power whose derivatives vanish at its "
+        "estimate, for example Y = X1² X2 or X1² X2² at x1 = x2 = 0; near such a point (row A1.4) the result is "
+        "too small as well. No project of the library has such a model.",
+        "Run the Monte Carlo method as well: its standard uncertainty is right, and the validation of the GUM "
+        "result (JCGM 101, clause 8) then fails and says so (row A1.6).",
+        "Exact variances of products of powers of independent normal quantities from their raw moments, "
+        "E Xᵏ = μ E Xᵏ⁻¹ + (k − 1) σ² E Xᵏ⁻², in rational arithmetic: Var(X1² X2) = E X1⁴ E X2² = μ1⁴ + 6μ1²σ1² + "
+        "3σ1⁴ for x2 = 0 and σ2 = 1, and Var(X1² X2²) = 9 − 1 = 8 for standard normal inputs.")
+
+    def row(label, name, what, terms, kind="case"):
+        var = sum(monomial_variance(t) * Fraction(c) ** 2 for c, t in terms)
+        u_ref = exact_sqrt(var)
+        r = prog.json(path(name))
+        correct = f"u = {fmt(u_ref)}"
+        if r.exit != 0:
+            returns, wrong = failed(r), r.crashed
+            ok = False
+        else:
+            g = r.data["gum"]
+            u = num(g["standard_uncertainty"])
+            w = warnings_in(r.data["gum"])
+            returns = (f"exit status 0; y = {fmt(num(g['estimate']))}; u = {fmt(u)}; {warn_text(w)}")
+            wrong = not agrees(u, u_ref) and not w
+            ok = agrees(u, u_ref)
+        if kind == "case":
+            it.cases.append(Case(label, what, path(name), [command("run", path(name), "--format", "json")], returns,
+                                 correct, wrong))
+        else:
+            it.cases.append(control(label, what, path(name), [command("run", path(name), "--format", "json")],
+                                    returns, correct, ok))
+
+    std = (0, 1)
+    row("A1.1", "A1-x1sq-x2.json", "Y = X1² X2, X1 and X2 normal with mean 0 and s.d. 1, higher-order terms",
+        [(1, [(2, *std), (1, *std)])])
+    row("A1.2", "A1-x1sq-x2sq.json", "Y = X1² X2², as A1.1", [(1, [(2, *std), (2, *std)])])
+    row("A1.3", "A1-x1sq-x2-plus-x3.json", "Y = X1² X2 + 0.1 X3, all normal with mean 0 and s.d. 1, first order",
+        [(1, [(2, *std), (1, *std)]), (Fraction(1, 10), [(1, *std)])])
+    row("A1.4", "A1-x1sq-x2-at-0.05.json", "Y = X1² X2 with x1 = 0.05, higher-order terms",
+        [(1, [(2, Fraction(1, 20), 1), (1, *std)])])
+    row("A1.5", "A1-x1-x2.json", "Y = X1 X2 at x1 = x2 = 0, higher-order terms: the second-order terms are exact",
+        [(1, [(1, *std), (1, *std)])], kind="control")
+
+    name = "A1-x1sq-x2-mcm.json"
+    u_ref = exact_sqrt(monomial_variance([(2, *std), (1, *std)]))
+    r = prog.json(path(name))
+    if r.exit != 0:
+        returns, ok = failed(r), False
+    else:
+        m, v = r.data["mcm"], r.data.get("validation") or {}
+        um = num(m["standard_uncertainty"])
+        ok = abs(um / u_ref - 1) <= 0.01 and v.get("validated") is False
+        returns = (f"law of propagation u = {fmt(num(r.data['gum']['standard_uncertainty']))}; Monte Carlo u = "
+                   f"{fmt(um)}; validation of the GUM result: "
+                   + ("passed" if v.get("validated") else "failed" if v.get("validated") is False else "not made"))
+    it.cases.append(Case("A1.6", f"A1.1 with the Monte Carlo method ({count(trials_of(name))} trials, fixed seed)",
+                         path(name), [command("run", path(name), "--format", "json")], returns,
+                         f"Monte Carlo u within 1 % of {fmt(u_ref)}; the validation fails", None, "workaround", ok))
+    return it
+
+
+def item_a2(prog):
+    u, sd = 0.1, 1.0
+    ref = math.atan(u / sd) / (2 * math.pi)
+    # the same probability as an integral, with mpmath: R_C = ∫_0^∞ φ(x) Φ(−x/u) dx (limit and mean at zero)
+    ref_mp = float(mp.quad(lambda x: mp.npdf(x) * mp.ncdf(-x / mp.mpf(u)), [0, 1, 10, mp.inf]))
+    if abs(ref - ref_mp) > 1e-12 * ref:
+        raise SystemExit("reference A2: the closed form and the integral disagree")
+    it = Item(
+        "A2", TITLES["A2"],
+        "The global risks of a conformity project are evaluated by quadrature in the variable of the measured "
+        "quantity. When the tolerance limit and the process distribution lie far from zero compared with the "
+        "measurement uncertainty, the points of the quadrature lose digits in double precision: the global "
+        "consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the "
+        "measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program "
+        "stops with an error that names the cause (row A2.1).",
+        "Projects in which the tolerance limits and the process distribution are given in a unit in which they "
+        "are about 10¹⁴ times the measurement uncertainty or more. The rows have u = 0.1, a normal process "
+        "distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.",
+        "Give the limits and the process distribution relative to a reference value near them, for example as "
+        "deviations from a nominal value (row A2.4).",
+        f"With the limit at the process mean, R_C = R_P = arctan(u/s)/(2π) = {fmt(ref, 12)} for every b "
+        "(closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²).")
+
+    def row(label, name, what, kind="case"):
+        r = prog.json(path(name))
+        correct = f"R_C = R_P = {fmt(ref, 9)}"
+        if r.exit != 0:
+            returns, wrong, ok = failed(r), r.crashed, False
+        else:
+            g = r.data["conformity"]["global"]
+            rc, rp = num(g["consumer_risk"]), num(g["producer_risk"])
+            w = warnings_in(r.data["conformity"])
+            returns = (f"exit status 0; R_C = {fmt(rc, 9)}; R_P = {fmt(rp, 9)} ({100 * (rc / ref - 1):+.2g} % of "
+                       f"the reference); {warn_text(w)}")
+            ok = agrees(rc, ref) and agrees(rp, ref)
+            wrong = not ok and not w
+        cmds = [command("run", path(name), "--format", "json")]
+        if kind == "case":
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong,
+                                 remark="The program refuses the input with an error by name instead of a number."))
+        else:
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, None, kind, ok))
+
+    row("A2.1", "A2-limit-1e13.json", "b = 10¹³, that is 10¹⁴ u")
+    row("A2.2", "A2-limit-1e14.json", "b = 10¹⁴")
+    row("A2.3", "A2-limit-1e15.json", "b = 10¹⁵")
+    row("A2.4", "A2-limit-0.json", "b = 0: the same project relative to b", kind="workaround")
+    row("A2.5", "A2-limit-1e11.json", "b = 10¹¹", kind="control")
+    row("A2.6", "A2-limit-1e12.json", "b = 10¹²", kind="control")
+    return it
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Writing the record
 # ---------------------------------------------------------------------------------------------------------------
 UNREADABLE = (KeyError, IndexError, TypeError, ValueError, AttributeError, ArithmeticError, Warning)
@@ -1530,7 +1683,7 @@ def build(function, prog, numbers):
         return [Item(n, TITLES[n], unreadable=f"{type(e).__name__}: {e}") for n in numbers]
 
 
-def render(version, items, note, out_option=""):
+def render(version, items, note, out_option="", after=()):
     out = ["# Known limitations", ""]
     out.append(
         "Written by `tools/research/known_limitations.py`; nothing below is typed by hand except the descriptions. "
@@ -1573,12 +1726,31 @@ def render(version, items, note, out_option=""):
         "rows " + ", ".join(bad) + " DO NOT AGREE; there the reference of the item, or the program outside the "
         "range of the item, is in doubt."))
     out.append("")
+    if after:
+        out.append(f"Found after the release ({AFTER_DATE}; section \"Found after the release\", not counted in the "
+                   "table): " + "; ".join(f"{it.number} {it.title.lower()}: {it.status()}" for it in after) + ".")
+        out.append("")
     unread = [it.number for it in items if it.unreadable]
     if unread:
         out.append("Items for which the output of this build could not be read: " + ", ".join(unread) + ".")
         out.append("")
-    for it in items:
-        out.append(f"## {it.number}. {it.title}")
+    sections = list(items)
+    if after:
+        sections.append(None)
+        sections.extend(after)
+    for it in sections:
+        if it is None:
+            out.append(AFTER_TITLE)
+            out.append("")
+            out.append(
+                f"The items below were found by a further search after the release of the version above ({AFTER_DATE}). "
+                "They are recorded in the same way as the items above but are not counted in the table at the top, "
+                "which is the record of the search made for the release; they are to be corrected in the next "
+                "release. No reference value of the library is concerned.")
+            out.append("")
+            continue
+        heading = "###" if it.number.startswith("A") else "##"
+        out.append(f"{heading} {it.number}. {it.title}")
         out.append("")
         out.append(f"**Status: {it.status()}.**")
         out.append("")
@@ -1630,6 +1802,9 @@ def main():
                               (item_7, ["7"]), (item_8, ["8"]), (item_9, ["9"]), (item_10, ["10"]),
                               (item_11, ["11"]), (item_12, ["12"]), (item_13, ["13"]), (item_14, ["14"])):
         items.extend(build(function, prog, list(numbers)))
+    after = []
+    for function, number in ((item_a1, "A1"), (item_a2, "A2")):
+        after.extend(build(function, prog, [number]))
     trials_row = [c for it in items for c in it.cases if c.label == "12.4"]
     try:
         note, reproduced = note_e21(prog, args.quick, bool(trials_row and trials_row[0].present))
@@ -1638,9 +1813,9 @@ def main():
                             f"({type(e).__name__}: {e}).", ""], None
     out = Path(args.out).resolve()
     out_option = "" if out == DEFAULT_OUT.resolve() else f" --out {os.path.relpath(out, ROOT)}"
-    Path(args.out).write_text(render(version, items, note, out_option), encoding="utf-8")
+    Path(args.out).write_text(render(version, items, note, out_option, after), encoding="utf-8")
     print(version)
-    for it in items:
+    for it in items + after:
         rows = it.rows()
         print(f"{it.number:>3}  {it.status():<26} {sum(bool(c.present) for c in rows)}/{len(rows)}  {it.title}")
         for c in it.cases:

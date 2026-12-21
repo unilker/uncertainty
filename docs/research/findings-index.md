@@ -10,116 +10,118 @@ Classes of findings (D12):
 - **c**: an inconsistency affecting a printed result.
 
 Corrections to a class are recorded in later log entries; the latest one applies. The classes in force are
-those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) keeps its number and is marked.
+those of `finding-classes.tsv`, repeated in the column "Class" below (the title of a finding is that of its
+first entry and may name an earlier class); a withdrawn entry (`withdrawn-findings.tsv`) keeps its number and is
+marked.
 
 ## Findings (102)
 
-| F | Finding | Session |
-|---|---|---|
-| F1 | GUM H.1 uses unrounded uncertainties. | 2026-10-25 — Project definition and first engine |
-| F2 | JCGM 101 MCM table values carry Monte Carlo dispersion. | 2026-10-25 — Project definition and first engine |
-| F3 | Shortest coverage intervals are poorly located by MCM for near-symmetric outputs. | 2026-10-25 — Project definition and first engine |
-| F4 | EURACHEM A1 (Cd calibration standard): GUF slightly conservative. | 2026-10-25 — Project definition and first engine |
-| F5 | Nordtest TR 537 §6.1 (one CRM): arithmetic slip. | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F6 | Nordtest §6.2 (PT). | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F7 | Nordtest Appendix 5. | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F8 | Nordtest §8. | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F9 | MUPR Example B1: intermediate rounding. | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F10 | EURACHEM CG4 Example A2. | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F11 | Guidance documents round at intermediate steps. | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
-| F12 | EURACHEM A3. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F13 | EURACHEM A4. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F14 | EURACHEM A5. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F15 | EURACHEM A6. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F16 | EURACHEM A7 (double IDMS). | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F17 | MUPR B2–B6, Appendix C. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F18 | EA-4/02 M:2022. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F19 | Second-order GUM terms for products. | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F20 | Overall picture (candidate result for the article). | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
-| F21 | EA-4/02 S13 — printed diameter not reproducible from the data (class c). | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
-| F22 | EA-4/02 S12 — s rounded before use (class a). | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
-| F23 | JCGM 101 9.2.3 — validation on the threshold. | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
-| F24 | QUAM A1 with the volume sub-model (class a). | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
-| F25 | Nordtest TR 537 §8.2 Example A — n (class b). | 2026-10-25 (session 5) — Bilingual reference texts; top-down projects from raw data |
-| F26 | Rounded intermediates in MUPR B1 and B5 (class a). | 2026-10-25 (session 5) — Bilingual reference texts; top-down projects from raw data |
-| F27 | The QUAM spreadsheet values are Kragten values (class a, explanatory). | 2026-10-26 (session 6) — Level-dependent precision models; user guide |
-| F28 | TN 1900 E4 (Pitot tube) — results inconsistent with the stated equation by a factor √2 (class c). | 2026-10-26 (session 7) — NIST TN 1900 examples |
-| F29 | TN 1900 E3 (falling-ball viscometer) — "conventional formula" value not that of GUM eq. (10) (class c, to be confirmed). | 2026-10-26 (session 7) — NIST TN 1900 examples |
-| F30 | TN 1900 E9 — "standard deviation 0.7 mL" for V (class b). | 2026-10-26 (session 7) — NIST TN 1900 examples |
-| F31 | Two conventions for t-distributed inputs (methodological, for the article). | 2026-10-26 (session 7) — NIST TN 1900 examples |
-| F32 | TN 1900 E8 — u from rounded components (class a). | 2026-10-26 (session 7) — NIST TN 1900 examples |
-| F33 | NUM manual §3 — text inconsistent with its figure (class c). | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F34 | GUM H.2 — sensitivity of u_c(R) to the rounding of r (class a, methodological). | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F35 | NUM convention for t-distributed inputs. | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F36 | ISO 13528 E.4 — uncertainty flags not reproducible from 9.8 (class b, to clarify). | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F37 | Bimodal results and Algorithm A. | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F38 | ISO 21748 C.4.7 — "dividing … by 3" (class b). | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F39 | ISO 21748 C.3 — flour (class c). | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F40 | ISO 5725-3 J.2 — Table J.5 not reproducible at levels 3–5 (class c, to verify against the printed standard; resolved in D41: the 2023 Table J.2 has transcription errors, and s_R at level 6 keeps a negative variance). | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F41 | ISO 6143:2025 Formula (12) — critical value of the drift test (class c). | 2026-10-26 (session 9) — Calibration with uncertainties in both variables (ISO 6143:2025) |
-| F42 | ISO 6143:2025 Example 3 — exponential function: parameter uncertainties and u(x) (class c; partly acknowledged by the standard). | 2026-10-26 (session 9) — Calibration with uncertainties in both variables (ISO 6143:2025) |
-| F43 | Magnusson & Ellison (2008), Table 3 — sign of Δ in SUMU (class b). | 2026-10-26 (session 10) — Uncorrected bias; ISO/IEC 17025 mapping; literature |
-| F44 | ISO 13528 Table E.1 — x* for "0.5 × ‘<’ value" (class a). | 2026-10-26 (session 10) — Uncorrected bias; ISO/IEC 17025 mapping; literature |
-| F45 | JCGM 106:2012 9.5.4 (ball bearings) — acceptance interval inconsistent between R_C and R_P (class b). | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
-| F46 | Mateos et al. (2020), Tables 2 and 3 — Interval II not reproducible from the listed components (class b, to verify with the supplementary data). | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
-| F47 | ISO 5725-2:2019 C.1.5 and C.1.8 — stragglers in Example 1 (class a). | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
-| F48 | ISO 5725-2:2019 Table C.12 — s_R at level 4 of Example 2 (class a). | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
-| F49 | ISO 5725-2:2019 Table 4 — slope of relationship IV (class a). | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
-| F50 | JCGM 102:2011 7.7.2 example — transposed Cholesky factor (class a). | 2026-10-26 (session 13) — Several output quantities (JCGM 102:2011) |
-| F51 | JCGM 102:2011 Table 8 — set 6 is a rounded average (class a). | 2026-10-26 (session 13) — Several output quantities (JCGM 102:2011) |
-| F52 | TR 569 ed. 6 Chapter 7, range charts, case 1 (class b). | 2026-10-26 (session 14) — Software validation report; control charts (Nordtest TR 569 ed. 6) |
-| F53 | TR 569 ed. 6 Example 12, footnote 24 (class b). | 2026-10-26 (session 14) — Software validation report; control charts (Nordtest TR 569 ed. 6) |
-| F54 | TR 569 ed. 6 — rounded intermediates (class a). | 2026-10-26 (session 14) — Software validation report; control charts (Nordtest TR 569 ed. 6) |
-| F55 | M3003 K.4.7 — degrees of freedom (class b). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F56 | M3003 K.5 — combined uncertainty and sign of the result (class c). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F57 | M3003 K.3 — mismatch term (class c). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F58 | M3003 K.6 — temperature terms of the gauge-block model (class c). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F59 | M3003 K.7 — EMF estimate and rounding (class a). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F60 | M3003 K.8 — distribution of the mass term (class b). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F61 | M3003 — typographical slips (class b). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F62 | EURAMET cg-19 v4.1 Examples 1 and 2 (classes a and b). | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F63 | The robust ANOVA of RANOVA/RANOVA2 is not reproducible from the Guide (class c, method). | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
-| F64 | UfS Example A3 (class a/b). | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
-| F65 | UfS Example A4 (class a/b). | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
-| F66 | UfS Example A5 and Section 10.2.8 (class b). | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
-| F67 | UfS Example A6 (class a/b). | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
-| F68 | cg-18 H2 — mpe of the 60 kg test load (class b). | 2026-10-27 (session 17) — EURAMET cg-18 Examples H2–H4; error approximation function |
-| F69 | cg-18 H3 — degrees of freedom with substitution and repeatability (class c, method). | 2026-10-27 (session 17) — EURAMET cg-18 Examples H2–H4; error approximation function |
-| F70 | cg-18 H4 — tables of the error function (class b). | 2026-10-27 (session 17) — EURAMET cg-18 Examples H2–H4; error approximation function |
-| F71 | Bettencourt da Silva (2026), text against its supplement (class b). | 2026-10-27 (session 18) — Software tools: full texts and the MUPR spreadsheet |
-| F72 | Bettencourt da Silva (2026) — absolute precision of a recovery-corrected result (class a). | 2026-10-27 (session 18) — Software tools: full texts and the MUPR spreadsheet |
-| F73 | Bettencourt da Silva (2026) — mean recovery and its uncertainty (class c, method). | 2026-10-27 (session 18) — Software tools: full texts and the MUPR spreadsheet |
-| F74 | Delker (2021), airspeed example — inputs exchanged (class b). | 2026-10-27 (session 19) — Open-access papers: Suncal, the new definition, cg-18, conformity |
-| F75 | cg-18 H2.4/A — first-order U(W) of intervals 2 and 3 (class b). | 2026-10-27 (session 20) — Uncertainty of a weighing result in use and minimum weight (cg-18 7.4, 7.5, G) |
-| F76 | cg-18 H1.4/B — tare term (class b). | 2026-10-27 (session 20) — Uncertainty of a weighing result in use and minimum weight (cg-18 7.4, 7.5, G) |
-| F77 | GUM-5 Example 15 — Monte Carlo standard deviation (class c). | 2026-11-07 (session 21) — New document folder; JCGM 100:2008/Amd.1:2026 |
-| F78 | GUM-5 Example 1 — pH values and uncertainties (class c). | 2026-11-07 (session 21) — New document folder; JCGM 100:2008/Amd.1:2026 |
-| F79 | GUM-5 Example 2 — ν_eff for correlated inputs (class c). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F80 | GUM-5 Example 10 — joint PDF and statements on specific risks (modelling; class to be decided in the D12 audit). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F81 | GUM-5 Example 12 — mode of τ and likelihood (12.5) (classes c and b). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F82 | GUM-5 Example 4 — Tables 4.2 and 4.6 (classes c and b). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F83 | GUM-5 Example 9 — ν_eff of WLS (class a). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F84 | GUM-5 Example 5 — estimate, notation and data (classes a and b). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F85 | GUM-5 Example 11 — results, information criteria and text (classes c and b; the numerical points rest on data read from the figure). | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
-| F86 | Eurachem/CITAC compliance guide 2021 — rounding and the normal limits for a relative uncertainty (classes a, b and noted). | 2026-11-07 (session 21, continued) — Eurachem/CITAC compliance assessment guide (2021) |
-| F87 | EMUE E3.4 — summary of the bias uncertainty (class c, small). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
-| F88 | EMUE E2.2 — table slips and the worked example (class b). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
-| F89 | EMUE E3.8 — Arrhenius parameters and notation (classes c and b; no effect on the result). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
-| F90 | EMUE E3.3 — covariance matrix of the reference values and the validation uncertainty (class c). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
-| F91 | EMUE E6.5 — Tables E6.5.1 and E6.5.2 (classes a and b). | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
-| F92 | IUPAC 2024 Example 4I — sign of the endpoint correction (class c; to check against Meija et al. [14]). **Withdrawn (D132).** | 2026-11-07 (session 21, continued) — IUPAC brief guide 2024 (Possolo et al., PAC 96, 113) |
-| F93 | Koepke et al. 2017 Table 2 — DerSimonian–Laird consensus value of G (class a, rounding). | 2026-11-07 (session 21, continued) — Consensus values: NIST Consensus Builder, Koepke et al. 2017, IUPAC 2024 4F |
-| F94 | IUPAC 2024 Example 3E — rounding of s and of the p-value of Q (class a). | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
-| F95 | Koepke et al. 2017 Table 4 — Bayesian u for ¹³⁷Cs (class a, Monte Carlo). | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
-| F96 | Possolo & Meija 2022, Atomic Weight of Lead — correlations of the amount fractions (class a, Monte Carlo). | 2026-11-07 (session 21, continued) — Possolo & Meija 2022 (Measurement Uncertainty: A Reintroduction, 2nd ed.) |
-| F97 | BIPM ISRD qNMR budgets — internal inconsistencies of the spreadsheet tables (class b; for the article, not to be reported). | 2026-11-07 (session 21, continued) — BIPM ISRD qNMR purity budgets |
-| F98 | EURAMET cg-18 H3.4/A and H3.4/B — u(a₁) of the error function (class a, small). | 2026-11-07 (session 21, continued) — EURAMET cg-18 H3.4/A and H3.4/B (30 t weighbridge in use) |
-| F99 | NICOB manual Exhibit 7 — bootstrap u of PCB 28 (class n, Monte Carlo dispersion). | 2026-11-08 (session 22, continued) — Leave-one-out and bilateral degrees of equivalence |
-| F100 | NICOB R code vs manual — Linear Pool degrees of equivalence (class n, methodological; for the article). | 2026-11-08 (session 22, continued) — Degrees of equivalence of the Linear Pool and the Bayesian procedure |
-| F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | 2026-11-11 (session 24) — Second round of the pre-submission review |
-| F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | 2026-11-12 (session 25) — Third round of the pre-submission review |
+| F | Finding | Class | Session |
+|---|---|---|---|
+| F1 | GUM H.1 uses unrounded uncertainties. | a | 2026-10-25 — Project definition and first engine |
+| F2 | JCGM 101 MCM table values carry Monte Carlo dispersion. | n | 2026-10-25 — Project definition and first engine |
+| F3 | Shortest coverage intervals are poorly located by MCM for near-symmetric outputs. | n | 2026-10-25 — Project definition and first engine |
+| F4 | EURACHEM A1 (Cd calibration standard): GUF slightly conservative. | n | 2026-10-25 — Project definition and first engine |
+| F5 | Nordtest TR 537 §6.1 (one CRM): arithmetic slip. | c (c2, confirmed) | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F6 | Nordtest §6.2 (PT). | b | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F7 | Nordtest Appendix 5. | b | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F8 | Nordtest §8. | a,b | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F9 | MUPR Example B1: intermediate rounding. | a | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F10 | EURACHEM CG4 Example A2. | a,c (c2, partly erratum) | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F11 | Guidance documents round at intermediate steps. | n | 2026-10-25 (session 2) — Author metadata, top-down module, EURACHEM A2 |
+| F12 | EURACHEM A3. | b,c (c2, partly erratum) | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F13 | EURACHEM A4. | b | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F14 | EURACHEM A5. | c (e, erratum) | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F15 | EURACHEM A6. | b | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F16 | EURACHEM A7 (double IDMS). | n | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F17 | MUPR B2–B6, Appendix C. | a,b | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F18 | EA-4/02 M:2022. | a,b | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F19 | Second-order GUM terms for products. | n | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F20 | Overall picture (candidate result for the article). | n | 2026-10-25 (session 3) — EURACHEM A3–A7, MUPR B2–B6, EA-4/02 S2–S13 |
+| F21 | EA-4/02 S13 — printed diameter not reproducible from the data (class c). | c (c1, independently checked) | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
+| F22 | EA-4/02 S12 — s rounded before use (class a). | a | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
+| F23 | JCGM 101 9.2.3 — validation on the threshold. | n | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
+| F24 | QUAM A1 with the volume sub-model (class a). | a | 2026-10-25 (session 4) — Project files, reports, CLI, example library |
+| F25 | Nordtest TR 537 §8.2 Example A — n (class b). | b | 2026-10-25 (session 5) — Bilingual reference texts; top-down projects from raw data |
+| F26 | Rounded intermediates in MUPR B1 and B5 (class a). | a | 2026-10-25 (session 5) — Bilingual reference texts; top-down projects from raw data |
+| F27 | The QUAM spreadsheet values are Kragten values (class a, explanatory). | n | 2026-10-26 (session 6) — Level-dependent precision models; user guide |
+| F28 | TN 1900 E4 (Pitot tube) — results inconsistent with the stated equation by a factor √2 (class c). | c (c1, independently checked) | 2026-10-26 (session 7) — NIST TN 1900 examples |
+| F29 | TN 1900 E3 (falling-ball viscometer) — "conventional formula" value not that of GUM eq. (10) (class c, to be confirmed). | c (c1, confirmed) | 2026-10-26 (session 7) — NIST TN 1900 examples |
+| F30 | TN 1900 E9 — "standard deviation 0.7 mL" for V (class b). | b | 2026-10-26 (session 7) — NIST TN 1900 examples |
+| F31 | Two conventions for t-distributed inputs (methodological, for the article). | n | 2026-10-26 (session 7) — NIST TN 1900 examples |
+| F32 | TN 1900 E8 — u from rounded components (class a). | a | 2026-10-26 (session 7) — NIST TN 1900 examples |
+| F33 | NUM manual §3 — text inconsistent with its figure (class c). | c (c2, confirmed) | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F34 | GUM H.2 — sensitivity of u_c(R) to the rounding of r (class a, methodological). | a | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F35 | NUM convention for t-distributed inputs. | n | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F36 | ISO 13528 E.4 — uncertainty flags not reproducible from 9.8 (class b, to clarify). | b | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F37 | Bimodal results and Algorithm A. | n | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F38 | ISO 21748 C.4.7 — "dividing … by 3" (class b). | b | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F39 | ISO 21748 C.3 — flour (class c). | c (c1, independently checked) | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F40 | ISO 5725-3 J.2 — Table J.5 not reproducible at levels 3–5 (class c, to verify against the printed standard; resolved in D41: the 2023 Table J.2 has transcription errors, and s_R at level 6 keeps a negative variance). | c (m, independently checked) | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F41 | ISO 6143:2025 Formula (12) — critical value of the drift test (class c). | c (c2, confirmed) | 2026-10-26 (session 9) — Calibration with uncertainties in both variables (ISO 6143:2025) |
+| F42 | ISO 6143:2025 Example 3 — exponential function: parameter uncertainties and u(x) (class c; partly acknowledged by the standard). | c (c1, independently checked) | 2026-10-26 (session 9) — Calibration with uncertainties in both variables (ISO 6143:2025) |
+| F43 | Magnusson & Ellison (2008), Table 3 — sign of Δ in SUMU (class b). | b | 2026-10-26 (session 10) — Uncorrected bias; ISO/IEC 17025 mapping; literature |
+| F44 | ISO 13528 Table E.1 — x* for "0.5 × ‘<’ value" (class a). | a | 2026-10-26 (session 10) — Uncorrected bias; ISO/IEC 17025 mapping; literature |
+| F45 | JCGM 106:2012 9.5.4 (ball bearings) — acceptance interval inconsistent between R_C and R_P (class b). | b | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
+| F46 | Mateos et al. (2020), Tables 2 and 3 — Interval II not reproducible from the listed components (class b, to verify with the supplementary data). | b | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
+| F47 | ISO 5725-2:2019 C.1.5 and C.1.8 — stragglers in Example 1 (class a). | a,b | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
+| F48 | ISO 5725-2:2019 Table C.12 — s_R at level 4 of Example 2 (class a). | b | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
+| F49 | ISO 5725-2:2019 Table 4 — slope of relationship IV (class a). | a,b | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
+| F50 | JCGM 102:2011 7.7.2 example — transposed Cholesky factor (class a). | a,b | 2026-10-26 (session 13) — Several output quantities (JCGM 102:2011) |
+| F51 | JCGM 102:2011 Table 8 — set 6 is a rounded average (class a). | a | 2026-10-26 (session 13) — Several output quantities (JCGM 102:2011) |
+| F52 | TR 569 ed. 6 Chapter 7, range charts, case 1 (class b). | b | 2026-10-26 (session 14) — Software validation report; control charts (Nordtest TR 569 ed. 6) |
+| F53 | TR 569 ed. 6 Example 12, footnote 24 (class b). | b | 2026-10-26 (session 14) — Software validation report; control charts (Nordtest TR 569 ed. 6) |
+| F54 | TR 569 ed. 6 — rounded intermediates (class a). | a | 2026-10-26 (session 14) — Software validation report; control charts (Nordtest TR 569 ed. 6) |
+| F55 | M3003 K.4.7 — degrees of freedom (class b). | b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F56 | M3003 K.5 — combined uncertainty and sign of the result (class c). | c (c1, independently checked) | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F57 | M3003 K.3 — mismatch term (class c). | c (c1, independently checked) | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F58 | M3003 K.6 — temperature terms of the gauge-block model (class c). | c (c1, independently checked) | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F59 | M3003 K.7 — EMF estimate and rounding (class a). | a | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F60 | M3003 K.8 — distribution of the mass term (class b). | b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F61 | M3003 — typographical slips (class b). | b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F62 | EURAMET cg-19 v4.1 Examples 1 and 2 (classes a and b). | a,b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F63 | The robust ANOVA of RANOVA/RANOVA2 is not reproducible from the Guide (class c, method). | c (m, open) | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
+| F64 | UfS Example A3 (class a/b). | a | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
+| F65 | UfS Example A4 (class a/b). | a | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
+| F66 | UfS Example A5 and Section 10.2.8 (class b). | b | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
+| F67 | UfS Example A6 (class a/b). | a | 2026-10-26 (session 16) — Uncertainty arising from sampling (Eurachem UfS:2019) |
+| F68 | cg-18 H2 — mpe of the 60 kg test load (class b). | b | 2026-10-27 (session 17) — EURAMET cg-18 Examples H2–H4; error approximation function |
+| F69 | cg-18 H3 — degrees of freedom with substitution and repeatability (class c, method). | c (m, confirmed) | 2026-10-27 (session 17) — EURAMET cg-18 Examples H2–H4; error approximation function |
+| F70 | cg-18 H4 — tables of the error function (class b). | b | 2026-10-27 (session 17) — EURAMET cg-18 Examples H2–H4; error approximation function |
+| F71 | Bettencourt da Silva (2026), text against its supplement (class b). | b | 2026-10-27 (session 18) — Software tools: full texts and the MUPR spreadsheet |
+| F72 | Bettencourt da Silva (2026) — absolute precision of a recovery-corrected result (class a). | c (m, confirmed) | 2026-10-27 (session 18) — Software tools: full texts and the MUPR spreadsheet |
+| F73 | Bettencourt da Silva (2026) — mean recovery and its uncertainty (class c, method). | c (m, confirmed) | 2026-10-27 (session 18) — Software tools: full texts and the MUPR spreadsheet |
+| F74 | Delker (2021), airspeed example — inputs exchanged (class b). | b | 2026-10-27 (session 19) — Open-access papers: Suncal, the new definition, cg-18, conformity |
+| F75 | cg-18 H2.4/A — first-order U(W) of intervals 2 and 3 (class b). | c (c1, confirmed) | 2026-10-27 (session 20) — Uncertainty of a weighing result in use and minimum weight (cg-18 7.4, 7.5, G) |
+| F76 | cg-18 H1.4/B — tare term (class b). | c (c1, open) | 2026-10-27 (session 20) — Uncertainty of a weighing result in use and minimum weight (cg-18 7.4, 7.5, G) |
+| F77 | GUM-5 Example 15 — Monte Carlo standard deviation (class c). | c (c1, independently checked) | 2026-11-07 (session 21) — New document folder; JCGM 100:2008/Amd.1:2026 |
+| F78 | GUM-5 Example 1 — pH values and uncertainties (class c). | c (c1, independently checked) | 2026-11-07 (session 21) — New document folder; JCGM 100:2008/Amd.1:2026 |
+| F79 | GUM-5 Example 2 — ν_eff for correlated inputs (class c). | c (m, confirmed) | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F80 | GUM-5 Example 10 — joint PDF and statements on specific risks (modelling; class to be decided in the D12 audit). | c (m, confirmed) | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F81 | GUM-5 Example 12 — mode of τ and likelihood (12.5) (classes c and b). | b,c (c2, confirmed) | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F82 | GUM-5 Example 4 — Tables 4.2 and 4.6 (classes c and b). | b,c (c1, independently checked) | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F83 | GUM-5 Example 9 — ν_eff of WLS (class a). | a | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F84 | GUM-5 Example 5 — estimate, notation and data (classes a and b). | a,b | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F85 | GUM-5 Example 11 — results, information criteria and text (classes c and b; the numerical points rest on data read from the figure). | b,c (c1, open) | 2026-11-07 (session 21, continued) — GUM-5 Example 2; ensembles in ν_eff |
+| F86 | Eurachem/CITAC compliance guide 2021 — rounding and the normal limits for a relative uncertainty (classes a, b and noted). | a | 2026-11-07 (session 21, continued) — Eurachem/CITAC compliance assessment guide (2021) |
+| F87 | EMUE E3.4 — summary of the bias uncertainty (class c, small). | c (c2, independently checked) | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
+| F88 | EMUE E2.2 — table slips and the worked example (class b). | b | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
+| F89 | EMUE E3.8 — Arrhenius parameters and notation (classes c and b; no effect on the result). | b,c (c2, confirmed) | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
+| F90 | EMUE E3.3 — covariance matrix of the reference values and the validation uncertainty (class c). | c (c1, open) | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
+| F91 | EMUE E6.5 — Tables E6.5.1 and E6.5.2 (classes a and b). | a,b | 2026-11-07 (session 21, continued) — EMUE compendium: E3.4 and E2.1 |
+| F92 | IUPAC 2024 Example 4I — sign of the endpoint correction (class c; to check against Meija et al. [14]). **Withdrawn (D132).** | — | 2026-11-07 (session 21, continued) — IUPAC brief guide 2024 (Possolo et al., PAC 96, 113) |
+| F93 | Koepke et al. 2017 Table 2 — DerSimonian–Laird consensus value of G (class a, rounding). | a | 2026-11-07 (session 21, continued) — Consensus values: NIST Consensus Builder, Koepke et al. 2017, IUPAC 2024 4F |
+| F94 | IUPAC 2024 Example 3E — rounding of s and of the p-value of Q (class a). | a | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
+| F95 | Koepke et al. 2017 Table 4 — Bayesian u for ¹³⁷Cs (class a, Monte Carlo). | n | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
+| F96 | Possolo & Meija 2022, Atomic Weight of Lead — correlations of the amount fractions (class a, Monte Carlo). | n | 2026-11-07 (session 21, continued) — Possolo & Meija 2022 (Measurement Uncertainty: A Reintroduction, 2nd ed.) |
+| F97 | BIPM ISRD qNMR budgets — internal inconsistencies of the spreadsheet tables (class b; for the article, not to be reported). | b,c (c2, confirmed) | 2026-11-07 (session 21, continued) — BIPM ISRD qNMR purity budgets |
+| F98 | EURAMET cg-18 H3.4/A and H3.4/B — u(a₁) of the error function (class a, small). | c (c1, open) | 2026-11-07 (session 21, continued) — EURAMET cg-18 H3.4/A and H3.4/B (30 t weighbridge in use) |
+| F99 | NICOB manual Exhibit 7 — bootstrap u of PCB 28 (class n, Monte Carlo dispersion). | n | 2026-11-08 (session 22, continued) — Leave-one-out and bilateral degrees of equivalence |
+| F100 | NICOB R code vs manual — Linear Pool degrees of equivalence (class n, methodological; for the article). | n | 2026-11-08 (session 22, continued) — Degrees of equivalence of the Linear Pool and the Bayesian procedure |
+| F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | c (c1, confirmed) | 2026-11-11 (session 24) — Second round of the pre-submission review |
+| F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (150)
+## Decisions (151)
 
 | D | Decision | Session |
 |---|---|---|
@@ -273,3 +275,4 @@ those of `finding-classes.tsv`; a withdrawn entry (`withdrawn-findings.tsv`) kee
 | D148 | Release v0.1.6 (dated 2026-12-21). | 2026-12-20 (session 27, continued) — Release v0.1.6 |
 | D149 | The thirteen settled c1 findings were reported to the issuing bodies on 2026-12-21 (decision of the author; replaces the time set in D90). | 2026-12-21 (session 27, continued) — The findings reported to the issuing bodies |
 | D150 | F79 was checked against the text of Willink (2007); the attribution of eq. (2.3) in the records is corrected (2026-12-21). | 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites |
+| D151 | Records completed after the release: two kinds of limitation, what the Monte Carlo comparisons detect, and the derivations of the c1 findings (2026-12-21). | 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites |
