@@ -121,7 +121,7 @@ marked.
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | c (c1, confirmed) | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (151)
+## Decisions (152)
 
 | D | Decision | Session |
 |---|---|---|
@@ -219,15 +219,15 @@ marked.
 | D92 | The program is named KAPSAM (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
 | D93 | Suncal benchmark extended to every project Suncal can express (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
 | D94 | Spreadsheet verification workbooks (decision of the author, 2026-11-09). | 2026-11-08 (session 22, continued) — PDF reports |
-| D95 | Use of AI declared for Measurement; independence of the checks (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
-| D96 | Ten papers from *Measurement* read and cited (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D95 | Use of AI declared; independence of the checks (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D96 | Ten papers read and cited (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D97 | Monte Carlo propagation through the calibration fit (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D98 | UncertCalc cited (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D99 | Bibliographic details checked against Crossref and DataCite (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D100 | Release v0.1.0 and its DOI (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D101 | Figures 1, 3 and 4 redrawn (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
-| D102 | Elsevier's general author rules applied (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
-| D103 | The guide for authors of Measurement applied (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D102 | The publisher's general author rules applied (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
+| D103 | The guide for authors applied (2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D104 | Affiliation in English (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D105 | Suggested reviewers (decision of the author, 2026-11-10). | 2026-11-08 (session 22, continued) — PDF reports |
 | D106 | First round of the independent recomputation of the c1 findings (2026-11-11). | 2026-11-08 (session 22, continued) — PDF reports |
@@ -276,3 +276,4 @@ marked.
 | D149 | The thirteen settled c1 findings were reported to the issuing bodies on 2026-12-21 (decision of the author; replaces the time set in D90). | 2026-12-21 (session 27, continued) — The findings reported to the issuing bodies |
 | D150 | F79 was checked against the text of Willink (2007); the attribution of eq. (2.3) in the records is corrected (2026-12-21). | 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites |
 | D151 | Records completed after the release: two kinds of limitation, what the Monte Carlo comparisons detect, and the derivations of the c1 findings (2026-12-21). | 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites |
+| D152 | Names of persons, the link of the author's document folder and the name of a publisher removed from the current files (decision of the author, 2026-12-21). | 2026-12-21 (session 27, continued) — Names of persons and a folder link removed from the current files |

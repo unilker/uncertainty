@@ -1,7 +1,6 @@
 # Inventory of the document folder (2026-11-07)
 
-Google Drive folder of the author:
-https://drive.google.com/drive/folders/1mgbbHJlYKsij_6twWugM8m19LktEnjk7
+Google Drive folder of the author (its link is not kept in the repository, research log D152).
 
 It holds 92 files, in two subfolders and the root. It replaces the folder of 2026-10-27, which is no longer
 shared. Licensed documents stay in the folder and are not copied to the repository (`sources-provenance.md`).

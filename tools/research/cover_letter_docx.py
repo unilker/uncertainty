@@ -54,7 +54,7 @@ def main(src, out, lang="en"):
                           else today.strftime("%d %B %Y").lstrip("0"))
     d.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     to = doc.add_paragraph()
-    to.add_run("Editör, Measurement (Elsevier)" if lang == "tr" else "The Editor-in-Chief\nMeasurement (Elsevier)")
+    to.add_run("Editör" if lang == "tr" else "The Editor-in-Chief")
     subject = doc.add_paragraph()
     subject.add_run("Konu: " if lang == "tr" else "Subject: ").bold = True
     subject.add_run("Makale başvurusu — " if lang == "tr" else "Submission of a research article — ")

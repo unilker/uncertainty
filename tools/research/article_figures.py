@@ -40,9 +40,9 @@ plt.rcParams.update({
 })
 
 
-# Elsevier artwork sizing: printed lettering at least 7 pt (6 pt for sub- and superscripts) at the final width; a
-# full-width figure is 190 mm. Every text of a figure is raised to 7 pt, and the saved width is checked so that the
-# figure is not reduced when it is printed at 190 mm.
+# Artwork sizing of the guide for authors: printed lettering at least 7 pt (6 pt for sub- and superscripts) at the
+# final width; a full-width figure is 190 mm. Every text of a figure is raised to 7 pt, and the saved width is
+# checked so that the figure is not reduced when it is printed at 190 mm.
 MIN_PT, FULL_WIDTH_IN = 7.0, 190 / 25.4
 
 
@@ -378,7 +378,7 @@ def fig3():
     save(fig, "fig4_procedures")
 
 
-# --- Graphical abstract (Elsevier: at least 1328 x 531 px at 300 dpi, ratio 5:2, all text in the image) -------------
+# --- Graphical abstract (guide for authors: at least 1328 x 531 px at 300 dpi, ratio 5:2, all text in the image) ---
 def graphical_abstract():
     """Drawn at its printed width of 13 cm (the guide: readable at a width of 13 cm), lettering at least 7 pt; saved
     as a vector PDF and at 1200 dpi (6142 x 2457 px). Coordinates are millimetres on the 130 x 52 mm page.

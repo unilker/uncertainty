@@ -1,4 +1,4 @@
-"""Submission package of the article for Measurement (Elsevier), following the journal's guide for authors
+"""Submission package of the article, following the journal's guide for authors
 (read 2026-11-10; research log D103). The journal uses double anonymized peer review: the title page and the
 anonymized manuscript are separate files, and neither the manuscript nor the supplementary material may identify
 the author.
@@ -51,7 +51,7 @@ EMAIL = next((sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--em
              os.environ.get("KAPSAM_AUTHOR_EMAIL", "[e-mail of the corresponding author]"))
 WITHHELD = "[withheld for double-anonymized review]"
 # The date of the cover letter and the declaration: today, or KAPSAM_DATE (YYYY-MM-DD) to rebuild the files of a
-# submission with the date they were submitted on (Measurement: 2026-11-18).
+# submission with the date they were submitted on (2026-11-18).
 DATE = date.fromisoformat(os.environ["KAPSAM_DATE"]) if os.environ.get("KAPSAM_DATE") else date.today()
 # Identifying strings and their anonymized form, longest first.
 ANON = [
@@ -159,7 +159,7 @@ def min_11pt(path):
 
 
 def title_page(out, title, parts):
-    """The title page in the layout of the journal's title page template (Measurement, supplied by the author on
+    """The title page in the layout of the journal's title page template (supplied by the author on
     2026-11-18): title, author names, affiliation with postal address and e-mail, corresponding author with ORCID,
     abstract and keywords. The links to the software and data are given in the submission system and the cover
     letter; acknowledgements, competing interests and funding are separate files."""
@@ -184,7 +184,7 @@ def title_page(out, title, parts):
     field("Affiliations: ", ("a", True), (f" {addr}. E-mail: {EMAIL}", False))
     field("Corresponding author: ", ("*", False),
           (f" İlker Ün, {addr}. E-mail: {EMAIL}. ORCID: 0000-0001-5089-4602.", False))
-    # The submission system asks for the abstract on the title page as well (Measurement, 2026-11-18).
+    # The submission system asks for the abstract on the title page as well (2026-11-18).
     md = (ART / "manuscript.md").read_text(encoding="utf-8")
     abstract = " ".join(md.split("## Abstract", 1)[1].split("**Keywords:**", 1)[0].split())
     keywords = " ".join(md.split("**Keywords:**", 1)[1].split("\n\n", 1)[0].split())
@@ -212,7 +212,8 @@ def figures(out):
 
 
 def declaration_of_interest(out, title):
-    """The declaration of interest statement as a separate file, in the wording of Elsevier's declarations tool."""
+    """The declaration of interest statement as a separate file, in the wording of the publisher's declarations
+    tool."""
     doc = Document()
     st = doc.styles["Normal"]
     st.font.name, st.font.size = "Times New Roman", Pt(12)
@@ -234,7 +235,9 @@ def declaration_of_interest(out, title):
     doc.save(out / "declaration-of-interest.docx")
 
 
-ACKNOWLEDGEMENTS = ("The author thanks Dr. Burhanettin Yalçınkaya for independently recomputing, from the source "
+# Names of the persons thanked are not kept in the repository (research log D152); the author enters them when the
+# package is built.
+ACKNOWLEDGEMENTS = ("The author thanks the colleague who independently recomputed, from the source "
                     "documents and without access to the program's code, the findings that change a final printed "
                     "result (Section 8 and supplementary material S8).")
 
@@ -406,7 +409,7 @@ def main():
          < md.index("## References"), "section present"),
     ]
     lines = [f"# Submission checklist (generated from commit {commit})", "",
-             "Requirements of the Measurement guide for authors (read 2026-11-10) and how this package meets them.", "",
+             "Requirements of the guide for authors (read 2026-11-10) and how this package meets them.", "",
              "| Requirement | Met | Detail |", "|---|---|---|"]
     lines += [f"| {r} | {'yes' if ok else 'NO'} | {d} |" for r, ok, d in checks]
     lines += ["", "## Identifying information in the files reviewers see", "", "\n".join(leaks) or "None found.", "",
@@ -421,7 +424,7 @@ def main():
               "| figures/Graphical_abstract.tif (or .pdf) | Graphical abstract |",
               "| supplementary/S1-S8 | Supplementary material |", "",
               "## To do in the submission system", "",
-              "- Declaration of competing interests with Elsevier's declarations tool (upload the Word file).",
+              "- Declaration of competing interests with the publisher's declarations tool (upload the Word file).",
               "- Link to the data set (research data, option C): the Zenodo DOI of the release.",
               "- Choose whether to post the manuscript as a preprint on SSRN (optional).", ""]
     (out / "CHECKLIST.md").write_text("\n".join(lines), encoding="utf-8")
