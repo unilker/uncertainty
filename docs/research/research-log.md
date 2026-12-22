@@ -6740,3 +6740,66 @@ jobs that no hosted machine had taken for the earlier commits ran here.
 *Addendum to D159: the form of the row of F98.* In `class-c-impact.tsv` the row of F98 now gives the unit 10⁻⁴ with
 the quantity, and the printed and recomputed a₁ and u(a₁) as 4.280; 1.485 and 4.287; 1.508, the form of the row of
 F75. No value changed, and no other record changed with it.
+
+## 2026-12-22 (session 27, continued) — Release v0.1.7; the author among the authors of five source documents
+
+**D160. Release v0.1.7 (2026-12-22).** Tag `v0.1.7` on commit 4860165 of the main branch (the merge that carries
+D159), archived by Zenodo as 10.5281/zenodo.25524179 (all versions: 10.5281/zenodo.24118311). The archive was
+downloaded and compared with the commit: 985 files, no difference (MD5 of the archive
+`3869819b51a61e40bcceb8598101d993`, as Zenodo states it); its files state version 0.1.7. `CITATION.cff` and the
+README cite it. The release was published on 2026-12-22 at 11:25 UTC, which is 14:25 in Türkiye; Zenodo gives
+2026-12-22 as the date of publication, the date that `CITATION.cff` of the tag states. The text of the release is
+`docs/release/v0.1.7.md` of the tag.
+
+The integration server ran on the tag as it had on the same commit of the main branch: 413 tests of the Rust code
+(one ignored), 41 tests of the application, line coverage 95.2 % of the engine and 87.3 % of all Rust code (rustc
+1.100.1), 187 workbooks with no value outside a tolerance.
+
+The release has the packages for Windows, Linux, Android, macOS and iOS that the workflow `Package` built from the
+tag; the SHA-256 and the size of each downloaded file are those GitHub states for it. They were read without being
+run:
+
+- each states version 0.1.7, build 8 (version resource of the Windows executable, `version.json` of the Linux
+  bundle, manifest of the Android package, `Info.plist` of the macOS and iOS applications);
+- the engine in each carries the version 0.1.7 and the commit of the tag, and has its five entry points;
+- the 27 files that the application carries with it (the library, the guide, the logo) are in each those of the
+  tag, in the Windows package with the line ends of Windows; the library is 284 projects, each equal to its file
+  in `library/`;
+- the Android package has the engine for arm64, armv7 and x86-64 and Android 7.0 (API level 24) as its lowest
+  version; the macOS application is built for both processor types (macOS 12 or later); the iOS build is for
+  iPhone and iPad from iOS 15 and is not signed.
+
+One engine was also run, a step that the release of D148 did not have. The engine of the Linux package evaluated
+the 284 projects of the library that the package carries, and so did an engine built from the tag on another
+machine with another compiler (rustc 1.97.0; the package states rustc 1.100.1). The replies of the two engines —
+the results, the reported statements, the warnings and the Markdown report of every project — have the same
+structure and the same texts but for the name of the compiler, and their 81 665 numbers are equal; 120 of the
+projects have results of the Monte Carlo method among them. The command-line program built from the tag compared
+1839 of 1839 reference values in the library taken out of the package. The engines of the other four packages
+could not be run on the machine at hand and were read only.
+
+The Android package of the release is again signed with the debug key of its build (SHA-256 of the certificate
+`8e4dbc86bc2e581904250c32866ba7c79e74ddca2f3187060b5998d369082001`; the certificate names "Android Debug"; that of
+v0.1.6 was another, D148): the repository holds no release key (D124). The package does not install over v0.1.6 or
+an earlier version, and the first version signed with the release key will not install over it either; the text of
+the release says how saved projects are taken out first. `docs/android-signing.md` named v0.1.6 as the last version
+whose packages do not install over one another; it names v0.1.7 now.
+
+*The author and five source documents.* The author of this software is among the authors of five of the seven BIPM
+reports on internal standards for qNMR that were read for D69: ISRD-01, -02, -03, -06 and -07, as their title pages
+state; not of ISRD-08 and ISRD-09. The records had not said so. In the text copies of the documents held for this
+work the name of the author occurs in these five source documents only. Two parts of the record are concerned.
+
+- *Finding F97.* The eight ¹H budget tables in which the printed component of the integral ratio exceeds the
+  product of the printed sensitivity coefficient and standard uncertainty by more than 3 % (D69, item 1, with the
+  count of D134) are all in these five reports, and so is the combined uncertainty of Table 6 of ISRD-01, which
+  does not follow from its inputs (class c2). F97 is to that extent a finding on documents of the author's own; its
+  classes and its numbers do not change.
+- *The origin of the reference values.* Of the 1454 reference values with the origin "printed in the source"
+  (`target-origins.tsv`), 17, in eight projects, are printed in four of these reports: ISRD-01 4, ISRD-02 4,
+  ISRD-06 5 and ISRD-07 4 (no project is built from ISRD-03). These values are external to the program but not to
+  its author: an agreement with them shows that the program reproduces the printed budget, not that a second party
+  arrived at the number. The class and the counts of `target-origins.md` stay as they are; the qualification is
+  this entry.
+
+`docs/research/status.md` records the release. `docs/research/findings-index.md` is written again with this entry.
