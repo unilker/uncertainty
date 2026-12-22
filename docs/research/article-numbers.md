@@ -165,12 +165,12 @@ With an indicator: 11 of 13 (the others concern a printed list or data table, no
 
 | Basis of the tolerance | Values |
 |---|---:|
-| half a unit in the last digit | 932 |
-| wider (justified in the project's reference or notes) | 402 |
+| half a unit in the last digit | 935 |
+| wider (justified in the project's reference or notes) | 398 |
 | Monte Carlo dispersion | 263 |
-| up to one unit in the last digit | 242 |
+| up to one unit in the last digit | 243 |
 
-Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance over the 1741 values with a non-zero tolerance: median 0.220, 90 % 0.792, 99 % 0.976, maximum 1.000. The other 98 values are counts and decisions (accepted or rejected, passed or failed) compared for equality; all are equal.
+Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance over the 1741 values with a non-zero tolerance: median 0.222, 90 % 0.792, 99 % 0.976, maximum 1.000. The other 98 values are counts and decisions (accepted or rejected, passed or failed) compared for equality; all are equal.
 
 ## Primary sources (36 documents and 3 constructed test cases; the first source of each project)
 

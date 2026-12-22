@@ -121,7 +121,7 @@ marked.
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | c (c1, confirmed) | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (152)
+## Decisions (156)
 
 | D | Decision | Session |
 |---|---|---|
@@ -277,3 +277,7 @@ marked.
 | D150 | F79 was checked against the text of Willink (2007); the attribution of eq. (2.3) in the records is corrected (2026-12-21). | 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites |
 | D151 | Records completed after the release: two kinds of limitation, what the Monte Carlo comparisons detect, and the derivations of the c1 findings (2026-12-21). | 2026-12-21 (session 27, continued) — F79: eq. (2.3) of JCGM GUM-5 is not the formula of the paper it cites |
 | D152 | Names of persons, the link of the author's document folder and the name of a publisher removed from the current files (decision of the author, 2026-12-21). | 2026-12-21 (session 27, continued) — Names of persons and a folder link removed from the current files |
+| D153 | Changes of the numerical engine after release 0.1.6; the record of known limitations extended to A7 (2026-12-22). | 2026-12-22 (session 27, continued) — The numerical engine after release 0.1.6, and the record of its limitations |
+| D154 | Three verdicts for the validation of the GUM result by the Monte Carlo method (2026-12-22). | 2026-12-22 (session 27, continued) — The verdict of the validation of JCGM 101, clause 8 |
+| D155 | The class "printed in the source" narrowed, and searched for in the documents (2026-12-22). | 2026-12-22 (session 27, continued) — Origins of the reference values: the class "printed in the source" against the documents |
+| D156 | Records brought up to date (2026-12-22). | 2026-12-22 (session 27, continued) — Records: F98, F85, a reference title, terms |
