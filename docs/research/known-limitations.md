@@ -2,7 +2,7 @@
 
 Written by `tools/research/known_limitations.py`; nothing below is typed by hand except the descriptions. Each item is a property of the program that a user should know, with the smallest project files that show it (`docs/research/limitations/`), the command, what the program returns, what a correct evaluation gives, and a workaround where there is one.
 
-Program: `KAPSAM 0.1.6 (commit e586f0c7b1d5-modified, 2026-12-21)`.
+Program: `KAPSAM 0.1.6 (commit 7d294366cbae, 2026-12-22)`.
 
 *How the status is decided.* For every row the script evaluates a predicate on what the program does: the exit status, a named error, a warning, or a number compared with a reference value that the script computes itself with NumPy, SciPy and mpmath (never with the program). The version of the program is not used. A deterministic number agrees with its reference within 10⁻⁶ relative (probabilities: or within 10⁻¹² absolute); Monte Carlo numbers within the fraction stated in the item. A row is `present` when the program returns the wrong result without an error or a warning that says so; when the program stops with a named error instead, the row is `not present in this build` and the error is shown. An item is `present` when one of its rows is. Controls are inputs just outside the range of an item; there the program and the reference must agree in every build.
 
@@ -30,6 +30,7 @@ Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.
 Controls and workarounds: all 16 agree.
 
 Found after the release (21 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: not present in this build; A2 global risks for tolerance limits far from zero: not present in this build; A3 contributions that cancel through a correlation coefficient of ±1: not present in this build; A4 the reported result of an evaluation that the Monte Carlo method does not validate: not present in this build; A5 several output quantities: no warnings of the law of propagation: not present in this build.
+Their controls and workarounds: all 7 agree.
 
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
@@ -794,9 +795,9 @@ The items below were found by further searches after the release of version 0.1.
 
 **Status: not present in this build.**
 
-*Limitation.* The global risks of a conformity project are evaluated by quadrature in the variable of the measured quantity. When the tolerance limit and the process distribution lie far from zero compared with the measurement uncertainty, the points of the quadrature lose digits in double precision: the global consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program stops with an error that names the cause (row A2.1).
+*Limitation.* The global risks of a conformity project are evaluated by quadrature in the variable of the measured quantity. When the tolerance limit and the process distribution lie far from zero compared with the measurement uncertainty, the points of the quadrature lose digits in double precision: the global consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program stops with an error that names the cause (row A2.1). A build in which this item is not present evaluates a normal process distribution about its mean and refuses, with an error by name, a limit or a mean that lies more than about 7 × 10¹⁰ measurement uncertainties from zero: there the distance between neighbouring floating-point numbers exceeds 1/65536 of the measurement uncertainty, and a number of the project file is rounded, when it is read, by an amount that nothing shows. Rows A2.5 and A2.6 lie beyond that distance and below the one at which the risks lose accuracy; the controls A2.7 and A2.8 lie below both.
 
-*Inputs concerned.* Projects in which the tolerance limits and the process distribution are given in a unit in which they are about 10¹⁴ times the measurement uncertainty or more. The rows have u = 0.1, a normal process distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.
+*Inputs concerned.* Projects in which the tolerance limits and the process distribution are given in a unit in which they are about 10¹⁴ times the measurement uncertainty or more (a wrong number), or about 7 × 10¹⁰ times or more (an error by name in a build that refuses them). The rows have u = 0.1, a normal process distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.
 
 *Workaround.* Give the limits and the process distribution relative to a reference value near them, for example as deviations from a nominal value (row A2.4).
 
@@ -837,13 +838,14 @@ The items below were found by further searches after the release of version 0.1.
 - A correct evaluation gives: R_C = R_P = 0.0158627587
 - Status: the workaround works
 
-**A2.5** — b = 10¹¹
+**A2.5** — b = 10¹¹, that is 10¹² u
 
 - Input: `docs/research/limitations/A2-limit-1e11.json`
 - Command: `kapsam run docs/research/limitations/A2-limit-1e11.json --format json`
 - The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e11.json: input 'conformity': unsupported: conformity: the upper tolerance limit 100000000000 lies 1.0 × 10¹² measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
-- Status: control: DOES NOT AGREE
+- Status: not present in this build
+- Remark: The program refuses the input with an error by name instead of a number.
 
 **A2.6** — b = 10¹²
 
@@ -851,7 +853,24 @@ The items below were found by further searches after the release of version 0.1.
 - Command: `kapsam run docs/research/limitations/A2-limit-1e12.json --format json`
 - The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e12.json: input 'conformity': unsupported: conformity: the upper tolerance limit 1000000000000 lies 1.0 × 10¹³ measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
-- Status: control: DOES NOT AGREE
+- Status: not present in this build
+- Remark: The program refuses the input with an error by name instead of a number.
+
+**A2.7** — b = 10⁹, that is 10¹⁰ u
+
+- Input: `docs/research/limitations/A2-limit-1e9.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-1e9.json --format json`
+- The program returns: exit status 0; R_C = 0.0158627587; R_P = 0.0158627587 (+2e-12 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: control: agrees
+
+**A2.8** — b = 6 × 10⁹, that is 6 × 10¹⁰ u
+
+- Input: `docs/research/limitations/A2-limit-6e9.json`
+- Command: `kapsam run docs/research/limitations/A2-limit-6e9.json --format json`
+- The program returns: exit status 0; R_C = 0.0158627587; R_P = 0.0158627587 (+2e-12 % of the reference); warnings: none
+- A correct evaluation gives: R_C = R_P = 0.0158627587
+- Status: control: agrees
 
 ### A3. Contributions that cancel through a correlation coefficient of ±1
 
