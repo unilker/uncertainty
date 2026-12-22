@@ -29,8 +29,8 @@ Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.
 
 Controls and workarounds: all 16 agree.
 
-Found after the release (21 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: present; A2 global risks for tolerance limits far from zero: present; A3 contributions that cancel through a correlation coefficient of ±1: present; A4 the reported result of an evaluation that the Monte Carlo method does not validate: present; A5 several output quantities: no warnings of the law of propagation: present.
-Their controls and workarounds: all 7 agree.
+Found after the release (21 and 22 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: present; A2 global risks for tolerance limits far from zero: present; A3 contributions that cancel through a correlation coefficient of ±1: present; A4 the reported result of an evaluation that the Monte Carlo method does not validate: present; A5 several output quantities: no warnings of the law of propagation: present; A6 coverage factor for a very large number of effective degrees of freedom: present; A7 verdict of the validation when the trials do not establish the Monte Carlo endpoints: present.
+Their controls and workarounds: all 12 agree.
 
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
@@ -729,7 +729,7 @@ Their controls and workarounds: all 7 agree.
 
 ## Found after the release
 
-The items below were found by further searches after the release of version 0.1.6 (21 December 2026). They are recorded in the same way as the items above but are not counted in the table at the top, which is the record of the search made for that release; the status of each says whether the build named at the top still has it. No reference value of the library is concerned.
+The items below were found by further searches after the release of version 0.1.6 (21 and 22 December 2026). They are recorded in the same way as the items above but are not counted in the table at the top, which is the record of the search made for that release; the status of each says whether the build named at the top still has it. No reference value of the library is concerned.
 
 ### A1. Models whose first- and second-order terms are all zero at the estimates
 
@@ -967,6 +967,110 @@ The items below were found by further searches after the release of version 0.1.
 - Command: `kapsam run docs/research/limitations/A5-several-outputs-mcm.json --format json`
 - The program returns: law of propagation u(Y1) = 0; Monte Carlo u(Y1) = 1.40531; comparison of the two: failed
 - A correct evaluation gives: Monte Carlo u(Y1) within 2 % of 1.41421; the comparison fails
+- Status: the workaround works
+
+### A6. Coverage factor for a very large number of effective degrees of freedom
+
+**Status: present.**
+
+*Limitation.* The coverage factor is the quantile of the t-distribution with the effective degrees of freedom. For a very large finite number of degrees of freedom the quantile loses accuracy and then fails: from about ν_eff = 10¹¹ the coverage factor differs from its value in the fifth digit, near 10¹³ in the third, and from about 10¹⁵ it is another number (1.75 or 2.83 instead of 1.96 at 95 %), with exit status 0 and without a warning. An infinite number of degrees of freedom, for which the normal quantile is used, is not concerned.
+
+*Inputs concerned.* Models in which u_c(y) comes from inputs without degrees of freedom and the only inputs with finite ν contribute very little: ν_eff = ν_i (u_c/u_i)⁴ exceeds 10¹¹ when u_c/u_i exceeds about 330 for ν_i = 9, and 10¹⁵ when it exceeds about 3300 — a Type A evaluation of ten readings whose standard uncertainty is three thousand times smaller than the combined one. The rows are Y = X1 + X2 with X1 normal, s.d. 1, and X2 t-distributed with 9 degrees of freedom and the scale given, which the GUM uncertainty framework takes as its standard uncertainty.
+
+*Workaround.* State the coverage factor (`coverage_factor`, row A6.8), or give the negligible input without degrees of freedom, as a normal distribution with the same standard uncertainty (row A6.7).
+
+*Reference.* ν_eff from the Welch–Satterthwaite formula in rational arithmetic on the numbers of the file; k = t₀.₉₇₅(ν_eff) from SciPy, checked with the regularized incomplete beta function of mpmath (30 digits).
+
+**A6.1** — scale 0.003: u_c/u(x₂) = 333, ν_eff = 1.11e11
+
+- Input: `docs/research/limitations/A6-large-dof-scale-0.003.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-scale-0.003.json --format json`
+- The program returns: exit status 0; ν_eff = 1.11e11; k = 1.959978211 (+0.00073 % of the reference); U = 1.959987031; warnings: none
+- A correct evaluation gives: k = 1.959963985; U = 1.959972804
+- Status: present
+
+**A6.2** — scale 0.001: u_c/u(x₂) = 1e3, ν_eff = 9e12
+
+- Input: `docs/research/limitations/A6-large-dof-scale-0.001.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-scale-0.001.json --format json`
+- The program returns: exit status 0; ν_eff = 9e12; k = 1.957806888 (-0.11 % of the reference); U = 1.957807867; warnings: none
+- A correct evaluation gives: k = 1.959963985; U = 1.959964965
+- Status: present
+
+**A6.3** — scale 0.0003: u_c/u(x₂) = 3.33e3, ν_eff = 1.11e15
+
+- Input: `docs/research/limitations/A6-large-dof-scale-0.0003.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-scale-0.0003.json --format json`
+- The program returns: exit status 0; ν_eff = 1.11e15; k = 1.75 (-11 % of the reference); U = 1.750000079; warnings: none
+- A correct evaluation gives: k = 1.959963985; U = 1.959964073
+- Status: present
+
+**A6.4** — scale 0.0001: u_c/u(x₂) = 1e4, ν_eff = 9e16
+
+- Input: `docs/research/limitations/A6-large-dof-scale-0.0001.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-scale-0.0001.json --format json`
+- The program returns: exit status 0; ν_eff = 9e16; k = 2.828427125 (+44 % of the reference); U = 2.828427139; warnings: none
+- A correct evaluation gives: k = 1.959963985; U = 1.959963994
+- Status: present
+
+**A6.5** — scale 0.03: u_c/u(x₂) = 33.3, ν_eff = 1.11e7
+
+- Input: `docs/research/limitations/A6-large-dof-scale-0.03.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-scale-0.03.json --format json`
+- The program returns: exit status 0; ν_eff = 1.11e7; k = 1.959964199 (+6.1e-08 % of the reference); U = 1.960845984; warnings: none
+- A correct evaluation gives: k = 1.959964198; U = 1.960845983
+- Status: control: agrees
+
+**A6.6** — scale 0.01: u_c/u(x₂) = 100, ν_eff = 9e8
+
+- Input: `docs/research/limitations/A6-large-dof-scale-0.01.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-scale-0.01.json --format json`
+- The program returns: exit status 0; ν_eff = 9e8; k = 1.959963842 (-7.4e-06 % of the reference); U = 1.960061838; warnings: none
+- A correct evaluation gives: k = 1.959963987; U = 1.960061983
+- Status: control: agrees
+
+**A6.7** — the inputs of A6.3 with X2 as a normal distribution of the same standard uncertainty
+
+- Input: `docs/research/limitations/A6-large-dof-normal.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-normal.json --format json`
+- The program returns: exit status 0; k = 1.959963985; U = 1.959964073
+- A correct evaluation gives: k = 1.959963985; U = 1.959964073
+- Status: the workaround works
+
+**A6.8** — the inputs of A6.3 with `coverage_factor` 2
+
+- Input: `docs/research/limitations/A6-large-dof-k2.json`
+- Command: `kapsam run docs/research/limitations/A6-large-dof-k2.json --format json`
+- The program returns: exit status 0; k = 2; U = 2.00000009
+- A correct evaluation gives: k = 2; U = 2.00000009
+- Status: the workaround works
+
+### A7. Verdict of the validation when the trials do not establish the Monte Carlo endpoints
+
+**Status: present.**
+
+*Limitation.* The validation compares the endpoints of the coverage intervals of the two methods with the numerical tolerance δ (JCGM 101:2008, 8.1.3) and reports the result as validated or not validated (`validation.validated`), whatever the number of trials. The rule supposes Monte Carlo results that are themselves established to δ/5 (8.2). With fewer trials the endpoints of the Monte Carlo interval scatter by more than δ, and a GUM result that is exact is reported as not validated for most seeds: the verdict is that of the random numbers (JCGM 101, 9.2.3.4, shows such a case).
+
+*Inputs concerned.* Projects that run both methods with a fixed number of trials. With the default 10⁶ trials and the shortest coverage interval the standard error of an endpoint is about 0.012 u(y), while δ for two significant digits lies between 0.005 u(y) and 0.05 u(y), according to the leading digits of u(y). The row has a sum of two normal quantities with u(y) = 9.7, for which δ = 0.05 is 0.005 u(y); its output quantity is normal, so that the result of the GUM uncertainty framework is exact.
+
+*Workaround.* Compare to one significant digit (`validation_ndig: 1`, row A7.2), for which δ is ten times larger; or let the adaptive procedure run until the results are established (`adaptive` with `tolerance_divisor: 5`), which for this row needs far more than 10⁶ trials.
+
+*Reference.* The exact 95 % interval is y ± 1.959964 u = [−3.991434, 33.99143], that of the GUM uncertainty framework; δ = 0.05 from u = 9.6897. With 1 000 000 trials the standard error of an endpoint of the probabilistically symmetric interval is √(a(1 − a)/M) divided by the density, 0.0259, so that even there twice the standard error exceeds δ. A NumPy simulation of 100 samples of 1 000 000 normal draws (fixed seed) gives for the endpoints of the shortest interval a root-mean-square error of 0.111 (0.0115 u), an endpoint beyond δ in 77 of the 100 samples, and an endpoint beyond δ by more than twice that error in 2. A verdict that allows for the dispersion of the Monte Carlo endpoints therefore reports this exact result as not validated for a few seeds in a hundred at most; the row counts as present when more than 2 of the 20 seeds are reported as not validated.
+
+**A7.1** — Y = X1 + X2, normal with s.d. 7 and 6.7; 1 000 000 trials, seeds 1 to 20
+
+- Input: `docs/research/limitations/A7-linear-normal.json`
+- Command: `kapsam run docs/research/limitations/A7-linear-normal.json --seed N --format json for N = 1 to 20`
+- The program returns: exit status 0 for the 20 seeds; the result is reported as not validated for 16 of them (`validation.validated` = false there; the output has no field `verdict`); an endpoint differs by more than δ = 0.05 for 16
+- A correct evaluation gives: reported as not validated for at most 2 of the 20 seeds: the result of the GUM uncertainty framework is exact for this model
+- Status: present
+
+**A7.2** — the same project with `validation_ndig` 1 (δ = 0.5), seeds 1 to 20
+
+- Input: `docs/research/limitations/A7-linear-normal-ndig1.json`
+- Command: `kapsam run docs/research/limitations/A7-linear-normal-ndig1.json --seed N --format json for N = 1 to 20`
+- The program returns: exit status 0 for the 20 seeds; `validation.validated` = true for 20 of them
+- A correct evaluation gives: `validation.validated` = true for the 20 seeds
 - Status: the workaround works
 
 ## Note. One Monte Carlo reference value of the library is not safe for every seed

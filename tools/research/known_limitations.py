@@ -19,11 +19,14 @@ The reference values are computed here and never with the program:
 * the total global consumer's risk of the note at the end by a NumPy Monte Carlo run with a fixed seed;
 * for the items found after the release (section "Found after the release" of the record, not counted in its
   table): the variances of products of powers of independent normal quantities from their raw moments in rational
-  arithmetic (item A1), and the global risks for a limit at the mean of a normal process, arctan(u/s)/(2π), checked
-  with an mpmath quadrature (item A2).
+  arithmetic (item A1), the global risks for a limit at the mean of a normal process, arctan(u/s)/(2π), checked
+  with an mpmath quadrature (item A2), and the endpoints of the shortest coverage interval of samples drawn with
+  NumPy (item A7).
 
-The predicates and the expected results were written down before the program was run on the inputs.  Controls are
-inputs just outside the range of an item; the reference and the program must agree there in every build.
+For the numbered items the predicates and the expected results were written down before the program was run on the
+inputs.  The items found after the release were found by running the program; their predicates compare what it
+returns with the reference values above and do not look at the build.  Controls are inputs just outside the range
+of an item; the reference and the program must agree there in every build.
 
 Usage: known_limitations.py [--bin PATH] [--out FILE] [--quick]
   --bin PATH   the program (default target/release/kapsam)
@@ -1534,16 +1537,18 @@ def note_e21(prog, quick, trials_fixed):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Found after the release: A1, A2
+# Found after the release: A1 to A7
 # ---------------------------------------------------------------------------------------------------------------
 AFTER_TITLE = "## Found after the release"
-AFTER_DATE = "21 December 2026"
+AFTER_DATE = "21 and 22 December 2026"
 AFTER_RELEASE = "0.1.6"
 TITLES["A1"] = "Models whose first- and second-order terms are all zero at the estimates"
 TITLES["A2"] = "Global risks for tolerance limits far from zero"
 TITLES["A3"] = "Contributions that cancel through a correlation coefficient of ±1"
 TITLES["A4"] = "The reported result of an evaluation that the Monte Carlo method does not validate"
 TITLES["A5"] = "Several output quantities: no warnings of the law of propagation"
+TITLES["A6"] = "Coverage factor for a very large number of effective degrees of freedom"
+TITLES["A7"] = "Verdict of the validation when the trials do not establish the Monte Carlo endpoints"
 
 
 def normal_moment(k, mu, sd):
@@ -1900,6 +1905,187 @@ def item_a5(prog):
 UNREADABLE = (KeyError, IndexError, TypeError, ValueError, AttributeError, ArithmeticError, Warning)
 
 
+def item_a6(prog):
+    it = Item(
+        "A6", TITLES["A6"],
+        "The coverage factor is the quantile of the t-distribution with the effective degrees of freedom. For a "
+        "very large finite number of degrees of freedom the quantile loses accuracy and then fails: from about "
+        "ν_eff = 10¹¹ the coverage factor differs from its value in the fifth digit, near 10¹³ in the third, and "
+        "from about 10¹⁵ it is another number (1.75 or 2.83 instead of 1.96 at 95 %), with exit status 0 and without "
+        "a warning. An infinite number of degrees of freedom, for which the normal quantile is used, is not "
+        "concerned.",
+        "Models in which u_c(y) comes from inputs without degrees of freedom and the only inputs with finite ν "
+        "contribute very little: ν_eff = ν_i (u_c/u_i)⁴ exceeds 10¹¹ when u_c/u_i exceeds about 330 for ν_i = 9, "
+        "and 10¹⁵ when it exceeds about 3300 — a Type A evaluation of ten readings whose standard uncertainty is "
+        "three thousand times smaller than the combined one. The rows are Y = X1 + X2 with X1 normal, s.d. 1, and "
+        "X2 t-distributed with 9 degrees of freedom and the scale given, which the GUM uncertainty framework takes "
+        "as its standard uncertainty.",
+        "State the coverage factor (`coverage_factor`, row A6.8), or give the negligible input without degrees of "
+        "freedom, as a normal distribution with the same standard uncertainty (row A6.7).",
+        "ν_eff from the Welch–Satterthwaite formula in rational arithmetic on the numbers of the file; "
+        "k = t₀.₉₇₅(ν_eff) from SciPy, checked with the regularized incomplete beta function of mpmath (30 digits).")
+
+    def reference(name):
+        variances, dofs = [], []
+        for q in spec(name)["model"]["inputs"]:
+            d = q["distribution"]
+            if d["type"] == "t":  # the GUM uncertainty framework takes the scale as the standard uncertainty
+                variances.append(Fraction(d["scale"]) ** 2)
+                dofs.append(Fraction(d["dof"]))
+            else:
+                variances.append(Fraction(d["sd"]) ** 2)
+                dofs.append(None)
+        u = math.sqrt(float(sum(variances)))
+        finite = [(v, n) for v, n in zip(variances, dofs) if n is not None]
+        if not finite:
+            return u, math.inf, Z95
+        nu_ref = float(sum(variances) ** 2 / sum(v * v / n for v, n in finite))
+        return u, nu_ref, t_quantile(nu_ref)
+
+    def row(label, name, kind="case"):
+        scale = spec(name)["model"]["inputs"][1]["distribution"].get("scale")
+        u_ref, nu_ref, k_ref = reference(name)
+        r = prog.json(path(name))
+        cmds = [command("run", path(name), "--format", "json")]
+        what = f"scale {val(scale)}: u_c/u(x₂) = {fmt(u_ref / scale, 3)}, ν_eff = {fmt(nu_ref, 3)}"
+        correct = f"k = {fmt(k_ref, 10)}; U = {fmt(k_ref * u_ref, 10)}"
+        if r.exit != 0:
+            returns, wrong, ok = failed(r), False, False
+        else:
+            g = r.data["gum"]
+            k = num(g["coverage_factor"])
+            ok = agrees(k, k_ref) and agrees(num(g["expanded_uncertainty"]), k_ref * u_ref)
+            wrong = not ok
+            returns = (f"exit status 0; ν_eff = {fmt(num(g['effective_dof']), 3)}; k = {fmt(k, 10)} "
+                       f"({100 * (k / k_ref - 1):+.2g} % of the reference); U = "
+                       f"{fmt(num(g['expanded_uncertainty']), 10)}; {warn_text(warnings_in(r.data))}")
+        if kind == "case":
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong))
+        else:
+            it.cases.append(control(label, what, path(name), cmds, returns, correct, ok))
+
+    row("A6.1", "A6-large-dof-scale-0.003.json")
+    row("A6.2", "A6-large-dof-scale-0.001.json")
+    row("A6.3", "A6-large-dof-scale-0.0003.json")
+    row("A6.4", "A6-large-dof-scale-0.0001.json")
+    row("A6.5", "A6-large-dof-scale-0.03.json", kind="control")
+    row("A6.6", "A6-large-dof-scale-0.01.json", kind="control")
+    # the workarounds for the inputs of A6.3
+    u_ref = reference("A6-large-dof-scale-0.0003.json")[0]
+    for label, name, what, k_ref in (
+            ("A6.7", "A6-large-dof-normal.json",
+             "the inputs of A6.3 with X2 as a normal distribution of the same standard uncertainty", Z95),
+            ("A6.8", "A6-large-dof-k2.json", "the inputs of A6.3 with `coverage_factor` 2", 2.0)):
+        r = prog.json(path(name))
+        if r.exit != 0:
+            returns, ok = failed(r), False
+        else:
+            g = r.data["gum"]
+            k, big_u = num(g["coverage_factor"]), num(g["expanded_uncertainty"])
+            ok = agrees(k, k_ref) and agrees(big_u, k_ref * u_ref)
+            returns = f"exit status 0; k = {fmt(k, 10)}; U = {fmt(big_u, 10)}"
+        it.cases.append(Case(label, what, path(name), [command("run", path(name), "--format", "json")], returns,
+                             f"k = {fmt(k_ref, 10)}; U = {fmt(k_ref * u_ref, 10)}", None, "workaround", ok))
+    return it
+
+
+def item_a7(prog):
+    name, easier = "A7-linear-normal.json", "A7-linear-normal-ndig1.json"
+    m = spec(name)
+    sds = [q["distribution"]["sd"] for q in m["model"]["inputs"]]
+    y, u = sum(q["distribution"]["mean"] for q in m["model"]["inputs"]), math.hypot(*sds)
+    trials = trials_of(name)
+    seeds = list(range(1, 21))
+    # numerical tolerance of JCGM 101:2008, 7.9.2: u = c × 10^l with c an integer of n_dig digits, δ = ½ × 10^l
+    exponent = math.floor(math.log10(u)) - 1
+    if round(u / 10 ** exponent) >= 100:
+        exponent += 1
+    delta = 0.5 * 10 ** exponent
+    lo_exact, hi_exact = y - Z95 * u, y + Z95 * u
+    # standard error of an endpoint of the probabilistically symmetric interval: √(a(1 − a)/M) / density
+    s_symmetric = math.sqrt(0.025 * 0.975 / trials) / (float(stats.norm.pdf(Z95)) / u)
+    # the rule of 8.1.3 alone, on samples drawn here: the shortest 95 % interval of each sample against the exact one
+    rng = np.random.default_rng(20261222)
+    samples, errors = 100, []
+    width = int(round(0.95 * trials))
+    for _ in range(samples):
+        x = np.sort(rng.normal(y, u, trials))
+        i = int(np.argmin(x[width:] - x[:trials - width]))
+        errors.append((abs(float(x[i]) - lo_exact), abs(float(x[i + width]) - hi_exact)))
+    s_shortest = math.sqrt(float(np.mean(np.square(errors))))
+    beyond = sum(max(d) > delta for d in errors)
+    far_beyond = sum(max(d) > delta + 2 * s_shortest for d in errors)
+    it = Item(
+        "A7", TITLES["A7"],
+        "The validation compares the endpoints of the coverage intervals of the two methods with the numerical "
+        "tolerance δ (JCGM 101:2008, 8.1.3) and reports the result as validated or not validated "
+        "(`validation.validated`), whatever the number of trials. The rule supposes Monte Carlo results that are "
+        "themselves established to δ/5 (8.2). With fewer trials the endpoints of the Monte Carlo interval scatter "
+        "by more than δ, and a GUM result that is exact is reported as not validated for most seeds: the verdict "
+        "is that of the random numbers (JCGM 101, 9.2.3.4, shows such a case).",
+        "Projects that run both methods with a fixed number of trials. With the default 10⁶ trials and the "
+        "shortest coverage interval the standard error of an endpoint is about 0.012 u(y), while δ for two "
+        "significant digits lies between 0.005 u(y) and 0.05 u(y), according to the leading digits of u(y). The "
+        "row has a sum of two normal quantities with u(y) = 9.7, for which δ = 0.05 is 0.005 u(y); its output "
+        "quantity is normal, so that the result of the GUM uncertainty framework is exact.",
+        "Compare to one significant digit (`validation_ndig: 1`, row A7.2), for which δ is ten times larger; or "
+        "let the adaptive procedure run until the results are established (`adaptive` with `tolerance_divisor: 5`), "
+        "which for this row needs far more than 10⁶ trials.",
+        f"The exact 95 % interval is y ± {fmt(Z95, 7)} u = [{fmt(lo_exact, 7)}, {fmt(hi_exact, 7)}], that of the GUM "
+        f"uncertainty framework; δ = {fmt(delta)} from u = {fmt(u, 5)}. With {count(trials)} trials the standard "
+        f"error of an endpoint of the probabilistically symmetric interval is √(a(1 − a)/M) divided by the density, "
+        f"{fmt(s_symmetric, 3)}, so that even there twice the standard error exceeds δ. A NumPy simulation of "
+        f"{samples} samples of {count(trials)} normal draws (fixed seed) gives for the endpoints of the shortest "
+        f"interval a root-mean-square error of {fmt(s_shortest, 3)} ({fmt(s_shortest / u, 3)} u), an endpoint "
+        f"beyond δ in {beyond} of the {samples} samples, and an endpoint beyond δ by more than twice that error in "
+        f"{far_beyond}. A verdict that allows for the dispersion of the Monte Carlo endpoints therefore reports "
+        f"this exact result as not validated for a few seeds in a hundred at most; the row counts as present when "
+        f"more than 2 of the 20 seeds are reported as not validated.")
+    if not (beyond > samples // 2 and far_beyond <= 5):
+        raise SystemExit("reference A7: the simulation does not support the predicate of the row")
+    if not 2 * s_symmetric > delta:
+        raise SystemExit("reference A7: the input does not show the item")
+
+    def over_seeds(file):
+        runs = [prog.json(path(file), "--seed", str(seed)) for seed in seeds]
+        bad = next((r for r in runs if r.exit != 0), None)
+        return runs, bad
+
+    cmds = [command("run", path(name), "--seed", "N", "--format", "json") + " for N = 1 to 20"]
+    runs, bad = over_seeds(name)
+    if bad is not None:
+        returns, wrong = failed(bad), False
+    else:
+        vs = [r.data["validation"] for r in runs]
+        verdicts = [v.get("verdict") for v in vs]
+        refuted = sum(v.get("validated") is False and verdict in (None, "not_validated")
+                      for v, verdict in zip(vs, verdicts))
+        by_rule = sum(max(num(v["d_low"]), num(v["d_high"])) > num(v["tolerance"]) for v in vs)
+        if any(verdicts):
+            detail = "; ".join(f"`{name_}` for {verdicts.count(name_)}"
+                               for name_ in ("validated", "inconclusive", "not_validated") if name_ in verdicts)
+            detail = f"verdicts over the 20 seeds: {detail}"
+        else:
+            detail = "`validation.validated` = false there; the output has no field `verdict`"
+        returns = (f"exit status 0 for the 20 seeds; the result is reported as not validated for {refuted} of them "
+                   f"({detail}); an endpoint differs by more than δ = {fmt(num(vs[0]['tolerance']))} for {by_rule}")
+        wrong = refuted > 2
+    it.cases.append(Case("A7.1", f"Y = X1 + X2, normal with s.d. {val(sds[0])} and {val(sds[1])}; {count(trials)} "
+                         "trials, seeds 1 to 20", path(name), cmds, returns,
+                         "reported as not validated for at most 2 of the 20 seeds: the result of the GUM uncertainty "
+                         "framework is exact for this model", wrong))
+    runs, bad = over_seeds(easier)
+    if bad is not None:
+        returns, ok = failed(bad), False
+    else:
+        n = sum(r.data["validation"].get("validated") is True for r in runs)
+        returns, ok = f"exit status 0 for the 20 seeds; `validation.validated` = true for {n} of them", n == len(seeds)
+    it.cases.append(Case("A7.2", "the same project with `validation_ndig` 1 (δ = 0.5), seeds 1 to 20", path(easier),
+                         [command("run", path(easier), "--seed", "N", "--format", "json") + " for N = 1 to 20"],
+                         returns, "`validation.validated` = true for the 20 seeds", None, "workaround", ok))
+    return it
+
+
 def build(function, prog, numbers):
     """The items of one function; if the output of the program cannot be read (another structure of the JSON
     output in a later build), the items are written as not determined instead of stopping the script."""
@@ -2036,7 +2222,8 @@ def main():
                               (item_11, ["11"]), (item_12, ["12"]), (item_13, ["13"]), (item_14, ["14"])):
         items.extend(build(function, prog, list(numbers)))
     after = []
-    for function, number in ((item_a1, "A1"), (item_a2, "A2"), (item_a3, "A3"), (item_a4, "A4"), (item_a5, "A5")):
+    for function, number in ((item_a1, "A1"), (item_a2, "A2"), (item_a3, "A3"), (item_a4, "A4"), (item_a5, "A5"),
+                             (item_a6, "A6"), (item_a7, "A7")):
         after.extend(build(function, prog, [number]))
     trials_row = [c for it in items for c in it.cases if c.label == "12.4"]
     try:

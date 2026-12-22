@@ -1,0 +1,36 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "A normal input with s.d. 1 and a t-distributed input with scale 0.0003 and 9 degrees of freedom"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "t",
+          "mean": 0,
+          "scale": 0.0003,
+          "dof": 9
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}
