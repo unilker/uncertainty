@@ -5867,3 +5867,241 @@ holds licensed documents. Removed:
 Names of authors in citations of their published work are kept (D98, the literature records). No result, record
 value, program file or library project changes. The earlier wording remains in the history of the repository, in
 its tags and in the archived copies of the releases, which are not rewritten.
+
+## 2026-12-22 (session 27, continued) — The numerical engine after release 0.1.6, and the record of its limitations
+
+**D153. Changes of the numerical engine after release 0.1.6; the record of known limitations extended to A7
+(2026-12-22).** D151 recorded two kinds of input, found after the release, for which the program returns a result
+that is wrong or incomplete without saying so (A1, A2), as limitations of the release. A further search of the same
+kind — small models with a result in closed form, run with both methods and at the ends of the ranges of their
+inputs — found five more (A3 to A7), and the rows that release 0.1.6 still has in the numbered items were taken up
+again. The program was changed so that in each of these cases it returns the correct result, a warning that names
+what the result lacks, or an error that names the input. The changes are on the working branch. The releases are
+not changed; `known-limitations-0.1.6.md` is the record of what release 0.1.6 does, written with its binary.
+
+*GUM uncertainty framework.*
+
+- *Effective degrees of freedom.* The value of the Welch–Satterthwaite formula is kept within the bounds that the
+  formula has in exact arithmetic, min(1, smallest ν_i) and Σν_i, and is truncated in one place (`truncated_dof`): a
+  value within 10⁻¹² relative of an integer is that integer, a value below 1 is used as it is. Before, two equal
+  components with one degree of freedom each gave ν_eff = 1.9999999999999996 and the coverage factor of ν = 1
+  (row 5.1: k = 12.706, now 4.303); a single t-distributed input with ν = 7 gave that of ν = 6 (row 5.2: 2.447, now
+  2.365). Where every first-order sensitivity coefficient is zero and the terms of higher order carry the
+  uncertainty, ν_eff is formed with the combined uncertainty that includes them (row 4.4: ν_eff 4, k = 2.776, U
+  1.37 times the reference; now ν_eff 36, k = 2.028).
+- *Coverage factor for a very large ν_eff* (item A6, found on 22 December). The quantile of the t-distribution was
+  obtained from the incomplete beta function for every finite ν. From about ν = 10¹¹ it lost digits, and from about
+  10¹⁵ it was another number: for a normal input beside a t-distributed input with ν = 9 whose standard uncertainty
+  is 333 to 10 000 times smaller, the release gives k = 1.959978, 1.957807, 1.75 and 2.828 at ν_eff = 1.1 × 10¹¹,
+  9 × 10¹², 1.1 × 10¹⁵ and 9 × 10¹⁶, where 1.959964 is right, with exit status 0 and no warning. For ν ≥ 10⁴ the
+  quantile and the density of the t-distribution are now computed from the normal quantile with a Cornish–Fisher
+  expansion to the fourth order in 1/ν, and from a Stirling series; the coverage factor agrees with that of SciPy
+  to 10⁻¹⁵ relative for ν from 10⁴ to 10¹⁸ (the script of the record checks the SciPy values with the incomplete
+  beta function of mpmath, 30 digits). An infinite ν was never concerned. No library project comes near the
+  range: the largest finite ν_eff of the library is 3.3 × 10⁷
+  (`m3003-k11-probe-calibration`), where only the density of the plotted t-distribution differed, by 1.5 × 10⁻⁸
+  relative (a difference of two ln Γ); it now agrees with a 40-digit value to 4 × 10⁻¹⁶.
+- *Correlations between input quantities.* The same pair given twice with different coefficients is an error (row
+  7.2: the release used one of them, u = 0.447, silently). The correlation matrix is factored after scaling to a
+  unit diagonal, and the combined variance is evaluated as an exact quadratic form, so that a full correlation that
+  cancels two contributions no longer removes a third one by rounding: Y = X1 − X2 + X3 with r(X1, X2) = 1 and
+  u(x₃) = 10⁻⁹ (row 7.3) and Y = 7 X1 − X2 + X3 (row A3.1) gave u = 0, now 10⁻⁹; contributions that are equal
+  within rounding (row A3.2) stopped the release with "combined variance is negative" for a valid input, and now
+  give u = 1.78 × 10⁻¹⁵ with the warning `cancellation`. In the Monte Carlo method, r = 1 − 10⁻¹³ gave a standard
+  deviation of 9.98 × 10⁻¹⁴ where 4.47 × 10⁻⁷ is right (row 7.5: now 4.4705 × 10⁻⁷, GUM 4.47283 × 10⁻⁷), and
+  standard deviations of 10⁷⁸ gave 0 (row 8.4: now 1.72853, GUM 1.73205).
+- *Terms beyond the second order* (item A1). A model whose first- and second-order terms are all zero at the
+  estimates, such as X1² X2 at (0, 0), has u = 0 by the law of propagation with second-order terms although the
+  output quantity varies. The program now evaluates the model with all uncertain inputs moved together by one
+  standard uncertainty, in directions that follow their correlations and above a floor set by the rounding of the
+  model, and gives the warning `beyond_second_order` when the change is not explained by the terms it uses (rows
+  A1.1 to A1.4: u = 0, 0.1 and 0.1225 without a warning before). In the library `num-3-ratio-abc` gains the
+  warning, and four of the `jcgm102-9.3-polar-*` projects gain it for output quantities (next point).
+- *Several output quantities* (items A3 and A5). The covariance matrix of the output quantities is propagated as
+  one matrix and is symmetric by construction (row A3.3: u(y₁) 9.9 × 10⁻⁹ and an asymmetric covariance before, now
+  10⁻⁹ and symmetric). The warnings of the law of propagation, which the release gave only for a model with one
+  output quantity, are given for each output quantity (`zero_sensitivity`, `nonlinear_estimate`,
+  `beyond_second_order`; field `multivariate.gum.warnings`), and `not_linear` for an implicit model (rows A5.1 and
+  A5.2). The coverage factor of the ellipsoid is not given for a covariance matrix that is singular (five library
+  projects: the field is now empty).
+
+*Monte Carlo method.*
+
+- A t-distributed input with fewer than one degree of freedom is sampled as any other (row 6.1, ν = 0.5: the
+  release returned the interval ±13.0, which holds 82.2 % of the distribution, and k = 12.71; now ±164 and
+  k = 164.56).
+- The warning for an output quantity without a finite variance, `infinite_variance_input`, follows from the input
+  distributions and from whether the model passes their tails on; it is no longer given for a model that bounds
+  them (row 11.1, atan X with ν = 1). Where it is given, the numerical tolerance of the validation is formed from
+  the standard uncertainty of the GUM uncertainty framework (`tolerance_from`), and the warning
+  `imprecise_standard_uncertainty`, whose advice of more trials does not help there, is not given beside it. In the
+  library this concerns the two projects of EA-4/02 with ν = 2; the tolerance of `ea402-s12-water-meter-mean-error`
+  changes from 5 × 10⁻⁵ to 5 × 10⁻⁶.
+- The adaptive procedure reports `not_converged` when `max_trials` ends it, and refuses a `max_trials` that does
+  not allow two batches of max(100/(1 − p), 10⁴) trials (row 11.3: with `max_trials` 1000 the release ran 10 000
+  trials without saying so).
+- The results give the standard errors of the endpoints of both coverage intervals (`symmetric_interval_se`,
+  `shortest_interval_se`).
+
+*Validation of the GUM result* (items A4 and A7; D154). Three verdicts instead of two; a result that is not
+validated says so in the statement of the reported result and carries the warning `not_validated`.
+
+*Reporting and conformity.*
+
+- A calibration and measurement capability is compared with the expanded uncertainty after rounding (row 10.1: the
+  release reported "1.0 ± 1.0" below a CMC of 1.04, now "1.0 ± 1.1").
+- For a bounded quantity whose estimate lies outside the bound, the release returned the interval [1.1804, 1], with
+  its ends in the wrong order (row 10.3); the interval is now empty, with `gum_outside` and the warning
+  `estimate_outside_bounds`.
+- Global risks for limits far from zero (item A2). A normal process distribution is evaluated about its mean, and
+  a limit or mean that lies more than about 7 × 10¹⁰ standard uncertainties from zero is refused with an error
+  that names it and says how to restate the problem relative to a nominal value (rows A2.2 and A2.3: the release
+  returned risks 0.61 % and 45 % too large at 10¹⁵ and 10¹⁶ u). The refusal is on the safe side: at 10¹² and 10¹³ u
+  the release was still right to 10⁻⁶ relative (rows A2.5 and A2.6), and the same problem stated relative to the
+  limit is evaluated by every build (row A2.4).
+
+*Command line.* `--trials` now sets the number of trials of every Monte Carlo evaluation of a project, also where
+the file has `global_trials` (row 12.4: ignored before). `kapsam run --strict` ends with exit status 1 when the
+result carries a warning of the GUM uncertainty framework or of the Monte Carlo method, when the estimate lies
+outside the bounds of the measurand, or when the comparison with the Monte Carlo method does not validate the
+result, be it not validated or inconclusive (`cli/tests/strict.rs`). *Correction:* the message of commit 80fdf92
+gives the status as 3; the code, the tests and the user guide have 1.
+
+*The record of limitations* (`tools/research/known_limitations.py`, `docs/research/limitations/`, 89 input
+files, 201 runs of the program for a record). Added to the section "Found after the release": A3 (contributions
+that cancel through r = ±1), A4 (the reported result of an evaluation that is not validated), A5 (several output
+quantities without warnings of the law of propagation), A6 (coverage factor for a very large ν_eff) and A7 (the
+verdict of the validation where the trials do not establish the Monte Carlo endpoints), each with inputs, a
+reference value computed in the script, and controls or workarounds. The rows of A2 follow the range that the
+program accepts: two limits beyond it (errors in the current build, correct values in the release) and two controls
+below it. The script now counts the controls and workarounds of these items as well (16 of the numbered items and
+12 of the later ones; all agree in both records) and ends with an error status when one of them does not. Result:
+release 0.1.6 has items 4, 5, 6, 7, 8, 10, 11 and 12 in 14 of their rows, and A1 to A7 in 17 of their 20 rows; the
+current build has one row, 11.2 (Y = 1/X for a normal X far from zero has no finite variance, and no sample of
+practical size shows it), which stays a documented limitation.
+
+*What does not change.* The project files of the repository (368 before A6 and A7 were added: the library, the
+laboratory examples and the inputs of the records) were run with the binary of release 0.1.6 and with the current
+build. No estimate, standard uncertainty, coverage factor, expanded uncertainty or coverage interval of the GUM
+uncertainty framework changes in a library or laboratory project, and `kapsam check library` passes as before (284
+projects, 1839 reference values). Without the Monte Carlo method 16 library projects differ, all in fields named
+above: the new field `gum_outside` in the one project with a bounded quantity (false there), the empty coverage
+factor of the ellipsoid in five, the warnings per output quantity in the six `jcgm102-9.3-polar-*` projects,
+changed or added warnings in three (`jcgm101-9.4-comparison-loss-x010-correlated`, `-x050-correlated`,
+`num-3-ratio-abc`), and the text of a message in one. With the Monte Carlo method the 113 projects that have a
+validation gain its new fields.
+
+*Tests.* 391 Rust tests (333 at D147), 87 of them in `project/tests/robustness.rs` (53), and 39 tests of the
+application; the line coverage of `core` is 95.1 % (94.9 % at D146) and of all crates 87.0 % (85.9 %), measured as
+in D146. `docs/research/robustness.md` lists the nineteen rows that were added or changed.
+
+## 2026-12-22 (session 27, continued) — The verdict of the validation of JCGM 101, clause 8
+
+**D154. Three verdicts for the validation of the GUM result by the Monte Carlo method (2026-12-22).** JCGM
+101:2008, 8.1.3, validates the result of the GUM uncertainty framework when the endpoints of its coverage interval
+differ from those of the Monte Carlo method by at most the numerical tolerance δ, and 8.2 asks for Monte Carlo
+results that are themselves established to δ/5 (the adaptive procedure with that tolerance). The releases applied
+the rule of 8.1.3 to whatever the run returned. With the default 10⁶ trials and the shortest coverage interval the
+standard error of an endpoint is about 0.012 u(y), while δ for two significant digits lies between 0.005 u(y) and
+0.05 u(y): the verdict can then be that of the random numbers (JCGM 101, 9.2.3.4, reports such a case and calls it
+"an occasional consequence of the stochastic nature of the Monte Carlo method"). Two properties of the release
+follow, recorded as items A7 and A4:
+
+- a sum of two normal quantities with u(y) = 9.7, for which the result of the GUM uncertainty framework is exact,
+  is reported as not validated for 16 of the seeds 1 to 20 (row A7.1);
+- a result that is not validated says so in the validation section of the report and in `validation.validated`
+  only; the statement of the reported result, which a certificate takes over, gives y ± U of the GUM uncertainty
+  framework without a word about it (row A4.1).
+
+*The rule now.* Each endpoint difference d is compared with δ given the standard error s of the Monte Carlo
+endpoint, estimated in the run. Where 2s ≤ δ/5 the rule of 8.1.3 is applied as printed. Otherwise the result is
+validated if d + 2s ≤ δ for both endpoints, not validated if d − 2s > δ for one, and the comparison is
+inconclusive in between, or where the trials are too few to estimate s. The results give `verdict`, `s_low`,
+`s_high` and `tolerance_from` under `validation`; `validated` is true for the first verdict only, so that a reader
+of the earlier field is never told "validated" where the rule of 8.1.3 has not been shown to hold. A result that
+is not validated carries the warning `not_validated`, and its statement says that the Monte Carlo method does not
+validate it, gives the Monte Carlo result and cites 8.1.1; an inconclusive comparison carries
+`validation_inconclusive`, which names what would decide it (more trials or the adaptive procedure with δ/5, the
+probabilistically symmetric interval for a symmetric distribution, or one significant digit). The row A7.1 is now
+reported as inconclusive for all twenty seeds; a simulation of 100 samples in the script of the record gives an
+endpoint beyond δ in 77 of them and beyond δ by more than 2s in 2.
+
+*In the library* (`tools/research/validation_verdicts.py`, `docs/research/validation-verdicts.md`, checked in the
+continuous-integration job of the records). 113 projects have a validation. At their recorded seeds 15 are
+validated, 58 are not validated (47 of them without another warning of the GUM result) and 40 are inconclusive.
+With five other seeds the verdict of 17 projects changes between inconclusive and one of the other two, and of
+none between validated and not validated. Under the rule of the release the same runs gave 36 validated and 77 not
+validated: 21 and 19 of them are now inconclusive. The library projects with a result that is not validated are
+for the most part the examples that their documents give to show where the GUM uncertainty framework fails; the
+user guide (chapter 4) quotes the counts from the record.
+
+## 2026-12-22 (session 27, continued) — Origins of the reference values: the class "printed in the source" against the documents
+
+**D155. The class "printed in the source" narrowed, and searched for in the documents (2026-12-22).** D139 put
+every reference value into a class of origin; for a value without a rule the class "printed in the source" rested
+on the reference statement of its project. Two checks of that class were made.
+
+*Definition.* A value is printed in the source if the number is printed in the cited document, or is a printed
+number in another unit or form (a percentage, a factor 10ⁿ, the complement 1 − x, a pair a ± b). A number recorded
+with more digits than the document prints, or one that follows from printed numbers by arithmetic (a square root,
+half the width of an interval, a mean), is not printed. Read in this way, 68 values in 39 projects were in the
+wrong class. They are now in the class "independent script", each recomputed from the printed inputs by a script
+that does not call the program (`tools/research/derived_values.py`, 98 values, `--check` compares each with the
+recorded value and its tolerance; 43 new rules in `target-origins-rules.tsv`): EURAMET cg-18, 8 values in 6
+projects; EMUE, 3 in 2; the Eurachem/CITAC guide on compliance, 11 in 5; JCGM GUM-5, 22 in 10; ILAC P14, 1; the
+IUPAC 2024 report, 6 in 4; JCGM 101 9.2.4, 1; Eurachem/CITAC MUPR, 4 in 2; NIST TN 1900 E13, 2 in 2; Nordtest
+TR 537, 2; QUAM, 4 in 2; Nordtest TR 569, 3 in 2; Eurachem/CITAC UfS, 1. The counts are now 1452 printed in the
+source, 330 independent script, 30 program first then script, 18 external program and 9 of open origin (1520, 262,
+30, 18 and 9 at D151). No tolerance changes, and every project passes as before.
+
+*Four recorded values changed to the printed numbers.* Three values of EMUE E2.2 were recorded with a digit more
+than the compendium prints, and one of cg-18 H1 as the unrounded value: the conformance probability 0.745 and the
+standard uncertainty 0.909 of the correlated case are now 0.75 and 0.91, the probability 0.669 of the case with
+the correlation ignored is 0.67, and ν_eff of `cg18-h1-220g-zero` is 4, as H1.3/A prints it (unrounded 4.53),
+instead of 4.5. The tolerances (half a unit of the printed digit; 0.6 for ν_eff) are unchanged and the program
+passes all four.
+
+*Search in the documents* (`tools/research/printed_digits.py`, `docs/research/printed-digits.md`). The script
+reads the numbers out of the text of 21 documents or groups of documents (they are not part of the repository; the
+record names them) and looks for every value of the class in the pages of its example, comparing significant
+digits and the place of the decimal sign. Of the 1452 values, 676 have three or more significant digits and
+belong to a document that was searched: 553 stand in the pages of their example as recorded, 115 with another
+power of ten (another unit, a percentage, a factor beside the number), 4 in the document but not in those pages,
+and 4 are not found; these 8 were looked up by hand and the record gives what the document prints for each. 265
+values have two significant digits; all stand in the pages of their example, which says little for so short a
+number and is only counted. 225 values with one significant digit were not searched, and 286 values belong to
+projects whose documents were not searched (the record lists the groups). For these 511 values the class still
+rests on the reference statements, the rules and the scans named in `target-origins.md`. The search finds digits,
+not meaning: a number found in the pages of an example is printed there, but the script does not show that it is
+printed as the quantity recorded.
+
+## 2026-12-22 (session 27, continued) — Records: F98, F85, a reference title, terms
+
+**D156. Records brought up to date (2026-12-22).**
+
+- *F98* (EURAMET cg-18 H3.4; `tools/research/cg18/h34_error_function.py`, standard library only, run with
+  `--check` in the continuous-integration job of the standalone scripts). The weighted line through zero of
+  C2.2-16 is recomputed from the printed errors and uncertainties for both cases, and again for every combination
+  of the rounding of the printed uncertainties (2⁶ combinations of ±0.005 in the last digit). H3.4/A: a₁ = 9.377,
+  range 9.376 to 9.378, printed 9.379; u(a₁) = 3.637, range 3.635 to 3.638, printed 3.627. H3.4/B: a₁ = 4.286,
+  range 4.285 to 4.287, printed 4.280; u(a₁) = 1.508, range 1.507 to 1.510, printed 1.485 (all × 10⁻⁴). Five other
+  readings of the fit (the load as abscissa; weights 1/u²(I); the uncertainty of the reference load alone; weights
+  1/u(E); equal weights) do not reproduce the printed values either. The note of F98 in `class-c-impact.tsv` gives
+  the ranges and says that the fit has no input that the guide leaves open; the finding stays open because the
+  cause of the printed values is not known.
+- *F85* (JCGM GUM-5 Example 11). The note in `class-c-impact.tsv` now states the open point as it is: the document
+  prints the Monte Carlo result of degree 6 twice, 65.4 in 11.5.5 and 65.0 in 11.6.1; the recomputed 65.45 ± 1.55
+  lies 0.02 U from the first and 0.14 U from the second. The data are not the open point (the 38 boundary pixels
+  are those listed in EMUE E5.1.5, addendum to F85).
+- *Correction of D99.* D99 kept the letter R in the title of Delker (2021), NCSLI Measure 13(3) 45–60, "as
+  published", from the Crossref and OSTI metadata. The author's accepted version at OSTI (SAND2021-8022J) has
+  the title "A comprehensive open-source software for statistical metrology calculations: from uncertainty
+  evaluation to risk analysis", without it, and the software it describes is written in Python. The title without
+  the letter is the one to cite; no file of the repository holds the other form outside D99.
+- *Turkish terms.* One term each in the program, the application, the library and both guides: *tahmin* for
+  estimate (before also *kestirim*), *medyan* for median (*ortanca*), *GUM yaklaşımı* for the GUM uncertainty
+  framework (*GUM çerçevesi*). The glossaries give the other word in brackets. 21 library projects and their
+  generators change in their Turkish texts only.
+- *Application.* The results table shows the verdict of the validation and the standard errors of the endpoints
+  (a row of its own); the widget tests cover both on a telephone and a tablet.
+- *User guide.* Chapters 2, 3, 4, 6, 7, 8, 9, 11 and 13 describe the changes of D153 and D154 in both languages.

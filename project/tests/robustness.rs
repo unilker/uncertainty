@@ -1126,6 +1126,32 @@ fn effective_degrees_of_freedom_within_rounding_of_an_integer_are_that_integer()
     assert!((f(&r["gum"]["coverage_factor"]) - 12.706204736174698).abs() < 1e-8, "{}", r["gum"]["coverage_factor"]);
 }
 
+/// The coverage factor for a very large finite number of effective degrees of freedom. A dominant input without
+/// degrees of freedom beside a t-distributed input with ν = 9 whose standard uncertainty is a times as large gives
+/// ν_eff = 9 (1 + a²)²/a⁴, from 10⁷ to 10²¹ here. There the quantile of the t-distribution is
+/// z + (z³ + z)/(4ν) to 3 × 10⁻¹⁴ (the next term is (5z⁵ + 16z³ + 3z)/(96ν²)): the coverage factor falls
+/// monotonically to that of the normal distribution. It used to lose digits from ν = 10¹¹ and to be another
+/// number from 10¹⁵ (1.75, 2.83).
+#[test]
+fn coverage_factor_for_very_large_effective_degrees_of_freedom_is_that_of_the_t_distribution() {
+    let z: f64 = 1.959963984540054;
+    let mut last = f64::INFINITY;
+    for a in [0.03_f64, 0.01, 0.003, 0.001, 0.0003, 0.0001, 0.00001] {
+        let small = json!({"type": "t", "mean": 0.0, "scale": a, "dof": 9.0});
+        let r = evaluate(&without_mcm(project("X1 + X2", &[("X1", normal(0.0, 1.0)), ("X2", small)], &[]))).unwrap();
+        let (nu, k) = (f(&r["gum"]["effective_dof"]), f(&r["gum"]["coverage_factor"]));
+        let expected_nu = 9.0 * (1.0 + a * a).powi(2) / a.powi(4);
+        assert!((nu / expected_nu - 1.0).abs() < 1e-12, "a = {a}: ν_eff = {nu}, expected {expected_nu}");
+        let expected = z + (z.powi(3) + z) / (4.0 * nu);
+        assert!((k - expected).abs() < 1e-12, "a = {a}, ν_eff = {nu}: k = {k}, expected {expected}");
+        assert!(k >= z && k <= last, "a = {a}: k = {k} after {last}");
+        last = k;
+        let u = f(&r["gum"]["standard_uncertainty"]);
+        assert!((f(&r["gum"]["expanded_uncertainty"]) - k * u).abs() < 1e-15, "a = {a}");
+        assert!(codes(&r, "gum").is_empty(), "a = {a}: {:?}", codes(&r, "gum"));
+    }
+}
+
 /// A model that is exactly linear has no terms of a higher order, whatever the rounding of its values. Two ways
 /// in which rounding looked like such a term: estimates that are large against their uncertainties, where
 /// x_i ± u(x_i) is itself a rounded number (X1 − X2 at 4.29 × 10¹⁴ with u = 0.07 has model values that are

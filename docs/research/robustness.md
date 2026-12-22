@@ -25,6 +25,7 @@ cause, a result with a warning, or the correct result. The cases are tests (`pro
 | terms of the third or a higher order that neither the first nor the second derivatives show (X₁²·X₂ at zero; X³ with a large uncertainty) | result with `beyond_second_order`, with and without the higher-order terms | correct result |
 | Welch–Satterthwaite value below one degree of freedom, from correlated inputs with finite ν that cancel (X₁ − X₂ with r = 0.9, 0.999999 and 1; 7·X₁ − X₂ with r = 1) | ν_eff is not taken below 1, or below the smallest νᵢ where an input has less than one, and not above Σνᵢ (GUM G.2c); result with `welch_satterthwaite_correlated`, in both ways of rounding (u_c = 0 gives U = 0) | — |
 | effective degrees of freedom that differ from an integer by the rounding of the arithmetic (3.9999999999999996) | truncated to that integer, not to the one below; a value below 1 is not truncated to 0 | — |
+| very large finite effective degrees of freedom (10⁷ to 10²¹: a dominant input without degrees of freedom beside one with ν = 9 and a standard uncertainty 30 to 10⁵ times smaller) | coverage factor of the t-distribution to 10⁻¹², falling monotonically to that of the normal distribution; for ν ≥ 10⁴ the quantile is computed from the normal quantile | — |
 | correlation matrix not positive semi-definite; \|r\| > 1; correlation with an unknown quantity; a pair given twice with different values | error, also in a project without the Monte Carlo method and for several output quantities | error |
 | correlated inputs that are not Gaussian | result (the covariance is all the law needs) | error "unsupported" with JCGM 101 6.4.8 |
 | r = 0.999999 and r = ±1 | exact result (u = 0 for X₁ − X₂ with r = 1) | exact result; a coefficient such as 1 − 10⁻¹³ is used as given, not as 1 |
@@ -75,8 +76,8 @@ the global risks; it stopped with a panic for ν_eff = 0, for the fields of the 
 of the global risks are in `core/tests/global_risks.rs` and those of the posterior conformance probability in
 `core/tests/posterior_conformance.rs`.
 
-Eighteen rows were added or changed with D153: the t input with ν ≤ 2 and with ν < 1, the terms of higher order,
-the two on the effective degrees of freedom, the pair of quantities given twice, r close to ±1, the contributions
+Nineteen rows were added or changed with D153: the t input with ν ≤ 2 and with ν < 1, the terms of higher order,
+the three on the effective degrees of freedom, the pair of quantities given twice, r close to ±1, the contributions
 that cancel, the adaptive procedure, the result that is not validated and the comparison that is not decided, the
 estimate outside a bound, the CMC, the two on the distance of the limits from zero and the three on several
 output quantities. Before it the program returned in these rows a result that was wrong or incomplete without a
@@ -87,9 +88,9 @@ of the seeds 1 to 20, from the dispersion of the Monte Carlo endpoints alone (JC
 accuracy of one fifth of the tolerance, 9.2.3.4 names the cause), and is now reported as not decided for all
 twenty. In addition the program could refuse a valid input with r = ±1 for a variance that rounding had made
 negative. `known-limitations-0.1.6.md` shows every case with the smallest input found, and
-`known-limitations.md` what remains. `project/tests/robustness.rs` has 86 tests; `kapsam run --strict` (exit
-status 1 for a result with a warning, without validation or with a comparison that is not decided) is tested in
-`cli/tests/strict.rs`.
+`known-limitations.md` what remains. `project/tests/robustness.rs` has 87 tests; `kapsam run --strict` (exit
+status 1 for a result with a warning, with an estimate outside its bounds, or with a comparison that does not
+validate it, be it not validated or not decided) is tested in `cli/tests/strict.rs`.
 
 ## 2. Warnings of the Monte Carlo method
 
