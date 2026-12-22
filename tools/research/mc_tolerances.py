@@ -5,8 +5,8 @@
 
 Every library project is run with its own seed and the seeds 101 and 102; a recorded value is seed-dependent if it
 is a Monte Carlo value by its name (`is_mc`; this includes the yes/no outcomes of the comparison of the two methods)
-or if the program's result differs between these runs (intervals of the consensus bootstrap, Bayesian consensus
-values, degrees of equivalence, multicomponent risks). The projects with such a value are then run with the seeds
+or if the program's result differs between these runs (intervals of the consensus bootstrap, expanded
+uncertainties of degrees of equivalence, multicomponent risks). The projects with such a value are then run with the seeds
 103-110 as well. For every seed-dependent value with a numerical tolerance the rule of Section 3.4 of the article is
 applied, with terms that do not depend on how far the program's result lies from the reference value (D113; the rule
 of D112 contained that distance and was withdrawn):

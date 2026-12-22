@@ -441,10 +441,10 @@ project("quam-a1-cadmium-standard", "chemistry",
         A1_INPUTS + [inp("V", N(100.0, 0.07), "mL", ("Volume of the flask", "Balonun hacmi"))],
         gum=K2, mcm={"trials": 1000000, "seed": 1},
         expected={"gum": {"estimate": chk(1002.7, 0.05), "standard_uncertainty": chk(0.8633, 0.001)},
-                  "reference": "QUAM:2012 Table A1.3 (spreadsheet value u = 0.8633 mg/L)."},
-        notes=[("The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8638 "
+                  "reference": "QUAM:2012 Table A1.3 (the sum of squares of the spreadsheet, 0.74529, gives u = 0.8633 mg/L; the table prints 0.9)."},
+        notes=[("The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8637 "
                 "mg/L only by the finite-difference approximation; the reported result is unchanged.",
-                "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8638 mg/L arasındaki "
+                "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8637 mg/L arasındaki "
                 "fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez."),
                ("Doubling the rounded u_c (0.9 → U = 1.8 mg/L) is more conservative than 2 × 0.86 = 1.7 mg/L; "
                 "the program rounds U itself to two significant digits.",

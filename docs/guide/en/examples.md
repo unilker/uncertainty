@@ -1680,9 +1680,9 @@ EURACHEM/CITAC QUAM Example A1: 1000 mg/L Cd standard from high-purity metal (su
 
 **Notes:**
 
-- The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8638 mg/L only by the finite-difference approximation; the reported result is unchanged.
+- The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8637 mg/L only by the finite-difference approximation; the reported result is unchanged.
 - Doubling the rounded u_c (0.9 → U = 1.8 mg/L) is more conservative than 2 × 0.86 = 1.7 mg/L; the program rounds U itself to two significant digits.
-- The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, reproduces the guide's printed spreadsheet value 0.8633 mg/L to all printed digits; the exact first-order value differs only through the finite-difference approximation.
+- The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, gives 0.8633 mg/L, which agrees to four digits with the square root of the sum of squares that the guide's spreadsheet prints (0.74529); the exact first-order value differs only through the finite-difference approximation.
 
 **Run:** `kapsam run library/chemistry/quam-a1-cadmium-standard.json --lang en`
 

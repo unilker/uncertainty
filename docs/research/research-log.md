@@ -6105,3 +6105,492 @@ printed as the quantity recorded.
 - *Application.* The results table shows the verdict of the validation and the standard errors of the endpoints
   (a row of its own); the widget tests cover both on a telephone and a tablet.
 - *User guide.* Chapters 2, 3, 4, 6, 7, 8, 9, 11 and 13 describe the changes of D153 and D154 in both languages.
+
+## 2026-12-22 (session 27, continued) — Version 0.1.7: the comparison of the two methods, model values, statements, the reading of numbers, one rule for the tolerances; the release candidate and its verification
+
+**D157. Changes of the engine and of the reports after D153; the record of known limitations extended to A11;
+the release candidate of version 0.1.7 (2026-12-22).** The search of D153 was continued with the same kind of
+input, and the outputs of the program were read as a user meets them: the report in both languages, the JSON
+output, the application, the messages of the warnings and the help of the command line. It found four further
+kinds of input for which release 0.1.6 returns a result that is wrong or incomplete without saying so, or
+refuses a valid input (A8 to A11), a further row of A2, and places where the build of D153 itself said too much
+or too little. The program was changed as in D153: the correct result, a warning that names what the result
+lacks, or an error that names the input. With the changes of D153 and D154 these form version 0.1.7; the version
+numbers were set in a commit of their own (3d06f15). A first candidate, the build of commit de7bebb, was taken
+through the chain of checks as far as the spreadsheets, without a failure. It was then given up, because the
+points that follow under *Reading of numbers*, *Library* and *Tolerances* change the engine and the library; the
+candidate that was verified is the build of commit b694ca0, and the table below is of that build alone.
+
+*Validation of the GUM result by the Monte Carlo method* (item A8).
+
+- *Where the tolerance comes from.* The numerical tolerance δ of JCGM 101, 7.9.2, is formed from the standard
+  uncertainty. The release formed it from the standard deviation of the Monte Carlo values, whatever that number
+  was. For an output quantity without a variance that number is carried by a few trials: for Y = 1/X with X
+  normal, mean 0.3 and standard deviation 0.1, it was 150.6 in 10⁶ trials where u_c(y) = 1.11, the tolerance
+  became 5 instead of 0.05, and the result of the GUM uncertainty framework, whose interval differs from the
+  exact one by 0.85 and 3.9 at its two ends, was reported as validated (row A8.1; row A8.2 the same for
+  1/(1 + X) with a t-distributed X, ν = 2). The warning `imprecise_standard_uncertainty` was given, and the
+  verdict did not take it into account. The tolerance is now formed from u_c(y) wherever the Monte Carlo
+  standard deviation does not exist or carries that warning (`validation.tolerance_from`), as D153 did for
+  `infinite_variance_input` alone; both rows are now "not validated".
+- *Differences within the rounding of the arithmetic.* For Y = X1 + X2 + X3 with correlation coefficients of
+  −1/2 the output quantity is constant, u_c(y) = 0, and the Monte Carlo values scatter by 1.7 × 10⁻¹⁶, the
+  rounding of the sum. The tolerance formed from that is 5 × 10⁻¹⁸, and two intervals whose endpoints differ by
+  4.4 × 10⁻¹⁶ were "not validated" (row A8.3). Endpoints that differ by less than 64 ε Σ|c_i u(x_i)| are now
+  taken as equal.
+- *Advice for a comparison that the trials do not decide.* The warning `validation_inconclusive` said "more
+  trials". It now gives a number: the comparison is decided when the standard error s of the difference of the
+  endpoints falls to the larger of δ/10 and |d − δ|/2 (D154), and s falls as M^(−1/2) for the probabilistically
+  symmetric interval and as M^(−1/3) for the endpoints of the shortest interval, which are found where the
+  density is the same at both ends (`trials_factor`, `Validation::trials_for_verdict`). Above 10⁹ trials the
+  message says that a run cannot hold them. The advice is a fixed number of trials and not the adaptive
+  procedure of JCGM 101, 7.9: its rule bounds the scatter of the average of the batch results, and the endpoints
+  of the shortest interval of all values converge more slowly than that average. For the sum of two normal
+  quantities with u(y) = 9.7 the procedure stopped at 4.35 × 10⁶ trials, where the standard errors of the
+  reported endpoints of the shortest interval were still 0.07, at δ = 0.05.
+- *A recorded verdict.* The reference value `mcm.gum_validated` of a library project is shown, in the table of
+  reference values of the report, as one of the three verdicts of D154 (`computed_verdict` and
+  `expected_verdict` in the JSON output); the build of D153 showed the numbers 0 and 1.
+
+*Law of propagation of uncertainty.*
+
+- *Rounding of the model value* (item A9). A model is evaluated in double precision. Where large terms cancel in
+  it, what is left carries their rounding: Y = (X1 + 10⁹) − 10⁹ with x₁ = 0.001 and u(x₁) = 10⁻⁷ gives
+  y = 0.00100004673, which is 0.47 u_c(y) from the value, and the Monte Carlo values lie on a grid of 1.2 × 10⁻⁷
+  (row A9.1; row A9.2 with constants of 4 × 10¹⁴: 0.18 u_c(y)). The release says nothing. The expression is now
+  evaluated together with a running bound of the first order on its rounding error, half a unit in the last place
+  for each arithmetic operation and one unit for a library function (`Expr::eval_with_rounding`,
+  `Model::rounding_error`), and the warning `model_rounding` is given when the bound exceeds a tenth of u_c(y).
+  It has two messages: the arithmetic of the model loses the digits at the estimates, or the estimates are so
+  large against their uncertainties that the values near them are rounded when they are formed. The estimate is
+  reported as it comes out, and the statement of the result is not changed: the remedy is to write the model so
+  that the large terms cancel first (row A9.4), and the warning says so. No library project has the warning.
+- *A model without a value near the estimates* (item A10). The law of propagation uses the model at the estimates
+  only. For Y = ln X with X normal, mean 1 and standard deviation 1, 16 % of the distribution of X has no model
+  value, and the release returned y ± U with the warning `nonlinear_estimate`, which speaks of curvature (rows
+  A10.1 to A10.3: ln, the square root, the reciprocal). The model is now evaluated at one and at half a standard
+  uncertainty from the estimates, in the directions of the probe of D153 and at values inside the ranges of the
+  input distributions (`Distribution::support`), and the warning `undefined_near_estimates` names the inputs for
+  which it has no finite value. With the Monte Carlo method such a project ended with an error before, and still
+  does (row A10.5).
+- *Two false alarms removed.* X1² − X2² at (0, 0) with equal uncertainties and r = ±1 is constant; its
+  second-order terms cancel over the joint distribution, which is now tested on the scaled matrix
+  (½ tr((AR)²) ≤ 10⁻¹²), and the warning `zero_sensitivity`, which the release gives as well, is no longer
+  given. The model of row A9.1, which is linear, had `beyond_second_order` in the build of D153: the rounding of
+  its values was taken for a term of a higher order. The floor of that probe now includes the running bound.
+
+*Monte Carlo method.*
+
+- *Correlation coefficients next to ±1* (item A11, and row 7.5). The sampler and the check of the correlation
+  matrix both factor the matrix; the check took a pivot below 64 n ε as zero, the sampler one below 4 n ε (the
+  release: 10⁻¹² in both). With r(X1, X2) = 1 − 10⁻¹⁴ the coefficients of a third quantity with the two may
+  differ by up to 1.2 × 10⁻⁷; the matrix with r(X1, X3) = 0.5 and r(X2, X3) = 0.5 + 5 × 10⁻⁸ has the determinant
+  1.25 × 10⁻¹⁴ and was refused as "not positive definite" by the release, by the build of D153 and by the first
+  build of this entry (row A11.2; row A11.1, at 1 − 10⁻¹³, by the release only). Both now use one factorization
+  of a correlation matrix (`cholesky_of_correlations`): a coefficient that differs from ±1 by more than about
+  9 × 10⁻¹⁶ is sampled and checked as it is given, and the variance that it leaves is known to about 3 % just
+  above that limit. For Y = 10⁷ (X2 − X1) + X3 the program returns u = 1.9996 (Monte Carlo 1.9979 in 200 000
+  trials) with the warning `cancellation`. A matrix with a negative determinant is refused by every build (row
+  A11.3). The text of the error is unchanged.
+- *Input quantities without a variance, in a model that oscillates.* The probe of D153 follows the model along
+  the tail of such an input to decide whether the tail is passed on. For a model such as X sin X single points
+  of the tail say nothing; the probe now takes the envelope of the model over 64 points within 0.4 % of each
+  distance, and accepts an exponent of growth a hundredth below ν/2. A pole that a heavy tail reaches, as in
+  1/(1 + X), is not what the warning `infinite_variance_input` is about: that case is left to
+  `imprecise_standard_uncertainty`, and the release gave both.
+- *Which numbers exist.* The output has `mcm.estimate_exists` and `mcm.standard_uncertainty_exists`, false where
+  the input distributions and the model leave the output quantity without an expectation or without a variance.
+- *Run time of the adaptive procedure.* The tolerance was formed after every batch by a pass over all values so
+  far, quadratic in the number of batches; it is now formed from sums that are carried along (`sums_about`,
+  `pooled_mean_and_sd`). The results are the same numbers.
+
+*Reported result.*
+
+- The report and the application mark a Monte Carlo estimate or standard deviation that does not exist ("does
+  not converge and is not to be reported") and a standard deviation with the warning
+  `imprecise_standard_uncertainty` ("not determined by the trials"), each with a reference to the warnings, and
+  leave out the ratio U/u, which would be formed with that number. The median is given beside them.
+- *Calibration and measurement capability.* Where the evaluated expanded uncertainty is smaller than the CMC and
+  the CMC is reported (ILAC P14:09/2020, 5.5), the statement now says what the reported number is, and a result
+  that is not validated names the interval of the evaluated expanded uncertainty and not that of the CMC.
+- The Monte Carlo coverage interval is stated with its own coverage probability (95.45 % for k = 2, where the
+  statement of the GUM result says "approximately 95 %").
+- Where the estimate lies beyond a bound of the measurand by more than U, the advice of `estimate_outside_bounds`
+  no longer sends the user to the Monte Carlo method, which ends with an error there: it says that the estimate
+  and the bound contradict each other.
+
+*Conformity assessment* (row A2.9). The search for the guard band of a required global consumer's risk formed the
+acceptance limit T − w from the limit as it is given, although the risks themselves have been evaluated about the
+mean of a normal process distribution since D153. With limits at 10¹⁰ u from zero the limit moves in steps of
+1.2 × 10⁻⁶ u, the risk at the limit that the search returned missed the requirement by 4.8 × 10⁻⁸ relative, more
+than the 10⁻⁸ that the search asks for, and the release and the build of D153 stopped with an error for a problem
+that has a solution. The search is now made about the mean as well; the guard band is that of the same problem
+stated about zero (w = 0.106837514 in both). The acceptance limits that are reported are the floating-point
+numbers nearest to T ∓ w and the risks are those at these limits: at 4 × 10¹⁰ u the reported R_C differs from the
+requirement by 5 × 10⁻⁶ of its value, which chapter 11 of the user guide now says.
+
+*Command line and application.* `kapsam <command> --help` prints the help (before: "unknown option
+'--help'"). The user guide says what `--strict` covers. In the application a card of warnings gave the same key to
+every warning of one method (`for (final w in warnings) Text('• $w', key: key)`), which a debug build refuses for
+two warnings or more; release packages do not check it. The key is now on the first warning only, and a widget
+test has a result with two warnings.
+
+*Reading of numbers.* A project file is JSON. Its numbers were read by the parser of the JSON library in its
+fast mode, which does not always return the double nearest to the decimal number: 61 of the 10 319 numbers of the
+284 library projects were read one unit in the last place off, input quantities and tolerances alike: 59 numbers
+written with sixteen or seventeen significant digits (1.0979999999999999 as 1.098) and two short ones with a large
+negative exponent (9.334e-20 as 9.334000000000001e-20, 2.04e-23 as 2.0399999999999998e-23). The count and the
+size were measured by reading the library with the parser of release 0.1.6. (The message of commit b694ca0 and a
+comment of the new test said "seventeen significant digits" and "one or two units"; no number was two units
+off, and the comment is corrected.) They are now read as the nearest double (the feature `float_roundtrip` of `serde_json`, in the three
+crates that read a project), as the scripts that compute the reference values read them. The outputs of the 42
+library projects with such a number change: in 20 of them a result changes at the level of rounding (the
+largest relative change is 3.7 × 10⁻¹³, of a Monte Carlo estimate next to zero), in the other 22 the number is a
+reference value or a tolerance (the comparison of the two builds is given below). No
+comparison with a reference value changes and no verdict. What does change is the digest of the project as
+evaluated, which the report prints: it is the SHA-256 of the project as the program writes it after reading,
+and for a file with a number that was not read as the nearest double it differs from that of release 0.1.6.
+The digest of the file itself, which `kapsam check` reports, is that of the bytes and is the same.
+
+*A variance made negative by the terms of higher order.* For Y = X1 − X1³/6 at x₁ = 0 with u(x₁) = 2 the
+first-order variance is 4 and the terms of higher order of the note to 5.1.2 of JCGM 100 are −16: the Taylor
+series does not describe the model over that uncertainty. The program stopped with "combined variance is
+negative; check the correlation coefficients", in a project without correlations. The error now names the terms
+of higher order, gives the two numbers and advises to evaluate without `higher_order` and to use the Monte Carlo
+method. The earlier message remains for a first-order variance that is itself negative.
+
+*Library.*
+
+- *JCGM 101:2008, 9.2.3.* The project recorded the end points of the 95 % interval as ∓3.8812, stated as "analytic
+  endpoints". The closed form that the document gives, ±2√3[2 − (3/5)^(1/4)] (formula (E.1)), is 3.879 407; the
+  document prints ≈ ±3.88, in Annex E and in the analytical row of Table 3. 3.8812 was the result of the program
+  with the default seed. The reference values are now the printed ∓3.88; their tolerances by the rule are 0.021
+  and 0.023 (half a unit in the last printed digit, 0.005, and five standard deviations of the end points over
+  the eleven seeds, 0.016 and 0.018), and the notes give the difference from the end points of the GUM
+  uncertainty framework as 3.920 − 3.879 = 0.041 (before: 0.039). The two values are of the class "printed in
+  the source" (1454 values; 7 of open origin, all of them verdicts of the validation, which no source prints).
+- *EMUE E2.1.* The note of the project said that the Monte Carlo risks have a standard error of about 10⁻⁶. Over
+  eleven seeds the standard deviations of the three specific risks are 3 × 10⁻⁷ to 1.3 × 10⁻⁵ and that of the
+  global risk is 2.9 × 10⁻⁵; the note gives these.
+- *PCB 28 in sediment, degrees of freedom.* The reference statement gave the tolerance as 3 % of U95 %. For
+  laboratory 4, whose uncertainty has two degrees of freedom, five standard deviations of the result over
+  eleven seeds are more than that, and the statement says so.
+
+*Tolerances of the values that depend on the seed.* The rule of D113 — the larger of the documented tolerance and
+h + 5 s, with h half a unit in the last digit of the reference value and s the standard deviation of the
+program's result over the project's own seed and the seeds 101 to 110, rounded up to two digits — had been applied
+to the values that are Monte Carlo or bootstrap results by their names (263 values of 60 projects). The record of
+the seeds (D143) showed 42 further values of six projects whose result changes with the seed: ten endpoints of
+the bootstrap intervals of consensus values, 28 expanded uncertainties of degrees of equivalence (leave-one-out
+12, bilateral 7, those of the Bayesian model 9) and the four risks of a multicomponent assessment. (The tools
+and the record of the seeds called part of them "Bayesian consensus values"; the consensus value of the
+Bayesian model is computed on fixed grids and does not depend on the seed. The texts are corrected.) Their
+tolerances were those written in the projects, and 14 of their 3360 comparisons
+with eighty other seeds lay outside (largest ratio 1.27). `tools/research/mc_tolerances.py` now finds the
+seed-dependent values by running every project with three seeds, and applies the rule to all 305 of them (61
+projects: five of the six have Monte Carlo values by name as well, and the risks of EMUE E2.1 are the only
+seed-dependent values of their project). Twelve of the 42
+tolerances became larger (the largest change: 5 × 10⁻⁵ to 1.2 × 10⁻⁴ for a risk of 0.0117; 0.139 to 0.21 for an
+expanded uncertainty of 4.6), thirty are as they were, and the rule reproduces every one of the 263 recorded
+tolerances of the other set. The documented tolerances, the first term of the rule, were read from the history
+of the repository (the commit before the rule was first applied); they are now a file,
+`tools/research/mc-documented-tolerances.tsv`, so that the tool runs on a copy of the repository without its
+history. D142 stated that the references were not changed after the runs with the eighty seeds. That holds for
+the reference values. For these twelve tolerances it holds no longer, and the reason why this is not a fit to
+the test is that none of the eighty seeds enters the rule: the tolerances follow from the eleven seeds that the
+rule names. The record of the seeds was written again with these tolerances (`mc-seeds.md`): with the eighty
+seeds, one of the 21 040 comparisons of the 263 Monte Carlo values lies outside its tolerance (ratio 1.03; the
+value and the seed are those of D143) and none of the 3360 comparisons of the 42 other values (largest ratio
+0.70). Of the twelve yes/no outcomes of the comparison of the two methods, eleven were the recorded one with
+each of the ninety seeds; for one (the Pitot tube of NIST TN 1900 E4, recorded as not validated) the trials of
+two seeds do not decide, and no seed gave the opposite of a recorded outcome.
+
+The statistics of the tolerances (`tools/research/article_stats.py`, `near-tolerance.md`) classed a value as a
+Monte Carlo value by its name (263). The class is now that of the rule: the 305 values of the file of documented
+tolerances. Written again with the candidate, the classes are 930 values with a tolerance of at most half a unit in
+the last digit of the recorded value, 237 of up to one unit, 305 that depend on the seed and 367 with a wider
+tolerance (935, 243, 263 and 398 in the committed record, in which 5, 6 and 31 of the 42 other values were
+counted in the three other classes). Over the 1741 values with a non-zero tolerance the median of |Δ|/tolerance
+is 0.221 (0.222 in the committed record, which was written before the 42 tolerances were set by the rule and
+before the numbers were read exactly), the 90 % point 0.792, the 99 % point 0.976 and
+the maximum 1.000, as before; `near-tolerance.md` is unchanged (74 values above 0.9 of their tolerance, 52 of
+them with a tolerance of at most half a unit). The tool used the debug build when no binary was named, and
+that build can be older than the tree; it now takes the binary as an argument, uses the release build
+otherwise, and stops when there is none.
+
+The note of the record of limitations on EMUE E2.1 said that the tolerance of one risk of the library (± 0.0001)
+was not safe for every seed, and showed seed 54004. With the rule that tolerance is ± 0.0002 and the seed
+passes. The note now says what was the case and what is: the earlier tolerance and the seed that fell outside
+it (record of release 0.1.5), the tolerance of the rule, and the result with the library as it is. Both records
+(of release 0.1.6 and of this version) carry the note in this form, because both runs read the same library.
+
+*Tests of the library.*
+
+- `every_number_of_the_library_is_read_as_the_nearest_double` reads every number of every project file as text
+  and as the program reads it (10 319 numbers, 286 of them written with sixteen digits or more). Without the
+  feature it fails with the 61 numbers.
+- `every_recorded_reference_value_of_the_library_is_compared` held that the number of recorded values equals the
+  number of comparisons (1839). It now also changes every recorded value by itself — a number by three times its
+  tolerance, a yes or no to the other, a count by one — and requires that exactly one comparison fails. A value
+  that is recorded and not compared, or compared under another name, fails this test; the equality of two counts
+  did not show it.
+
+*User guide and notices.* 4.3: the shortest and the probabilistically symmetric interval agree for a symmetric
+output distribution with a single peak; a symmetric U-shaped one (an arcsine distribution) has two shortest
+intervals, each reaching one end, and which of them a run returns depends on the random numbers (seeds 1 to 8
+gave [−1, 0.9877] or [−0.9877, 1]). 4.4: the allowance for rounding in the comparison of the two methods is zero
+where every sensitivity coefficient is computed as zero; for a model that is constant in exact arithmetic
+(sin²X + cos²X) the verdict is "not validated" with u_c(y) = 0 and Monte Carlo values that scatter by 10⁻¹⁶. 6.5
+lists the results that need a second look. The comment of `core/tests/global_risks.rs` gives the measured
+agreement of the two routes of its reference scripts (1.1 parts in 10¹³ for the values used; 1.6 parts in 10⁷
+for a gamma prior of shape 10⁸, which is not used as a reference). `NOTICE` no longer names a version.
+`tools/research/generator_check.py` accepts a wider tolerance in the library for the seed-dependent values of
+the file named above, not only for the values that are Monte Carlo values by name.
+
+*Decisions.* (a) No `infinite_variance_input` for a pole that a heavy tail reaches (above). (b) U/u is left out,
+not replaced by a number from u_c(y), where the Monte Carlo standard deviation is not determined. (c) A
+correlation coefficient next to ±1 is used as given, by the sampler and by the check alike; the alternative, to
+refuse coefficients closer to ±1 than a stated distance, would refuse inputs whose result the program computes
+correctly. (d) The statement of the result is not changed for `model_rounding`. (e) The refusal of a valid
+correlation matrix is recorded as an item of its own (A11) and not as a row of item 7, so that the record of
+release 0.1.5 is not rewritten. (f) The false alarms and the wording of the advice are corrections of behaviour
+that came after release 0.1.6 and have no rows in the record. (g) The text of the error for a matrix that is
+not positive definite is unchanged. (h) In the record of limitations a refusal of a valid input inside the
+documented range counts as a case that is present. (i) No change of the engine for the guard band of a gamma or
+lognormal process distribution far from zero: the documented range excludes it and the error names it. (j)
+`undefined_near_estimates` keeps its criterion of one and half a standard uncertainty. (k) No change of the
+engine for the verdict "not validated" of a model that is constant in exact arithmetic: it errs to the safe
+side, and an allowance formed from the rounding of the model value would validate results that carry
+`model_rounding`. (l) No warning for the two shortest intervals of a U-shaped output; the guide describes
+them. (m) The reference of JCGM 101 9.2.3 is the printed ±3.88 and not the closed form, since the library
+records what a document prints. (n) One rule for every seed-dependent value, with the earlier state kept in the
+record of the seeds. (o) The program warns of a t-distributed input with 2 < ν < 4 (`slow_convergence_input`), and the
+rule on reference values (D137) leaves out Monte Carlo standard deviations for ν ≤ 4. The two limits differ on
+purpose. The rule goes by the fourth moment, which does not exist at ν = 4; the warning goes by the rate of
+convergence, which at ν = 4 is M^(−1/2) up to a factor that grows as √(log M) (0.23 % between runs of 10⁶
+trials, three times the normal case), too little for a warning in every run. Guide 4.6 and `robustness.md`
+state both. (p) The comparison of a
+check stays |Δ| ≤ tolerance without an allowance for rounding. One comparison of the library lies at the limit:
+UKAS M3003 K.2 prints 93.16 for the mean of four readings, which is 93.155 exactly, and the tolerance is
+0.005; in double precision the difference is 4.5 × 10⁻¹⁵ below the tolerance. The numbers of that comparison are
+read alike by both parsers, and the sum and the division that give the mean are correctly rounded on every
+platform, so that the outcome does not depend on the machine; `near-tolerance.md` lists the comparison first. (q) The
+classes of tolerance in the statistics follow the rule and not the name of a value (above). (r)
+`article_stats.py` takes the release build, or the binary given to it, and stops where the binary is missing
+or a project does not run; before, it took a debug build if there was one, of whatever commit, and left the
+statistics of the comparisons out without a message if there was none. (s) The direct test of the two
+generators is not repeated for a version in which their code is unchanged (below).
+
+*Left as they are, with the reason.* The printed value of a reference is a number in the project file and the
+count of its digits is taken from that number; storing it as text, so that 0.50 and 0.5 differ, changes the
+format of the project file and is left for a version that changes the format. No workbook of the spreadsheet
+check was opened and recalculated by hand in Microsoft Excel; the check recalculates the formulas with
+LibreOffice Calc, and `spreadsheet-check.md` says so. The record of known limitations of release 0.1.5
+names the commit of its build and not the tag; the file belongs to that release and is not edited.
+
+*Correction of D156.* D156 gives the number of projects whose Turkish texts were changed as 21; it is 22.
+
+*The record of limitations* (`tools/research/known_limitations.py`; 106 input files, 218 runs of the
+program for a record). Added: A8 (the tolerance of the validation), A9 (rounding of the model value), A10 (models
+without a value near the estimates), A11 (correlation matrices refused for a coefficient next to ±1), each with
+inputs, a reference computed in the script (the exact intervals of A8 from the distribution functions; the
+leading principal minors of A11 in rational arithmetic) and controls or workarounds; and rows A2.9 and A2.10 (the
+guard band far from zero; reference: the root of the risk as an integral in mpmath on the numbers of the file
+less the offset). The record of the candidate (build b694ca0): of the 48 cases of the fourteen numbered items
+one is present (11.2, the reciprocal of a normal quantity whose mean lies ten standard deviations from zero: the
+output has no variance, and no run of practicable length shows it), of the 31 cases of A1 to A11 none; the 16
+and 19 controls and workarounds agree. The record of release 0.1.6, written by the same script with the binary
+of the tag: 14 of the 48 and 28 of the 31 present. With the 47 of 48 of release 0.1.5 (its own record, not
+written again) this gives 47 + 28 = 75 cases found in a release, of which 74 are not present in the candidate.
+Against the records committed with the first candidate, that of this version changes in the line of the
+build, in the note on EMUE E2.1 (above) and in the output of case A3.2 (below); that of release 0.1.6 changes in
+the note only.
+
+*What was expected of the candidate, stated before the chain was started.* From the comparison of the outputs of
+the 284 library projects between the build of D156 (commit 981901e) and the working tree before the version
+commit: no number of a library project changes; the two new fields appear in every project that runs the Monte
+Carlo method, the message of `validation_inconclusive` changes where that warning is given, and the check rows of
+a recorded verdict carry the verdict as a word. `kapsam check library` passes with 284 projects and 1839
+reference values; the verdicts over the 113 projects with a validation are 15, 58 and 40 as in D154; the records
+that are written by scripts come out as committed, except those of the limitations (new items), of the seeds (the
+tool now counts yes/no outcomes and undecided seeds separately) and of the coverage (new code and tests).
+
+*The chain on the candidate.* Run on commit b694ca0 (the tree clean, rustc 1.97.0; the binary reports
+`KAPSAM 0.1.7 (commit b694ca08909f, 2026-12-22)`), in the order of the table but for its last two rows; nothing
+in the working tree was written by hand before the coverage was measured.
+
+| Check | Result |
+|---|---|
+| `cargo fmt --all --check`; `cargo clippy --release --workspace --all-targets -- -D warnings` | no message |
+| `cargo test --release --workspace --no-fail-fast` | 413 passed, 0 failed, 1 ignored |
+| `kapsam check library` | 284 passed; 1839 reference values recorded, 1839 compared |
+| `c1_standalone.py`; `cg18/h34_error_function.py --check` | thirteen findings; above 0.1 on the unrounded basis F28, F75, F78, F82, at the printed digits also F21; passed |
+| `heavy_tail_targets.py --check --no-seeds`; `target_origins.py --check`; `derived_values.py --check` | passed; 1839 rows = 1839 checks executed = 1839 values recorded (1454, 330, 30, 18, 7); 98 derived values, none outside its tolerance |
+| `validation_verdicts.py --check` | 113 projects: 15 validated, 58 not validated (47 without another warning), 40 inconclusive; the record is as committed |
+| `heavy_tail_convergence.py --runs 100 --max-exp 6 --correlation --check`; `denominator_sign.py --check` | passed |
+| `generator_check.py --check` | passed; the record is as committed |
+| `mc_tolerances.py` | 305 seed-dependent values in 61 projects (263 Monte Carlo values by name, 42 others); no tolerance of the library differs from the rule |
+| `known_limitations.py` with the candidate and with the binary of release 0.1.6 (106 inputs, 218 runs each) | candidate: 1 of 48 and 0 of 31 present; release 0.1.6: 14 of 48 and 28 of 31; the two records change in the lines named below |
+| `mc_seeds.py` (ten, twenty and three times twenty seeds) | 1 of 21 040 and 0 of 3360 comparisons outside; the record changes as described above |
+| `mc_resolution.py` | 263 values in 60 projects; two counts differ from the committed record (below) |
+| `out_of_range_sweep.py` | 237 field names, 80 075 runs: 454 end normally and 79 621 with an error message; none stops the program |
+| `spreadsheet_check.py` (LibreOffice 24.2.7) | 187 workbooks, 4633 compared values, none outside its tolerance; record as committed |
+| `benchmarks/calibration_mc.py` | 8 projects, 10⁶ draws each; the record is that committed, character for character |
+| `benchmarks/suncal_compare.py` (Suncal 1.7.1) | 32 rows differ from the committed record, each in entries below 10⁻¹² (30 relative differences of u between the two programs, of the order of 10⁻¹⁶, and the two risks of JCGM 106 9.5); the run times are measured again (below) |
+| `kapsam catalogue library` in English and Turkish | the two catalogues are those committed |
+| `flutter test` in `app` | 40 tests passed |
+| `test_coverage.py` (rustc 1.100.1, cargo-llvm-cov 0.9.4) | numerical engine 95.2 % of 10 945 lines (95.1 % of 10 534 in the committed record), all Rust code 87.3 % of 25 591 (87.0 % of 25 015), 92.4 % without the files that are tested outside `cargo test` |
+| the long form of the closed-form suite (`analytical_suite_full`, separate build directory) | 104 statistics; the table is that of the committed record, character for character |
+| `findings_index.py`; `article_stats.py` | written with this entry (the index to D157; the statistics as described above) |
+
+*The record of the resolution.* Two counts of the table of a shift common to all models changed: interval
+endpoints outside at d = +1 %, 8 where the record had 9, and at d = −0.75 %, 0 where it had 1. *Cause, tested and
+not assumed:* the committed record was last written in e2d6cf2, before the two endpoints of JCGM 101 9.2.3 were
+set to their printed digits (3.88, with the tolerance of the rule). Expected before the test: the binary of
+release 0.1.6 on the library of today gives the new record. It does, byte for byte; the engine is not the cause.
+The numbers that the user guide and the records quote from it (the medians of the tolerances, 39 of 67 at 1 %)
+are unchanged.
+
+*The closed-form suite in its long form.* The table of `analytical-mc.md` is printed by a test that `cargo test`
+does not run (`analytical_suite_full`, 20 seeds of 10⁶ trials for each of 21 cases). It was run on the candidate:
+the 104 rows and the summary line are, character for character, those of the committed record (largest |t| 5.53,
+11 beyond the 95 % point), although the sampler was changed in this version (t-distributions below one degree of
+freedom, correlated inputs of very different size). The record stands as it is. The direct test of the two
+generators with 2.4 × 10¹⁰ draws (same record) was not repeated: the code of the rectangular and of the Gaussian
+generator in `core/src/rng.rs` is as it was when the test was made (17 December 2026); the changes of that file
+since then are the branch for t-distributions with less than one degree of freedom and tests.
+
+*What was not as expected.* Four things, each looked into before anything was written:
+
+- *The record of the resolution* (above): two counts, caused by the reference values of JCGM 101 9.2.3 and not
+  by the engine.
+- *Case A3.2 of the record of limitations* (two fully correlated contributions that are equal within rounding,
+  7.905655167855504 × 1.8209619975119054 and 2.7264328288034214 × 5.2801218772063265). The first candidate
+  returned u = 1.8 × 10⁻¹⁵ with the warning `cancellation`; the candidate returns u = 0 without a warning. Cause:
+  the reading of numbers. With the four numbers read as the nearest doubles the two products are the same
+  double (14.395897626098476), and the sum of the quadratic form is exactly zero; in exact arithmetic on these
+  doubles u = 5.5 × 10⁻¹⁶, below the rounding of the contributions (1.3 × 10⁻¹⁴) either way. The case stays "not
+  present": it was that release 0.1.6 refused this valid input. That a sum which is exactly zero carries no
+  warning, while one that rounding leaves above zero carries `cancellation`, is the rule of D153 and is fixed
+  by a test (`full_correlation_never_gives_a_negative_variance`); guide 3.4 now says so in both languages, and
+  refers to 6.5, which lists a standard uncertainty of zero among the results that need a second look.
+  `kapsam run --strict` does not end with status 1 for a zero that comes without a warning; the option is
+  described as what it is (warnings, an estimate outside the bounds, a comparison of the two methods that does
+  not validate the result).
+- *Run time.* The Suncal comparison of the chain ran beside other work on the same machine and gave medians of
+  0.35 s for the program and 0.20 s for Suncal (0.19 s and 0.16 s in the committed record). It was repeated on
+  the idle machine: 0.33 s (0.20 s to 1.67 s) for the 48 projects with 10⁶ trials, Suncal 0.20 s (0.07 s to
+  13.63 s); the record carries these numbers. The binary of release 0.1.6, run in the same way directly
+  afterwards: 0.26 s (0.09 s to 1.27 s), Suncal 0.22 s. A run of 10⁶ trials is thus about 0.1 s longer than in
+  release 0.1.6 (one project timed alone, Eurachem A1: 0.18 s and 0.32 s). Between the two releases the Monte
+  Carlo run gained the standard errors of the endpoints of both coverage intervals, those of the shortest
+  interval from blocks of the draws that are sorted separately (D154); how much of the difference each addition
+  costs was not measured. The times depend on the machine and are indicative, as the record says.
+- *The beginner guide under `docs/guide/beginner`.* Its list of examples still had the reference statements of
+  two projects as they were before the version commit (JCGM 101 9.2.3 and the 60Co comparison of the NICOB
+  manual): the tool that writes the guide from the texts of the application had not been run. It is run again,
+  and a test of the application now fails when the two differ.
+
+*What changes in the outputs of the library projects from release 0.1.6 to the candidate.* The 284 projects were
+run with both binaries (`run --format json`) and the outputs compared leaf by leaf, the block `software` left
+out. No project differs in its exit status; 125 give the same output. In the other 159:
+
+- New fields: the verdict of the comparison of the two methods, the standard errors of the endpoints and the
+  origin of the tolerance (113 projects with one output quantity, 13 with several); the standard errors of the
+  endpoints of the Monte Carlo intervals and the two statements on the existence of the moments (120 projects);
+  the verdict as a word in the check rows of a recorded outcome (15 projects).
+- `validation.validated` is false in 21 projects in which it was true: in all 21 the verdict is now
+  "inconclusive" (the other 19 of the 40 inconclusive projects were reported as not validated). The warnings of the GUM
+  result change in 98 projects: a result that the Monte Carlo method does not validate, or for which the trials
+  do not decide, says so (A4, A7).
+- Output quantities that are dependent have no ellipsoid: `k_ellipsoid` is absent in five projects and the
+  tolerance for it in four.
+- The numerical tolerance of the comparison of one project (EA-4/02 S12, an input with two degrees of freedom)
+  is 5 × 10⁻⁶ where it was 5 × 10⁻⁵ (A8: it is no longer formed from a Monte Carlo standard deviation that the
+  trials do not determine).
+- Numbers. The largest relative change of a result is 1.4 × 10⁻¹⁰: the coverage factor of the t-distribution for
+  very large effective degrees of freedom (A6; 2.000 009 443 17 to 2.000 009 443 36 in one project) and the
+  expanded uncertainties, intervals and differences of endpoints formed with it. The density of that
+  distribution in the plotted curve changes by up to 1.5 × 10⁻⁸. Every other number changes by less than
+  10⁻¹² relative to its size (the exact reading of numbers, the order of sums). The computed values of the
+  comparisons with the reference values differ in 114 of 1839 cases, by at most 9.1 × 10⁻¹¹.
+- The digest of the project changes for the 42 projects with a number that is now read exactly.
+
+The same comparison between the build of the first candidate (commit de7bebb) and this one shows what the exact
+reading of numbers changes: between the two the engine differs in this and in the error for a variance made
+negative by the terms of higher order, which no library project reaches. 242 projects give the same output; the
+42 others are the projects with a number that was read one unit off. In 20 of them a result changes, by at most
+3.7 × 10⁻¹³ relative to its size (a Monte Carlo estimate next to zero; 6.6 × 10⁻¹⁶ for the computed values of the
+comparisons); in the other 22 the number is a reference value or a tolerance, and only it and the digest of the
+project change. No comparison changes its outcome.
+
+*Tests.* `cargo test`: 413 tests pass and one is ignored, the long form of the closed-form suite, which was run
+for this entry (above); release 0.1.6 has 333. `project/tests/robustness.rs` has 102 tests (53). They were also
+run on the source code of the release before, to see that they test what was changed. The file of the candidate,
+compiled against the source of release 0.1.6, has three tests that use an interface which the release does not
+have (the verdict of a check, the signals, the number of trials for a verdict); of the other 99, 50 fail there:
+45 of the tests added since the release and five that the release has in an earlier form. Every item of the
+record with a case corrected in this version has at least one of them (items 4, 5, 6, 7, 8, 10, 11 and 12, and
+A1 to A11). The two added tests that pass on the release are a control (models of the first and second order are
+not flagged for terms of a higher order) and the global risks for limits up to 6 × 10⁹ u from zero, where the
+release is right. Of the seven tests of `cli/tests/strict.rs`, six fail on the release, which does not have the
+option. The 53 tests of release 0.1.6, run in the same way on the source of release 0.1.5, give 27 failures.
+The copies of the test files were removed from the two checkouts afterwards.
+
+*Texts compared with the code and with the documents.* After the chain the statements of the records, of the
+guide and of the project texts about what the program does and what a document prints were compared once more
+with the code and with the text of the documents. Corrected with this entry:
+
+- *Eurachem A1.* Three texts of the project `quam-a1-cadmium-standard` called 0.8633 mg/L a value printed in the
+  spreadsheet of the guide. Table A1.3 prints the sum of squares, 0.74529, and u(c(Cd)) = 0.9; 0.8633 is the
+  square root of the former, and the record of origins has classed the value as derived since D155 ("A1 prints
+  0.9 mg/L"). By Kragten's method the program gives 0.86329, with u(P) = 0.0001/√3 where the table uses
+  0.000058; it agrees with √0.74529 = 0.86330 to four digits, and the reference statement and the note say this
+  now. The other note of the project, `validation-matrix.md` and a comment of `core/tests/eurachem_examples.rs`
+  gave the exact first-order value as 0.8638 mg/L;
+  it is 0.86368, that is 0.8637, as `benchmark-suncal.md` has it. F27 (D24) is corrected in the same two points:
+  "the printed spreadsheet results of QUAM A1 (0.8633 mg/L)" and "A1 0.8638". The values of A2, A4 and A5 named
+  there are printed (0.000099, 0.377, 0.001465); that of A3 is the square root of the printed 3.34 × 10⁻⁸, as its
+  note says. No number of the project changes; its digest does, and with it the two catalogues of the guide and
+  the bundle of the application.
+- *The table of statements.* `claims-to-code.md` listed the statements of the text of release 0.1.1. Two of its
+  rows said more than the program does: the reports of a project in Markdown, HTML and PDF give the version, the
+  commit, the date and the digest of the project, and not the compiler, which the JSON report, the verification
+  report and `--version` give; and the verification report gives, for each project, the number of values
+  compared, the largest difference relative to its tolerance, the outcome and the first twelve hexadecimal
+  digits of the digest of the file, with the whole digest for the set, and lists single values only where one
+  lies outside its tolerance. Both rows are corrected, guide 2 names the twelve digits, and a second table lists
+  the statements that came with releases 0.1.6 and 0.1.7 (twelve rows, each with the code and the tests; every
+  test and function named there was looked up in the code).
+- *The build named in a record.* `validation-verdicts.md` named the build of an earlier commit (0.1.6, commit
+  7d29436), because the check of the record does not compare that line. It is written again with the build of
+  commit b694ca0: the 113 rows and the counts are those of the committed record (15 validated, 58 not validated, 40
+  inconclusive), and only the line of the build differs.
+- *A statement of the guide on the verification report.* Guide 2 said that the report lists the SHA-256 of
+  every file; it lists the first twelve hexadecimal digits for each file and the whole digest for the set. The
+  help text of `kapsam check` still says "SHA-256 of every file": it is part of the build of commit b694ca0 and
+  is left for the next change of the code, as is the footer of the Markdown, HTML and PDF reports, which does
+  not name the compiler.
+- *LibreOffice on the integration server.* The texts say that the workbooks are recalculated with LibreOffice
+  Calc 24.2 locally and 26.2 on the integration server. The second number had no source in the repository; the
+  log of the job `spreadsheets` of the run on the main branch of 21 December 2026 gives the image ubuntu-26.04
+  and LibreOffice 26.2.7.3. The local version of the chain is 24.2.7.2.
+
+*After the chain.* The commit that carries this entry changes, against commit b694ca0: the count of tests in
+`README.md`, records and texts under `docs/`, the texts of one library project (Eurachem A1, with the generator, the catalogues and the bundle of the
+application), texts and options of tools under `tools/` (`article_stats.py`, `known_limitations.py`,
+`mc_seeds.py`, `mc_tolerances.py`, the description of `article_figures.py` and the list of the tools), a comment in `project/tests/library.rs` and one in
+`core/tests/eurachem_examples.rs`, and in the application the tool that
+writes the beginner guide and one test. It changes no file under `core/src`, `project/src`, `cli/src`, `ffi/src`
+or `app/lib`. After these changes: `cargo fmt --all --check` and `cargo clippy` without a message, `cargo test`
+413 passed and 1 ignored (with `--release` and, as the integration server runs it, without), `kapsam check library` 284 projects and 1839 values, `generator_check.py`,
+`target_origins.py --check` and `derived_values.py --check` passed, `flutter analyze` without a message, `flutter test`
+41 tests passed; the records
+of the limitations and of the verdicts and the two catalogues were written again with the binary of commit
+b694ca0.
+
+*Records of the findings* (commit 981901e, after D156). F39: of the three components of the budget only s_L is
+computed from data; with it at the upper end of its rounding U is 12.6 %, and 12.7 % with the stated 3.0 % raised
+as well, so that the printed 12.8 % is not reached by rounding. F58: the printed values follow from the budget as
+printed, and K.6.4 states its treatment in words; the finding is that this is not the model of K.6.1, and the
+record names the other class that a reader could give it. Both notes are in `recomputation-record.md`.

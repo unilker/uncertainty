@@ -170,7 +170,7 @@ With the GUM method the source gives:
 - estimate y = 0
 - standard uncertainty u = 2
 
-Reference: JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±3.8812).
+Reference: JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±2√3[2 − (3/5)^{1/4}] ≈ ±3.88, formula (E.1)).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 
@@ -1351,7 +1351,7 @@ With the GUM method the source gives:
 - estimate y = 1002.7 mg/L
 - standard uncertainty u = 0.8633 mg/L
 
-Reference: QUAM:2012 Table A1.3 (spreadsheet value u = 0.8633 mg/L).
+Reference: QUAM:2012 Table A1.3 (the sum of squares of the spreadsheet, 0.74529, gives u = 0.8633 mg/L; the table prints 0.9).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 
@@ -11952,7 +11952,7 @@ Several procedures are available (DerSimonian–Laird, Linear Pool, hierarchical
 
 #### Finally: what the source expects
 
-Reference: NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.
+Reference: NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 % (for laboratory 4, which has ν = 2, five standard deviations of the program's result over eleven seeds, which is more).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 

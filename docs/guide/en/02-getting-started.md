@@ -51,7 +51,7 @@ intended use (ISO/IEC 17025:2017 7.11.2), which also covers the laboratory's own
 The report identifies the software by version, git commit and commit date ("-modified" if the build
 had uncommitted changes), compiler and platform, gives the date and options and the SHA-256 digest of the whole set of
 checked files; summarizes the outcome by method; lists every project with its source, the number of values compared,
-the largest ratio of difference to tolerance and the SHA-256 of the file (which holds its inputs, reference values and
+the largest ratio of difference to tolerance and the first twelve hexadecimal digits of the SHA-256 of the file (which holds its inputs, reference values and
 settings such as seeds, numbers of trials and rounding); and lists any value outside its tolerance. The laboratory's
 own projects, given with `--lab`, are listed in a section of their own. It ends with a line for the signature of
 the person who checked it. A laboratory would typically run

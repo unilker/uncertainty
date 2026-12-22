@@ -113,7 +113,9 @@ değerlerle iki kez verilen bir çift hatadır. Denetim, ±1'e çok yakın bir k
 Y = X₁ − X₂ için u_c(y) = 0'dır. Program yukarıdaki toplamın çarpımlarını yuvarlama hatası olmadan oluşturur
 ve aralarında yuvarlama yapmadan toplar; böylece küçük bir üçüncü katkı, birbirini götüren iki büyük katkının
 yanında kaybolmaz. Geriye kalan, cᵢu(xᵢ) katkılarının kendi yuvarlamasıdır; u_c(y)'nin altıdan az anlamlı
-basamağı kaldığında sonuç, kalan basamak sayısını veren `cancellation` uyarısını taşır.
+basamağı kaldığında sonuç, kalan basamak sayısını veren `cancellation` uyarısını taşır. Tam olarak sıfır çıkan bir
+toplam uyarı taşımaz: u_c(y) = 0 bu durumda verilen sayılar için yayılma yasasının sonucudur ve sıfır standart
+belirsizlik kendi başına bakılması gereken bir işarettir (6.5).
 
 ## 3.5 Doğrusal olmayan modeller ve ikinci mertebe terimler
 
@@ -151,6 +153,12 @@ $$u_c^2(y) = \mathbf c^\top\Sigma\,\mathbf c + \tfrac12\,\mathrm{tr}\big((H\Sigm
 Program bunu `"higher_order": true` olduğunda her zaman kullanır; bağımsız girdilerde 5.1.2 notuna indirgenir.
 r = 0,9 olan karşılaştırma kaybı için x₁ = 0, 0,010 ve 0,050'de u = 67, 121 ve 505·10⁻⁶ verir; bunlar GUM-5
 Tablo 16.2'nin analitik değerleridir.
+
+**Serinin yetmediği yer.** Yüksek mertebe terimler bir serinin sonraki terimleridir ve negatif olabilir.
+Y = X − X³/6 modelinde x = 0 ve u(x) = 2 için birinci mertebe varyans 4, üçüncü türevi içeren terim −16'dır:
+toplam bir varyans değildir. Program bu durumda iki sayıyı da veren bir hata ile durur. Böyle bir model
+`"higher_order": true` olmadan (o zaman `beyond_second_order` uyarısı verilir, 3.9) ve Monte Carlo yöntemiyle
+değerlendirilir.
 
 ## 3.6 Serbestlik dereceleri ve Welch–Satterthwaite formülü
 

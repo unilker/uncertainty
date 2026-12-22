@@ -170,7 +170,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 0
 - standart belirsizlik u = 2
 
-Kaynak: JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±3,8812).
+Kaynak: JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±2√3[2 − (3/5)^{1/4}] ≈ ±3,88, formül (E.1)).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -1351,7 +1351,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 1002,7 mg/L
 - standart belirsizlik u = 0,8633 mg/L
 
-Kaynak: QUAM:2012 Tablo A1.3 (tablolama değeri u = 0,8633 mg/L).
+Kaynak: QUAM:2012 Tablo A1.3 (tablolamadaki kareler toplamı 0,74529, u = 0,8633 mg/L verir; tablo 0,9 basar).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -11952,7 +11952,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü.
+Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü (ν = 2 olan 4. laboratuvar için, programın sonucunun on bir tohum üzerindeki standart sapmasının bundan büyük olan beş katı).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 

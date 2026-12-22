@@ -161,16 +161,16 @@ With an indicator: 11 of 13 (the others concern a printed list or data table, no
 
 ## Compared values and their tolerances
 
-1839 values compared in 284 projects (all reference values of the library, Monte Carlo included). Tolerance basis, inferred from the decimal form of the reference value:
+1839 values compared in 284 projects (all reference values of the library, Monte Carlo included). Tolerance basis: a value whose result depends on the seed has the tolerance of the rule for such values (`mc_tolerances.py`; the values are those of `mc-documented-tolerances.tsv`); for the others the basis is inferred from the decimal form of the reference value:
 
 | Basis of the tolerance | Values |
 |---|---:|
-| half a unit in the last digit | 935 |
-| wider (justified in the project's reference or notes) | 398 |
-| Monte Carlo dispersion | 263 |
-| up to one unit in the last digit | 243 |
+| half a unit in the last digit | 930 |
+| wider (justified in the project's reference or notes) | 367 |
+| dispersion over seeds (Monte Carlo and other sampled values) | 305 |
+| up to one unit in the last digit | 237 |
 
-Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance over the 1741 values with a non-zero tolerance: median 0.222, 90 % 0.792, 99 % 0.976, maximum 1.000. The other 98 values are counts and decisions (accepted or rejected, passed or failed) compared for equality; all are equal.
+Projects with at least one wider tolerance: 114. Distribution of |Δ|/tolerance over the 1741 values with a non-zero tolerance: median 0.221, 90 % 0.792, 99 % 0.976, maximum 1.000. The other 98 values are counts and decisions (accepted or rejected, passed or failed) compared for equality; all are equal.
 
 ## Primary sources (36 documents and 3 constructed test cases; the first source of each project)
 

@@ -1302,7 +1302,7 @@ def item_12(prog):
 # ---------------------------------------------------------------------------------------------------------------
 # Note: one reference value of the library
 # ---------------------------------------------------------------------------------------------------------------
-NOTE_TITLE = "## Note. One Monte Carlo reference value of the library is not safe for every seed"
+NOTE_TITLE = "## Note. One Monte Carlo reference value of the library and other seeds"
 SEED_BLOCKS = ((4001, 4020), (54001, 54020), (91001, 91020))
 NUMPY_TRIALS = 40_000_000
 
@@ -1457,17 +1457,26 @@ def e21_numpy(trials=NUMPY_TRIALS, seed=20261220):
 
 def note_e21(prog, quick, trials_fixed):
     """The reference value of one library project against other seeds.  Returns the lines of the note and whether
-    the comparison fails for the seed 54004."""
+    the comparison fails for the seed 54004.  The tolerance is that of the library as it is; where the project
+    stated a smaller one before the rule for the seed-dependent values was applied to it
+    (mc-documented-tolerances.tsv), the note gives the figures for that tolerance as well."""
     seed = 54004
     exp = json.loads((ROOT / E21).read_text(encoding="utf-8"))["expected"]["multicomponent_conformity"]
     ref, tol = exp["global_consumer_risk"]["value"], exp["global_consumer_risk"]["tolerance"]
     p, se, trials, own_seed = e21_numpy()
     se_run = math.sqrt(p * (1 - p) / trials)
     end = ref + tol if p > ref else ref - tol
+    before = None
+    listed = ROOT / "tools" / "research" / "mc-documented-tolerances.tsv"
+    for line in listed.read_text(encoding="utf-8").splitlines():
+        cells = line.split("\t")
+        if cells[:2] == [Path(E21).stem, "multicomponent_conformity.global_consumer_risk"]:
+            before = float(cells[2])
 
-    def outside(q):
+    def outside(q, t=None):
+        t = tol if t is None else t
         s_q = math.sqrt(q * (1 - q) / trials)
-        return float(stats.norm.sf((ref + tol - q) / s_q) + stats.norm.cdf((ref - tol - q) / s_q))
+        return float(stats.norm.sf((ref + t - q) / s_q) + stats.norm.cdf((ref - t - q) / s_q))
 
     lines = [NOTE_TITLE, ""]
     lines.append(
@@ -1483,6 +1492,16 @@ def note_e21(prog, quick, trials_fixed):
         f"{100 * outside(p):.1f} % ({100 * outside(p - 2 * se):.1f} % to {100 * outside(p + 2 * se):.1f} % when the "
         "NumPy value is moved by two of its standard errors).")
     lines.append("")
+    if before is not None and before < tol:
+        end_b = ref + before if p > ref else ref - before
+        lines.append(
+            f"The tolerance ± {val(tol)} is that of the rule for the values whose result depends on the seed, which "
+            "was applied to this value with research log D157 (`tools/research/mc_tolerances.py`). Before, the "
+            f"project stated ± {val(before)}: the end of that interval, {val(end_b)}, is "
+            f"{abs(end_b - p) / se_run:.1f} standard errors away, a run with another seed fell outside it with a "
+            f"probability of {100 * outside(p, before):.1f} %, and the seed {seed} did (the record of release "
+            "0.1.5). The runs below are compared with the tolerance of the library as it is.")
+        lines.append("")
 
     def one(s):
         r = prog.json(E21, "--seed", str(s))
@@ -1514,7 +1533,12 @@ def note_e21(prog, quick, trials_fixed):
             runs = {x[0]: x for x in pool.map(one, seeds)}
     bullet(*runs[seed])
     reproduced = runs[seed][2] is False
-    lines.append(f"- Status: {'reproduced' if reproduced else 'not reproduced in this build'}")
+    if reproduced:
+        lines.append("- Status: reproduced")
+    elif before is not None and before < tol:
+        lines.append(f"- Status: the comparison passes with the tolerance of the library as it is (± {val(tol)})")
+    else:
+        lines.append("- Status: not reproduced in this build")
     lines.append("")
     blocks = ", ".join(f"{a}–{b}" for a, b in SEED_BLOCKS)
     if quick:

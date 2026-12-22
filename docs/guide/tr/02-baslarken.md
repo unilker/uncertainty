@@ -51,7 +51,7 @@ doğrulanmasının kaydıdır. Laboratuvarın yazılımı amaçlanan kullanım i
 de kapsar. Rapor yazılımı sürüm, git commit'i ve tarihi (derleme kaydedilmemiş değişiklik
 içeriyorsa "-modified"), derleyici ve platformla tanımlar; tarih, seçenekler ve denetlenen dosya kümesinin SHA-256
 özeti de yer alır. Sonuçlar yönteme göre özetlenir. Her proje kaynağı, karşılaştırılan değer sayısı, farkın
-toleransa en büyük oranı ve dosyanın SHA-256 özetiyle listelenir (dosya girdileri, referans değerleri ve tohum,
+toleransa en büyük oranı ve dosyanın SHA-256 özetinin ilk on iki onaltılık basamağıyla listelenir (dosya girdileri, referans değerleri ve tohum,
 deneme sayısı, yuvarlama gibi ayarları içerir). Laboratuvarın `--lab` ile verilen kendi projeleri ayrı bir bölümdedir. Toleransı dışında kalan değerler ayrıca sıralanır. Rapor, kontrol eden kişinin imzası için bir
 satırla biter. Bir laboratuvar genellikle yeni bir sürümü kurduktan sonra
 

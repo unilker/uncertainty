@@ -20402,16 +20402,16 @@
     ],
     "notes": [
      {
-      "en": "The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8638 mg/L only by the finite-difference approximation; the reported result is unchanged.",
-      "tr": "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8638 mg/L arasındaki fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez."
+      "en": "The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8637 mg/L only by the finite-difference approximation; the reported result is unchanged.",
+      "tr": "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8637 mg/L arasındaki fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez."
      },
      {
       "en": "Doubling the rounded u_c (0.9 → U = 1.8 mg/L) is more conservative than 2 × 0.86 = 1.7 mg/L; the program rounds U itself to two significant digits.",
       "tr": "Yuvarlanmış u_c'nin iki katını almak (0,9 → U = 1,8 mg/L) 2 × 0,86 = 1,7 mg/L'den daha temkinlidir; program U'nun kendisini iki anlamlı basamağa yuvarlar."
      },
      {
-      "en": "The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, reproduces the guide's printed spreadsheet value 0.8633 mg/L to all printed digits; the exact first-order value differs only through the finite-difference approximation.",
-      "tr": "Bu projede etkin olan Kragten tablolama görünümü (QUAM Ek E.2), rehberin basılı tablolama değerini (0,8633 mg/L) basılı tüm basamaklarda yeniden üretir; kesin birinci mertebe değer yalnızca sonlu fark yaklaşımı nedeniyle farklıdır."
+      "en": "The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, gives 0.8633 mg/L, which agrees to four digits with the square root of the sum of squares that the guide's spreadsheet prints (0.74529); the exact first-order value differs only through the finite-difference approximation.",
+      "tr": "Bu projede etkin olan Kragten tablolama görünümü (QUAM Ek E.2) 0,8633 mg/L verir; bu değer, rehberin tablolamasında basılı kareler toplamının (0,74529) kareköküyle dört basamakta uyuşur; kesin birinci mertebe değer yalnızca sonlu fark yaklaşımı nedeniyle farklıdır."
      }
     ]
    },
@@ -20493,8 +20493,8 @@
      }
     },
     "reference": {
-     "en": "QUAM:2012 Table A1.3 (spreadsheet value u = 0.8633 mg/L).",
-     "tr": "QUAM:2012 Tablo A1.3 (tablolama değeri u = 0,8633 mg/L)."
+     "en": "QUAM:2012 Table A1.3 (the sum of squares of the spreadsheet, 0.74529, gives u = 0.8633 mg/L; the table prints 0.9).",
+     "tr": "QUAM:2012 Tablo A1.3 (tablolamadaki kareler toplamı 0,74529, u = 0,8633 mg/L verir; tablo 0,9 basar)."
     }
    }
   }

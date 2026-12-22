@@ -2,7 +2,7 @@
 
 Written by `tools/research/known_limitations.py`; nothing below is typed by hand except the descriptions. Each item is a property of the program that a user should know, with the smallest project files that show it (`docs/research/limitations/`), the command, what the program returns, what a correct evaluation gives, and a workaround where there is one.
 
-Program: `KAPSAM 0.1.7 (commit de7bebb92300, 2026-12-22)`.
+Program: `KAPSAM 0.1.7 (commit b694ca08909f, 2026-12-22)`.
 
 *How the status is decided.* For every row the script evaluates a predicate on what the program does: the exit status, a named error, a warning, or a number compared with a reference value that the script computes itself with NumPy, SciPy and mpmath (never with the program). The version of the program is not used. A deterministic number agrees with its reference within 10⁻⁶ relative (probabilities: or within 10⁻¹² absolute); Monte Carlo numbers within the fraction stated in the item. A row is `present` when the program returns the wrong result without an error or a warning that says so; when the program stops with a named error instead, the row is `not present in this build` and the error is shown. An item is `present` when one of its rows is. Controls are inputs just outside the range of an item; there the program and the reference must agree in every build.
 
@@ -912,7 +912,7 @@ The items below were found by further searches after the release of version 0.1.
 
 - Input: `docs/research/limitations/A3-full-correlation-valid.json`
 - Command: `kapsam run docs/research/limitations/A3-full-correlation-valid.json --format json`
-- The program returns: exit status 0; u = 1.77636e−15; warnings: `cancellation`
+- The program returns: exit status 0; u = 0; warnings: none
 - A correct evaluation gives: a result, not an error: u = 5.52417e−16 in exact arithmetic on these numbers, zero within their rounding (below 1.3e−14)
 - Status: not present in this build
 
@@ -1270,19 +1270,21 @@ The items below were found by further searches after the release of version 0.1.
 - A correct evaluation gives: an error: no joint distribution has this matrix (the leading principal minors are 1, 2e−13 and −8.5e−13)
 - Status: control: agrees
 
-## Note. One Monte Carlo reference value of the library is not safe for every seed
+## Note. One Monte Carlo reference value of the library and other seeds
 
-This is a statement about a reference value of the library, not about the program. The project `library/chemistry/emue-e2.1-multicomponent-medication.json` (EMUE compendium, Example E2.1) compares the total global consumer's risk, a Monte Carlo result of 2 000 000 trials, with the value 0.0018 of the document, within ± 0.0001. An independent Monte Carlo run with NumPy (40 × 10⁶ trials, fixed seed) gives 0.001832 with a standard error of 0.000007, above the middle of that interval. One run of the program has a standard error of 0.000030, so that the upper end of the interval, 0.0019, is 2.3 standard errors away: a run with another seed falls outside the interval with a probability of 1.2 % (0.3 % to 3.5 % when the NumPy value is moved by two of its standard errors).
+This is a statement about a reference value of the library, not about the program. The project `library/chemistry/emue-e2.1-multicomponent-medication.json` (EMUE compendium, Example E2.1) compares the total global consumer's risk, a Monte Carlo result of 2 000 000 trials, with the value 0.0018 of the document, within ± 0.0002. An independent Monte Carlo run with NumPy (40 × 10⁶ trials, fixed seed) gives 0.001832 with a standard error of 0.000007, above the middle of that interval. One run of the program has a standard error of 0.000030, so that the upper end of the interval, 0.002, is 5.6 standard errors away: a run with another seed falls outside the interval with a probability of 0.0 % (0.0 % to 0.0 % when the NumPy value is moved by two of its standard errors).
+
+The tolerance ± 0.0002 is that of the rule for the values whose result depends on the seed, which was applied to this value with research log D157 (`tools/research/mc_tolerances.py`). Before, the project stated ± 0.0001: the end of that interval, 0.0019, is 2.3 standard errors away, a run with another seed fell outside it with a probability of 1.2 %, and the seed 54004 did (the record of release 0.1.5). The runs below are compared with the tolerance of the library as it is.
 
 With the seed of the project file (1):
 
 - Command: `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --seed 1 --format json`
-- The program returns: total global consumer's risk 0.0017985; the comparison with 0.0018 ± 0.0001 passes
+- The program returns: total global consumer's risk 0.0017985; the comparison with 0.0018 ± 0.0002 passes
 
 With the seed 54004:
 
 - Command: `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --seed 54004 --format json`
-- The program returns: total global consumer's risk 0.0019055; the comparison with 0.0018 ± 0.0001 fails
-- Status: reproduced
+- The program returns: total global consumer's risk 0.0019055; the comparison with 0.0018 ± 0.0002 passes
+- Status: the comparison passes with the tolerance of the library as it is (± 0.0002)
 
-Over the 60 seeds 4001–4020, 54001–54020, 91001–91020 (60 runs returned a value): mean 0.001836, smallest 0.0017670, largest 0.0019055; 1 outside the interval: seed 54004 (0.0019055).
+Over the 60 seeds 4001–4020, 54001–54020, 91001–91020 (60 runs returned a value): mean 0.001836, smallest 0.0017670, largest 0.0019055; 0 outside the interval.

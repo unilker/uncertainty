@@ -116,7 +116,9 @@ Carlo method does (4.1).
 has u_c(y) = 0. The program forms the products of the sum above without rounding error and adds them without
 rounding between them, so that a small third contribution is not lost beside two large ones that cancel. What
 remains is the rounding of the contributions cᵢu(xᵢ) themselves; when fewer than six significant digits of
-u_c(y) are left, the result carries the warning `cancellation` with the number of digits that remain.
+u_c(y) are left, the result carries the warning `cancellation` with the number of digits that remain. A sum that
+is exactly zero carries no warning: u_c(y) = 0 is then the result of the law of propagation for the numbers
+given, and a standard uncertainty of zero is itself a sign to look at (6.5).
 
 ## 3.5 Non-linear models and second-order terms
 
@@ -156,6 +158,12 @@ $$u_c^2(y) = \mathbf c^\top\Sigma\,\mathbf c + \tfrac12\,\mathrm{tr}\big((H\Sigm
 derivatives. The program uses it whenever `"higher_order": true`; for independent inputs it reduces to the 5.1.2
 note. For the comparison loss with r = 0.9 it gives u = 67, 121 and 505·10⁻⁶ at x₁ = 0, 0.010 and 0.050, the
 analytic values of GUM-5 Table 16.2.
+
+**Where the series fails.** The terms of higher order are the next terms of a series, and they can be negative.
+For Y = X − X³/6 at x = 0 with u(x) = 2 the first-order variance is 4 and the term with the third derivative is
+−16: the sum is not a variance. The program then stops with an error that gives the two numbers. Such a model is
+evaluated without `"higher_order": true`, where the warning `beyond_second_order` is given (3.9), and with the
+Monte Carlo method.
 
 ## 3.6 Degrees of freedom and the Welch–Satterthwaite formula
 

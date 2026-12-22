@@ -3,8 +3,8 @@ seed-dependent check is run with ten seeds other than its own (101-110), with tw
 any tolerance (201-210, 301-310) and with three further blocks of twenty seeds (4001-4020, 54001-54020, 91001-91020;
 D143), and every seed-dependent result is compared with its reference value and tolerance. Two sets are counted
 separately: the Monte Carlo values by name (`is_mc`), which were given the tolerance rule of D113 from the start, and
-the other seed-dependent values (consensus intervals, Bayesian consensus values, degrees of equivalence, multicomponent
-risks), which kept the tolerances stated in their projects until the rule was applied to them as well (D157).
+the other seed-dependent values (intervals of the consensus bootstrap, expanded uncertainties of degrees of
+equivalence, multicomponent risks), which kept the tolerances stated in their projects until the rule was applied to them as well (D157).
 Writes docs/research/mc-seeds.md.
 
     cargo build --release -p uncertainty-cli
@@ -196,8 +196,8 @@ other_files = sorted({f for f, _ in OTHER})
 both = sorted({f for f, _ in OTHER} & {f for f, _ in RULE})
 lines += ["", "## Further seeds, and the other seed-dependent values", "",
           f"Besides the {len(RULE)} Monte Carlo values above, {len(OTHER)} recorded values of {len(other_files)} projects "
-          "depend on the seed: intervals of the consensus bootstrap, Bayesian consensus values, degrees of equivalence "
-          "and multicomponent risks. Until D157 their tolerances were those set in the projects from the sampling "
+          "depend on the seed: intervals of the consensus bootstrap, expanded uncertainties of degrees of equivalence "
+          "(leave-one-out, bilateral, and those of the Bayesian model) and multicomponent risks. Until D157 their tolerances were those set in the projects from the sampling "
           "error of the reference and of the program (D89 to D93), and 14 of their 3360 comparisons with the eighty "
           "seeds below lay outside (largest ∣Δ∣/tolerance 1.27, D143). In D157 the rule above was applied to them as "
           "well: `mc_tolerances.py` takes every recorded value whose result changes with the seed, and the rule set "

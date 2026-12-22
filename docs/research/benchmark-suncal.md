@@ -31,7 +31,7 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | bipm-isrd-01-qnmr-dmso2-ma-d2o | — | 0.99726 | -1.5e-13 | 0.0007321 | -1.1e-16 | — | — |
 | bipm-isrd-01-qnmr-dmtp-ma-dmso-d6 | — | 0.999426 | +0.0e+00 | 0.0004096 | -2.2e-16 | — | — |
 | bipm-isrd-02-qnmr-dmtp-dmso2-cdcl3 | — | 0.999063 | +0.0e+00 | 0.0005038 | +0.0e+00 | — | — |
-| bipm-isrd-02-qnmr-ma-dmso2-d2o | — | 0.99976 | +0.0e+00 | 0.000788 | -1.1e-16 | — | — |
+| bipm-isrd-02-qnmr-ma-dmso2-d2o | — | 0.99976 | +0.0e+00 | 0.000788 | +0.0e+00 | — | — |
 | bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od | — | 0.999774 | -3.0e-13 | 0.0007397 | -3.3e-16 | +1.68e-03 | +1.7 |
 | bipm-isrd-06-qnmr-dmso2-btmsb-d4-dmso-d6 | — | 0.996722 | +1.4e-13 | 0.0007951 | +2.2e-16 | — | — |
 | bipm-isrd-07-qnmr-dmso2-dss-d6-d2o | — | 0.996246 | +9.4e-14 | 0.001186 | +0.0e+00 | — | — |
@@ -39,17 +39,17 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | bipm-isrd-08-qnmr-btmsb-d4-ba-cd3od | — | 0.998818 | +3.6e-13 | 0.0003119 | +2.2e-16 | — | — |
 | emue-e3.4-soil-lead-iso21748-rms-bias | — | 27.8 | -4.7e-14 | 1.434 | -1.9e-15 | -1.34e-03 | -1.3 |
 | emue-e3.4-soil-lead-iso21748 | — | 27.8 | -4.8e-14 | 1.397 | -1.9e-15 | -9.93e-04 | -1.0 |
-| emue-e3.8-ammonia-permeation | intermediates | 70.7959 | +0.0e+00 | 0.5992 | +0.0e+00 | -7.16e-04 | -0.7 |
+| emue-e3.8-ammonia-permeation | intermediates | 70.7959 | +0.0e+00 | 0.5992 | +2.2e-16 | -7.16e-04 | -0.7 |
 | gum5-e1-ph-temperature-interpolation-correlated | intermediates, correlations | 7.00435 | +0.0e+00 | 0.004083 | +0.0e+00 | -2.38e-03 | -2.4 |
 | gum5-e1-ph-temperature-interpolation | intermediates | 7.00435 | +0.0e+00 | 0.003222 | +0.0e+00 | +2.54e-05 | +0.0 |
 | gum5-e1-ph-two-point-25c-correlated-standards | correlations | 7.00023 | +0.0e+00 | 0.005132 | +0.0e+00 | +1.31e-03 | +1.3 |
 | gum5-e1-ph-two-point-25c | — | 7.00023 | +0.0e+00 | 0.004083 | +0.0e+00 | +6.46e-04 | +0.6 |
 | gum5-e2-benzo-a-pyrene | correlations | 0.0140283 | +0.0e+00 | 0.002019 | -2.2e-16 | — | — |
 | gum5-e3-molar-mass-glucose | — | 180.156 | +0.0e+00 | 0.00381 | +2.2e-16 | -5.05e-04 | -0.7 |
-| gum5-e5-ghg-inventory-agriculture-shared-activity | — | 4282.14 | +0.0e+00 | 835.2 | +0.0e+00 | -2.15e-04 | -0.2 |
-| gum5-e5-ghg-inventory-agriculture | — | 4282.14 | +0.0e+00 | 835.2 | -1.1e-16 | -3.93e-04 | -0.4 |
+| gum5-e5-ghg-inventory-agriculture-shared-activity | — | 4282.14 | +0.0e+00 | 835.2 | -2.2e-16 | -2.15e-04 | -0.2 |
+| gum5-e5-ghg-inventory-agriculture | — | 4282.14 | +0.0e+00 | 835.2 | -2.2e-16 | -3.93e-04 | -0.4 |
 | iso13528-e5-los-angeles-reference-value | — | 23.3475 | +0.0e+00 | 0.3534 | +0.0e+00 | — | — |
-| iso21748-c2-meat-content | — | 95.637 | +0.0e+00 | 1.99 | +0.0e+00 | +6.29e-04 | +0.6 |
+| iso21748-c2-meat-content | — | 95.637 | +0.0e+00 | 1.99 | -1.1e-16 | +6.29e-04 | +0.6 |
 | iupac2024-4a-water-hardness | — | 96.6462 | +0.0e+00 | 3.177 | +0.0e+00 | -1.06e-03 | -1.1 |
 | iupac2024-4h-cadmium-standard-beta-mcm | — | 1.0027 | +0.0e+00 | 0.0008637 | -1.3e-14 | — | — |
 | iupac2024-4i-argentometric-titration | — | 10 | +0.0e+00 | 0.02554 | +0.0e+00 | +5.62e-04 | +0.6 |
@@ -57,7 +57,7 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | nist-tn1900-e8-molecular-weight-co2 | — | 44.0094 | +0.0e+00 | 0.0007182 | +2.2e-16 | -6.62e-04 | -0.8 |
 | nist-tn1900-e9-cadmium-standard | — | 1002.7 | +0.0e+00 | 0.8637 | +1.1e-15 | +5.09e-04 | +0.5 |
 | possolo-meija-2022-plasma-anion-gap | — | 25 | +0.0e+00 | 1.848 | +0.0e+00 | -3.38e-04 | -0.3 |
-| quam-a1-cadmium-standard-volume | intermediates | 1002.7 | +0.0e+00 | 0.8352 | -4.4e-16 | -4.09e-04 | -0.5 |
+| quam-a1-cadmium-standard-volume | intermediates | 1002.7 | +0.0e+00 | 0.8352 | -5.6e-16 | -4.09e-04 | -0.5 |
 | quam-a1-cadmium-standard | — | 1002.7 | +0.0e+00 | 0.8637 | -5.6e-16 | +4.39e-04 | +0.4 |
 | quam-a2-naoh-standardisation-submodels | intermediates | 0.102136 | +1.2e-12 | 0.0001007 | -1.5e-12 | -1.20e-03 | -1.2 |
 | quam-a2-naoh-standardisation | — | 0.102136 | +0.0e+00 | 9.864e-05 | -1.1e-16 | +3.57e-04 | +0.4 |
@@ -65,16 +65,16 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | quam-a4-pesticides-combination | — | 1.11111 | +0.0e+00 | 0.3771 | +0.0e+00 | +4.58e-04 | +0.4 |
 | quam-a5-cadmium-release | — | 0.0150646 | +0.0e+00 | 0.00147 | +0.0e+00 | +2.67e-04 | +0.3 |
 | quam-a7-assay-standard | — | 0.0926048 | +5.0e-13 | 2.777e-05 | +2.2e-16 | -2.15e-04 | -0.2 |
-| quam-a7-lead-double-idms | intermediates | 0.0537375 | +7.7e-14 | 0.00018 | -1.1e-16 | +1.11e-03 | +1.1 |
+| quam-a7-lead-double-idms | intermediates | 0.0537375 | +7.7e-14 | 0.00018 | +2.2e-16 | +1.11e-03 | +1.1 |
 | ufs-a6-cadmium-soil | — | 0.3192 | +1.9e-15 | 0.02943 | +2.2e-16 | — | — |
 | ufs-a6-phosphorus-soil | — | 115.8 | +0.0e+00 | 12.99 | -1.1e-16 | — | — |
 | ea402-s3-resistor-10kohm | — | 1.00002e+07 | +0.0e+00 | 8.328 | -6.4e-12 | — | — |
-| ea402-s6-power-sensor-18ghz | — | 0.933044 | -6.9e-15 | 0.01618 | -6.7e-16 | — | — |
+| ea402-s6-power-sensor-18ghz | — | 0.933044 | -6.9e-15 | 0.01618 | -4.4e-16 | — | — |
 | ea402-s7-step-attenuator-30db | — | 30.0433 | +0.0e+00 | 0.02222 | +0.0e+00 | — | — |
 | ea402-s9-dmm-100v | — | 0.1 | +0.0e+00 | 0.02957 | +0.0e+00 | -3.96e-04 | -0.6 |
 | gum-h2-impedance | correlations | 254.26 | +0.0e+00 | 0.2363 | +2.2e-16 | -1.02e-03 | -1.0 |
 | gum-h2-reactance | correlations | 219.847 | +0.0e+00 | 0.2956 | +0.0e+00 | -5.26e-04 | -0.5 |
-| gum-h2-resistance | correlations | 127.732 | +2.0e-13 | 0.07107 | +8.9e-16 | +1.17e-03 | +1.2 |
+| gum-h2-resistance | correlations | 127.732 | +2.0e-13 | 0.07107 | +4.4e-16 | +1.17e-03 | +1.2 |
 | jcgm101-9.4-comparison-loss-x000-correlated-higher-order | correlations | 50 | — (u = 0) | 0 | +0.0e+00 | -2.06e-03 | -0.9 |
 | jcgm101-9.4-comparison-loss-x000-correlated | correlations | 0 | +0.0e+00 | 0 | +0.0e+00 | +8.55e-04 | +0.4 |
 | jcgm101-9.4-comparison-loss-x000 | — | 50 | — (u = 0) | 0 | +0.0e+00 | +1.22e-03 | +0.7 |
@@ -84,22 +84,22 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | jcgm101-9.4-comparison-loss-x050-correlated-higher-order | correlations | 2550 | +1.0e-01 | 500 | +0.0e+00 | +6.27e-04 | +0.7 |
 | jcgm101-9.4-comparison-loss-x050-correlated | correlations | 2500 | +0.0e+00 | 500 | +0.0e+00 | -2.75e-04 | -0.3 |
 | jcgm101-9.4-comparison-loss-x050 | — | 2550 | +1.0e-01 | 500 | -1.1e-16 | -8.93e-04 | -1.0 |
-| m3003-c5-dvm-dominant-rectangular | — | 1 | +0.0e+00 | 0.3053 | +0.0e+00 | -1.85e-03 | -1.5 |
+| m3003-c5-dvm-dominant-rectangular | — | 1 | +0.0e+00 | 0.3053 | -2.2e-16 | -1.85e-03 | -1.5 |
 | m3003-k1-resistor-10kohm | — | 10000.1 | +0.0e+00 | 0.004454 | +0.0e+00 | — | — |
 | m3003-k2-power-sensor-18ghz | — | 93.155 | +0.0e+00 | 1.693 | +0.0e+00 | — | — |
 | m3003-k3-attenuator-30db-mismatch-e5 | — | 30.05 | +0.0e+00 | 0.02022 | +0.0e+00 | — | — |
 | m3003-k3-attenuator-30db | — | 30.05 | +0.0e+00 | 0.02457 | +0.0e+00 | — | — |
-| m3003-l3-dmm-1v-range-095v | — | 0 | +0.0e+00 | 5.367 | -1.1e-16 | — | — |
+| m3003-l3-dmm-1v-range-095v | — | 0 | +0.0e+00 | 5.367 | +0.0e+00 | — | — |
 | m3003-l3-dmm-1v-range-1v-dominant | — | 0 | +0.0e+00 | 5.629 | +0.0e+00 | — | — |
 | m3003-l3-dmm-1v-range-500mv | — | 0 | +0.0e+00 | 3.087 | +0.0e+00 | — | — |
-| num-10-resistance | correlations | 127.732 | +2.0e-13 | 0.06998 | -1.0e-15 | +1.90e-03 | +1.9 |
+| num-10-resistance | correlations | 127.732 | +2.0e-13 | 0.06998 | -5.6e-16 | +1.90e-03 | +1.9 |
 | possolo-meija-2022-wheatstone-bridge | — | 956.993 | +0.0e+00 | 6.958 | +0.0e+00 | +2.36e-04 | +0.2 |
 | cg19-ex1-flask-1000ml | intermediates | 999.622 | +6.8e-12 | 0.0168 | +2.2e-16 | — | — |
 | cg19-ex2-pycnometer-100ml | intermediates | 100.014 | +0.0e+00 | 0.0009002 | +0.0e+00 | — | — |
 | ea402-s12-water-meter-error | — | 0.000335126 | +0.0e+00 | 0.0006813 | +2.2e-16 | -3.72e-04 | -0.4 |
 | ea402-s12-water-meter-mean-error | — | 0.001 | +0.0e+00 | 0.0009097 | +0.0e+00 | — | — |
 | ea402-s12-water-meter-volume | — | 199.933 | +0.0e+00 | 0.1089 | +0.0e+00 | -1.52e-04 | -0.2 |
-| m3003-k9-flowrate-standard-conditions | intermediates | 12.5255 | +6.5e-15 | 0.2746 | +2.2e-16 | — | — |
+| m3003-k9-flowrate-standard-conditions | intermediates | 12.5255 | +6.5e-15 | 0.2746 | +0.0e+00 | — | — |
 | nist-tn1900-e4-pitot-tube | — | 57.4804 | +0.0e+00 | 0.348 | +2.2e-16 | +2.14e-03 | +2.1 |
 | gum5-e9-torque-slope-ols | — | 1.01065 | +0.0e+00 | 0.001521 | -1.1e-16 | — | — |
 | gum5-e9-torque-slope-wls | — | 1.00849 | +0.0e+00 | 0.0007652 | +0.0e+00 | — | — |
@@ -108,36 +108,36 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | jcgm101-9.2.4-additive-dominant-rectangular | — | 0 | +0.0e+00 | 10.15 | +2.2e-16 | +7.29e-04 | +1.3 |
 | num-3-ratio-abc | — | 28.8 | +0.0e+00 | 8.689 | +2.2e-16 | -2.36e-03 | -1.6 |
 | ea402-s10-vernier-calliper | — | 100 | +0.0e+00 | 32.34 | -3.1e-15 | -2.23e-04 | -0.3 |
-| ea402-s13-ring-gauge-90mm | — | 0.232296 | -1.4e-16 | 0.404 | +0.0e+00 | — | — |
+| ea402-s13-ring-gauge-90mm | — | 0.232296 | -1.4e-16 | 0.404 | -1.1e-16 | — | — |
 | ea402-s13-ring-gauge-temperature | intermediates | 0 | +0.0e+00 | 0.1467 | +0.0e+00 | -7.92e-04 | -0.9 |
 | ea402-s4-gauge-block-50mm | — | 4.99999e+07 | +0.0e+00 | 32.18 | +0.0e+00 | +7.99e-05 | +0.1 |
-| gum-h1-end-gauge | intermediates | 5.00008e+07 | +0.0e+00 | 31.67 | +0.0e+00 | +1.20e-03 | +1.2 |
+| gum-h1-end-gauge | intermediates | 5.00008e+07 | +0.0e+00 | 31.67 | +2.2e-16 | +1.20e-03 | +1.2 |
 | jcgm101-9.5-gauge-block-approximate | — | 838 | +0.0e+00 | 32.14 | +0.0e+00 | — | — |
-| jcgm101-9.5-gauge-block-nonlinear | — | 838 | +0.0e+00 | 32.14 | +0.0e+00 | — | — |
+| jcgm101-9.5-gauge-block-nonlinear | — | 838 | +0.0e+00 | 32.14 | -2.2e-16 | — | — |
 | m3003-k10-sheet-thickness | — | 1.514 | +0.0e+00 | 0.009632 | +0.0e+00 | — | — |
 | m3003-k6-gauge-block-10mm-temperature-model | — | 9.99994 | +0.0e+00 | 4.102e-05 | -1.1e-16 | — | — |
 | m3003-k6-gauge-block-10mm | — | 9.99994 | +0.0e+00 | 4.074e-05 | +0.0e+00 | — | — |
-| num-8-end-gauge-gaussian | — | 5.00008e+07 | +0.0e+00 | 31.71 | +0.0e+00 | +5.25e-04 | +0.6 |
+| num-8-end-gauge-gaussian | — | 5.00008e+07 | +0.0e+00 | 31.71 | -1.1e-16 | +5.25e-04 | +0.6 |
 | possolo-meija-2022-storage-tank-volume | — | 7204.3 | +0.0e+00 | 53.75 | +0.0e+00 | +4.13e-04 | +0.4 |
-| cg18-h1-100g-option2 | — | 0.000697877 | +3.4e-11 | 0.0001485 | +2.2e-16 | — | — |
+| cg18-h1-100g-option2 | — | 0.000697877 | +3.4e-11 | 0.0001485 | +0.0e+00 | — | — |
 | cg18-h1-220g-max-option1-delta-t | — | 0.0013 | +0.0e+00 | 0.0004912 | +0.0e+00 | — | — |
 | cg18-h1-220g-max-option1 | — | 0.0013 | +0.0e+00 | 0.001971 | +0.0e+00 | — | — |
 | cg18-h1-220g-max-option2 | — | 0.00129533 | +1.2e-11 | 0.0002262 | +2.2e-16 | — | — |
-| cg18-h1-220g-zero | — | 0 | +0.0e+00 | 0.0001176 | +2.2e-16 | — | — |
+| cg18-h1-220g-zero | — | 0 | +0.0e+00 | 0.0001176 | +0.0e+00 | — | — |
 | cg18-h2-60kg-10kg-option1 | — | 0 | +0.0e+00 | 1.552 | +0.0e+00 | — | — |
 | cg18-h2-60kg-max-adjusted | — | 0 | +0.0e+00 | 5.725 | +0.0e+00 | — | — |
 | cg18-h2-60kg-max-option1-delta-t | — | -10 | +0.0e+00 | 5.944 | +0.0e+00 | — | — |
-| cg18-h2-60kg-max-option1 | — | -10 | +0.0e+00 | 5.973 | +0.0e+00 | — | — |
-| cg18-h2-60kg-max-option2 | — | -10.0013 | +0.0e+00 | 5.938 | +0.0e+00 | — | — |
-| cg18-h2-60kg-zero | — | 0 | +0.0e+00 | 1.238 | +0.0e+00 | — | — |
-| cg18-h3-30t-10t-weights | — | 10 | +0.0e+00 | 7.98 | +0.0e+00 | — | — |
+| cg18-h2-60kg-max-option1 | — | -10 | +0.0e+00 | 5.973 | -1.1e-16 | — | — |
+| cg18-h2-60kg-max-option2 | — | -10.0013 | +0.0e+00 | 5.938 | -1.1e-16 | — | — |
+| cg18-h2-60kg-zero | — | 0 | +0.0e+00 | 1.238 | +2.2e-16 | — | — |
+| cg18-h3-30t-10t-weights | — | 10 | +0.0e+00 | 7.98 | -1.1e-16 | — | — |
 | cg18-h3-30t-15t-substitution | — | 15 | +0.0e+00 | 14.6 | +0.0e+00 | — | — |
-| cg18-h3-30t-max-substitution | — | 30 | +0.0e+00 | 23.86 | -3.3e-16 | — | — |
+| cg18-h3-30t-max-substitution | — | 30 | +0.0e+00 | 23.86 | +0.0e+00 | — | — |
 | cg18-h3-30t-zero | — | 0 | +0.0e+00 | 6.749 | +0.0e+00 | — | — |
 | ea402-s2-weight-10kg | — | 25 | +0.0e+00 | 29.26 | +0.0e+00 | +1.75e-04 | +0.2 |
 | ilac-p14-cmc-floor-weight-10kg | — | 25 | +0.0e+00 | 29.26 | +0.0e+00 | -1.97e-04 | -0.2 |
-| jcgm101-9.3-mass-calibration-higher-order | — | 1.234 | +0.0e+00 | 0.05385 | +0.0e+00 | +5.68e-04 | +0.6 |
-| jcgm101-9.3-mass-calibration | — | 1.234 | +0.0e+00 | 0.05385 | +0.0e+00 | -7.62e-04 | -0.9 |
+| jcgm101-9.3-mass-calibration-higher-order | — | 1.234 | +0.0e+00 | 0.05385 | -1.1e-16 | +5.68e-04 | +0.6 |
+| jcgm101-9.3-mass-calibration | — | 1.234 | +0.0e+00 | 0.05385 | -1.1e-16 | -7.62e-04 | -0.9 |
 | m3003-k4-weight-10kg | — | 10000 | +0.0e+00 | 0.02456 | +2.2e-16 | — | — |
 | m3003-k5-weighing-machine-200g | — | -0.1 | +0.0e+00 | 0.1528 | +0.0e+00 | — | — |
 | nist-tn1900-e1-weighing | — | 50.284 | +0.0e+00 | 0.007113 | +0.0e+00 | -1.17e-03 | -1.2 |
@@ -154,11 +154,11 @@ Suncal 1.7.1; 169 comparisons of 164 projects (133 measurement models, 12 multiv
 | emue-e2.2-vacuum-gauge-sum-model-correlation-ignored | — | -0.6282 | +6.5e-15 | 1.14 | +0.0e+00 | — | — |
 | m3003-k8-pressure-indicator-2mpa | — | 16.9932 | -1.8e-12 | 43.01 | +2.2e-16 | — | — |
 | ea402-s11-block-calibrator-180c | — | 180100 | +0.0e+00 | 164.3 | +0.0e+00 | -7.49e-04 | -0.9 |
-| ea402-s5-thermocouple-emf | — | 36228.8 | +0.0e+00 | 24.97 | +6.7e-16 | -3.72e-05 | -0.0 |
+| ea402-s5-thermocouple-emf | — | 36228.8 | +0.0e+00 | 24.97 | +8.9e-16 | -3.72e-05 | -0.0 |
 | ea402-s5-thermocouple-furnace | — | 1000.5 | +0.0e+00 | 0.6409 | +0.0e+00 | +3.07e-04 | +0.4 |
 | m3003-k11-gas-temperature | — | 22.9681 | +0.0e+00 | 0.08634 | +1.6e-15 | — | — |
 | m3003-k11-probe-calibration | — | 0.432 | -6.6e-15 | 0.04225 | +5.6e-15 | — | — |
-| m3003-k7-thermocouple-emf | intermediates | 36228.8 | +0.0e+00 | 25.84 | +0.0e+00 | — | — |
+| m3003-k7-thermocouple-emf | intermediates | 36228.8 | +0.0e+00 | 25.84 | -1.1e-16 | — | — |
 | m3003-k7-thermocouple-furnace | — | 1000.5 | +0.0e+00 | 0.6409 | +0.0e+00 | — | — |
 | nist-tn1900-e2-surface-temperature | — | 25.5909 | +0.0e+00 | 0.8725 | +2.2e-16 | — | — |
 
@@ -254,15 +254,15 @@ of the model.
 
 | Program | median / s | shortest / s | longest / s |
 |---|---:|---:|---:|
-| KAPSAM | 0.19 | 0.09 | 1.16 |
-| Suncal 1.7.1 | 0.16 | 0.05 | 9.49 |
+| KAPSAM | 0.33 | 0.20 | 1.67 |
+| Suncal 1.7.1 | 0.20 | 0.07 | 13.63 |
 
 ## 2. Models with several outputs (JCGM 102)
 
 | Project | outputs | max Δy/u | max |u/u_Suncal − 1| | max |Δr| | MCM s.d./Suncal MC − 1 (largest) | z |
 |---|---:|---:|---:|---:|---:|---:|
-| gum5-e4-gravimetric-gas-mixture | 8 | 4.9e-11 | 4.4e-16 | 2.2e-16 | — | — |
-| iupac2024-4b-silicon-isotopic-abundances | 3 | 0.0e+00 | 2.2e-16 | 2.2e-16 | -2.21e-03 | -1.3 |
+| gum5-e4-gravimetric-gas-mixture | 8 | 4.9e-11 | 3.3e-16 | 3.3e-16 | — | — |
+| iupac2024-4b-silicon-isotopic-abundances | 3 | 0.0e+00 | 0.0e+00 | 2.2e-16 | -2.21e-03 | -1.3 |
 | possolo-meija-2022-atomic-weight-lead-hipb1 | 5 | 6.8e-10 | 1.6e-14 | 3.1e-14 | +2.94e-03 | +1.7 |
 | jcgm102-9.3-polar-x001-correlated | 2 | 0.0e+00 | 0.0e+00 | 1.1e-16 | +4.80e-04 | +0.5 |
 | jcgm102-9.3-polar-x001 | 2 | 0.0e+00 | 2.2e-16 | 0.0e+00 | +1.38e-03 | +1.4 |
@@ -306,8 +306,8 @@ max |u/u_Suncal − 1| = 1.6e-14; max |Δr| = 3.1e-14
 | jcgm106-8.3-speed-limit | p_c, car B | 0.000106237 | 0.000106237 | 2.8e-13 |
 | jcgm106-9.5-ball-bearings | consumer risk | 0.001 | 0.001 | 1.4e-10 |
 | jcgm106-9.5-ball-bearings | producer risk | 0.0754939 | 0.0754939 | 4.2e-13 |
-| jcgm106-9.5-precision-resistors | consumer risk | 0.00987829 | 0.00987829 | 8.1e-13 |
-| jcgm106-9.5-precision-resistors | producer risk | 0.0690265 | 0.0690265 | 4.8e-14 |
+| jcgm106-9.5-precision-resistors | consumer risk | 0.00987829 | 0.00987829 | 8.6e-13 |
+| jcgm106-9.5-precision-resistors | producer risk | 0.0690265 | 0.0690265 | 2.3e-14 |
 | tur-guard-band-dobbert-tur2-5 | p_c, reading 0.70 | 0.933193 | 0.933193 | 2.2e-16 |
 | tur-guard-band-dobbert-tur2-5 | p_c, reading 0.95 | 0.598706 | 0.598706 | 0.0e+00 |
 | tur-guard-band-dobbert-tur2-5 | consumer risk | 0.00688318 | 0.00688318 | 9.2e-13 |

@@ -19,12 +19,12 @@ execute as not executed; the script stops if the report tool warns of it (resear
 
 | Crate | Content | Lines | Line coverage / % | Function coverage / % | Region coverage / % |
 |---|---|---:|---:|---:|---:|
-| `core` | numerical engine: every evaluation method | 10534 | 95.1 | 96.3 | 96.1 |
-| `project` | project files, comparison with reference values, reports, workbooks | 13984 | 81.8 | 87.5 | 77.9 |
+| `core` | numerical engine: every evaluation method | 10945 | 95.2 | 96.4 | 96.2 |
+| `project` | project files, comparison with reference values, reports, workbooks | 14139 | 82.0 | 87.6 | 78.1 |
 | `ffi` | interface to the application | 185 | 90.3 | 89.3 | 88.2 |
-| `cli` | command line | 312 | 47.8 | 31.4 | 40.7 |
-| all | | 25015 | 87.0 | 90.7 | 85.2 |
-| all without the files tested outside `cargo test` | | 23425 | 92.3 | 93.0 | 91.8 |
+| `cli` | command line | 322 | 48.1 | 32.7 | 41.6 |
+| all | | 25591 | 87.3 | 90.9 | 85.5 |
+| all without the files tested outside `cargo test` | | 23991 | 92.4 | 93.2 | 92.0 |
 
 The command line and three of the workbook exporters are exercised by the continuous-integration jobs that
 run the binary (`standalone`, `spreadsheets`: every exported workbook is recalculated with LibreOffice and
@@ -34,19 +34,19 @@ compared with the program) and not by `cargo test`; they count as uncovered here
 
 | File | Lines | Line coverage / % | Function coverage / % | Region coverage / % | Remark |
 |---|---:|---:|---:|---:|---|
-| `cli/src/main.rs` | 312 | 47.8 | 31.4 | 40.7 | run by the continuous-integration jobs that call the binary, not by `cargo test` |
+| `cli/src/main.rs` | 322 | 48.1 | 32.7 | 41.6 | run by the continuous-integration jobs that call the binary, not by `cargo test` |
 | `core/src/bias.rs` | 89 | 94.4 | 100.0 | 98.5 |  |
 | `core/src/calibration.rs` | 81 | 88.9 | 83.3 | 92.9 |  |
-| `core/src/conformity.rs` | 704 | 93.2 | 98.3 | 94.8 |  |
+| `core/src/conformity.rs` | 734 | 93.3 | 97.5 | 94.9 |  |
 | `core/src/consensus.rs` | 1033 | 96.8 | 99.3 | 96.4 |  |
-| `core/src/distribution.rs` | 291 | 95.9 | 97.2 | 97.0 |  |
+| `core/src/distribution.rs` | 299 | 95.7 | 97.3 | 96.9 |  |
 | `core/src/error.rs` | 15 | 100.0 | 100.0 | 100.0 |  |
-| `core/src/expr.rs` | 611 | 91.5 | 90.3 | 91.9 |  |
+| `core/src/expr.rs` | 682 | 91.3 | 90.9 | 92.0 |  |
 | `core/src/gls.rs` | 424 | 95.0 | 95.7 | 97.4 |  |
-| `core/src/gum.rs` | 846 | 94.8 | 96.8 | 97.2 |  |
+| `core/src/gum.rs` | 952 | 95.5 | 97.2 | 97.5 |  |
 | `core/src/interlab.rs` | 559 | 94.6 | 98.2 | 95.7 |  |
-| `core/src/mcm.rs` | 785 | 97.2 | 96.3 | 97.7 |  |
-| `core/src/model.rs` | 279 | 91.0 | 82.7 | 92.2 |  |
+| `core/src/mcm.rs` | 971 | 97.9 | 97.9 | 98.5 |  |
+| `core/src/model.rs` | 289 | 91.3 | 83.0 | 92.9 |  |
 | `core/src/multiconformity.rs` | 220 | 90.9 | 84.8 | 90.1 |  |
 | `core/src/multivariate.rs` | 1341 | 94.8 | 96.5 | 96.0 |  |
 | `core/src/pt.rs` | 487 | 94.9 | 96.4 | 95.3 |  |
@@ -58,29 +58,29 @@ compared with the program) and not by `cargo test`; they count as uncovered here
 | `core/src/topdown.rs` | 495 | 94.5 | 100.0 | 95.2 |  |
 | `core/src/weighing.rs` | 436 | 94.3 | 93.2 | 95.1 |  |
 | `ffi/src/lib.rs` | 185 | 90.3 | 89.3 | 88.2 |  |
-| `project/src/calibration.rs` | 265 | 80.4 | 75.5 | 72.5 |  |
+| `project/src/calibration.rs` | 265 | 80.4 | 75.5 | 72.7 |  |
 | `project/src/conformity.rs` | 419 | 87.1 | 85.0 | 84.7 |  |
 | `project/src/consensus.rs` | 313 | 87.9 | 81.6 | 85.5 |  |
 | `project/src/interlab.rs` | 366 | 90.7 | 92.9 | 88.8 |  |
-| `project/src/lib.rs` | 1177 | 94.6 | 94.0 | 94.3 |  |
-| `project/src/multiconformity.rs` | 94 | 74.5 | 69.6 | 66.0 |  |
+| `project/src/lib.rs` | 1200 | 94.8 | 94.1 | 94.4 |  |
+| `project/src/multiconformity.rs` | 94 | 74.5 | 69.6 | 66.7 |  |
 | `project/src/multivariate.rs` | 251 | 93.6 | 97.4 | 94.0 |  |
-| `project/src/proficiency.rs` | 465 | 84.1 | 83.2 | 75.1 |  |
-| `project/src/qc.rs` | 575 | 84.5 | 84.0 | 76.6 |  |
-| `project/src/report.rs` | 1787 | 93.7 | 98.9 | 94.0 |  |
+| `project/src/proficiency.rs` | 465 | 84.1 | 83.2 | 75.2 |  |
+| `project/src/qc.rs` | 575 | 84.5 | 84.0 | 76.7 |  |
+| `project/src/report.rs` | 1911 | 94.1 | 98.9 | 94.3 |  |
 | `project/src/report/calibration.rs` | 245 | 84.5 | 100.0 | 82.3 |  |
 | `project/src/report/conformity.rs` | 306 | 95.4 | 94.7 | 95.5 |  |
 | `project/src/report/consensus.rs` | 338 | 98.2 | 96.3 | 98.3 |  |
 | `project/src/report/interlab.rs` | 467 | 96.8 | 100.0 | 94.9 |  |
 | `project/src/report/multiconformity.rs` | 97 | 95.9 | 100.0 | 95.6 |  |
-| `project/src/report/multivariate.rs` | 505 | 97.6 | 100.0 | 97.3 |  |
+| `project/src/report/multivariate.rs` | 518 | 97.3 | 100.0 | 97.1 |  |
 | `project/src/report/pdf.rs` | 636 | 95.8 | 98.6 | 95.7 |  |
 | `project/src/report/proficiency.rs` | 346 | 96.8 | 85.4 | 97.7 |  |
 | `project/src/report/qc.rs` | 434 | 88.9 | 85.7 | 86.9 |  |
 | `project/src/report/sampling.rs` | 290 | 94.1 | 89.3 | 93.8 |  |
-| `project/src/report/validation.rs` | 289 | 72.7 | 77.1 | 81.9 |  |
+| `project/src/report/validation.rs` | 284 | 72.2 | 77.1 | 81.8 |  |
 | `project/src/report/weighing.rs` | 398 | 94.0 | 89.5 | 93.5 |  |
-| `project/src/sampling.rs` | 359 | 89.7 | 92.3 | 85.3 |  |
+| `project/src/sampling.rs` | 359 | 89.7 | 92.3 | 85.5 |  |
 | `project/src/schema.rs` | 85 | 90.6 | 100.0 | 89.5 |  |
 | `project/src/sha256.rs` | 47 | 100.0 | 100.0 | 100.0 |  |
 | `project/src/topdown.rs` | 907 | 89.9 | 86.9 | 81.9 |  |

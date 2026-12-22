@@ -27,6 +27,7 @@ cause, a result with a warning, or the correct result. The cases are tests (`pro
 | zero sensitivity coefficient with non-zero curvature and the higher-order terms enabled, when no input has a first-order contribution | result with `zero_sensitivity` in its second form: u_c(y) comes from these terms alone, ν_eff = ∞ and k is that of the normal distribution | correct result |
 | curvature that cancels over the joint distribution (X₁² − X₂² at zero with r = ±1 and equal uncertainties: the output quantity is constant) | u_c = 0 without `zero_sensitivity` | correct result |
 | terms of the third or a higher order that neither the first nor the second derivatives show (X₁²·X₂ at zero; X³ with a large uncertainty) | result with `beyond_second_order`, with and without the higher-order terms | correct result |
+| terms of higher order that make the combined variance negative (X − X³/6 at zero with u(x) = 2: first-order variance 4, terms of higher order −16) | with the higher-order terms: error that names them and gives the two numbers; without them: result with `beyond_second_order` | correct result |
 | Welch–Satterthwaite value below one degree of freedom, from correlated inputs with finite ν that cancel (X₁ − X₂ with r = 0.9, 0.999999 and 1; 7·X₁ − X₂ with r = 1) | ν_eff is not taken below 1, or below the smallest νᵢ where an input has less than one, and not above Σνᵢ (GUM G.2c); result with `welch_satterthwaite_correlated`, in both ways of rounding (u_c = 0 gives U = 0) | — |
 | effective degrees of freedom that differ from an integer by the rounding of the arithmetic (3.9999999999999996) | truncated to that integer, not to the one below; a value below 1 is not truncated to 0 | — |
 | very large finite effective degrees of freedom (10⁷ to 10²¹: a dominant input without degrees of freedom beside one with ν = 9 and a standard uncertainty 30 to 10⁵ times smaller) | coverage factor of the t-distribution to 10⁻¹², falling monotonically to that of the normal distribution; for ν ≥ 10⁴ the quantile is computed from the normal quantile | — |
@@ -99,18 +100,19 @@ negative. `known-limitations-0.1.6.md` shows every case with the smallest input 
 status 1 for a result with a warning, with an estimate outside its bounds, or with a comparison that does not
 validate it, be it not validated or not decided) is tested in `cli/tests/strict.rs`.
 
-Eight rows were added or changed with D157: the model without a finite value near the estimates, the rounded
+Nine rows were added or changed with D157: the model without a finite value near the estimates, the rounded
 model value, the t input with ν ≤ 2 in a model that oscillates, the curvature that cancels, the correlation
 matrix with a coefficient next to ±1, the two on the comparison where the Monte Carlo standard deviation does not
-measure the output quantity and where the output quantity is constant, and the search for the guard band in the
-row on the distance of the limits from zero. Before it the program returned a result without a warning that says
+measure the output quantity and where the output quantity is constant, the search for the guard band in the
+row on the distance of the limits from zero, and the terms of higher order that make the variance negative. Before it the program returned a result without a warning that says
 so in the first two of these rows; the build of D153 did not give `infinite_variance_input` in the third, which
 release 0.1.6 gives for every t input with ν ≤ 2; the program gave `zero_sensitivity` in the fourth, where the
 output quantity is constant and u_c = 0 is the result; it refused a valid matrix in the fifth and stopped with an
 error for a guard band that exists in the last; and in the two rows on the comparison the verdict came from a
 tolerance without a meaning: validated with a tolerance of 5 where u_c(y) = 1.11, and not validated for
-endpoints that differ by 4.4 × 10⁻¹⁶. `known-limitations-0.1.6.md` shows these as items A8 to A11 and row A2.9.
-`project/tests/robustness.rs` has 101 tests.
+endpoints that differ by 4.4 × 10⁻¹⁶. `known-limitations-0.1.6.md` shows these as items A8 to A11 and row A2.9. The ninth row is not an item of
+that record: the program stopped with an error there before as well, and the error named the correlation
+coefficients in a project that has none. `project/tests/robustness.rs` has 102 tests.
 
 ## 2. Warnings of the Monte Carlo method
 

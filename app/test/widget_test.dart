@@ -31,6 +31,8 @@ import 'package:uncertainty_app/src/widgets/proficiency_editor.dart';
 import 'package:uncertainty_app/src/widgets/results_view.dart';
 import 'package:uncertainty_app/src/widgets/sampling_editor.dart';
 
+import '../tool/write_learning_docs.dart' show learningDocs;
+
 /// Pumps until [finder] matches, letting real asynchronous work (asset
 /// loading, the engine isolate) progress in between.
 Future<void> pumpUntilFound(WidgetTester tester, Finder finder, {int attempts = 100}) async {
@@ -643,6 +645,15 @@ void main() {
         expect([1, 2, 3], contains(l.level), reason: l.prefix);
         expect(l.inLang('en'), isNotEmpty);
         expect(l.inLang('tr'), isNotEmpty);
+      }
+    });
+
+    test("the beginner's guide under docs/ is what the tool writes", () {
+      // docs/guide/beginner/ is written from the library and the guide of the application; after a change of
+      // either: dart run tool/write_learning_docs.dart (from the app directory).
+      for (final e in learningDocs().entries) {
+        final file = File('../docs/guide/beginner/${e.key}');
+        expect(file.existsSync() ? file.readAsStringSync() : null, e.value, reason: e.key);
       }
     });
 

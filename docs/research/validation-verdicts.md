@@ -2,7 +2,7 @@
 
 Written by `tools/research/validation_verdicts.py`; nothing below is typed by hand. For every project of the library whose result has a validation (JCGM 101:2008, clause 8: one output quantity, the GUM uncertainty framework and the Monte Carlo method) the program was run as the project is recorded and with the seeds 101, 102, 103, 104, 105. The verdict is *validated* (V) when both endpoint differences are within the numerical tolerance δ, *not validated* (N) when one exceeds it by more than twice the standard error of the Monte Carlo endpoint, and *inconclusive* (?) otherwise (user guide, 4.4).
 
-Program: `KAPSAM 0.1.6 (commit 7d294366cbae, 2026-12-22)`.
+Program: `KAPSAM 0.1.7 (commit b694ca08909f, 2026-12-22)`.
 
 - projects with a validation: 113
 - at the recorded seed: validated 15, not validated 58, inconclusive 40

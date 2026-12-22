@@ -13,7 +13,7 @@ fn close(actual: f64, expected: f64, tol: f64, what: &str) {
 /// Example A1, Tables A1.2 and A1.3: preparation of a 1000 mg/L Cd
 /// calibration standard, c = 1000 m P / V, with u(V) = 0.07 mL as rounded in
 /// the guide. The guide's spreadsheet (Kragten) value is u = 0.8633 mg/L
-/// (√0.74529); the exact first-order value is 0.8638 mg/L.
+/// (√0.74529); the exact first-order value is 0.8637 mg/L.
 #[test]
 fn a1_calibration_standard_summary_budget() {
     let model = Model::builder()

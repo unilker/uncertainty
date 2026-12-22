@@ -5,11 +5,13 @@ the program against published examples (VIM 2.44), not the validation of a labor
 
 Every reference case is an automated test (`cargo test`). A case passes only
 if the engine reproduces the published value within the stated tolerance.
-For the Monte Carlo outputs of the library projects the tolerance is the larger
+For the results of the library projects that depend on the seed (Monte Carlo
+and bootstrap values, intervals of consensus values, expanded uncertainties of
+degrees of equivalence, multicomponent risks) the tolerance is the larger
 of the tolerance documented in the project and h + 5 s, rounded up to two
 significant digits, where h is half a unit in the last digit of the reference
 value and s the standard deviation of the program's result over eleven seeds
-(`tools/research/mc_tolerances.py`, D113); it is tested with seeds that set no
+(`tools/research/mc_tolerances.py`, D113, D157); it is tested with seeds that set no
 tolerance (`tools/research/mc_seeds.py`, `docs/research/mc-seeds.md`). A Monte
 Carlo standard deviation, covariance or correlation is not a reference value
 where a sampled input is t-distributed with ν ≤ 4, because its sample value
@@ -58,7 +60,7 @@ Test files: `core/tests/gum_examples.rs`, `core/tests/jcgm101_examples.rs`,
 | S1-9.4.2 | JCGM 101 Table 8 | comparison loss r = 0 (3 cases) | G1, G2, MCM | estimates, standard uncertainties and Monte Carlo intervals agree with the analytic χ² solution; the intervals of G2 are not reference values. For x₁ = 0 (unit 10⁻⁶) the sources print [−98, 98] (JCGM 101 Table 8, centre 0) and [−48, 148] (GUM-5 Table 16.1, centre 50), both of half-width 1.96 × 50; the exact distribution, P(δY ≤ b) = 1 − exp(−b/50), has 85.9 % and 94.8 % in them and no negative value. The program gives 50 ± 98 (ν_eff = ∞, k = 1.96; D145); builds up to 0.1.5 gave 50 ± 635 (k = 12.7) | ✅ (F2, F3) |
 | S1-9.4.3 | JCGM 101 Table 9 | comparison loss r = 0.9 (3 cases) | MCM | agrees with 2×10⁸ ref. | ✅ |
 | S1-9.5 | JCGM 101 Tables 10–11 | gauge block (models 36, 37) | GUF 838, 32, [745, 931]; MCM 838, 36, [745, 932] | agrees | ✅ |
-| EU-A1a | QUAM:2012 Table A1.3 | Cd standard, u(V) = 0.07 | 1002.7 mg/L, u = 0.86 (0.9) | 1002.6997, 0.8638 | ✅ |
+| EU-A1a | QUAM:2012 Table A1.3 | Cd standard, u(V) = 0.07 | 1002.7 mg/L, u = 0.86 (0.9) | 1002.6997, 0.8637 | ✅ |
 | EU-A1b | QUAM:2012 A1.4 | volume sub-model | u(V) = 0.066 (0.07) | 0.0665; u_c 0.835 | ✅ (F4) |
 | EU-A2a | QUAM:2012 Tables A2.2–A2.3 | NaOH standardisation | 0.102136 mol/L, u = 0.000099, 5 contributions | identical | ✅ |
 | EU-A2b | QUAM:2012 A2.4 | sub-models (weighing, IUPAC molar mass, burette) | u(m) 0.13 mg, u(M) 0.0038, u(V) 0.013 mL, u_c 0.000099 | 0.122 mg, 0.0038, 0.0137 mL, 0.000101; MCM agrees | ✅ (F10) |

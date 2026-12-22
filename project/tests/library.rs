@@ -139,8 +139,9 @@ fn number_tokens(text: &str) -> Vec<&str> {
 #[test]
 fn every_number_of_the_library_is_read_as_the_nearest_double() {
     // The parser of the standard library rounds a decimal number to the nearest double; the parser of the
-    // project files must give the same number. Without the feature `float_roundtrip` of serde_json numbers
-    // with seventeen significant digits were read one or two units in the last place off.
+    // project files must give the same number. Without the feature `float_roundtrip` of serde_json, 61 numbers
+    // of the library were read one unit in the last place off: 59 written with sixteen or seventeen significant
+    // digits and two short ones with a large negative exponent (9.334e-20).
     for (text, value) in
         [("0.1", 0.1_f64), ("1e-05", 1e-5), ("-2.5E3", -2500.0), ("17.000000000000004", 17.000000000000004)]
     {

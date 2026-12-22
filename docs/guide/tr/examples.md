@@ -1680,9 +1680,9 @@ EURACHEM/CITAC QUAM Örnek A1: yüksek saflıkta metalden 1000 mg/L Cd standard�
 
 **Notlar:**
 
-- Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8638 mg/L arasındaki fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez.
+- Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8637 mg/L arasındaki fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez.
 - Yuvarlanmış u_c'nin iki katını almak (0,9 → U = 1,8 mg/L) 2 × 0,86 = 1,7 mg/L'den daha temkinlidir; program U'nun kendisini iki anlamlı basamağa yuvarlar.
-- Bu projede etkin olan Kragten tablolama görünümü (QUAM Ek E.2), rehberin basılı tablolama değerini (0,8633 mg/L) basılı tüm basamaklarda yeniden üretir; kesin birinci mertebe değer yalnızca sonlu fark yaklaşımı nedeniyle farklıdır.
+- Bu projede etkin olan Kragten tablolama görünümü (QUAM Ek E.2) 0,8633 mg/L verir; bu değer, rehberin tablolamasında basılı kareler toplamının (0,74529) kareköküyle dört basamakta uyuşur; kesin birinci mertebe değer yalnızca sonlu fark yaklaşımı nedeniyle farklıdır.
 
 **Çalıştırma:** `kapsam run library/chemistry/quam-a1-cadmium-standard.json --lang tr`
 

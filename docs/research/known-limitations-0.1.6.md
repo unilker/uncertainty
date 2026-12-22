@@ -1266,21 +1266,23 @@ The items below were found by further searches after the release of version 0.1.
 - A correct evaluation gives: an error: no joint distribution has this matrix (the leading principal minors are 1, 2e−13 and −8.5e−13)
 - Status: control: agrees
 
-## Note. One Monte Carlo reference value of the library is not safe for every seed
+## Note. One Monte Carlo reference value of the library and other seeds
 
-This is a statement about a reference value of the library, not about the program. The project `library/chemistry/emue-e2.1-multicomponent-medication.json` (EMUE compendium, Example E2.1) compares the total global consumer's risk, a Monte Carlo result of 2 000 000 trials, with the value 0.0018 of the document, within ± 0.0001. An independent Monte Carlo run with NumPy (40 × 10⁶ trials, fixed seed) gives 0.001832 with a standard error of 0.000007, above the middle of that interval. One run of the program has a standard error of 0.000030, so that the upper end of the interval, 0.0019, is 2.3 standard errors away: a run with another seed falls outside the interval with a probability of 1.2 % (0.3 % to 3.5 % when the NumPy value is moved by two of its standard errors).
+This is a statement about a reference value of the library, not about the program. The project `library/chemistry/emue-e2.1-multicomponent-medication.json` (EMUE compendium, Example E2.1) compares the total global consumer's risk, a Monte Carlo result of 2 000 000 trials, with the value 0.0018 of the document, within ± 0.0002. An independent Monte Carlo run with NumPy (40 × 10⁶ trials, fixed seed) gives 0.001832 with a standard error of 0.000007, above the middle of that interval. One run of the program has a standard error of 0.000030, so that the upper end of the interval, 0.002, is 5.6 standard errors away: a run with another seed falls outside the interval with a probability of 0.0 % (0.0 % to 0.0 % when the NumPy value is moved by two of its standard errors).
+
+The tolerance ± 0.0002 is that of the rule for the values whose result depends on the seed, which was applied to this value with research log D157 (`tools/research/mc_tolerances.py`). Before, the project stated ± 0.0001: the end of that interval, 0.0019, is 2.3 standard errors away, a run with another seed fell outside it with a probability of 1.2 %, and the seed 54004 did (the record of release 0.1.5). The runs below are compared with the tolerance of the library as it is.
 
 With the seed of the project file (1):
 
 - Command: `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --seed 1 --format json`
-- The program returns: total global consumer's risk 0.0017985; the comparison with 0.0018 ± 0.0001 passes
+- The program returns: total global consumer's risk 0.0017985; the comparison with 0.0018 ± 0.0002 passes
 
 With the seed 54004:
 
 - Command: `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --seed 54004 --format json`
-- The program returns: total global consumer's risk 0.0019055; the comparison with 0.0018 ± 0.0001 fails
-- Status: reproduced
+- The program returns: total global consumer's risk 0.0019055; the comparison with 0.0018 ± 0.0002 passes
+- Status: the comparison passes with the tolerance of the library as it is (± 0.0002)
 
-Over the 60 seeds 4001–4020, 54001–54020, 91001–91020 (60 runs returned a value): mean 0.001836, smallest 0.0017670, largest 0.0019055; 1 outside the interval: seed 54004 (0.0019055).
+Over the 60 seeds 4001–4020, 54001–54020, 91001–91020 (60 runs returned a value): mean 0.001836, smallest 0.0017670, largest 0.0019055; 0 outside the interval.
 
 The number of trials of this project type cannot be raised from the command line (row 12.4), so the comparison cannot be made sharper there; the tolerance of the reference value or the number of trials in the file would have to change.
