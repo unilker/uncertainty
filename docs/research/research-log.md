@@ -6594,3 +6594,24 @@ computed from data; with it at the upper end of its rounding U is 12.6 %, and 12
 as well, so that the printed 12.8 % is not reached by rounding. F58: the printed values follow from the budget as
 printed, and K.6.4 states its treatment in words; the finding is that this is not the model of K.6.1, and the
 record names the other class that a reader could give it. Both notes are in `recomputation-record.md`.
+
+**D158. The test of the beginner guide and the line ends of a checkout (2026-12-22).** The test added with D157
+compares the files under `docs/guide/beginner` with what the tool writes, character for character. The workflow
+that builds the packages runs the tests of the application on Windows as well, where a checkout can convert the
+line ends of text files to CR LF. The guide files, and the chapters that the tool reads, would then differ from the
+text that the tool forms: in the line ends and, through the first line of a chapter, in the headings of the index.
+This was found by reading the workflow, before any run of it. *Tested and not assumed:* on a copy of the chapters
+and of the guide files with the line ends converted, the test of D157 fails. The tool now reads the chapters with
+the line ends of the repository (`readText` in `app/tool/write_learning_docs.dart`) and the test reads the guide
+files in the same way; on the converted copy the test passes. On the tree `flutter analyze` gives no message and
+the 41 tests pass. The commit changes the tool and the test only; no file under `app/lib` or of the engine. It was
+not tried on a Windows machine: the first run of the packaging workflow shows it.
+
+*Runs of the integration server for the candidate.* The server runs its seven jobs (tests, application, the
+findings recomputed without the program, records, coverage, heavy tails, spreadsheets) for every commit sent to
+the branch. All seven passed for commit b694ca0 and for commit 029d547, which carries D157. The workflow that
+builds the packages ran for commit b694ca0, which changed the engine interface: the packages for Windows, Linux
+and Android were built, and the 40 tests of the application passed on Windows. Its jobs for macOS and iOS ended
+without a step having run, because no hosted machine took them ("The job was not acquired by Runner of type
+hosted even after multiple attempts"); that says nothing about the build for the two systems, which has to be
+run again.

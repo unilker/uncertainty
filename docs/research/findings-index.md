@@ -121,7 +121,7 @@ marked.
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | c (c1, confirmed) | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 
-## Decisions (157)
+## Decisions (158)
 
 | D | Decision | Session |
 |---|---|---|
@@ -282,3 +282,4 @@ marked.
 | D155 | The class "printed in the source" narrowed, and searched for in the documents (2026-12-22). | 2026-12-22 (session 27, continued) — Origins of the reference values: the class "printed in the source" against the documents |
 | D156 | Records brought up to date (2026-12-22). | 2026-12-22 (session 27, continued) — Records: F98, F85, a reference title, terms |
 | D157 | Changes of the engine and of the reports after D153; the record of known limitations extended to A11; the release candidate of version 0.1.7 (2026-12-22). | 2026-12-22 (session 27, continued) — Version 0.1.7: the comparison of the two methods, model values, statements, the reading of numbers, one rule for the tolerances; the release candidate and its verification |
+| D158 | The test of the beginner guide and the line ends of a checkout (2026-12-22). | 2026-12-22 (session 27, continued) — Version 0.1.7: the comparison of the two methods, model values, statements, the reading of numbers, one rule for the tolerances; the release candidate and its verification |

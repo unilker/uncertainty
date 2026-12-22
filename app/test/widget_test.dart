@@ -31,7 +31,7 @@ import 'package:uncertainty_app/src/widgets/proficiency_editor.dart';
 import 'package:uncertainty_app/src/widgets/results_view.dart';
 import 'package:uncertainty_app/src/widgets/sampling_editor.dart';
 
-import '../tool/write_learning_docs.dart' show learningDocs;
+import '../tool/write_learning_docs.dart' show learningDocs, readText;
 
 /// Pumps until [finder] matches, letting real asynchronous work (asset
 /// loading, the engine isolate) progress in between.
@@ -653,7 +653,7 @@ void main() {
       // either: dart run tool/write_learning_docs.dart (from the app directory).
       for (final e in learningDocs().entries) {
         final file = File('../docs/guide/beginner/${e.key}');
-        expect(file.existsSync() ? file.readAsStringSync() : null, e.value, reason: e.key);
+        expect(file.existsSync() ? readText(file.path) : null, e.value, reason: e.key);
       }
     });
 

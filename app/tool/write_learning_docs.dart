@@ -18,6 +18,10 @@ import 'dart:io';
 import 'package:uncertainty_app/src/learn/explain.dart';
 import 'package:uncertainty_app/src/learn/lessons.dart';
 
+/// A text file with the line ends of the repository: a checkout on Windows
+/// may have converted them, and the guide is the same text on every platform.
+String readText(String path) => File(path).readAsStringSync().replaceAll('\r\n', '\n');
+
 String rewrite(String md) => md
     .replaceAllMapped(RegExp(r'\]\(example:([\w.\-]+)\)'), (m) => '](examples.md#${m.group(1)})')
     .replaceAllMapped(RegExp(r'\]\((\d\d-[\w-]+)(#[\w-]+)?\)'), (m) => '](${m.group(1)}.md${m.group(2) ?? ''})')
@@ -42,7 +46,7 @@ Map<String, String> learningDocs() {
       )
       ..writeln();
     for (final ch in guideChapters) {
-      final md = File('assets/guide/$lang/$ch.md').readAsStringSync();
+      final md = readText('assets/guide/$lang/$ch.md');
       docs['$lang/$ch.md'] = rewrite(md);
       index.writeln('- [${md.split('\n').first.substring(2)}]($ch.md)');
     }
