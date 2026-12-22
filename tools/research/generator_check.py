@@ -22,8 +22,9 @@ The script fails (exit status 1) if
 
 * a generator ends with an error;
 * a reference value that the library and the generator both have differs;
-* a tolerance differs for a value that is not a Monte Carlo or bootstrap value, or the generator's tolerance is the
-  wider one. The tolerances of those values in the library follow the rule of D113
+* a tolerance differs for a value that is not seed-dependent (a Monte Carlo or bootstrap value by its name, or a
+  value listed in `tools/research/mc-documented-tolerances.tsv`), or the generator's tolerance is the wider one.
+  The tolerances of the seed-dependent values in the library follow the rule of D113
   (`tools/research/mc_tolerances.py --write`: the larger of the documented tolerance and h + 5 s over eleven seeds);
   a generator writes the documented tolerance, the first term of that rule.
 
@@ -63,6 +64,20 @@ KINDS = ["text", "model", "tolerance", "set"]
 def is_mc(name):
     """A Monte Carlo or bootstrap value, as in tools/research/mc_tolerances.py."""
     return ".mcm." in name or ".mcm[" in name or "bootstrap" in name or "linear_pool" in name
+
+
+def seed_dependent_values():
+    """The seed-dependent values of tools/research/mc_tolerances.py, as (project, path in `expected`)."""
+    out = set()
+    listed = Path(__file__).with_name("mc-documented-tolerances.tsv").read_text(encoding="utf-8").splitlines()
+    for line in listed:
+        if line and not line.startswith("#"):
+            stem, what, _ = line.split("\t")
+            out.add((stem, "expected." + what.replace("[", ".").replace("]", "")))
+    return out
+
+
+SEED_DEPENDENT = seed_dependent_values()
 
 
 def references(expected):
@@ -168,7 +183,8 @@ for f in LIBRARY + LABORATORY:
             errors.append(f"{f}: {k}: library {rl[k][0]}, generator {rg[k][0]}")
         if rl[k][1] != rg[k][1]:
             row["tolerances"].append((k, rl[k][1], rg[k][1]))
-            if not is_mc(k) or rg[k][1] is None or rl[k][1] is None or rl[k][1] < rg[k][1]:
+            ruled = is_mc(k) or (Path(f).stem, k) in SEED_DEPENDENT
+            if not ruled or rg[k][1] is None or rl[k][1] is None or rl[k][1] < rg[k][1]:
                 errors.append(f"{f}: {k}: tolerance {rl[k][1]} in the library, {rg[k][1]} from the generator")
     fl, fg = dict(flat(lib)), dict(flat(gen))
     for k in sorted(set(fl) | set(fg), key=str):
@@ -212,7 +228,7 @@ lines += [f"| {NAMES[k]} | {count[k]} |" for k in ["identical", "text", "model",
 lines += [f"| all | {len(LIBRARY)} |", "",
           f"{n_other} files are not identical. No reference value that the library and a generator both have "
           f"differs. {tolerance_values} tolerances differ, in {tolerance_files} files; all of them belong to "
-          "Monte Carlo or bootstrap values and are wider in the library: the library carries the tolerance of the rule max(documented tolerance, h + 5 s over eleven "
+          "seed-dependent values (Monte Carlo and bootstrap values, consensus intervals, multicomponent risks) and are wider in the library: the library carries the tolerance of the rule max(documented tolerance, h + 5 s over eleven "
           "seeds) (`tools/research/mc_tolerances.py --write`, D113), a generator writes the documented tolerance. "
           "After a generator has written a project with such a value, `mc_tolerances.py --write` has to be run "
           "before the file replaces the one in the library."]

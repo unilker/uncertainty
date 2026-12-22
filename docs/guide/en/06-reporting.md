@@ -109,3 +109,28 @@ Reports are available as Markdown, self-contained HTML (charts as SVG; light and
 bytes, so the SHA-256 of a filed PDF can be checked) and JSON (all values in full precision, for further
 processing). Turkish reports use the decimal comma and the
 prefixed per-cent sign (%95).
+
+## 6.5 Results that need a second look
+
+The program checks the arithmetic of an evaluation. It does not see whether the model describes the measurement,
+whether an input is missing, whether the distributions, the correlations and the degrees of freedom are those of
+the measurement, or whether the values are entered in the units that the model assumes. A result should not go
+into a certificate, a test report or a statement of conformity as it stands where one of the following holds:
+the cause is found first, and the evaluation is repeated.
+
+| Sign | What it can mean | See |
+|---|---|---|
+| the result carries a warning (`kapsam run --strict` then ends with exit status 1) | the result is incomplete in the way that the warning names | 3.9, 4.6 |
+| the Monte Carlo method does not validate the GUM result, or the comparison is inconclusive | the law of propagation does not describe the model at these uncertainties, or the trials are too few to decide | 4.4 |
+| a standard uncertainty of zero, or one far below what the inputs allow | contributions cancel, or the terms that the law of propagation uses vanish at the estimates | 3.9 |
+| a Monte Carlo estimate or standard deviation marked as not existing or as not determined by the trials | the output quantity has heavy tails: the coverage interval, and the median where the report gives it, describe it; the marked number does not | 4.6 |
+| the estimate lies outside a bound of the measurand, or the coverage interval is empty there | the model or an input does not fit the measurand | 6.3b |
+| the expanded uncertainty is reported as the CMC | the evaluation gives less than the laboratory may claim: a contribution may be missing | 6.2 |
+| a decision of conformity with the measured value close to an acceptance limit | the decision turns on the last digits of the uncertainty and of the process distribution | chapter 11 |
+
+A number that enters a calibration certificate or a statement of conformity should be computed in a second,
+independent way — a spreadsheet, another program, a calculation by hand — at least once for each kind of model,
+and the laboratory validates the program for its own use with cases whose expected results and tolerances are
+written down beforehand (2.2). The cases known in which a release of the program gave a wrong or an incomplete
+result without saying so, and the one that remains, are listed with their input files in
+`docs/research/known-limitations.md`; the list is what is known, not a proof that there is no other case.

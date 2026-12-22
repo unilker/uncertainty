@@ -44,8 +44,8 @@
     ],
     "notes": [
       {
-        "en": "The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws, standard error about 10⁻⁶) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value.",
-        "tr": "Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş, standart hata yaklaşık 10⁻⁶) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar."
+        "en": "The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value. Over eleven seeds the standard deviation of the three specific risks is 3 × 10⁻⁷ to 1.3 × 10⁻⁵ (about a thousandth of each risk) and that of the global risk 2.9 × 10⁻⁵; the tolerances contain five times these.",
+        "tr": "Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar. On bir tohum üzerinde üç özgül riskin standart sapması 3 × 10⁻⁷ ile 1,3 × 10⁻⁵ arasında (her riskin yaklaşık binde biri), küresel riskinki 2,9 × 10⁻⁵'tir; toleranslar bunların beş katını içerir."
       }
     ]
   },
@@ -147,28 +147,28 @@
         "c_m = m": {
           "risk": {
             "value": 0.0029,
-            "tolerance": 5e-05
+            "tolerance": 6.5e-05
           },
           "accepted": true
         },
         "c_m = T_L": {
           "risk": {
             "value": 0.0117,
-            "tolerance": 5e-05
+            "tolerance": 0.00012
           },
           "accepted": true
         },
         "c_m = T_U": {
           "risk": {
             "value": 0.0002,
-            "tolerance": 5e-05
+            "tolerance": 5.2e-05
           },
           "accepted": true
         }
       },
       "global_consumer_risk": {
         "value": 0.0018,
-        "tolerance": 0.0001
+        "tolerance": 0.0002
       }
     },
     "reference": {

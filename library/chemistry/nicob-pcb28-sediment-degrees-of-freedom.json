@@ -112,7 +112,7 @@
       },
       "interval_lower": {
         "value": 32.0,
-        "tolerance": 0.1
+        "tolerance": 0.14
       },
       "interval_upper": {
         "value": 35.2,
@@ -168,7 +168,7 @@
           },
           "expanded": {
             "value": 4.61989,
-            "tolerance": 0.138597
+            "tolerance": 0.21
           }
         },
         "Lab 5": {
@@ -282,8 +282,8 @@
       }
     },
     "reference": {
-      "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
-      "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
+      "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 % (for laboratory 4, which has ν = 2, five standard deviations of the program's result over eleven seeds, which is more).",
+      "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü (ν = 2 olan 4. laboratuvar için, programın sonucunun on bir tohum üzerindeki standart sapmasının bundan büyük olan beş katı)."
     }
   }
 }

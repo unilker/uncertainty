@@ -13,11 +13,11 @@ The script fails unless these three numbers are equal in every project.
 
 | Class | Values | Projects |
 |---|---:|---:|
-| printed in the source | 1452 | 265 |
+| printed in the source | 1454 | 265 |
 | independent script | 330 | 81 |
 | program first, then script | 30 | 3 |
 | external program | 18 | 3 |
-| origin open | 9 | 8 |
+| origin open | 7 | 7 |
 | all | 1839 | 284 |
 
 *Printed in the source*: the number is printed in the cited document, or is a printed number in another unit or form (a percentage, a factor 10ⁿ, the complement 1 − x, a pair a ± b). A number that is recorded with more digits than the document prints, or that follows from printed numbers by arithmetic (a square root, half the width of an interval, a mean), is not printed. *Independent script*: computed from the data of the source by a script of this repository that does not call the program. *Program first, then script*: the value was recorded from the program's own result and a script that does not call the program reproduces it; such a value was not independent when it was recorded. *External program*: the output of another program. *Origin open*: none of these can be shown.
@@ -30,12 +30,12 @@ What the classes rest on. For a value without a rule the class "printed in the s
 
 | Reference statement of the project | Projects | Values | printed in the source | independent script | program first, then script | external program | origin open |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| printed values | 205 | 1217 | 1112 | 103 | 0 | 0 | 2 |
+| printed values | 205 | 1217 | 1114 | 103 | 0 | 0 | 0 |
 | printed values, some of them Monte Carlo or MCMC estimates | 21 | 146 | 133 | 7 | 0 | 0 | 6 |
 | partly or wholly an independent recomputation | 58 | 476 | 207 | 220 | 30 | 18 | 1 |
-| all | 284 | 1839 | 1452 | 330 | 30 | 18 | 9 |
+| all | 284 | 1839 | 1454 | 330 | 30 | 18 | 7 |
 
-The two classes of printed statements hold 1363 values, the class that names a recomputation 476. These are counts of projects' statements, not of origins: 118 values of 50 projects with a printed statement are not printed in the source, and 207 values of 48 projects whose statement names a recomputation are printed. By origin, 1452 of the 1839 values are printed in the source and 387 are not.
+The two classes of printed statements hold 1363 values, the class that names a recomputation 476. These are counts of projects' statements, not of origins: 116 values of 49 projects with a printed statement are not printed in the source, and 207 values of 48 projects whose statement names a recomputation are printed. By origin, 1454 of the 1839 values are printed in the source and 385 are not.
 
 History of the statement counts. v0.1.5: 205 projects with 1217 values, 21 with 147 and 58 with 477 (1364 and 477 of 1841). D137 withdrew one value of `nist-tn1900-e11-step-attenuator` (printed statement, some Monte Carlo) and one of `nicob-pcb28-sediment-degrees-of-freedom` (recomputation named); D138 changed a value, not a count. No project changed its class.
 
@@ -60,7 +60,6 @@ These values are neither printed in the source nor reproduced by a script of the
 
 | Project | Values | Class | Script or program | Basis |
 |---|---|---|---|---|
-| jcgm101-9.2.3-additive-rectangular | `mcm.interval_low`, `mcm.interval_high` | origin open |  | stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance. Without a shown origin the two values serve as regression values: they detect a change of the program's result beyond the tolerance, and the analytic value lies inside that tolerance |
 | nist-tn1900-e3-falling-ball-viscometer | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
 | nist-tn1900-e4-pitot-tube | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |
 | nist-tn1900-e8-molecular-weight-co2 | `mcm.gum_validated` | origin open |  | yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome |

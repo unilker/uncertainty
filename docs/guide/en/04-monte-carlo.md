@@ -80,9 +80,13 @@ themselves (4.3).
   asymmetric distribution it differs from the symmetric one — for a quantity bounded below by zero (JCGM 101
   9.4, comparison loss) its lower end can be zero.
 
-Choose with `"interval": "shortest"` (default) or `"symmetric"`. For a symmetric output distribution both
-estimate the same interval, but the symmetric one has much less sampling noise; the library uses it where the
-distribution is known to be symmetric (JCGM 101 9.2, 9.3).
+Choose with `"interval": "shortest"` (default) or `"symmetric"`. For a symmetric output distribution with a
+single peak both estimate the same interval, but the symmetric one has much less sampling noise; the library
+uses it where the distribution is known to be symmetric (JCGM 101 9.2, 9.3). A symmetric distribution whose
+density is largest at its two ends (U-shaped: the sine of a phase that can take any value, or an output
+dominated by such an input) has two shortest intervals. Each reaches one end of the distribution and leaves
+the fraction 1 − p at the other, and which of the two a run gives depends on the random numbers. Ask for the
+probabilistically symmetric interval for such an output.
 
 By default the coverage probability of the Monte Carlo method equals that of the GUM result (95 % with the
 t-distribution, 95.45 % with k = 2), so that both can be compared.
@@ -134,21 +138,24 @@ the standard error s of the Monte Carlo endpoint, and gives one of three verdict
 | inconclusive | neither is shown: a difference lies within 2s of δ, or the trials are too few for a standard error |
 
 Where the Monte Carlo results meet the requirement of 8.2 this is the rule of 8.1.3 as printed. A difference
-no larger than the rounding error of the two results, 64 ε Σ|c_i u(x_i)| with ε = 2.2 × 10⁻¹⁶, is within
-the tolerance whatever δ is: two results that are zero to rounding agree, also where u(y), and with it δ, is
-zero. The report prints δ, d_low, d_high, the standard errors and the verdict; the machine-readable results
-give them under `validation`, with `verdict` (`validated`, `not_validated` or `inconclusive`; `validated` is
-`true` for the first only).
+no larger than the rounding error of the two results, 64 ε Σ|c_i u(x_i)| with ε = 2.2 × 10⁻¹⁶, is within the
+tolerance whatever δ is: two results that are zero to rounding agree, also where u(y), and with it δ, is zero.
+The allowance is itself zero where every sensitivity coefficient is computed as zero: for a model that is
+constant in exact arithmetic (sin²X + cos²X) u_c(y) is zero, the Monte Carlo values scatter by the rounding of
+the model value, about 10⁻¹⁶ of it, and the verdict is “not validated” for two results that are both zero to
+rounding. The report prints δ, d_low, d_high, the standard errors and the verdict; the machine-readable
+results give them under `validation`, with `verdict` (`validated`, `not_validated` or `inconclusive`;
+`validated` is `true` for the first only).
 
 A comparison that is **inconclusive** is no evidence against the GUM result. The statement of the reported
 result is unchanged, and the result carries the warning `validation_inconclusive` (3.9), which names what
 would decide the comparison. It estimates the number of trials at which a verdict is expected, from the
 standard errors of this run and the rate at which they fall — M^(−1/2) for the probabilistically symmetric
 interval, M^(−1/3) for the shortest (4.3) — and advises to give that number as a fixed number of trials; a
-number above 10⁹ is stated as more than a run can hold. Where the shortest interval was asked for it names
-the probabilistically symmetric interval, which estimates the same interval for a symmetric output
-distribution with much smaller standard errors, and where more than one significant digit was asked for it
-names fewer digits (δ is ten times larger for one digit less). The adaptive procedure is not the remedy for
+number above 10⁹ is stated as more than a run can hold. Where the shortest interval was asked for it names the
+probabilistically symmetric interval, which estimates the same interval for a symmetric output distribution
+with a single peak, with much smaller standard errors, and where more than one significant digit was asked for
+it names fewer digits (δ is ten times larger for one digit less). The adaptive procedure is not the remedy for
 the shortest interval: its rule does not bound these standard errors (4.2).
 
 For a result that is **not validated** JCGM 101 8.1.1 advises that "consideration should be given to using MCM

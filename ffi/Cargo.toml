@@ -13,4 +13,5 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 uncertainty-project = { path = "../project" }
-serde_json = "1"
+# float_roundtrip: every number of a project file is read as the nearest double.
+serde_json = { version = "1", features = ["float_roundtrip"] }

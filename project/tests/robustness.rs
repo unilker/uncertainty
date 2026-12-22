@@ -2603,3 +2603,19 @@ fn the_note_on_t_distributions_has_no_runs_of_spaces() {
         assert!(!line.contains("  "), "{line}");
     }
 }
+
+/// Terms of higher order that take more than the whole first-order variance are named as the cause. Y = X1 −
+/// X1³/6 at x1 = 0 has the first-order variance u² and the higher-order terms c₁ c₁₁₁ u⁴ = −u⁴ (GUM 5.1.2,
+/// note), in sum negative for u > 1. The model has no correlation and the message does not point to one;
+/// without the higher-order terms the model is evaluated and the terms beyond the second order are reported.
+#[test]
+fn a_variance_made_negative_by_the_higher_order_terms_names_them() {
+    let p = project("X1 - X1^3/6", &[("X1", normal(0.0, 2.0))], &[]);
+    let e = error_of(&higher_order(p.clone()));
+    assert!(e.starts_with("unsupported: the terms of higher order make the combined variance negative"), "{e}");
+    assert!(e.contains("evaluate without `higher_order` and use the Monte Carlo method"), "{e}");
+    assert!(!e.contains("correlation"), "{e}");
+    let r = evaluate(&without_mcm(p)).unwrap();
+    assert_eq!(f(&r["gum"]["standard_uncertainty"]), 2.0);
+    assert!(codes(&r, "gum").contains(&"beyond_second_order".to_string()), "{:?}", codes(&r, "gum"));
+}

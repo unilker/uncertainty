@@ -246,7 +246,7 @@ NyQuil tablets: APAP, DEX, DOX and PE, tolerance 95–105 % of the labelled amou
 
 **Notes:**
 
-- The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws, standard error about 10⁻⁶) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value.
+- The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value. Over eleven seeds the standard deviation of the three specific risks is 3 × 10⁻⁷ to 1.3 × 10⁻⁵ (about a thousandth of each risk) and that of the global risk 2.9 × 10⁻⁵; the tolerances contain five times these.
 
 **Run:** `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --lang en`
 
@@ -4421,7 +4421,7 @@ JCGM 101 9.2.3: four independent inputs, each rectangular with standard deviatio
 
 1. The model Y = X1 + X2 + X3 + X4 is linear with unit sensitivity coefficients, so the GUM law of propagation gives u(y)² = Σ u(xᵢ)² exactly.
 2. The output PDF is a convolution of four rectangular PDFs: its 95 % endpoints are ±2√3[2 − (3/5)^{1/4}] = ±3.88 (JCGM 101 Annex E), slightly inside the GUM interval ±3.92.
-3. With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.881 = 0.039 is below δ, so the GUM interval is validated — but only just.
+3. With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.879 = 0.041 is below δ, so the GUM interval is validated — but only just.
 
 **Result:**
 
@@ -4429,7 +4429,7 @@ JCGM 101 9.2.3: four independent inputs, each rectangular with standard deviatio
 
 **Notes:**
 
-- JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.039 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.
+- JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.041 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.
 
 **Run:** `kapsam run library/general/jcgm101-9.2.3-additive-rectangular.json --lang en`
 

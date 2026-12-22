@@ -2402,8 +2402,8 @@
     ],
     "notes": [
      {
-      "en": "The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws, standard error about 10⁻⁶) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value.",
-      "tr": "Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş, standart hata yaklaşık 10⁻⁶) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar."
+      "en": "The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value. Over eleven seeds the standard deviation of the three specific risks is 3 × 10⁻⁷ to 1.3 × 10⁻⁵ (about a thousandth of each risk) and that of the global risk 2.9 × 10⁻⁵; the tolerances contain five times these.",
+      "tr": "Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar. On bir tohum üzerinde üç özgül riskin standart sapması 3 × 10⁻⁷ ile 1,3 × 10⁻⁵ arasında (her riskin yaklaşık binde biri), küresel riskinki 2,9 × 10⁻⁵'tir; toleranslar bunların beş katını içerir."
      }
     ]
    },
@@ -2505,28 +2505,28 @@
       "c_m = m": {
        "risk": {
         "value": 0.0029,
-        "tolerance": 0.00005
+        "tolerance": 0.000065
        },
        "accepted": true
       },
       "c_m = T_L": {
        "risk": {
         "value": 0.0117,
-        "tolerance": 0.00005
+        "tolerance": 0.00012
        },
        "accepted": true
       },
       "c_m = T_U": {
        "risk": {
         "value": 0.0002,
-        "tolerance": 0.00005
+        "tolerance": 0.000052
        },
        "accepted": true
       }
      },
      "global_consumer_risk": {
       "value": 0.0018,
-      "tolerance": 0.0001
+      "tolerance": 0.0002
      }
     },
     "reference": {
@@ -15940,7 +15940,7 @@
      },
      "interval_lower": {
       "value": 32.0,
-      "tolerance": 0.1
+      "tolerance": 0.14
      },
      "interval_upper": {
       "value": 35.2,
@@ -15996,7 +15996,7 @@
        },
        "expanded": {
         "value": 4.61989,
-        "tolerance": 0.138597
+        "tolerance": 0.21
        }
       },
       "Lab 5": {
@@ -16110,8 +16110,8 @@
      }
     },
     "reference": {
-     "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
-     "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
+     "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 % (for laboratory 4, which has ν = 2, five standard deviations of the program's result over eleven seeds, which is more).",
+     "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü (ν = 2 olan 4. laboratuvar için, programın sonucunun on bir tohum üzerindeki standart sapmasının bundan büyük olan beş katı)."
     }
    }
   }
@@ -34550,8 +34550,8 @@
       "tr": "Çıktı olasılık yoğunluk fonksiyonu dört dikdörtgen dağılımın konvolüsyonudur: %95 uç noktaları ±2√3[2 − (3/5)^{1/4}] = ±3,88'dir (JCGM 101 Ek E), GUM aralığı ±3,92'nin biraz içindedir."
      },
      {
-      "en": "With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.881 = 0.039 is below δ, so the GUM interval is validated — but only just.",
-      "tr": "u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark 3,920 − 3,881 = 0,039, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır."
+      "en": "With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.879 = 0.041 is below δ, so the GUM interval is validated — but only just.",
+      "tr": "u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark 3,920 − 3,879 = 0,041, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır."
      }
     ],
     "field": "general",
@@ -34574,8 +34574,8 @@
     ],
     "notes": [
      {
-      "en": "JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.039 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.",
-      "tr": "JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,039 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir."
+      "en": "JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.041 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.",
+      "tr": "JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,041 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir."
      }
     ]
    },
@@ -34645,18 +34645,18 @@
       "tolerance": 0.009600000000000001
      },
      "interval_low": {
-      "value": -3.8812,
-      "tolerance": 0.016
+      "value": -3.88,
+      "tolerance": 0.021
      },
      "interval_high": {
-      "value": 3.8812,
-      "tolerance": 0.018000000000000002
+      "value": 3.88,
+      "tolerance": 0.023
      },
      "gum_validated": true
     },
     "reference": {
-     "en": "JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±3.8812).",
-     "tr": "JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±3,8812)."
+     "en": "JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±2√3[2 − (3/5)^{1/4}] ≈ ±3.88, formula (E.1)).",
+     "tr": "JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±2√3[2 − (3/5)^{1/4}] ≈ ±3,88, formül (E.1))."
     }
    }
   }
@@ -47303,11 +47303,11 @@
      },
      "interval_lower": {
       "value": 10410.0,
-      "tolerance": 1.5
+      "tolerance": 2.2
      },
      "interval_upper": {
       "value": 10577.4,
-      "tolerance": 1.5
+      "tolerance": 2.7
      },
      "linear_pool_mean": {
       "value": 10475.37,
@@ -47516,11 +47516,11 @@
      },
      "interval_lower": {
       "value": 6.67322,
-      "tolerance": 0.00001
+      "tolerance": 0.00002
      },
      "interval_upper": {
       "value": 6.67435,
-      "tolerance": 0.00001
+      "tolerance": 0.000023
      },
      "linear_pool_mean": {
       "value": 6.67367,
@@ -47973,11 +47973,11 @@
      },
      "interval_lower": {
       "value": 7053,
-      "tolerance": 0.6
+      "tolerance": 0.81
      },
      "interval_upper": {
       "value": 7071,
-      "tolerance": 0.6
+      "tolerance": 0.8
      },
      "linear_pool_mean": {
       "value": 7064,

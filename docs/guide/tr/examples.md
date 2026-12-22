@@ -246,7 +246,7 @@ NyQuil tabletleri: APAP, DEX, DOX ve PE; tolerans etiket miktarının %95–105'
 
 **Notlar:**
 
-- Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş, standart hata yaklaşık 10⁻⁶) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar.
+- Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar. On bir tohum üzerinde üç özgül riskin standart sapması 3 × 10⁻⁷ ile 1,3 × 10⁻⁵ arasında (her riskin yaklaşık binde biri), küresel riskinki 2,9 × 10⁻⁵'tir; toleranslar bunların beş katını içerir.
 
 **Çalıştırma:** `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --lang tr`
 
@@ -4421,7 +4421,7 @@ JCGM 101 9.2.3: her biri standart sapması 1 olan dikdörtgen dağılımlı dör
 
 1. Y = X1 + X2 + X3 + X4 modeli doğrusaldır ve tüm duyarlılık katsayıları 1'dir; bu nedenle GUM belirsizlik yayılım yasası u(y)² = Σ u(xᵢ)² sonucunu tam olarak verir.
 2. Çıktı olasılık yoğunluk fonksiyonu dört dikdörtgen dağılımın konvolüsyonudur: %95 uç noktaları ±2√3[2 − (3/5)^{1/4}] = ±3,88'dir (JCGM 101 Ek E), GUM aralığı ±3,92'nin biraz içindedir.
-3. u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark 3,920 − 3,881 = 0,039, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır.
+3. u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark 3,920 − 3,879 = 0,041, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır.
 
 **Sonuç:**
 
@@ -4429,7 +4429,7 @@ JCGM 101 9.2.3: her biri standart sapması 1 olan dikdörtgen dağılımlı dör
 
 **Notlar:**
 
-- JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,039 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir.
+- JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,041 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir.
 
 **Çalıştırma:** `kapsam run library/general/jcgm101-9.2.3-additive-rectangular.json --lang tr`
 

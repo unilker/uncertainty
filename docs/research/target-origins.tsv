@@ -50,13 +50,13 @@ bipm-isrd-07-qnmr-ma-dss-d6-d2o	gum.estimate	0.9987	7.85e-05	printed in the sour
 bipm-isrd-07-qnmr-ma-dss-d6-d2o	gum.standard_uncertainty	0.00108	1.08e-05	printed in the source		assigned value and combined standard uncertainty of the table named in the project	recomputation named
 bipm-isrd-08-qnmr-btmsb-d4-ba-cd3od	gum.estimate	0.9988	8.49e-05	printed in the source		assigned value and combined standard uncertainty of the table named in the project	recomputation named
 bipm-isrd-08-qnmr-btmsb-d4-ba-cd3od	gum.standard_uncertainty	0.00031	6.2e-06	printed in the source		assigned value and combined standard uncertainty of the table named in the project	recomputation named
-emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_L].risk	0.0117	5e-05	printed in the source		reference statement of the project	printed, some MC
+emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_L].risk	0.0117	0.00012	printed in the source		reference statement of the project	printed, some MC
 emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_L].accepted	1	0	printed in the source		reference statement of the project	printed, some MC
-emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_U].risk	0.0002	5e-05	printed in the source		reference statement of the project	printed, some MC
+emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_U].risk	0.0002	5.2e-05	printed in the source		reference statement of the project	printed, some MC
 emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_U].accepted	1	0	printed in the source		reference statement of the project	printed, some MC
-emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = m].risk	0.0029	5e-05	printed in the source		reference statement of the project	printed, some MC
+emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = m].risk	0.0029	6.5e-05	printed in the source		reference statement of the project	printed, some MC
 emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = m].accepted	1	0	printed in the source		reference statement of the project	printed, some MC
-emue-e2.1-multicomponent-medication	multicomponent_conformity.global_consumer_risk	0.0018	0.0001	printed in the source		reference statement of the project	printed, some MC
+emue-e2.1-multicomponent-medication	multicomponent_conformity.global_consumer_risk	0.0018	0.0002	printed in the source		reference statement of the project	printed, some MC
 emue-e3.3-no2-analyser-dynamic-dilution-covariances-ignored	calibration.b0	89.208	0.001	program first, then script	tools/research/emue/e33_wtls.py; tools/research/emue/e33_propagation.py	recorded from the program (F90); the weighted total least-squares fit with diagonal weights reproduces them	recomputation named
 emue-e3.3-no2-analyser-dynamic-dilution-covariances-ignored	calibration.b1	4.1848	1e-05	program first, then script	tools/research/emue/e33_wtls.py; tools/research/emue/e33_propagation.py	recorded from the program (F90); the weighted total least-squares fit with diagonal weights reproduces them	recomputation named
 emue-e3.3-no2-analyser-dynamic-dilution-covariances-ignored	calibration.samples[validation].x	981.95	0.01	program first, then script	tools/research/emue/e33_wtls.py; tools/research/emue/e33_propagation.py	recorded from the program (F90); the weighted total least-squares fit with diagonal weights reproduces them	recomputation named
@@ -631,7 +631,7 @@ mupr-ex3-spiked-samples	topdown.recovery.mean_percent	96.2	0.05	printed in the s
 mupr-ex3-spiked-samples	topdown.recovery.standard_uncertainty_percent	10.02	0.01	printed in the source		reference statement of the project	printed
 nicob-pcb28-sediment-degrees-of-freedom	consensus.mean	33.6	0.05	printed in the source		NICOB manual, Exhibit 7	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.bootstrap_u	0.77	0.03	printed in the source		NICOB manual, Exhibit 7	recomputation named
-nicob-pcb28-sediment-degrees-of-freedom	consensus.interval_lower	32	0.1	printed in the source		NICOB manual, Exhibit 7	recomputation named
+nicob-pcb28-sediment-degrees-of-freedom	consensus.interval_lower	32	0.14	printed in the source		NICOB manual, Exhibit 7	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.interval_upper	35.2	0.1	printed in the source		NICOB manual, Exhibit 7	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.linear_pool_mean	33.6	0.1	printed in the source		NICOB manual, Exhibit 7	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.linear_pool_lower	31.4	0.1	printed in the source		NICOB manual, Exhibit 7	recomputation named
@@ -643,7 +643,7 @@ nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 2].expanded	
 nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 3].d	1.096448262	1.09644826176e-06	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 3].expanded	4.323394	0.129702	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 4].d	-1.450911815	1.45091181491e-06	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
-nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 4].expanded	4.61989	0.138597	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 4].expanded	4.61989	0.21	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 5].d	-2.074388969	2.07438896942e-06	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 5].expanded	4.215336	0.12646	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 6].d	2.900904108	2.90090410831e-06	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
@@ -1191,8 +1191,8 @@ jcgm101-9.2.2-additive-gaussian	mcm.gum_validated	1	0	printed in the source		Tab
 jcgm101-9.2.3-additive-rectangular	gum.estimate	0	1e-12	printed in the source		reference statement of the project	printed
 jcgm101-9.2.3-additive-rectangular	gum.standard_uncertainty	2	1e-12	printed in the source		reference statement of the project	printed
 jcgm101-9.2.3-additive-rectangular	mcm.standard_uncertainty	2	0.0096	printed in the source		reference statement of the project	printed
-jcgm101-9.2.3-additive-rectangular	mcm.interval_low	-3.8812	0.016	origin open		stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance. Without a shown origin the two values serve as regression values: they detect a change of the program's result beyond the tolerance, and the analytic value lies inside that tolerance	printed
-jcgm101-9.2.3-additive-rectangular	mcm.interval_high	3.8812	0.018	origin open		stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance. Without a shown origin the two values serve as regression values: they detect a change of the program's result beyond the tolerance, and the analytic value lies inside that tolerance	printed
+jcgm101-9.2.3-additive-rectangular	mcm.interval_low	-3.88	0.021	printed in the source		reference statement of the project	printed
+jcgm101-9.2.3-additive-rectangular	mcm.interval_high	3.88	0.023	printed in the source		reference statement of the project	printed
 jcgm101-9.2.3-additive-rectangular	mcm.gum_validated	1	0	printed in the source		reference statement of the project	printed
 jcgm101-9.2.4-additive-dominant-rectangular	gum.standard_uncertainty	10.149	0.0005	independent script	tools/research/derived_values.py	√103; Table 4 prints 10.1	printed
 jcgm101-9.2.4-additive-dominant-rectangular	mcm.standard_uncertainty	10.15	0.06	independent script	tools/research/derived_values.py	√103, the standard deviation of the output distribution; Table 4 prints 10.1	printed
@@ -1614,8 +1614,8 @@ koepke2017-half-life-sr90	consensus.u	40.18	1.83	printed in the source		Koepke e
 koepke2017-half-life-sr90	consensus.tau	104.67	0.01	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-half-life-sr90	consensus.q	400.3	0.01	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-half-life-sr90	consensus.bootstrap_u	40.2	0.72	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
-koepke2017-half-life-sr90	consensus.interval_lower	10410	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
-koepke2017-half-life-sr90	consensus.interval_upper	10577.4	1.5	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
+koepke2017-half-life-sr90	consensus.interval_lower	10410	2.2	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
+koepke2017-half-life-sr90	consensus.interval_upper	10577.4	2.7	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the project records no printed interval	recomputation named
 koepke2017-half-life-sr90	consensus.linear_pool_mean	10475.37	6.7	printed in the source		Koepke et al. (2017), Table 4 (× 365.25 d)	recomputation named
 koepke2017-half-life-sr90	consensus.linear_pool_u	281.24	7.5	printed in the source		Koepke et al. (2017), Table 4 (× 365.25 d)	recomputation named
 koepke2017-half-life-sr90	consensus.linear_pool_lower	9923.1	20	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
@@ -1628,8 +1628,8 @@ koepke2017-newtonian-constant-g	consensus.tau	0.000946	5e-07	independent script	
 koepke2017-newtonian-constant-g	consensus.q	319.1	0.05	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-newtonian-constant-g	consensus.u_knapp_hartung	0.0003066	1e-07	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
 koepke2017-newtonian-constant-g	consensus.bootstrap_u	0.000279	6e-06	independent script	tools/research/consensus/koepke2017.py	independent NumPy computation	recomputation named
-koepke2017-newtonian-constant-g	consensus.interval_lower	6.67322	1e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project	recomputation named
-koepke2017-newtonian-constant-g	consensus.interval_upper	6.67435	1e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project	recomputation named
+koepke2017-newtonian-constant-g	consensus.interval_lower	6.67322	2e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project	recomputation named
+koepke2017-newtonian-constant-g	consensus.interval_upper	6.67435	2.3e-05	independent script	tools/research/consensus/koepke2017.py	derived (independent NumPy bootstrap, 10⁵ replicates); the printed interval, which has fewer digits, is stated separately in the project	recomputation named
 koepke2017-newtonian-constant-g	consensus.linear_pool_mean	6.67367	2.5e-05	printed in the source		Koepke et al. (2017), Table 2	recomputation named
 koepke2017-newtonian-constant-g	consensus.linear_pool_u	0.00124	1.2e-05	printed in the source		Koepke et al. (2017), Table 2	recomputation named
 koepke2017-newtonian-constant-g	consensus.linear_pool_lower	6.67118	6.1e-05	printed in the source		Koepke et al. (2017), Table 2	recomputation named
@@ -1658,8 +1658,8 @@ merkatas2019-newtonian-constant-g-shades	consensus.ml_mean	6.6739	6e-06	printed 
 merkatas2019-newtonian-constant-g-shades	consensus.ml_u	0.00025	6e-06	printed in the source		Merkatas et al. (2019), Table 4; the exact grid agrees	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.mean	7062	0.5	printed in the source		NICOB manual, Exhibit 21	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.bootstrap_u	4	0.6	printed in the source		NICOB manual, Exhibit 21	recomputation named
-nicob-co60-activity-leave-one-out-bilateral	consensus.interval_lower	7053	0.6	printed in the source		NICOB manual, Exhibit 21	recomputation named
-nicob-co60-activity-leave-one-out-bilateral	consensus.interval_upper	7071	0.6	printed in the source		NICOB manual, Exhibit 21	recomputation named
+nicob-co60-activity-leave-one-out-bilateral	consensus.interval_lower	7053	0.81	printed in the source		NICOB manual, Exhibit 21	recomputation named
+nicob-co60-activity-leave-one-out-bilateral	consensus.interval_upper	7071	0.8	printed in the source		NICOB manual, Exhibit 21	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_mean	7064	1.2	printed in the source		NICOB manual, Exhibit 21	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_u	29	1.1	printed in the source		NICOB manual, Exhibit 21	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_lower	7012	1.9	printed in the source		NICOB manual, Exhibit 21	recomputation named

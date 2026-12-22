@@ -79,9 +79,13 @@ bildirir (4.3).
   aralıktan farklıdır — alttan sıfırla sınırlı bir büyüklükte (JCGM 101 9.4, karşılaştırma kaybı) alt ucu sıfır
   olabilir.
 
-`"interval": "shortest"` (varsayılan) veya `"symmetric"` ile seçiniz. Simetrik bir çıktı dağılımında ikisi de
-aynı aralığı tahmin eder, ancak simetrik aralığın örnekleme gürültüsü çok daha azdır; kütüphane dağılımın
-simetrik olduğunun bilindiği yerlerde (JCGM 101 9.2, 9.3) onu kullanır.
+`"interval": "shortest"` (varsayılan) veya `"symmetric"` ile seçiniz. Simetrik ve tek tepeli bir çıktı
+dağılımında ikisi de aynı aralığı tahmin eder, ancak simetrik aralığın örnekleme gürültüsü çok daha azdır;
+kütüphane dağılımın simetrik olduğunun bilindiği yerlerde (JCGM 101 9.2, 9.3) onu kullanır. Yoğunluğu iki
+ucunda en büyük olan simetrik bir dağılımın (U biçimli: her değeri alabilen bir fazın sinüsü ya da böyle bir
+girdinin baskın olduğu bir çıktı) iki en kısa aralığı vardır. Her biri dağılımın bir ucuna dayanır ve 1 − p
+kesrini öbür uçta bırakır; bir çalıştırmanın ikisinden hangisini vereceği rastgele sayılara bağlıdır. Böyle
+bir çıktı için olasılıksal simetrik aralığı isteyiniz.
 
 Monte Carlo yönteminin kapsam olasılığı varsayılan olarak GUM sonucununkine eşittir (t dağılımıyla %95, k = 2
 ile %95,45); böylece ikisi karşılaştırılabilir.
@@ -134,19 +138,22 @@ uç noktasının s standart hatasını göz önüne alarak δ ile karşılaştı
 Monte Carlo sonuçları 8.2'nin koşulunu sağlıyorsa bu, 8.1.3'ün basılı kuralıdır. İki sonucun yuvarlama
 hatasından, yani ε = 2,2 × 10⁻¹⁶ ile 64 ε Σ|c_i u(x_i)| değerinden büyük olmayan bir fark, δ ne olursa olsun
 tolerans içindedir: yuvarlama düzeyinde sıfır olan iki sonuç, u(y) ve onunla birlikte δ sıfır olduğunda da
-uyuşur. Rapor δ, d_low, d_high değerlerini, standart hataları ve kararı yazar; makinece okunabilir sonuçlar
-bunları `validation` altında, `verdict` alanıyla (`validated`, `not_validated` veya `inconclusive`;
-`validated` yalnız ilkinde `true`'dur) verir.
+uyuşur. Bütün duyarlılık katsayılarının sıfır hesaplandığı yerde bu payın kendisi sıfırdır: tam aritmetikte
+sabit olan bir modelde (sin²X + cos²X) u_c(y) sıfırdır, Monte Carlo değerleri model değerinin yuvarlaması
+kadar, değerin yaklaşık 10⁻¹⁶'sı kadar saçılır ve yuvarlama düzeyinde ikisi de sıfır olan iki sonuç için karar
+“doğrulanmadı” olur. Rapor δ, d_low, d_high değerlerini, standart hataları ve kararı yazar; makinece
+okunabilir sonuçlar bunları `validation` altında, `verdict` alanıyla (`validated`, `not_validated` veya
+`inconclusive`; `validated` yalnız ilkinde `true`'dur) verir.
 
 **Karar verilemeyen** bir karşılaştırma GUM sonucunun aleyhine bir kanıt değildir. Raporlanan sonucun ifadesi
 değişmez; sonuç `validation_inconclusive` uyarısını taşır (3.9). Bu uyarı karşılaştırmayı neyin karara
 bağlayacağını belirtir. Kararın beklendiği deneme sayısını, bu çalıştırmanın standart hatalarından ve bu
-hataların azalma hızından — olasılıksal simetrik aralıkta M^(−1/2), en kısa aralıkta M^(−1/3) (4.3) —
-tahmin eder ve bu sayının sabit deneme sayısı olarak verilmesini önerir; 10⁹'un üzerindeki bir sayı, bir
-çalıştırmanın kaldırabileceğinden fazla olarak bildirilir. En kısa aralık istenmişse, simetrik bir çıktı
-dağılımında aynı aralığı çok daha küçük standart hatalarla tahmin eden olasılıksal simetrik aralığı;
-birden çok anlamlı basamak istenmişse daha az basamağı da anar (bir basamak eksiği için δ on kat büyüktür).
-En kısa aralık için çare uyarlamalı yöntem değildir: kuralı bu standart hataları sınırlamaz (4.2).
+hataların azalma hızından — olasılıksal simetrik aralıkta M^(−1/2), en kısa aralıkta M^(−1/3) (4.3) — tahmin
+eder ve bu sayının sabit deneme sayısı olarak verilmesini önerir; 10⁹'un üzerindeki bir sayı, bir
+çalıştırmanın kaldırabileceğinden fazla olarak bildirilir. En kısa aralık istenmişse, simetrik ve tek tepeli
+bir çıktı dağılımında aynı aralığı çok daha küçük standart hatalarla tahmin eden olasılıksal simetrik aralığı;
+birden çok anlamlı basamak istenmişse daha az basamağı da anar (bir basamak eksiği için δ on kat büyüktür). En
+kısa aralık için çare uyarlamalı yöntem değildir: kuralı bu standart hataları sınırlamaz (4.2).
 
 **Doğrulanmayan** bir sonuç için JCGM 101 8.1.1, bunun yerine Monte Carlo yönteminin veya uygun başka bir
 yaklaşımın kullanılmasının değerlendirilmesini önerir. Program bu kararı kullanıcı yerine vermez: raporlanan

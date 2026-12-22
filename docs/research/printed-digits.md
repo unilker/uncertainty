@@ -2,9 +2,9 @@
 
 Written by `tools/research/printed_digits.py` from `target-origins.tsv` and the text of the documents named below, which are not part of the repository. The script reads the numbers out of the text of a document and looks among them for every reference value that is classed as printed in the source and belongs to a project citing the document. Numbers are compared by their significant digits and by the place of the decimal sign, and a value counts as found only in the pages of its example: the stretch of 700 lines of the text in which most values of the projects of that example are found, with half as much before and after. For a value with two significant digits a match says little, so these are only counted; values with one digit are not searched.
 
-- values classed as printed in the source: 1452
-- of them in projects of the documents searched, with three or more significant digits: 676
-- found as recorded in the pages of the example: 553 (three digits 303, four digits 115, five or more 135)
+- values classed as printed in the source: 1454
+- of them in projects of the documents searched, with three or more significant digits: 678
+- found as recorded in the pages of the example: 555 (three digits 305, four digits 115, five or more 135)
 - found there with another power of ten (another unit, a percentage, a factor 10ⁿ beside the number): 115, of them with three digits 34
 - digits in the document, but not in the pages of the example: 4
 - not found: 4
@@ -27,7 +27,7 @@ Written by `tools/research/printed_digits.py` from `target-origins.tsv` and the 
 | ISO 5725-2:2019 and ISO 5725-3 (1994 and 2023) | 102 | 96 | 2 | 4 | 0 |
 | ISO 6143:2025 | 67 | 20 | 47 | 0 | 0 |
 | JCGM 100:2008 | 8 | 7 | 1 | 0 | 0 |
-| JCGM 101:2008, with JCGM GUM-5:2026 and JCGM 100:2008 | 17 | 17 | 0 | 0 | 0 |
+| JCGM 101:2008, with JCGM GUM-5:2026 and JCGM 100:2008 | 19 | 19 | 0 | 0 | 0 |
 | JCGM 102:2011, with JCGM GUM-5:2026 | 76 | 74 | 0 | 0 | 2 |
 | JCGM 106:2012 | 3 | 2 | 0 | 0 | 1 |
 | JCGM GUM-5:2026 | 20 | 19 | 1 | 0 | 0 |

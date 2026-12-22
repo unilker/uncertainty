@@ -1064,6 +1064,17 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         ));
     }
     if !(combined_var >= 0.0) {
+        if higher_order_var < 0.0 && first_order_combined >= 0.0 {
+            // The first-order variance is not negative: the terms of higher order (GUM 5.1.2, note) took more
+            // than all of it. The series is then no description of the model over these uncertainties, and
+            // the cause is not a correlation coefficient.
+            return Err(UncError::Unsupported(format!(
+                "the terms of higher order make the combined variance negative (first-order variance \
+                 {first_order_combined:e}, higher-order terms {higher_order_var:e}): the Taylor series does not \
+                 describe the model over these uncertainties; evaluate without `higher_order` and use the \
+                 Monte Carlo method"
+            )));
+        }
         return Err(UncError::ModelNotDefined(
             "the combined variance is negative; check the correlation coefficients".into(),
         ));
