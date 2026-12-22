@@ -81,6 +81,20 @@ yoğunluğu, bilyalı rulman örneğindeki radyal hata hareketi gibi negatif ola
 Lognormal olasılık yoğunluğu çevresel derişimlere uygundur (JCGM GUM-5 Örnek 10). İstenen bir R_C sabit bir `u`
 gerektirir.
 
+**Sıfırdan uzak sınırlar.** Riskler yalnızca sınırlar, süreç olasılık yoğunluğunun ortalaması ve ölçülen
+değerler arasındaki farklara bağlıdır. Normal bir süreç olasılık yoğunluğu için program önce bu farkları oluşturur ve
+integrali ortalama çevresinde alır; böylece hepsi aynı miktarda kaydırıldığında sonuçlar değişmez: sınırları
+±0,5 mg olan 1 kg'lık bir ağırlık, kilogram cinsinden de anma değerinden sapma olarak da aynı riskleri verir.
+Bununla birlikte proje dosyasındaki sayılar yaklaşık on altı anlamlı basamakla okunur. Sıfırdan yaklaşık
+7 × 10¹⁰ u'dan daha uzak bir sınır, ölçülen değer veya süreç olasılık yoğunluğu ortalaması ölçüm belirsizliğini
+artık taşımaz: okunurken, hesaba etki eden bir miktarda yuvarlanır ve bunu hiçbir şey göstermez. Program bu
+durumda sayıyı adıyla veren ve sınırların, süreç olasılık yoğunluğunun ve ölçülen değerlerin yakınlarındaki bir
+değere göre verilmesini isteyen bir hatayla durur. Gama ve lognormal yoğunluklar sıfıra bağlıdır, kaydırılarak
+yeniden yazılamaz; bunlar için hata, risklerin değerlendirilemediğini bildirir; logaritmik eksende integrali
+alınan lognormal yoğunlukta bu, 1'den çok uzak sayılar için sıfırdan yaklaşık 10⁹ u uzaklıkta başlar.
+`multicomponent_conformity` projesinde (11.5) `kapsam run` komutunun `--trials N` seçeneği, proje
+`global_trials` değerini veriyorsa onun yerine geçer.
+
 **Önselle özgül riskler.** `process` içeren kendi başına bir projede `"posterior": true`, her sonucun uygunluk
 olasılığını sonsal dağılımdan, g(η | η_m) ∝ g₀(η)·h(η_m | η), hesaplar. Önsel g₀ süreç dağılımıdır; olabilirlik,
 sonucun u değeriyle normaldir (`u_relative` ile u_rel·η_m; JCGM 106 6.2, Ek A). Sınır önselin kuyruğundaysa bu

@@ -213,6 +213,7 @@ impl ModelBuilder {
         for (i, row) in correlation.iter_mut().enumerate() {
             row[i] = 1.0;
         }
+        let mut stated: Vec<(usize, usize)> = Vec::new();
         for c in &self.correlations {
             let i = *index.get(&c.a).ok_or_else(|| UncError::UnknownSymbol(c.a.clone()))?;
             let j = *index.get(&c.b).ok_or_else(|| UncError::UnknownSymbol(c.b.clone()))?;
@@ -222,6 +223,15 @@ impl ModelBuilder {
             if !(c.r >= -1.0 && c.r <= 1.0) {
                 return Err(UncError::InvalidCorrelation(format!("r({}, {}) must lie in [−1, 1]", c.a, c.b)));
             }
+            // A pair may be stated once, in either order. A second statement with another value is a
+            // contradiction, not a correction: which of the two is meant cannot be told from the file.
+            if stated.contains(&(i.min(j), i.max(j))) && correlation[i][j] != c.r {
+                return Err(UncError::InvalidCorrelation(format!(
+                    "r({}, {}) is given twice, as {} and as {}",
+                    c.a, c.b, correlation[i][j], c.r
+                )));
+            }
+            stated.push((i.min(j), i.max(j)));
             correlation[i][j] = c.r;
             correlation[j][i] = c.r;
         }
@@ -372,15 +382,28 @@ mod tests {
         assert!(three(1.0, 0.5, 0.5).is_ok());
         assert!(three(-1.0, 0.5, -0.5).is_ok());
         assert!(three(1.0, 1.0, 1.0).is_ok());
-        // A later statement of the same pair replaces the earlier one.
-        let twice = Model::builder()
-            .quantity("a", Distribution::Normal { mean: 0.0, sd: 1.0 })
-            .quantity("b", Distribution::Normal { mean: 0.0, sd: 1.0 })
-            .correlation("a", "b", 0.3)
-            .correlation("b", "a", 0.7)
-            .output("y", "a + b")
-            .build()
-            .unwrap();
-        assert_eq!(twice.correlation[0][1], 0.7);
+        // A pair stated twice with different values is a contradiction, in either order of the names;
+        // the same value twice is the same statement.
+        let twice = |first: f64, second: f64, swap: bool| {
+            let (c, d) = if swap { ("b", "a") } else { ("a", "b") };
+            Model::builder()
+                .quantity("a", Distribution::Normal { mean: 0.0, sd: 1.0 })
+                .quantity("b", Distribution::Normal { mean: 0.0, sd: 1.0 })
+                .correlation("a", "b", first)
+                .correlation(c, d, second)
+                .output("y", "a + b")
+                .build()
+        };
+        for swap in [false, true] {
+            match twice(0.3, 0.7, swap) {
+                Err(UncError::InvalidCorrelation(m)) => {
+                    assert!(m.contains("given twice") && m.contains("0.3") && m.contains("0.7"), "{m}")
+                }
+                other => panic!("expected an invalid correlation, got {:?}", other.map(|m| m.correlation)),
+            }
+            assert!(matches!(twice(0.7, 0.3, swap), Err(UncError::InvalidCorrelation(_))));
+            assert!(matches!(twice(0.5, 0.0, swap), Err(UncError::InvalidCorrelation(_))));
+            assert_eq!(twice(0.7, 0.7, swap).unwrap().correlation[0][1], 0.7);
+        }
     }
 }

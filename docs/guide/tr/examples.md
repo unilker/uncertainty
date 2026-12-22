@@ -121,7 +121,7 @@ Bu bölüm örnek kütüphanesinden `kapsam catalogue library --lang tr` komutuy
 
 **Sonuç:**
 
-- w_A = (0,9998 +0,0002/−0,0015) g/g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. Ölçülen büyüklük fiziksel sınırlarının dışında olamaz; bu nedenle y ± U aralığı aştığı sınırda kesilmiştir: [0,998295, 1,00000] g/g (Westwood ve ark. 2023, 4.1.1). U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- w_A = (0,9998 +0,0002/−0,0015) g/g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. Ölçülen büyüklük fiziksel sınırlarının dışında olamaz; bu nedenle y ± U aralığı aştığı sınırda kesilmiştir: [0,9983; 1,0000] g/g (Westwood ve ark. 2023, 4.1.1). U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
 
 **Notlar:**
 
@@ -308,7 +308,7 @@ u²(w)/w² = u²(δ̂)/w² + s_I²/w² + (c_T u_T)² + (c_t u_t)² + (u(γ₀)/�
 
 **Adımlar:**
 
-1. ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; ortanca RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç).
+1. ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; medyan RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç).
 2. İki SRM ve iki YT malzemesine karşı sapma, u²(δ̂) = s²_δ̂ + u²_ref, s²_δ̂ = (s_I² − (1 − 1/n)s_r²)/p (E3.4.4–5). Yöntem izin verilen sınırlar içinde yaklaşık %10'luk tutarlı bir düşük sapma gösterir; bu nedenle düzeltilmez.
 3. Ekstraksiyon sıcaklığı ve süresi kesinlik çalışmasında temsil edilmez; bağıl duyarlılık katsayıları 0,004 °C⁻¹ ve 9·10⁻⁴ min⁻¹, 2 × 2 faktöriyel deneyden gelir (Tablo E3.4.3); belirsizlikler ±5 °C ve ±5 min dikdörtgen. Pb stok çözeltisi (984,74 ± 0,985 mg/kg) orantılı etki olarak girer.
 4. u_bağıl = 0,0503; 27,8 mg/kg'lık bir sonuç için U = 2,79 mg/kg (k = 2).
@@ -334,7 +334,7 @@ u²(w)/w² = u²(δ̂)/w² + s_I²/w² + (c_T u_T)² + (c_t u_t)² + (u(γ₀)/�
 
 **Adımlar:**
 
-1. ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; ortanca RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç).
+1. ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; medyan RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç).
 2. İki SRM ve iki YT malzemesine karşı sapma, u²(δ̂) = s²_δ̂ + u²_ref, s²_δ̂ = (s_I² − (1 − 1/n)s_r²)/p (E3.4.4–5). Yöntem izin verilen sınırlar içinde yaklaşık %10'luk tutarlı bir düşük sapma gösterir; bu nedenle düzeltilmez.
 3. Ekstraksiyon sıcaklığı ve süresi kesinlik çalışmasında temsil edilmez; bağıl duyarlılık katsayıları 0,004 °C⁻¹ ve 9·10⁻⁴ min⁻¹, 2 × 2 faktöriyel deneyden gelir (Tablo E3.4.3); belirsizlikler ±5 °C ve ±5 min dikdörtgen. Pb stok çözeltisi (984,74 ± 0,985 mg/kg) orantılı etki olarak girer.
 4. u_bağıl = 0,0516; 27,8 mg/kg'lık bir sonuç için U = 2,87 mg/kg (k = 2). Rehberin u(δ̂)/w = 0,033 değeri Tablo E3.4.2'nin kareler ortalamasının kökü olarak verilir, ancak ortalamasıdır; kareler ortalamasının kökü 0,035'tir ve U = 2,9 mg/kg verir.
@@ -815,7 +815,7 @@ IUPAC 2021 standart atom ağırlığı aralıkları üzerinde dikdörtgen dağı
 - y_H2O = 0,3887 µmol/mol, u(y_H2O) = 0,021 µmol/mol (GUM)
 - y_N2 = 799649,12 µmol/mol, u(y_N2) = 4,7 µmol/mol (GUM)
 - y_O2 = 1,066 µmol/mol, u(y_O2) = 0,52 µmol/mol (GUM)
-- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,73 (çıktılar bağımlıdır: hiper-elipsoit yok)
+- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,73 (çıktı büyüklüklerinin kovaryans matrisi tekildir: hiper-elipsoit yoktur)
 
 **Notlar:**
 
@@ -1369,15 +1369,15 @@ Dönüm noktasında [Ag⁺] = √(K_sp2/[CrO₄²⁻]) ve [Cl⁻] = K_sp1/[Ag⁺
 **Adımlar:**
 
 1. 3E: saf τ = √(s² − ū_g²) = √(0,000 54² − 0,000 34²) = 0,000 42 g/mol; s = 0,000545 g/mol standart sapma, ū_g = 0,000342 g/mol belirsizliklerin geometrik ortalamasıdır. Üç değerle güvenilirliği sorgulanabilir.
-2. 4M: M'nin önseli 1993 standart atom ağırlığıyla normaldir, 192,217 ± 0,0015 g/mol; τ'nun önseli ortancası 0,000 42 g/mol (3E'deki saf değer) olan yarım Cauchy'dir. Sonsal q(M, τ) ∝ p_M(M) p_τ(τ) L(M, τ).
-3. 4N sonsalı rastgele yürüyüşlü Metropolis ile örnekler (ısınma ve seyreltmeden sonra 10⁴ çekiliş). Program M'yi analitik olarak integre eder (sabit τ için M'nin sonsalı normaldir) ve τ'nun sonsalını bir ızgarada hesaplar; bu, Monte Carlo hatası olmadan aynı sonucu verir: basılı değerlerle aynı, M = 192,2171(4) g/mol ve τ'nun sonsal ortancası 0,0005 g/mol.
-4. τ'nun sonsalı belirgin biçimde sağa çarpıktır; bu nedenle ortalaması değil ortancası verilir. Karşılaştırma için DerSimonian–Laird kestirimi ve eşdeğerlik dereceleri de gösterilmiştir.
+2. 4M: M'nin önseli 1993 standart atom ağırlığıyla normaldir, 192,217 ± 0,0015 g/mol; τ'nun önseli medyanı 0,000 42 g/mol (3E'deki saf değer) olan yarım Cauchy'dir. Sonsal q(M, τ) ∝ p_M(M) p_τ(τ) L(M, τ).
+3. 4N sonsalı rastgele yürüyüşlü Metropolis ile örnekler (ısınma ve seyreltmeden sonra 10⁴ çekiliş). Program M'yi analitik olarak integre eder (sabit τ için M'nin sonsalı normaldir) ve τ'nun sonsalını bir ızgarada hesaplar; bu, Monte Carlo hatası olmadan aynı sonucu verir: basılı değerlerle aynı, M = 192,2171(4) g/mol ve τ'nun sonsal medyanı 0,0005 g/mol.
+4. τ'nun sonsalı belirgin biçimde sağa çarpıktır; bu nedenle ortalaması değil medyanı verilir. Karşılaştırma için DerSimonian–Laird tahmini ve eşdeğerlik dereceleri de gösterilmiştir.
 
 **Sonuç:**
 
-- M(Ir): uzlaşı değeri 192,21709 g/mol, standart belirsizlik 0,00042 g/mol, %95 kapsam aralığı [192,21619, 192,21800] g/mol (DerSimonian–Laird, parametrik bootstrap)
+- M(Ir): uzlaşı değeri 192,21709 g/mol, standart belirsizlik 0,00042 g/mol, %95 kapsam aralığı [192,21619; 192,21800] g/mol (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 0,00061 g/mol; Cochran Q = 9,562, serbestlik derecesi 2
-- M(Ir): 192,21712 g/mol, standart belirsizlik 0,00044 g/mol, %95 inanılırlık aralığı [192,21616, 192,21795] g/mol; τ'nun sonsal ortancası 0,00051 g/mol (Bayes)
+- M(Ir): 192,21712 g/mol, standart belirsizlik 0,00044 g/mol, %95 inanılırlık aralığı [192,21616; 192,21795] g/mol; τ'nun sonsal medyanı 0,00051 g/mol (Bayes)
 
 **Notlar:**
 
@@ -1423,7 +1423,7 @@ x₂₈ = 1/(1 + R₂₉/₂₈ + R₃₀/₂₈), x₂₉ = R₂₉/₂₈·x�
 - x28 = 0,92338729 mol/mol, u(x28) = 3,6 × 10⁻⁶ mol/mol (GUM)
 - x29 = 0,04623003 mol/mol, u(x29) = 2,2 × 10⁻⁶ mol/mol (GUM)
 - x30 = 0,03038267 mol/mol, u(x30) = 3,0 × 10⁻⁶ mol/mol (GUM)
-- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,39 (çıktılar bağımlıdır: hiper-elipsoit yok)
+- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,39 (çıktı büyüklüklerinin kovaryans matrisi tekildir: hiper-elipsoit yoktur)
 
 **Çalıştırma:** `kapsam run library/chemistry/iupac2024-4b-silicon-isotopic-abundances.json --lang tr`
 
@@ -1439,11 +1439,11 @@ x₂₈ = 1/(1 + R₂₉/₂₈ + R₃₀/₂₈), x₂₉ = R₂₉/₂₈·x�
 
 1. Olabilirlik, ortalaması μ ve varyansları τ² + u_j² olan 17 normal yoğunluğun çarpımıdır; verilen τ için en büyük değerini 1/(τ² + u_j²) ağırlıklı ortalamada alır, bu nedenle yalnızca τ'daki profil olabilirlik sayısal olarak aranır.
 2. μ̂ = 2,0429 mg/kg ve τ̂ = 0,0435 mg/kg; standart belirsizlikleri −ln L'nin Hessian matrisinin tersinden gelir: basılı değerlerle aynı, 2,043(15) mg/kg ve 0,044(14) mg/kg.
-3. Rehber, en çok olabilirliğin kestirimleri yanlılaştırma eğiliminde olduğunu ve yaklaşık 15'ten az sonuçta Hessian'ın varyansı küçük kestirdiğini belirtir; kısıtlı en çok olabilirlik, NIST Consensus Builder ya da Bayesçi yöntemler tercih edilir. Karşılaştırma için DerSimonian–Laird kestirimi, parametrik bootstrap ve eşdeğerlik dereceleri de verilmiştir.
+3. Rehber, en çok olabilirliğin tahminleri yanlılaştırma eğiliminde olduğunu ve yaklaşık 15'ten az sonuçta Hessian'ın varyansı küçük tahmin ettiğini belirtir; kısıtlı en çok olabilirlik, NIST Consensus Builder ya da Bayesçi yöntemler tercih edilir. Karşılaştırma için DerSimonian–Laird tahmini, parametrik bootstrap ve eşdeğerlik dereceleri de verilmiştir.
 
 **Sonuç:**
 
-- w(Ni): uzlaşı değeri 2,04282 mg/kg, standart belirsizlik 0,016 mg/kg, %95 kapsam aralığı [2,01109, 2,07459] mg/kg (DerSimonian–Laird, parametrik bootstrap)
+- w(Ni): uzlaşı değeri 2,04282 mg/kg, standart belirsizlik 0,016 mg/kg, %95 kapsam aralığı [2,01109; 2,07459] mg/kg (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 0,046 mg/kg; Cochran Q = 40,12, serbestlik derecesi 16
 - w(Ni): 2,04294 mg/kg, standart belirsizlik 0,015 mg/kg; τ = 0,044 ± 0,014 mg/kg (en çok olabilirlik)
 
@@ -1529,9 +1529,9 @@ Bir sedimentte PCB 28 (2,4,4'-triklorobifenil) kütle kesri; altı laboratuvar s
 
 **Sonuç:**
 
-- w(PCB 28): uzlaşı değeri 33,6004 ng/g, standart belirsizlik 0,75 ng/g, %95 kapsam aralığı [32,0559, 35,1496] ng/g (DerSimonian–Laird, parametrik bootstrap)
+- w(PCB 28): uzlaşı değeri 33,6004 ng/g, standart belirsizlik 0,75 ng/g, %95 kapsam aralığı [32,0559; 35,1496] ng/g (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 1,7 ng/g; Cochran Q = 68,22, serbestlik derecesi 5
-- w(PCB 28): 33,6427 ng/g, standart belirsizlik 1,5 ng/g, %95 kapsam aralığı [31,4381, 36,2815] ng/g (doğrusal havuz)
+- w(PCB 28): 33,6427 ng/g, standart belirsizlik 1,5 ng/g, %95 kapsam aralığı [31,4381; 36,2815] ng/g (doğrusal havuz)
 
 **Notlar:**
 
@@ -1594,14 +1594,14 @@ TN 1900 E9: QUAM A1 kadmiyum standardı, c = 1000 m P / V, dikdörtgen saflık v
 
 `possolo-bodnar-2018-chromium-soil-homogeneity-bayes` — Possolo & Bodnar, §4.4, Tables 3 and 4
 
-w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın kestirimidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir.
+w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın tahminidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir.
 
 **Yaklaşım:** yeterlilik testi istatistikleri (ISO 13528)
 
 **Adımlar:**
 
 1. Tek yönlü ANOVA: s_bb = 3,93 mg/kg ve s_r = 2,87 mg/kg, ISO Guide 35 ve REML (R lme) değerleri; ω = 121,62 mg/kg, u = s_x/√20 = 0,95 mg/kg.
-2. Makaledeki Bayes modeli: ω düz (N(0, 10⁵)); τ ortancası şişe ortalamalarının standart sapması olan yarım Cauchy, 4,2656 mg/kg; σ ortancası şişe içi standart sapmaların ortancası olan yarım Cauchy, 2,4389 mg/kg.
+2. Makaledeki Bayes modeli: ω düz (N(0, 10⁵)); τ medyanı şişe ortalamalarının standart sapması olan yarım Cauchy, 4,2656 mg/kg; σ medyanı şişe içi standart sapmaların medyanı olan yarım Cauchy, 2,4389 mg/kg.
 3. Makale sonsalı MCMC ile örnekler (R2jags): ω = 121,62 mg/kg, u = 1 mg/kg; Laplace yaklaşımı 0,98 mg/kg verir. Program ω'yı ve şişe etkilerini kesin olarak integre eder, (τ, σ)'yı ızgarada hesaplar.
 
 **Notlar:**
@@ -1631,7 +1631,7 @@ Tong vd. (2019) yüksek saflıktaki kurşun HIPB-1'de ²⁰⁴Pb/²⁰⁷Pb, ²�
 - x207 = 0,2035126 mol/mol, u(x207) = 1,9 × 10⁻⁵ mol/mol (GUM)
 - x208 = 0,5127094 mol/mol, u(x208) = 4,5 × 10⁻⁵ mol/mol (GUM)
 - ArPb = 207,1791483 1, u(ArPb) = 8,4 × 10⁻⁵ 1 (GUM)
-- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,58 (çıktılar bağımlıdır: hiper-elipsoit yok)
+- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,58 (çıktı büyüklüklerinin kovaryans matrisi tekildir: hiper-elipsoit yoktur)
 
 **Notlar:**
 
@@ -2255,7 +2255,7 @@ Kirlenmeyi saptamak için tüm işlemden geçirilen ultra saf su (50 mL buharla�
 
 **Sonuç:**
 
-- X-grafiği: merkez çizgisi 0,0390 mg/L; uyarı sınırları -0,0510 0,129 mg/L; eylem sınırları -0,0960 0,174 mg/L (s = 0,0450 mg/L, istatistiksel kontrol sınırları)
+- X-grafiği: merkez çizgisi 0,0390 mg/L; uyarı sınırları −0,0510 0,129 mg/L; eylem sınırları −0,0960 0,174 mg/L (s = 0,0450 mg/L, istatistiksel kontrol sınırları)
 
 **Çalıştırma:** `kapsam run library/chemistry/tr569-ex9-zinc-procedural-blank.json --lang tr`
 
@@ -2699,7 +2699,7 @@ ISO 5725-3:2023 J.2: 20 laboratuvar, bir günde iki ve ertesi gün bir sonuç; v
 
 **Notlar:**
 
-- ISO 5725-3:2023 Tablo J.2, ISO 5725-3:1994 Tablo D.2'den 15 girişte farklıdır (12'si 3. düzeyde: 7–20. laboratuvarların 1. gündeki ikinci sonucu birincisinin tekrarıdır; biri 4., ikisi 5. düzeyde); burada kullanılan 1. düzey her iki baskıda aynıdır. 1994 verileri Tablo J.5'i 1–5. düzeylerde tam olarak yeniden üretir (çekirdek testi staggered_nested_iso_5725_3_1994_levels_3_to_6). 6. düzeyde s₍₁₎² negatiftir: s_I(T) = s_r basılmıştır; ancak basılı s_R = 15,962 × 10⁻³ % negatif s₍₁₎²'yi tutar; her yerde s₍₁₎² = 0 alınırsa s_R = 16,331 × 10⁻³ % olur (araştırma günlüğü F40); basılı değer REML kestirimine eşittir (D108). 2. laboratuvar 6. düzeyde Cochran aykırısıdır (C = 0,585; %1 kritik değeri 0,496) ve gerekçe belirtilmeden tutulmuştur; çıkarılırsa s_R = 14,7 × 10⁻³ % olur (D109). Tablo J.5'teki 'Average (%)' sütunu fazladan bir 10⁻³ çarpanı taşır.
+- ISO 5725-3:2023 Tablo J.2, ISO 5725-3:1994 Tablo D.2'den 15 girişte farklıdır (12'si 3. düzeyde: 7–20. laboratuvarların 1. gündeki ikinci sonucu birincisinin tekrarıdır; biri 4., ikisi 5. düzeyde); burada kullanılan 1. düzey her iki baskıda aynıdır. 1994 verileri Tablo J.5'i 1–5. düzeylerde tam olarak yeniden üretir (çekirdek testi staggered_nested_iso_5725_3_1994_levels_3_to_6). 6. düzeyde s₍₁₎² negatiftir: s_I(T) = s_r basılmıştır; ancak basılı s_R = 15,962 × 10⁻³ % negatif s₍₁₎²'yi tutar; her yerde s₍₁₎² = 0 alınırsa s_R = 16,331 × 10⁻³ % olur (araştırma günlüğü F40); basılı değer REML tahminine eşittir (D108). 2. laboratuvar 6. düzeyde Cochran aykırısıdır (C = 0,585; %1 kritik değeri 0,496) ve gerekçe belirtilmeden tutulmuştur; çıkarılırsa s_R = 14,7 × 10⁻³ % olur (D109). Tablo J.5'teki 'Average (%)' sütunu fazladan bir 10⁻³ çarpanı taşır.
 
 **Çalıştırma:** `kapsam run library/chemistry/iso5725-3-j2-vanadium-steel.json --lang tr`
 
@@ -3562,7 +3562,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
 4. Buradaki GUM sonucu ikinci mertebe terimleri içerir; bu kuadratik model için varyansı tam olarak verir, ancak simetrik dağılım varsayımına dayalı %95 aralığı yine de uygun değildir.
-5. Kestirimin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM kestirimi analitik değer olan 50·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM çerçevesi için 0·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar.
+5. Tahminin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM tahmini analitik değer olan 50·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM yaklaşımı için 0·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar.
 
 **Sonuç:**
 
@@ -3583,7 +3583,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 1. Mikrodalga güç ölçer kalibrasyonundaki karşılaştırma kaybı δY = X₁² + X₂²'dir; X₁ ve X₂ gerilim yansıma katsayısının gerçel ve sanal kısımlarıdır ve her birinin u değeri 0,005'tir.
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
-4. r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM çerçevesi sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar.
+4. r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM yaklaşımı sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar.
 
 **Sonuç:**
 
@@ -3605,7 +3605,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
 4. GUM-5 Örnek 16 burada yalnızca birinci mertebe terimleri uygular, çünkü JCGM 100:2008 yüksek mertebe terimleri yalnızca bağımsız girdiler için verir. İki değişkenli normal girdiler için Taylor açılımı u²(δy) = cᵀΣc + ½tr((HΣ)²) verir; H = diag(2, 2): 4x₁²u² + 4u⁴(1 + r²), yani u(δy) = 67,3·10⁻⁶ (Mana ve Pennecchi 2007).
-5. JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 50·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur.
+5. JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 50·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur.
 
 **Sonuç:**
 
@@ -3627,7 +3627,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
 4. Buradaki GUM sonucu ikinci mertebe terimleri içerir; bu kuadratik model için varyansı tam olarak verir, ancak simetrik dağılım varsayımına dayalı %95 aralığı yine de uygun değildir.
-5. Kestirimin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM kestirimi analitik değer olan 150·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM çerçevesi için 100·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar.
+5. Tahminin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM tahmini analitik değer olan 150·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM yaklaşımı için 100·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar.
 
 **Sonuç:**
 
@@ -3648,7 +3648,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 1. Mikrodalga güç ölçer kalibrasyonundaki karşılaştırma kaybı δY = X₁² + X₂²'dir; X₁ ve X₂ gerilim yansıma katsayısının gerçel ve sanal kısımlarıdır ve her birinin u değeri 0,005'tir.
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
-4. r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM çerçevesi sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar.
+4. r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM yaklaşımı sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar.
 
 **Sonuç:**
 
@@ -3670,7 +3670,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
 4. GUM-5 Örnek 16 burada yalnızca birinci mertebe terimleri uygular, çünkü JCGM 100:2008 yüksek mertebe terimleri yalnızca bağımsız girdiler için verir. İki değişkenli normal girdiler için Taylor açılımı u²(δy) = cᵀΣc + ½tr((HΣ)²) verir; H = diag(2, 2): 4x₁²u² + 4u⁴(1 + r²), yani u(δy) = 120,5·10⁻⁶ (Mana ve Pennecchi 2007).
-5. JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 150·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur.
+5. JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 150·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur.
 
 **Sonuç:**
 
@@ -3692,7 +3692,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
 4. Buradaki GUM sonucu ikinci mertebe terimleri içerir; bu kuadratik model için varyansı tam olarak verir, ancak simetrik dağılım varsayımına dayalı %95 aralığı yine de uygun değildir.
-5. Kestirimin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM kestirimi analitik değer olan 2550·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM çerçevesi için 2500·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar.
+5. Tahminin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM tahmini analitik değer olan 2550·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM yaklaşımı için 2500·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar.
 
 **Sonuç:**
 
@@ -3713,7 +3713,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 1. Mikrodalga güç ölçer kalibrasyonundaki karşılaştırma kaybı δY = X₁² + X₂²'dir; X₁ ve X₂ gerilim yansıma katsayısının gerçel ve sanal kısımlarıdır ve her birinin u değeri 0,005'tir.
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
-4. r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM çerçevesi sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar.
+4. r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM yaklaşımı sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar.
 
 **Sonuç:**
 
@@ -3735,7 +3735,7 @@ JCGM 101 9.4: mikrodalga güç ölçer kalibrasyonunda karşılaştırma kaybı 
 2. ∂δY/∂X₂ = 2x₂ = 0 (ve x₁ = 0 iken ∂δY/∂X₁ = 0) olduğundan birinci mertebe GUM sonucu belirsizliği olduğundan küçük verir, hatta tamamen kaçırır; çıktı dağılımı ölçekli merkezî olmayan χ² dağılımıdır ve belirgin biçimde asimetriktir.
 3. Dağılım asimetrik olup alttan sıfırla sınırlı olduğundan en kısa %95 kapsam aralığı raporlanır.
 4. GUM-5 Örnek 16 burada yalnızca birinci mertebe terimleri uygular, çünkü JCGM 100:2008 yüksek mertebe terimleri yalnızca bağımsız girdiler için verir. İki değişkenli normal girdiler için Taylor açılımı u²(δy) = cᵀΣc + ½tr((HΣ)²) verir; H = diag(2, 2): 4x₁²u² + 4u⁴(1 + r²), yani u(δy) = 504,5·10⁻⁶ (Mana ve Pennecchi 2007).
-5. JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 2550·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur.
+5. JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 2550·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur.
 
 **Sonuç:**
 
@@ -3894,7 +3894,7 @@ JCGM 102:2011 9.4 (GUM H.2'nin genişletilmesi): korelasyonlu ortalamalardan ü�
 - R = 127,7322 Ω, u(R) = 0,058 Ω (GUM)
 - X = 219,847 Ω, u(X) = 0,24 Ω (GUM)
 - Z = 254,260 Ω, u(Z) = 0,19 Ω (GUM)
-- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,39 (çıktılar bağımlıdır: hiper-elipsoit yok)
+- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,39 (çıktı büyüklüklerinin kovaryans matrisi tekildir: hiper-elipsoit yoktur)
 
 **Notlar:**
 
@@ -3923,7 +3923,7 @@ JCGM 102:2011 9.4 (GUM H.2'nin genişletilmesi): korelasyonlu ortalamalardan ü�
 - R = 127,732 Ω, u(R) = 0,13 Ω (GUM)
 - X = 219,847 Ω, u(X) = 0,54 Ω (GUM)
 - Z = 254,260 Ω, u(Z) = 0,43 Ω (GUM)
-- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,39 (çıktılar bağımlıdır: hiper-elipsoit yok)
+- %95 kapsam bölgesi (GUM): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = 2,39 (çıktı büyüklüklerinin kovaryans matrisi tekildir: hiper-elipsoit yoktur)
 
 **Notlar:**
 
@@ -4346,7 +4346,7 @@ TN 1900 E4 (Kline ve McClintock, 1953'ten): fark basıncı, hava basıncı ve s�
 
 `gum5-e9-torque-slope-ols` — JCGM GUM-5:2026, Example 9, Tables 9.1–9.3
 
-Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
+Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
 
 **Yaklaşım:** GUM belirsizlik yaklaşımı (JCGM 100)
 
@@ -4370,7 +4370,7 @@ Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK kestiricisi (9.4) Y_i ortalam
 
 `gum5-e9-torque-slope-wls` — JCGM GUM-5:2026, Example 9, Tables 9.1–9.3
 
-Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
+Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
 
 **Yaklaşım:** GUM belirsizlik yaklaşımı (JCGM 100)
 
@@ -4554,7 +4554,7 @@ JCGM 106:2012 7.3 Örnek 1: tek üst tolerans sınırı V_b ≤ −5,40 V, ölç
 
 **Sonuç:**
 
-- diode için V_b ≤ -5,4 V şartına uygunluk olasılığı: p_c = %92; basit kabul kuralına göre kabul.
+- diode için V_b ≤ −5,4 V şartına uygunluk olasılığı: p_c = %92; basit kabul kuralına göre kabul.
 
 **Çalıştırma:** `kapsam run library/general/jcgm106-7.3-zener-diode.json --lang tr`
 
@@ -4710,8 +4710,8 @@ Tolerans ±1 (normalize), U₉₅ = 2u = 0,4, dolayısıyla TUR = 1/U₉₅ = 2,
 
 **Sonuç:**
 
-- reading 0.70 için -1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %93; korumalı kabul kuralına göre kabul.
-- reading 0.95 için -1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %60; korumalı kabul kuralına göre ret.
+- reading 0.70 için −1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %93; korumalı kabul kuralına göre kabul.
+- reading 0.95 için −1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %60; korumalı kabul kuralına göre ret.
 
 **Notlar:**
 
@@ -4734,8 +4734,8 @@ Tolerans ±1 (normalize), U₉₅ = 2u = 0,5, dolayısıyla TUR = 1/U₉₅ = 2,
 
 **Sonuç:**
 
-- reading 0.70 için -1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %88; korumalı kabul kuralına göre kabul.
-- reading 0.95 için -1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %58; korumalı kabul kuralına göre ret.
+- reading 0.70 için −1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %88; korumalı kabul kuralına göre kabul.
+- reading 0.95 için −1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %58; korumalı kabul kuralına göre ret.
 
 **Notlar:**
 
@@ -4758,8 +4758,8 @@ Tolerans ±1 (normalize), U₉₅ = 2u = 0,6667, dolayısıyla TUR = 1/U₉₅ =
 
 **Sonuç:**
 
-- reading 0.70 için -1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %82; korumalı kabul kuralına göre kabul.
-- reading 0.95 için -1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %56; korumalı kabul kuralına göre ret.
+- reading 0.70 için −1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %82; korumalı kabul kuralına göre kabul.
+- reading 0.95 için −1 ≤ Normalised deviation from nominal ≤ 1 şartına uygunluk olasılığı: p_c = %56; korumalı kabul kuralına göre ret.
 
 **Notlar:**
 
@@ -5286,7 +5286,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Sonuç:**
 
-- E_yakl(I) = -3,898 × 10⁻⁷·I; χ²_göz = 0,331, ν = 4 (C2.2-2a ✓); s_m = 0 g
+- E_yakl(I) = −3,898 × 10⁻⁷·I; χ²_göz = 0,331, ν = 4 (C2.2-2a ✓); s_m = 0 g
 - u(a1) = 6,33 × 10⁻⁷
 - U_gl(W) = 0,0002422 g + 4,851 × 10⁻⁶·R
 - R_min,SF = 0,0728 g (Req = %1, SF = 3)
@@ -5369,7 +5369,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Sonuç:**
 
-- E = (-10 ± 12) g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,03 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- E = (−10 ± 12) g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,03 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
 
 **Notlar:**
 
@@ -5397,7 +5397,7 @@ Seçenek 1 gibi; kaldırma kuvveti belirsizliği odanın beklenen sıcaklık de�
 
 **Sonuç:**
 
-- E = (-10 ± 12) g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,03 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- E = (−10 ± 12) g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,03 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
 
 **Notlar:**
 
@@ -5426,7 +5426,7 @@ Kalibrasyon sırasındaki hava yoğunluğu CIPM formülünden hesaplanır ve kal
 
 **Sonuç:**
 
-- E = (-10 ± 12) g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,03 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- E = (−10 ± 12) g; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,03 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
 
 **Notlar:**
 
@@ -5475,7 +5475,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Sonuç:**
 
-- E_yakl(I) = -0,0001717·I; χ²_göz = 1,82, ν = 4 (C2.2-2a ✓); s_m = 0 g
+- E_yakl(I) = −0,0001717·I; χ²_göz = 1,82, ν = 4 (C2.2-2a ✓); s_m = 0 g
 - u(a1) = 6,46 × 10⁻⁵
 - U_gl(W) = 2,733 g + 0,0004291·R
 - R_min,SF = 598 g (Req = %1, SF = 2)
@@ -5906,7 +5906,7 @@ Kütle karşılaştırıcısında F2 sınıfı bir standartla üç ara-okumalı 
 
 **Sonuç:**
 
-- dI_X = (-0,10 ± 0,31) mg; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- dI_X = (−0,10 ± 0,31) mg; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
 
 **Notlar:**
 
@@ -6046,15 +6046,15 @@ MacMahon vd. (2004) tarafından derlenen 19 yayımlanmış yarı ömür heteroje
 **Adımlar:**
 
 1. DerSimonian–Laird: μ̂ = 10971,1 gün = 30,037 a, u_DL = 16,4 gün = 0,045 a, τ̂ = 52,2 gün.
-2. Doğrusal havuz 29,94 a ve 0,93 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler kestiriminden çok daha geniştir.
+2. Doğrusal havuz 29,94 a ve 0,93 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler tahmininden çok daha geniştir.
 3. Bootstrap'tan U95 %(D_j) ile eşdeğerlik dereceleri D_j = x_j − μ̂, hangi sonuçların modelin izin verdiği aralığın dışında kaldığını gösterir (NICOB §A.5.1; Koepke vd., Şekil 4).
 
 **Sonuç:**
 
-- T½(¹³⁷Cs): uzlaşı değeri 10971,1 d, standart belirsizlik 16 d, %95 kapsam aralığı [10937,5, 11004,6] d (DerSimonian–Laird, parametrik bootstrap)
+- T½(¹³⁷Cs): uzlaşı değeri 10971,1 d, standart belirsizlik 16 d, %95 kapsam aralığı [10937,5; 11004,6] d (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 52 d; Cochran Q = 335,6, serbestlik derecesi 18
-- T½(¹³⁷Cs): 10936,4 d, standart belirsizlik 339 d, %95 kapsam aralığı [9707,80, 11406,0] d (doğrusal havuz)
-- T½(¹³⁷Cs): 10937,2 d, standart belirsizlik 67 d, %95 inanılırlık aralığı [10802,2, 11070,3] d; τ'nun sonsal ortancası 262 d (Bayes)
+- T½(¹³⁷Cs): 10936,4 d, standart belirsizlik 339 d, %95 kapsam aralığı [9707,80; 11406,0] d (doğrusal havuz)
+- T½(¹³⁷Cs): 10937,2 d, standart belirsizlik 67 d, %95 inanılırlık aralığı [10802,2; 11070,3] d; τ'nun sonsal medyanı 262 d (Bayes)
 
 **Notlar:**
 
@@ -6073,15 +6073,15 @@ MacMahon vd. (2004) tarafından derlenen 11 yayımlanmış yarı ömür heteroje
 **Adımlar:**
 
 1. DerSimonian–Laird: μ̂ = 10493,8 gün = 28,730 a, u_DL = 40,2 gün = 0,110 a, τ̂ = 104,7 gün.
-2. Doğrusal havuz 28,68 a ve 0,77 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler kestiriminden çok daha geniştir.
+2. Doğrusal havuz 28,68 a ve 0,77 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler tahmininden çok daha geniştir.
 3. Bootstrap'tan U95 %(D_j) ile eşdeğerlik dereceleri D_j = x_j − μ̂, hangi sonuçların modelin izin verdiği aralığın dışında kaldığını gösterir (NICOB §A.5.1; Koepke vd., Şekil 4).
 
 **Sonuç:**
 
-- T½(⁹⁰Sr): uzlaşı değeri 10493,8 d, standart belirsizlik 40 d, %95 kapsam aralığı [10410,2, 10577,0] d (DerSimonian–Laird, parametrik bootstrap)
+- T½(⁹⁰Sr): uzlaşı değeri 10493,8 d, standart belirsizlik 40 d, %95 kapsam aralığı [10410,2; 10577,0] d (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 105 d; Cochran Q = 400,3, serbestlik derecesi 10
-- T½(⁹⁰Sr): 10478,1 d, standart belirsizlik 282 d, %95 kapsam aralığı [9923,10, 11091,7] d (doğrusal havuz)
-- T½(⁹⁰Sr): 10485,7 d, standart belirsizlik 58 d, %95 inanılırlık aralığı [10364,6, 10597,8] d; τ'nun sonsal ortancası 147 d (Bayes)
+- T½(⁹⁰Sr): 10478,1 d, standart belirsizlik 282 d, %95 kapsam aralığı [9923,10; 11091,7] d (doğrusal havuz)
+- T½(⁹⁰Sr): 10485,7 d, standart belirsizlik 58 d, %95 inanılırlık aralığı [10364,6; 10597,8] d; τ'nun sonsal medyanı 147 d (Bayes)
 
 **Notlar:**
 
@@ -6099,17 +6099,17 @@ CODATA 2014 düzeltmesinde kullanılan 14 G ölçümü birbiriyle tutarsızdır 
 
 **Adımlar:**
 
-1. Ağırlıkları 1/u_j² olan ağırlıklı ortalama etrafında Cochran Q = 319,1; τ̂² = (Q − 13)/(Σu⁻² − Σu⁻⁴/Σu⁻²) bağıntısı τ̂ = 9,45841 × 10⁻¹⁵ m³ kg⁻¹ s⁻² verir; bu, beyan edilen belirsizliklerin ortancası 0,00027'nin üç katından fazladır.
+1. Ağırlıkları 1/u_j² olan ağırlıklı ortalama etrafında Cochran Q = 319,1; τ̂² = (Q − 13)/(Σu⁻² − Σu⁻⁴/Σu⁻²) bağıntısı τ̂ = 9,45841 × 10⁻¹⁵ m³ kg⁻¹ s⁻² verir; bu, beyan edilen belirsizliklerin medyanı 0,00027'nin üç katından fazladır.
 2. 1/(τ̂² + u_j²) ağırlıklarıyla uzlaşı değeri 6,673790, u_DL = 1/√Σw = 0,000279 (× 10⁻¹¹ m³ kg⁻¹ s⁻²). Ağırlıklar, UWash-00'ün tek başına ağırlığın çoğunu taşıyacağı alışılmış ağırlıklı ortalamaya göre çok daha dengelidir.
-3. Parametrik bootstrap (NICOB §A.2), τ̂'nun az serbestlik derecesine dayandığını hesaba katar: τ, Q'nun dağılımının gama yaklaşımından çekilir, yeni değerler N(μ̂, τ² + u_j²) dağılımından çekilir ve DerSimonian–Laird kestirimi yeniden hesaplanır; tekrarların standart sapması ile %2,5 ve %97,5 yüzdelikleri u'yu ve %95 kapsam aralığını verir.
+3. Parametrik bootstrap (NICOB §A.2), τ̂'nun az serbestlik derecesine dayandığını hesaba katar: τ, Q'nun dağılımının gama yaklaşımından çekilir, yeni değerler N(μ̂, τ² + u_j²) dağılımından çekilir ve DerSimonian–Laird tahmini yeniden hesaplanır; tekrarların standart sapması ile %2,5 ve %97,5 yüzdelikleri u'yu ve %95 kapsam aralığını verir.
 4. Doğrusal havuz 14 normal dağılımı eşit ağırlıkla karıştırır: ortalaması aritmetik ortalama 6,67367, standart sapması √(ort. u² + ort. (x − x̄)²) = 0,00124 olup u_DL'nin dört katından büyüktür; karışım çok tepelidir (Koepke vd., Şekil 2).
 
 **Sonuç:**
 
-- G: uzlaşı değeri 6,673790 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00028 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,673226, 6,674352] 10⁻¹¹ m³ kg⁻¹ s⁻² (DerSimonian–Laird, parametrik bootstrap)
+- G: uzlaşı değeri 6,673790 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00028 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,673226; 6,674352] 10⁻¹¹ m³ kg⁻¹ s⁻² (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 0,00095 10⁻¹¹ m³ kg⁻¹ s⁻²; Cochran Q = 319,1, serbestlik derecesi 13
-- G: 6,673667 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,0012 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,671166, 6,675791] 10⁻¹¹ m³ kg⁻¹ s⁻² (doğrusal havuz)
-- G: 6,673773 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00033 10⁻¹¹ m³ kg⁻¹ s⁻², %95 inanılırlık aralığı [6,673105, 6,674409] 10⁻¹¹ m³ kg⁻¹ s⁻²; τ'nun sonsal ortancası 0,0011 10⁻¹¹ m³ kg⁻¹ s⁻² (Bayes)
+- G: 6,673667 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,0012 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,671166; 6,675791] 10⁻¹¹ m³ kg⁻¹ s⁻² (doğrusal havuz)
+- G: 6,673773 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00033 10⁻¹¹ m³ kg⁻¹ s⁻², %95 inanılırlık aralığı [6,673105; 6,674409] 10⁻¹¹ m³ kg⁻¹ s⁻²; τ'nun sonsal medyanı 0,0011 10⁻¹¹ m³ kg⁻¹ s⁻² (Bayes)
 - G: 6,673778 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00030 10⁻¹¹ m³ kg⁻¹ s⁻²; τ = 0,0010 ± 0,00022 10⁻¹¹ m³ kg⁻¹ s⁻² (en çok olabilirlik)
 
 **Notlar:**
@@ -6130,16 +6130,16 @@ Koepke vd. (2017) verileri; JILA-10 düzeltilmiş (6,672 60 ± 0,000 25) ve 2018
 **Adımlar:**
 
 1. DL (Tablo 4): Knapp–Hartung standart belirsizliği ve t₁₅ aralığıyla DerSimonian–Laird: 6,673 99, u 0,000 25, (6,673 46, 6,674 53), τ 0,000 56.
-2. ML: normal en çok olabilirlik, 6,673 90, u 0,000 25, τ 0,000 91; DL'nin moment kestirimi belirgin biçimde daha küçük bir τ verir.
-3. BG: NICOB hiyerarşik modeli (makalede MCMC, burada kesin ızgara): 6,673 89, u 0,000 27, (6,673 33, 6,674 42), τ'nun sonsal ortancası 0,000 95.
+2. ML: normal en çok olabilirlik, 6,673 90, u 0,000 25, τ 0,000 91; DL'nin moment tahmini belirgin biçimde daha küçük bir τ verir.
+3. BG: NICOB hiyerarşik modeli (makalede MCMC, burada kesin ızgara): 6,673 89, u 0,000 27, (6,673 33, 6,674 42), τ'nun sonsal medyanı 0,000 95.
 4. LOP: doğrusal havuz, 6,673 77, u 0,001 17, (6,671 27, 6,675 77). Dört uzlaşı değerinin yayılımı (0,000 22) standart belirsizlikleriyle karşılaştırılabilir: yöntem seçimi kendisi bir belirsizlik kaynağıdır.
 
 **Sonuç:**
 
-- G: uzlaşı değeri 6,673993 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00016 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,673664, 6,674323] 10⁻¹¹ m³ kg⁻¹ s⁻² (DerSimonian–Laird, parametrik bootstrap)
+- G: uzlaşı değeri 6,673993 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00016 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,673664; 6,674323] 10⁻¹¹ m³ kg⁻¹ s⁻² (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 0,00056 10⁻¹¹ m³ kg⁻¹ s⁻²; Cochran Q = 197,7, serbestlik derecesi 15
-- G: 6,673773 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,0012 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,671276, 6,675763] 10⁻¹¹ m³ kg⁻¹ s⁻² (doğrusal havuz)
-- G: 6,673896 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00027 10⁻¹¹ m³ kg⁻¹ s⁻², %95 inanılırlık aralığı [6,673342, 6,674415] 10⁻¹¹ m³ kg⁻¹ s⁻²; τ'nun sonsal ortancası 0,00094 10⁻¹¹ m³ kg⁻¹ s⁻² (Bayes)
+- G: 6,673773 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,0012 10⁻¹¹ m³ kg⁻¹ s⁻², %95 kapsam aralığı [6,671276; 6,675763] 10⁻¹¹ m³ kg⁻¹ s⁻² (doğrusal havuz)
+- G: 6,673896 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00027 10⁻¹¹ m³ kg⁻¹ s⁻², %95 inanılırlık aralığı [6,673342; 6,674415] 10⁻¹¹ m³ kg⁻¹ s⁻²; τ'nun sonsal medyanı 0,00094 10⁻¹¹ m³ kg⁻¹ s⁻² (Bayes)
 - G: 6,673900 10⁻¹¹ m³ kg⁻¹ s⁻², standart belirsizlik 0,00025 10⁻¹¹ m³ kg⁻¹ s⁻²; τ = 0,00091 ± 0,00020 10⁻¹¹ m³ kg⁻¹ s⁻² (en çok olabilirlik)
 
 **Notlar:**
@@ -6163,10 +6163,10 @@ Süren anahtar karşılaştırma BIPM.RI(II)-K1.Co-60'tan, NICOB kılavuzunda (�
 
 **Sonuç:**
 
-- A (SIR equivalent activity): uzlaşı değeri 7062,06 kBq, standart belirsizlik 4,3 kBq, %95 kapsam aralığı [7053,39, 7070,70] kBq (DerSimonian–Laird, parametrik bootstrap)
+- A (SIR equivalent activity): uzlaşı değeri 7062,06 kBq, standart belirsizlik 4,3 kBq, %95 kapsam aralığı [7053,39; 7070,70] kBq (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 12 kBq; Cochran Q = 36,89, serbestlik derecesi 18
-- A (SIR equivalent activity): 7063,81 kBq, standart belirsizlik 29 kBq, %95 kapsam aralığı [7012,61, 7127,20] kBq (doğrusal havuz)
-- A (SIR equivalent activity): 7062,03 kBq, standart belirsizlik 4,6 kBq, %95 inanılırlık aralığı [7053,12, 7071,35] kBq; τ'nun sonsal ortancası 12 kBq (Bayes)
+- A (SIR equivalent activity): 7063,81 kBq, standart belirsizlik 29 kBq, %95 kapsam aralığı [7012,61; 7127,20] kBq (doğrusal havuz)
+- A (SIR equivalent activity): 7062,03 kBq, standart belirsizlik 4,6 kBq, %95 inanılırlık aralığı [7053,12; 7071,35] kBq; τ'nun sonsal medyanı 12 kBq (Bayes)
 
 **Notlar:**
 
@@ -6313,31 +6313,31 @@ NUM kılavuzu §11: 2010 CODATA değerlerinden σ = 32π⁵hR⁴R∞⁴/(15A_r(e
 
 **Çalıştırma:** `kapsam run library/physical/num-11-stefan-boltzmann.json --lang tr`
 
-### Birbiriyle tutarsız 22 kestirimden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)
+### Birbiriyle tutarsız 22 tahminden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)
 
 `possolo-meija-2022-hubble-lemaitre-constant-laplace` — Possolo & Meija, Consensus Building, Hubble-Lemaître Constant, pp. 146–151
 
-H₀'ın son kestirimleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir.
+H₀'ın son tahminleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir.
 
 **Yaklaşım:** laboratuvarlar arası karşılaştırmanın uzlaşı değeri (NIST Consensus Builder)
 
 **Adımlar:**
 
-1. 22 kestirimin standart sapması 2,76, belirsizliklerinin ortancası 1,95 (km/s)/Mpc'dir; ön kestirim τ = √(2,76² − 1,95²) = 1,95 (km/s)/Mpc.
-2. Önseller kitabın Stan kodundaki gibidir: H₀ ~ N(67,4, 100²); τ ortancası mad(x) = 1,4826 × ortanca|x − ortanca(x)| = 2,89107 (km/s)/Mpc olan yarım Cauchy. Laplace etkilerinin ölçeği τ/√2'dir, böylece τ bunların standart sapmasıdır.
-3. Her kestirimin olabilirliği bir Laplace ve bir normal yoğunluğun evrişimidir ve erfc ile kapalı bir biçimi vardır; (H₀, τ) sonsalı MCMC yerine iki boyutlu bir ızgarada hesaplanır (kitap: Stan, 10⁶ yinelemeli 4 zincir).
-4. Sonsal: basılı değerlerle aynı, H₀ = 71,69 (km/s)/Mpc, u = 0,66 (km/s)/Mpc, τ ortancası 2,03 (km/s)/Mpc. Planck'ın 67,36(54) değeriyle karşılaştırma: z = (71,69 − 67,36)/√(0,66² + 0,54²) = 5,1; Hubble gerilimi.
+1. 22 tahminin standart sapması 2,76, belirsizliklerinin medyanı 1,95 (km/s)/Mpc'dir; ön tahmin τ = √(2,76² − 1,95²) = 1,95 (km/s)/Mpc.
+2. Önseller kitabın Stan kodundaki gibidir: H₀ ~ N(67,4, 100²); τ medyanı mad(x) = 1,4826 × medyan|x − medyan(x)| = 2,89107 (km/s)/Mpc olan yarım Cauchy. Laplace etkilerinin ölçeği τ/√2'dir, böylece τ bunların standart sapmasıdır.
+3. Her tahminin olabilirliği bir Laplace ve bir normal yoğunluğun evrişimidir ve erfc ile kapalı bir biçimi vardır; (H₀, τ) sonsalı MCMC yerine iki boyutlu bir ızgarada hesaplanır (kitap: Stan, 10⁶ yinelemeli 4 zincir).
+4. Sonsal: basılı değerlerle aynı, H₀ = 71,69 (km/s)/Mpc, u = 0,66 (km/s)/Mpc, τ medyanı 2,03 (km/s)/Mpc. Planck'ın 67,36(54) değeriyle karşılaştırma: z = (71,69 − 67,36)/√(0,66² + 0,54²) = 5,1; Hubble gerilimi.
 
 **Sonuç:**
 
-- H₀: uzlaşı değeri 71,5428 (km/s)/Mpc, standart belirsizlik 0,63 (km/s)/Mpc, %95 kapsam aralığı [70,2766, 72,7883] (km/s)/Mpc (DerSimonian–Laird, parametrik bootstrap)
+- H₀: uzlaşı değeri 71,5428 (km/s)/Mpc, standart belirsizlik 0,63 (km/s)/Mpc, %95 kapsam aralığı [70,2766; 72,7883] (km/s)/Mpc (DerSimonian–Laird, parametrik bootstrap)
 - Karanlık belirsizlik τ = 2,0 (km/s)/Mpc; Cochran Q = 46,66, serbestlik derecesi 21
-- H₀: 71,6915 (km/s)/Mpc, standart belirsizlik 0,66 (km/s)/Mpc, %95 inanılırlık aralığı [70,4037, 73,0082] (km/s)/Mpc; τ'nun sonsal ortancası 2,0 (km/s)/Mpc (Bayes)
+- H₀: 71,6915 (km/s)/Mpc, standart belirsizlik 0,66 (km/s)/Mpc, %95 inanılırlık aralığı [70,4037; 73,0082] (km/s)/Mpc; τ'nun sonsal medyanı 2,0 (km/s)/Mpc (Bayes)
 
 **Notlar:**
 
 - Etiketler kitabı izler; hst etiketli iki çalışma ilk yazarlarıyla ayrılmıştır (Riess 2019, Freedman 2019). Kitapta hafif asimetrik belirsizlikler sol ve sağ belirsizliklerin geometrik ortalamasıyla değiştirilmiştir.
-- Karşılaştırma için DerSimonian–Laird kestirimi (normal etkiler) de gösterilmiştir.
+- Karşılaştırma için DerSimonian–Laird tahmini (normal etkiler) de gösterilmiştir.
 
 **Çalıştırma:** `kapsam run library/physical/possolo-meija-2022-hubble-lemaitre-constant-laplace.json --lang tr`
 
@@ -6422,8 +6422,8 @@ Senaryo 2: düzeltme uygulanmaz, belirsizliğine katılır, u² = 0,5² + (%0,05
 
 **Sonuç:**
 
-- dp = (-0,6 ± 1,8) Pa; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
-- dp için -1,2795 Pa ≤ dp ≤ 1,2795 Pa şartına uygunluk olasılığı: p_c = %75; basit kabul kuralına göre kabul.
+- dp = (−0,6 ± 1,8) Pa; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- dp için −1,2795 Pa ≤ dp ≤ 1,2795 Pa şartına uygunluk olasılığı: p_c = %75; basit kabul kuralına göre kabul.
 
 **Çalıştırma:** `kapsam run library/pressure/emue-e2.2-vacuum-gauge-sum-model-correlated.json --lang tr`
 
@@ -6442,8 +6442,8 @@ Senaryo 2: düzeltme uygulanmaz, belirsizliğine katılır, u² = 0,5² + (%0,05
 
 **Sonuç:**
 
-- dp = (-0,6 ± 2,3) Pa; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
-- dp için -1,2795 Pa ≤ dp ≤ 1,2795 Pa şartına uygunluk olasılığı: p_c = %67; basit kabul kuralına göre kabul.
+- dp = (−0,6 ± 2,3) Pa; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- dp için −1,2795 Pa ≤ dp ≤ 1,2795 Pa şartına uygunluk olasılığı: p_c = %67; basit kabul kuralına göre kabul.
 
 **Çalıştırma:** `kapsam run library/pressure/emue-e2.2-vacuum-gauge-sum-model-correlation-ignored.json --lang tr`
 

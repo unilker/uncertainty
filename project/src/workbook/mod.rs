@@ -537,12 +537,12 @@ fn model_workbook(p: &Project, a: &Analysis, lang: Lang) -> Result<Workbook, Pro
         t(
             lang,
             "Measurement model evaluated at the estimates and at xᵢ ± h, h = 0.001 u(xᵢ)",
-            "Ölçüm modeli, kestirimlerde ve xᵢ ± h noktalarında (h = 0,001 u(xᵢ))",
+            "Ölçüm modeli, tahminlerde ve xᵢ ± h noktalarında (h = 0,001 u(xᵢ))",
         ),
         Style::Title,
     );
     sm.text(2, 0, t(lang, "Quantity", "Büyüklük"), Style::Heading);
-    sm.text(2, 1, t(lang, "Estimates", "Kestirimler"), Style::Heading);
+    sm.text(2, 1, t(lang, "Estimates", "Tahminler"), Style::Heading);
     sm.text(3, 0, "h", Style::Bold);
     let row_of = |k: usize| 4 + k as u32; // variable k (input, intermediate or output)
     let out_row = row_of(n + ni);
@@ -754,10 +754,10 @@ fn model_workbook(p: &Project, a: &Analysis, lang: Lang) -> Result<Workbook, Pro
     let info = info_sheet(p, lang, &fails, &[
         t(lang,
           "Inputs: the data of the project file. The estimates xᵢ and standard uncertainties u(xᵢ) are calculated by the spreadsheet from them (formulas in columns K and L).",
-          "Girdiler: proje dosyasının verileri. Kestirimler xᵢ ve standart belirsizlikler u(xᵢ) bu verilerden elektronik tabloda hesaplanır (K ve L sütunlarındaki formüller)."),
+          "Girdiler: proje dosyasının verileri. Tahminler xᵢ ve standart belirsizlikler u(xᵢ) bu verilerden elektronik tabloda hesaplanır (K ve L sütunlarındaki formüller)."),
         t(lang,
           "Model: the measurement model written as spreadsheet formulas and evaluated at the estimates and with each input shifted by ±h, h = 0.001 u(xᵢ); the sensitivity coefficients are the central differences (the idea of Kragten's spreadsheet, Eurachem/CITAC QUAM:2012 Appendix E).",
-          "Model: ölçüm modeli elektronik tablo formülü olarak yazılmış ve kestirimlerde ve her girdi ±h kaydırılarak (h = 0,001 u(xᵢ)) hesaplanmıştır; duyarlılık katsayıları merkezi farklardır (Kragten tablosu yaklaşımı, Eurachem/CITAC QUAM:2012 Ek E)."),
+          "Model: ölçüm modeli elektronik tablo formülü olarak yazılmış ve tahminlerde ve her girdi ±h kaydırılarak (h = 0,001 u(xᵢ)) hesaplanmıştır; duyarlılık katsayıları merkezi farklardır (Kragten tablosu yaklaşımı, Eurachem/CITAC QUAM:2012 Ek E)."),
         t(lang,
           "Budget: law of propagation of uncertainty with the correlation coefficients (GUM 5.1.2, 5.2.2), Welch–Satterthwaite formula (GUM G.4.1), coverage factor from the t-distribution (GUM G.6.4).",
           "Bütçe: korelasyon katsayılarıyla belirsizliğin yayılması yasası (GUM 5.1.2, 5.2.2), Welch–Satterthwaite formülü (GUM G.4.1), t dağılımından kapsam faktörü (GUM G.6.4)."),

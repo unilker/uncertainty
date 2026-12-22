@@ -48,6 +48,9 @@ kalmaz. Metin alanları (başlıklar, tanımlar, açıklamalar, notlar, referans
 Beklenen değerler bu durumda ayrıca: `gum.bounded_low`, `gum.bounded_high` (kesilmiş aralık) ve `mcm.bounded_fraction`,
 `mcm.bounded_estimate`, `mcm.bounded_standard_uncertainty`, `mcm.bounded_low`, `mcm.bounded_high`.
 
+Bir girdi çifti `correlations` içinde bir kez yer alabilir; aynı çiftin farklı değerlerle iki kez verilmesi
+hatadır (aynı değerle iki kez verilirse kabul edilir).
+
 Bir girdinin `dof` alanı GUM yaklaşımındaki serbestlik derecesidir (varsayılan ∞; A tipi dağılımlar bunu
 kendileri belirler).
 
@@ -84,7 +87,12 @@ grubun üyelerinin `dof` değeri aynı ve sonlu olmalıdır. Her grup Welch–Sa
 
 Yazılmayan alanlar gösterilen varsayılanları alır. `coverage_factor`, `coverage_probability`'yi geçersiz kılar; `"dominant_rectangular": true`, k'yı en büyük dikdörtgen katkının normal dağılımla konvolüsyonundan alır (UKAS M3003 Ek C, bölüm 3.7) ve `coverage_factor` ile birlikte kullanılamaz; `adaptive`,
 `trials`'ı geçersiz kılar; Monte Carlo kapsam olasılığı varsayılan olarak GUM sonucununkidir. Yöntemlerden
-birini atlamak için `"gum": null` veya `"mcm": null` yazınız.
+birini atlamak için `"gum": null` veya `"mcm": null` yazınız. Uyarlamalı yöntemin `max_trials` değeri,
+max(100/(1 − p), 10⁴) denemelik partilerinden ikisine izin vermelidir (çok çıktılı modelde on birine, 13.3).
+
+Makinece okunabilir sonuçlar (`--format json`) uyarıları `{ "code", "message" }` listeleri olarak taşır:
+`gum.warnings` (3.9), `mcm.warnings` (4.6) ve çok çıktılı modelde ilgili çıktıyı (`output`) da veren
+`multivariate.gum.warnings` (13.2) ile `multivariate.mcm.warnings`.
 
 ## 7.5 `reporting`
 
@@ -420,7 +428,11 @@ dağılımı verir (NIST Decision Tree).
 Program, alanı adıyla belirten bir iletiyle şunları reddeder: bilinmeyen alanlar; `model`, `topdown`,
 `proficiency`, `calibration`, `precision_experiment`, `multivariate`, `control_chart`, `sampling`, `error_function`, `multicomponent_conformity` ve `consensus` bölümlerinden birden fazlasını içeren veya hiçbirini içermeyen proje; tutarsız seçenekler (örneğin `sd` ile birlikte `expanded`); `levels`
 verilmemiş mutlak top-down bileşenleri; hiçbir bileşenin geçerli olmadığı bir düzey; Monte Carlo yönteminde
-korelasyonlu normal olmayan girdiler; sonlu olmayan veriler.
+korelasyonlu normal olmayan girdiler; bir korelasyon matrisi oluşturmayan korelasyon katsayıları veya farklı
+değerlerle iki kez verilen bir çift; `max_trials` değeri iki partiye izin vermeyen uyarlamalı Monte Carlo
+yöntemi; kayan noktalı sayıların ölçüm belirsizliğini taşıyamayacağı kadar sıfırdan uzak tolerans sınırları,
+ölçülen değerler veya süreç olasılık yoğunluğu ortalaması ya da süreç olasılık yoğunluğundan o kadar uzak
+sınırlar (11.3); sonlu olmayan veriler.
 
 ## 7.16 `expected`
 

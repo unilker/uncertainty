@@ -131,17 +131,17 @@ tersinden gelir. Az sonuçla bunlar küçük kalır; bootstrap tercih edilir.
 
 **Bayesçi rastgele etkiler modeli (NICOB §A.3; IUPAC 2024 Örnek 4M ve 4N).** σ_j = u_j ile normal olabilirlik,
 τ için yarım Cauchy, μ için normal ya da düz önsel. `"bayes": {}` ile NICOB varsayılanları kullanılır: τ
-önselinin ortancası |x_j − ortanca(x)|'lerin ortancasıdır, μ düzdür (NICOB: N(0, 10⁵)). μ analitik olarak
+önselinin medyanı |x_j − medyan(x)|'lerin medyanıdır, μ düzdür (NICOB: N(0, 10⁵)). μ analitik olarak
 integre edilir, τ'nun sonsalı önsel olasılıkta düzgün 10⁵ noktalı bir ızgarada (τ = s·tan(πθ/2)) hesaplanır.
 Sonuç kesindir ve her çalıştırmada aynıdır; NICOB ve rehber MCMC kullanır. Rapor μ'nün sonsal ortalamasını ve
-standart sapmasını, kantil aralığını, sağa çarpık τ'nun sonsal ortancasını ve aralığını verir. Sonlu ν_j için
+standart sapmasını, kantil aralığını, sağa çarpık τ'nun sonsal medyanını ve aralığını verir. Sonlu ν_j için
 NICOB'un σ_j önselleri uygulanmamıştır.
 
 `"effects": "laplace"` ile laboratuvar etkileri standart sapması τ olan bir Laplace dağılımına sahiptir; NIST
 Decision Tree bunu birkaç sonuç diğerlerinden çok uzakta olduğunda (normalden ağır kuyruklar) önerir. Her
 sonucun olabilirliği bir Laplace ve bir normal yoğunluğun kapalı biçimli evrişimidir; μ ve τ iki boyutlu bir
 ızgarada hesaplanır (20 sonuç için yaklaşık bir saniye). Possolo & Meija (2022) bu modeli Hubble–Lemaître
-sabitinin 22 kestirimine Stan ile uydurur; program aynı 71,69(66) (km/s)/Mpc değerini verir.
+sabitinin 22 tahminine Stan ile uydurur; program aynı 71,69(66) (km/s)/Mpc değerini verir.
 
 Kütüphane: Koepke vd. 2017 (G, ¹³⁷Cs ve ⁹⁰Sr yarı ömürleri), IUPAC 2024 Örnek 3E/4M/4N (iridyum) ve 4F
 (CCQM-K145), Possolo & Meija 2022 (Hubble–Lemaître sabiti).

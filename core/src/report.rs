@@ -114,9 +114,64 @@ pub fn round_significant(x: f64, sig: u32, rule: Rounding) -> f64 {
     round_to_place(x, significant_place(x, sig, rule), rule)
 }
 
+/// A number with `sig` significant digits as it is printed in a text: in
+/// decimal notation for magnitudes from 10⁻⁴ up to 10¹⁰, with a power of ten
+/// (a × 10ⁿ) otherwise, with the minus sign U+2212 and a decimal point.
+pub fn format_significant(x: f64, sig: usize) -> String {
+    if x.is_nan() {
+        return "—".to_string();
+    }
+    if x.is_infinite() {
+        return if x < 0.0 { "−∞" } else { "∞" }.to_string();
+    }
+    if x == 0.0 {
+        return "0".to_string();
+    }
+    let mut e = x.abs().log10().floor() as i32;
+    // Rounding may carry into the next decade (9.999 → 10.0).
+    let scale = 10f64.powi(sig as i32 - 1 - e);
+    if (x.abs() * scale).round() >= 10f64.powi(sig as i32) {
+        e += 1;
+    }
+    let text = if (-4..10).contains(&e) {
+        let decimals = (sig as i32 - 1 - e).max(0) as usize;
+        format!("{x:.decimals$}")
+    } else {
+        let m = x / 10f64.powi(e);
+        format!("{m:.prec$} × 10{}", superscript(e), prec = sig.saturating_sub(1))
+    };
+    match text.strip_prefix('-') {
+        Some(rest) => format!("−{rest}"),
+        None => text,
+    }
+}
+
+/// An integer in superscript digits.
+pub fn superscript(e: i32) -> String {
+    e.to_string()
+        .chars()
+        .map(|c| match c {
+            '-' => '⁻',
+            '0' => '⁰',
+            '1' => '¹',
+            '2' => '²',
+            '3' => '³',
+            '4' => '⁴',
+            '5' => '⁵',
+            '6' => '⁶',
+            '7' => '⁷',
+            '8' => '⁸',
+            '9' => '⁹',
+            other => other,
+        })
+        .collect()
+}
+
 /// Formats x rounded to the decimal place 10^place.
 pub fn format_at_place(x: f64, place: i32, rule: Rounding) -> String {
     let v = round_to_place(x, place, rule);
+    // A negative value that rounds to zero is zero, not "-0.0".
+    let v = if v == 0.0 { 0.0 } else { v };
     let decimals = if place < 0 { (-place) as usize } else { 0 };
     format!("{v:.decimals$}")
 }

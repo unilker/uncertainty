@@ -170,7 +170,7 @@
       "results": {
         "dp": {
           "conformance_probability": {
-            "value": 0.669,
+            "value": 0.67,
             "tolerance": 0.005
           },
           "accepted": true

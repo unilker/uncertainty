@@ -6,6 +6,7 @@ use crate::schema::{AnalysisSpec, Check, CorrelationSpec, InputSpec, NamedExpres
 use crate::{to_distribution, Overrides, ProjectError};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use uncertainty_core::mcm::Verdict;
 use uncertainty_core::multivariate::{
     self, MultiMcmOptions, MultiTrials, MultiValidation, MultivariateGum, MultivariateMcm, MultivariateModel,
     ObservationCovariance,
@@ -331,18 +332,28 @@ pub fn check(e: &ExpectedMultivariate, a: &MultivariateAnalysis, out: &mut Vec<c
         (
             "multivariate.ellipsoid_validated",
             e.ellipsoid_validated,
-            a.validation.as_ref().map(|v| v.ellipsoid_validated),
+            a.validation.as_ref().and_then(|v| v.ellipsoid).and_then(decided),
         ),
         (
             "multivariate.rectangle_validated",
             e.rectangle_validated,
-            a.validation.as_ref().map(|v| v.rectangle_validated),
+            a.validation.as_ref().and_then(|v| decided(v.rectangle)),
         ),
     ] {
         if let (Some(w), true) = (want, a.mcm.is_some()) {
             let b = |x: bool| if x { 1.0 } else { 0.0 };
             push(what.into(), got.map(b), b(w), 0.0);
         }
+    }
+}
+
+/// A verdict as a yes or no; a comparison that shows nothing has neither, and
+/// matches no expectation.
+fn decided(v: Verdict) -> Option<bool> {
+    match v {
+        Verdict::Validated => Some(true),
+        Verdict::NotValidated => Some(false),
+        Verdict::Inconclusive => None,
     }
 }
 
@@ -361,8 +372,17 @@ pub fn results_json(a: &MultivariateAnalysis) -> serde_json::Value {
             "lambda_max": g.lambda_max,
             "sensitivity": g.sensitivity,
             "coverage_probability": g.coverage_probability,
-            "k_ellipsoid": g.k_ellipsoid,
+            // null: dependent output quantities, whose covariance matrix defines no hyper-ellipsoid.
+            "k_ellipsoid": (!uncertainty_core::multivariate::is_singular(&g.covariance)).then_some(g.k_ellipsoid),
             "k_rectangle": g.k_rectangle,
+            // The warnings of the evaluation, each with its output quantity, and the outcome of the comparison
+            // with the Monte Carlo method where it is not a validation (no output quantity: it is about them all).
+            "warnings": g.warnings.iter().map(|(output, w)| json!({
+                "output": output, "code": crate::warning_code(w),
+                "message": crate::for_several_outputs(output, w.to_string()),
+            })).chain(crate::report::multivariate_validation_texts(a, crate::Lang::En).into_iter().map(
+                |(code, message)| json!({ "output": null, "code": code, "message": message }),
+            )).collect::<Vec<_>>(),
         })),
         "mcm": a.mcm.as_ref().map(|m| json!({
             "estimate": m.estimate,
@@ -386,7 +406,19 @@ pub fn results_json(a: &MultivariateAnalysis) -> serde_json::Value {
             "ndig": v.ndig,
             "delta": v.delta, "d_estimate": v.d_estimate, "d_uncertainty": v.d_uncertainty,
             "rho": v.rho, "d_lambda": v.d_lambda,
-            "kappa_p": v.kappa_p, "d_kp": v.d_kp, "kappa_q": v.kappa_q, "d_kq": v.d_kq,
+            "kappa_p": v.ellipsoid.map(|_| v.kappa_p), "d_kp": v.ellipsoid.map(|_| v.d_kp),
+            "kappa_q": v.kappa_q, "d_kq": v.d_kq,
+            // Standard errors that the sampling leaves in the Monte Carlo results (null: too few trials).
+            "standard_errors": v.standard_errors.as_ref().map(|s| json!({
+                "estimate": s.estimate, "uncertainty": s.uncertainty, "lambda_max": s.lambda_max,
+                "k_ellipsoid": if s.k_ellipsoid.is_nan() { None } else { Some(s.k_ellipsoid) },
+                "k_rectangle": s.k_rectangle,
+            })),
+            "moments": crate::verdict_code(v.moments),
+            // null: the hyper-ellipsoid is not defined (dependent output quantities).
+            "ellipsoid": v.ellipsoid.map(crate::verdict_code),
+            "rectangle": crate::verdict_code(v.rectangle),
+            "verdict": crate::verdict_code(v.verdict()),
             "moments_validated": v.moments_validated,
             "ellipsoid_validated": v.ellipsoid_validated,
             "rectangle_validated": v.rectangle_validated,

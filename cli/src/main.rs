@@ -34,6 +34,11 @@ RUN OPTIONS:
     --no-mcm              skip the Monte Carlo evaluation
     --trials N            fixed number of Monte Carlo trials (overrides the project)
     --seed S              random-number seed (overrides the project)
+    --strict              exit status 1 if the result carries a warning of the GUM uncertainty framework or of
+                          the Monte Carlo method, if the estimate lies outside the physical bounds of the
+                          measurand, or if the comparison with the Monte Carlo method does not validate the
+                          result, be it that it refutes it or that it shows nothing (the report is written
+                          all the same; the warnings are repeated on standard error, in English)
 
 CHECK:
     Runs every project file (directories are searched recursively for *.json)
@@ -414,10 +419,12 @@ fn cmd_run(args: &[String]) -> Result<bool, String> {
     let mut format = None;
     let mut output: Option<PathBuf> = None;
     let mut ov = Overrides::default();
+    let mut strict = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--lang" => lang = value(args, &mut i, "--lang")?.parse()?,
+            "--strict" => strict = true,
             "--format" => {
                 format = Some(match value(args, &mut i, "--format")? {
                     "md" | "markdown" => Format::Markdown,
@@ -474,6 +481,13 @@ fn cmd_run(args: &[String]) -> Result<bool, String> {
             use std::io::Write as _;
             std::io::stdout().write_all(&bytes).map_err(|e| e.to_string())?;
         }
+    }
+    if strict {
+        let signals = project::signals(&a);
+        for (code, message) in &signals {
+            eprintln!("warning: {code}: {message}");
+        }
+        return Ok(signals.is_empty());
     }
     Ok(true)
 }

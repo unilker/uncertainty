@@ -32,8 +32,9 @@ cargo build --release
 | `--format md`, `html`, `json`, `pdf` | Markdown, grafikli bağımsız HTML, makinece okunabilir sonuçlar veya PDF belgesi (A4, grafiksiz); varsayılan olarak `--output` dosyasının uzantısından, aksi halde Markdown |
 | `--output DOSYA` (`-o`) | raporu dosyaya yazar |
 | `--no-mcm` | Monte Carlo hesabını atlar |
-| `--trials N` | sabit Monte Carlo deneme sayısı (projedekini geçersiz kılar) |
+| `--trials N` | sabit Monte Carlo deneme sayısı (projedekini geçersiz kılar; `global_trials` veren bir uygunluk projesinde o sayıyı da, 11) |
 | `--seed S` | rastgele sayı tohumu (projedekini geçersiz kılar) |
+| `--strict` | sonuç GUM belirsizlik yaklaşımının veya Monte Carlo yönteminin bir uyarısını taşıyorsa, tahmin ölçülen büyüklüğün fiziksel sınırlarının dışındaysa ya da Monte Carlo yöntemiyle karşılaştırma sonucu doğrulamıyorsa — ister çürütsün (`not_validated`) ister kararsız bıraksın (`validation_inconclusive`, 4.4) — çıkış kodu 1. Rapor yine yazılır; uyarılar kodlarıyla birlikte, raporun dili ne olursa olsun İngilizce olarak standart hata akışında yinelenir (böyle bir sonucu görülmeden ileriye aktarmaması gereken betikler için) |
 
 `check` seçenekleri:
 

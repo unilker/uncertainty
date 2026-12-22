@@ -48,6 +48,9 @@ as `{ "en": "…", "tr": "…" }`.
 values then also: `gum.bounded_low`, `gum.bounded_high` (the truncated interval) and `mcm.bounded_fraction`,
 `mcm.bounded_estimate`, `mcm.bounded_standard_uncertainty`, `mcm.bounded_low`, `mcm.bounded_high`.
 
+A pair of inputs may appear once in `correlations`; the same pair given twice with different values is an
+error (given twice with the same value it is accepted).
+
 `dof` of an input is its degrees of freedom for the GUM framework (default ∞; Type A distributions set it
 themselves).
 
@@ -84,7 +87,12 @@ formula (§3.6).
 
 Omitted fields take the defaults shown. `coverage_factor` overrides `coverage_probability`; `"dominant_rectangular": true` takes k from the convolution of the largest rectangular contribution with a normal distribution (UKAS M3003 Appendix C, section 3.7) and cannot be combined with `coverage_factor`; `adaptive`
 overrides `trials`; the Monte Carlo coverage probability defaults to that of the GUM result. Set `"gum": null`
-or `"mcm": null` to skip one of the methods.
+or `"mcm": null` to skip one of the methods. `max_trials` of the adaptive procedure must allow two of its
+batches of max(100/(1 − p), 10⁴) trials (eleven for a model with several output quantities, 13.3).
+
+The machine-readable results (`--format json`) carry the warnings as lists of `{ "code", "message" }`:
+`gum.warnings` (3.9), `mcm.warnings` (4.6) and, for a model with several output quantities,
+`multivariate.gum.warnings` with the `output` concerned (13.2) and `multivariate.mcm.warnings`.
 
 ## 7.5 `reporting`
 
@@ -419,7 +427,10 @@ distribution (NIST Decision Tree).
 The program refuses, with a message naming the field: unknown fields; a project with more or fewer than one
 of `model`, `topdown`, `proficiency`, `calibration`, `precision_experiment`, `multivariate`, `control_chart`, `sampling`, `error_function`, `multicomponent_conformity` and `consensus`; inconsistent alternatives (e.g. `sd` together with `expanded`); absolute top-down
 components without `levels`; a level where no component applies; correlated non-Gaussian inputs in the Monte
-Carlo method; non-finite data.
+Carlo method; correlation coefficients that do not form a correlation matrix, or a pair given twice with
+different values; an adaptive Monte Carlo procedure whose `max_trials` does not allow two batches; tolerance
+limits, measured values or a mean of the process PDF so far from zero, or limits so far from the process PDF,
+that floating-point numbers do not carry the measurement uncertainty there (11.3); non-finite data.
 
 ## 7.16 `expected`
 

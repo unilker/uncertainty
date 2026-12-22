@@ -677,6 +677,11 @@ void main() {
       // A table of two columns is a list of names and values; the budget, too wide for the screen, one card per
       // input quantity. Nothing is scrolled sideways.
       final list = find.descendant(of: find.byKey(const Key('results-list')), matching: find.byType(Scrollable)).first;
+      // After the reported result comes the warning that the Monte Carlo method does not validate the GUM interval
+      // of this example at two digits, then the table of the result.
+      await tester.scrollUntilVisible(find.byKey(const Key('warning')), 100, scrollable: list);
+      expect(find.textContaining('does not validate the coverage interval'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Expanded uncertainty'), 100, scrollable: list);
       expect(find.text('Expanded uncertainty'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Uncertainty budget'), 300, scrollable: list);
       await tester.drag(list, const Offset(0, -500));

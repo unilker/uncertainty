@@ -45,6 +45,24 @@ The report gives:
 
 For two outputs the areas of both regions are given as well.
 
+The elements of U_y are sums of products that can cancel (Y = X₁ − X₂ with r(X₁, X₂) = 1). They are formed as
+for one output quantity (3.4): each product without rounding error, the sum without rounding between its
+terms. U_y is then symmetric by construction, and a variance is not negative by the rounding of its terms.
+
+**Warnings.** The law of propagation is of the first order here; JCGM 102 gives no higher-order terms. What it
+cannot see is reported for each output with the warnings of a model with one output quantity (3.9), each
+message beginning with the name of the output: `zero_sensitivity`, `nonlinear_estimate`, `unseen_dependence`,
+`beyond_second_order` and `cancellation`. An implicit model has no expression for Y_j that could be
+differentiated twice. It is solved one standard uncertainty away from the estimates instead, in the same
+directions (each input, pairs of inputs, all together), and each output is compared with what its sensitivity
+coefficients give; a difference above a tenth of u(y_j), or any difference where u(y_j) = 0, is reported as
+`not_linear`. In the machine-readable results the warnings are `multivariate.gum.warnings`, each with `output`,
+`code` and `message`; the messages name the standard uncertainty of the output, u(Y_j). The remedy is the Monte
+Carlo method, except for `cancellation` (3.9), which asks for the correlation coefficients or the form of the
+model to be checked. The coordinate transformation of JCGM 102 9.3 shows them: at the point (0.001, 0) with
+u = 0.01 the magnitude carries `nonlinear_estimate` and `beyond_second_order`, the phase `zero_sensitivity` and
+`unseen_dependence`, and the Monte Carlo method validates neither coverage region.
+
 ## 13.3 Monte Carlo method (clause 7)
 
 The same draws of the inputs are evaluated for all outputs, so the correlations between the outputs follow
@@ -58,25 +76,46 @@ matrix of the draws (7.6). The coverage factors are found as follows:
 - **coverage of the GUM regions**: the fraction of the Monte Carlo draws that falls inside them.
 
 The adaptive procedure (7.8.3) runs at least eleven batches of max(10⁴, 100/(1 − p)) trials each. It stops
-when twice the standard deviation of the batch averages is within the numerical tolerance for every result:
-the estimates, the standard uncertainties, the largest eigenvalue of the correlation matrix, k_p and k_q.
+when twice the standard deviation of the average of the batch results is within the numerical tolerance for
+every result: the estimates, the standard uncertainties, the largest eigenvalue of the correlation matrix, k_p
+and k_q. A `max_trials` that does not allow eleven batches is an error; a procedure that stops because a
+further batch would exceed `max_trials`, before the results have stabilized, gives the warning
+`not_converged` (4.6).
 
 ## 13.4 Validation (clause 8)
 
 When both methods are run with the same coverage probability, the GUM results are compared with the Monte
-Carlo results. The quantities compared are y_j, u(y_j), λ_max of the correlation matrix, k_p and k_q. The
-tolerances are formed from the Monte Carlo values with `validation_ndig` significant digits (default 2). The
-report states separately whether the hyper-ellipsoid and the hyper-rectangle are validated. In the additive
-model with a rectangular common effect (9.2.3), for example, the estimates, uncertainties and correlation
-agree, but neither coverage region does: the GUM k_p of 2.45 compares with 2.38 from the Monte Carlo method.
+Carlo results (8.3). The quantities compared are y_j, u(y_j), λ_max of the correlation matrix, k_p and k_q. The
+tolerances are formed from the Monte Carlo values with `validation_ndig` significant digits (default 2).
 
-The reported result is the Monte Carlo result unless the GUM hyper-ellipsoid is validated.
+As for one output quantity (4.4), a difference is compared with its tolerance given the standard error that
+the trials leave in the Monte Carlo result; JCGM 102 8.3 note 3 asks for Monte Carlo results to one fifth of
+the tolerances. The standard errors are found from blocks of the draws: each block is summarized as the whole
+run is, and the standard deviation of the block results divided by the square root of their number is the
+standard error (up to 64 blocks of at least 100/(1 − p) draws; with fewer than eight such blocks there is no
+standard error, and nothing is decided). The table of the report gives the difference, the tolerance, the
+standard error and the outcome of every comparison — within the tolerance, beyond it, or not decided — and
+the report states the verdict for the hyper-ellipsoid and for the hyper-rectangle: validated, not validated or
+inconclusive. The verdict for a region covers the estimates, the standard uncertainties and λ_max as well as
+its coverage factor. In the additive model with a rectangular common effect (9.2.3), for example, the
+estimates, uncertainties and correlation agree, but neither coverage region does: the GUM k_p of 2.45 compares
+with 2.38 from the Monte Carlo method.
+
+The results are stated as for one output quantity: those of the GUM uncertainty framework, and beside them
+those of the Monte Carlo method where it does not validate them, with the warning `not_validated`
+(`multivariate.gum.warnings`, with `"output": null`), which names the quantities that differ and cites the
+advice of JCGM 102 8.1 to consider the Monte Carlo results. A comparison that is inconclusive leaves the
+results of the GUM uncertainty framework standing and gives the warning `validation_inconclusive`. `kapsam run
+--strict` ends with exit status 1 for either, as for any other warning.
 
 ## 13.5 Points to note
 
 - When an output depends exactly on the others, U_y is singular and no hyper-ellipsoid exists. An example is
-  Z² = R² + X² for the impedance (9.4.2.3 note 2). The program then reports the singularity rather than a
-  coverage factor.
+  Z² = R² + X² for the impedance (9.4.2.3 note 2). The same holds when the law of propagation gives an output
+  a standard uncertainty of zero. The program then reports the singularity rather than a coverage factor
+  (`k_ellipsoid` is `null`), leaves k_p out of the comparison and states the hyper-rectangle. A covariance
+  matrix that is singular for the GUM uncertainty framework only leaves the hyper-ellipsoid of the Monte Carlo
+  method in place.
 - With few indication values the multivariate t-distribution has heavy tails. For ν < 4 the Monte Carlo
   standard deviations and correlations converge as M^(−(1 − 2/ν)) instead of M^(−1/2): in 9.4 (ν = 3), the
   seeds 1–6 give u(R) between 0.128 Ω and 0.136 Ω with 10⁶ trials, and single seeds give much more (0.249 Ω

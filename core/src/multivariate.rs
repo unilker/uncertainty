@@ -14,7 +14,10 @@
 
 use crate::error::UncError;
 use crate::expr::{self, Expr, Program};
-use crate::mcm::{cholesky, coverage_count, numerical_tolerance, Sampler, StudentGroup};
+use crate::gum::{CoverageSpec, GumOptions, GumWarning};
+use crate::mcm::{
+    cholesky, compare, coverage_count, numerical_tolerance, verdict_of, Comparison, Sampler, StudentGroup, Verdict,
+};
 use crate::model::{Correlation, InputQuantity, Model};
 use crate::rng::Rng;
 use crate::special::{chi_squared_quantile, normal_quantile};
@@ -30,27 +33,6 @@ fn invalid(msg: impl Into<String>) -> UncError {
 // ---------------------------------------------------------------------------
 
 type Matrix = Vec<Vec<f64>>;
-
-fn mat_mul(a: &Matrix, b: &Matrix) -> Matrix {
-    let (n, k, m) = (a.len(), b.len(), b.first().map_or(0, Vec::len));
-    let mut c = vec![vec![0.0; m]; n];
-    for i in 0..n {
-        for l in 0..k {
-            let ail = a[i][l];
-            if ail != 0.0 {
-                for j in 0..m {
-                    c[i][j] += ail * b[l][j];
-                }
-            }
-        }
-    }
-    c
-}
-
-fn transpose(a: &Matrix) -> Matrix {
-    let m = a.first().map_or(0, Vec::len);
-    (0..m).map(|j| a.iter().map(|row| row[j]).collect()).collect()
-}
 
 /// Solves A X = B by Gaussian elimination with partial pivoting.
 fn solve(a: &Matrix, b: &Matrix) -> Option<Matrix> {
@@ -422,6 +404,7 @@ impl MultivariateBuilder {
             correlation[a][b] = r;
             correlation[b][a] = r;
         }
+        let mut stated_pairs: Vec<(usize, usize)> = Vec::new();
         for c in &self.correlations {
             let i = *index.get(&c.a).ok_or_else(|| UncError::UnknownSymbol(c.a.clone()))?;
             let j = *index.get(&c.b).ok_or_else(|| UncError::UnknownSymbol(c.b.clone()))?;
@@ -434,6 +417,14 @@ impl MultivariateBuilder {
                     c.a, c.b
                 )));
             }
+            // As for a model with one output: a pair stated twice with different values is a contradiction.
+            if stated_pairs.contains(&(i.min(j), i.max(j))) && correlation[i][j] != c.r {
+                return Err(UncError::InvalidCorrelation(format!(
+                    "r({}, {}) is given twice, as {} and as {}",
+                    c.a, c.b, correlation[i][j], c.r
+                )));
+            }
+            stated_pairs.push((i.min(j), i.max(j)));
             correlation[i][j] = c.r;
             correlation[j][i] = c.r;
         }
@@ -494,6 +485,75 @@ impl MultivariateModel {
             c[b][a] = v;
         }
         c
+    }
+
+    /// U_y = C U_x Cᵀ [JCGM 102 formula (3)], element by element as the sum Σ_ij c_ai u_i r_ij u_j c_bj of
+    /// products formed and summed without rounding error, as for one output quantity (`gum::evaluate`).
+    /// Contributions that cancel through a correlation coefficient of ±1 then leave a small further contribution
+    /// intact, the matrix is symmetric, and a variance is not negative by the rounding of its terms. A variance
+    /// that is negative within the tolerance of the correlation matrix check (rounded coefficients) is zero; one
+    /// that is more negative is an error.
+    pub fn propagated_covariance(&self, sensitivity: &Matrix) -> Result<Matrix, UncError> {
+        use crate::gum::{exact_sum, two_product};
+        let u: Vec<f64> = self.inputs.iter().map(InputQuantity::gum_standard_uncertainty).collect();
+        let (n, m) = (self.n_inputs(), sensitivity.len());
+        // Contributions u_i(y_a) = c_ai u(x_i).
+        let part: Matrix = sensitivity.iter().map(|row| (0..n).map(|i| row[i] * u[i]).collect()).collect();
+        let fixed = |i: usize, j: usize| {
+            self.fixed_cov.iter().find(|&&(a, b, _)| (a, b) == (i, j) || (a, b) == (j, i)).map(|&(_, _, v)| v)
+        };
+        let mut cov = vec![vec![0.0; m]; m];
+        let mut terms: Vec<f64> = Vec::new();
+        for a in 0..m {
+            for b in a..m {
+                terms.clear();
+                let mut magnitude = 0.0;
+                for i in 0..n {
+                    for j in 0..n {
+                        // Three factors: (x, y) exactly, then times z.
+                        let (x, y, z) = match fixed(i, j) {
+                            // A covariance given as such (a joint distribution of observed quantities).
+                            Some(v) => (sensitivity[a][i], v, sensitivity[b][j]),
+                            None if i == j => (part[a][i], part[b][i], 1.0),
+                            None => (part[a][i], self.correlation[i][j], part[b][j]),
+                        };
+                        if x == 0.0 || y == 0.0 || z == 0.0 {
+                            continue;
+                        }
+                        let (p, p_lo) = two_product(x, y);
+                        let (hi, lo) = two_product(p, z);
+                        terms.extend([hi, lo, p_lo * z]);
+                        magnitude += hi.abs();
+                    }
+                }
+                let mut v = exact_sum(&terms);
+                if !(v.is_finite() && magnitude.is_finite()) {
+                    return Err(UncError::NotRepresentable(
+                        "the covariance matrix of the output quantities overflows; express the quantities in other \
+                         units"
+                            .into(),
+                    ));
+                }
+                if a == b && v < 0.0 {
+                    if -v > 1e-12 * magnitude {
+                        return Err(UncError::ModelNotDefined(format!(
+                            "the variance of {} is negative; check the correlation coefficients",
+                            self.outputs[a].name
+                        )));
+                    }
+                    v = 0.0;
+                }
+                cov[a][b] = v;
+                cov[b][a] = v;
+            }
+        }
+        if cov.iter().flatten().any(|v| !v.is_finite()) {
+            return Err(UncError::NotRepresentable(
+                "the covariance matrix of the output quantities overflows; express the quantities in other units"
+                    .into(),
+            ));
+        }
+        Ok(cov)
     }
 
     /// The output values for input values x: f(x), or the solution of
@@ -579,6 +639,127 @@ pub struct MultivariateGum {
     pub coverage_probability: f64,
     pub k_ellipsoid: f64,
     pub k_rectangle: f64,
+    /// What the first-order law of propagation cannot see, each with the output quantity it concerns: for an
+    /// explicit model the checks of a model with one output quantity, for an implicit model a comparison of the
+    /// solved outputs with their sensitivity coefficients one standard uncertainty away from the estimates.
+    pub warnings: Vec<(String, GumWarning)>,
+}
+
+/// What the first-order law of propagation cannot see, for each output quantity of an explicit model: the checks
+/// of a model with one output quantity ([`crate::gum::evaluate`]) applied to Y_j = f_j(X) with the same inputs
+/// and correlations — a sensitivity coefficient of zero where the model is curved, a dependence that the
+/// derivatives do not show, an estimate or a standard uncertainty that terms of higher order change, and
+/// contributions that cancel. Warnings about the effective degrees of freedom do not apply here (JCGM 102 uses
+/// none). An implicit model h(Y, X) = 0 has no expression for Y_j; it is examined without derivatives by
+/// [`implicit_output_warnings`].
+fn output_warnings(model: &MultivariateModel) -> Vec<(String, GumWarning)> {
+    let options = GumOptions { coverage: CoverageSpec::Factor(2.0), ..GumOptions::default() };
+    let mut out = Vec::new();
+    for o in &model.outputs {
+        let single = Model {
+            output_name: o.name.clone(),
+            output_unit: o.unit.clone(),
+            inputs: model.inputs.clone(),
+            expr: o.expr.clone(),
+            output_source: o.source.clone(),
+            intermediates: Vec::new(),
+            correlation: model.correlation.clone(),
+            ensembles: Vec::new(),
+        };
+        // An output that the checks cannot evaluate (a variance out of range, say) is left to the evaluation
+        // itself, which has its own errors.
+        let Ok(g) = crate::gum::evaluate(&single, &options) else { continue };
+        out.extend(
+            g.warnings
+                .into_iter()
+                .filter(|w| {
+                    matches!(
+                        w,
+                        GumWarning::ZeroSensitivity { .. }
+                            | GumWarning::NonlinearEstimate { .. }
+                            | GumWarning::UnseenDependence { .. }
+                            | GumWarning::BeyondSecondOrder { .. }
+                            | GumWarning::Cancellation { .. }
+                    )
+                })
+                .map(|w| (o.name.clone(), w)),
+        );
+    }
+    out
+}
+
+/// The same question for an implicit model h(Y, X) = 0, answered without derivatives: the model is solved with
+/// the inputs moved by one standard uncertainty in the directions of [`crate::gum::probe_directions`] (which
+/// follow the correlations of the inputs), both ways,
+/// and each output is compared with what its sensitivity coefficients give. The largest difference is the sum of
+/// the magnitudes of the even part of the output (terms of the second and of higher even orders) and of the odd
+/// part beyond the first order; it is reported when it exceeds a tenth of the standard uncertainty of the output,
+/// the level at which a model with one output is flagged, or when that standard uncertainty is zero. A direction
+/// in which the model has no solution is skipped. Contributions that cancel are flagged as for one output; the
+/// sensitivity coefficients of an implicit model are themselves the solution of a linear system, so that the
+/// number of digits stated is an upper limit.
+fn implicit_output_warnings(
+    model: &MultivariateModel,
+    x: &[f64],
+    y: &[f64],
+    sensitivity: &Matrix,
+) -> Vec<(String, GumWarning)> {
+    use crate::gum::{argument_rounding, cancellation, exact_sum, probe_directions, quadratic_form};
+    /// Share of the standard uncertainty of an output above which a departure from linearity is reported.
+    const NOT_LINEAR_SHARE: f64 = 0.1;
+    let u: Vec<f64> = model.inputs.iter().map(InputQuantity::gum_standard_uncertainty).collect();
+    let (n, m) = (model.n_inputs(), model.n_outputs());
+    let active: Vec<usize> = (0..n).filter(|&i| u[i] > 0.0 && u[i].is_finite()).collect();
+    let mut out = Vec::new();
+    // The variance of each output from its contributions, as for one output quantity.
+    let mut variance = vec![0.0; m];
+    for j in 0..m {
+        let part: Vec<f64> = (0..n).map(|i| sensitivity[j][i] * u[i]).collect();
+        let form = quadratic_form(&part, &model.correlation);
+        let (v, cancelled) = cancellation(exact_sum(&form.terms), form.magnitude, form.rounding(form.magnitude));
+        variance[j] = v;
+        out.extend(cancelled.map(|w| (model.outputs[j].name.clone(), w)));
+    }
+    let mut best: Vec<Option<(Vec<usize>, f64)>> = vec![None; m];
+    let mut shifted = x.to_vec();
+    for (members, label) in probe_directions(&active, &model.correlation) {
+        let mut at = |t: f64| {
+            shifted.copy_from_slice(x);
+            for &(i, step) in &members {
+                shifted[i] += t * step * u[i];
+            }
+            model.solve(&shifted, Some(y)).ok().filter(|v| v.iter().all(|w| w.is_finite()))
+        };
+        let (Some(plus), Some(minus)) = (at(1.0), at(-1.0)) else { continue };
+        for j in 0..m {
+            let parts: Vec<f64> = members.iter().map(|&(i, step)| sensitivity[j][i] * step * u[i]).collect();
+            let linear = exact_sum(&parts);
+            let deviation = (plus[j] - y[j] - linear).abs().max((minus[j] - y[j] + linear).abs());
+            // The solution is found to 10⁻¹² of its size (`newton`), the arguments are rounded, and the linear
+            // part is a sum of rounded products; what is below that is not the model.
+            let noise = 1e-9 * [plus[j], minus[j], y[j]].iter().fold(0.0_f64, |a, v| a.max(v.abs()))
+                + argument_rounding(&members, x, &u, |i| sensitivity[j][i].abs())
+                + 4.0 * f64::EPSILON * parts.iter().map(|v| v.abs()).sum::<f64>();
+            if deviation > noise && best[j].as_ref().map_or(true, |b| deviation > b.1) {
+                best[j] = Some((label.clone(), deviation));
+            }
+        }
+    }
+    for (j, found) in best.into_iter().enumerate() {
+        let Some((label, deviation)) = found else { continue };
+        let uy = variance[j].max(0.0).sqrt();
+        if deviation > NOT_LINEAR_SHARE * uy {
+            out.push((
+                model.outputs[j].name.clone(),
+                GumWarning::NotLinear {
+                    inputs: label.iter().map(|&i| model.inputs[i].name.clone()).collect(),
+                    deviation,
+                    ratio: deviation / uy,
+                },
+            ));
+        }
+    }
+    out
 }
 
 /// Applies the generalized law of propagation of uncertainty (6.2, 6.3).
@@ -603,8 +784,9 @@ pub fn gum(model: &MultivariateModel, p: f64) -> Result<MultivariateGum, UncErro
     if sensitivity.iter().flatten().any(|v| !v.is_finite()) {
         return Err(UncError::ModelNotDefined("a sensitivity coefficient is not finite at the estimates".into()));
     }
-    let ux = model.input_covariance();
-    let covariance = mat_mul(&mat_mul(&sensitivity, &ux), &transpose(&sensitivity));
+    let covariance = model.propagated_covariance(&sensitivity)?;
+    let warnings =
+        if model.implicit { implicit_output_warnings(model, &x, &y, &sensitivity) } else { output_warnings(model) };
     let (u, r) = correlations_of(&covariance);
     let lambda_max = symmetric_eigenvalues(&r).last().copied().unwrap_or(1.0);
     Ok(MultivariateGum {
@@ -617,6 +799,7 @@ pub fn gum(model: &MultivariateModel, p: f64) -> Result<MultivariateGum, UncErro
         coverage_probability: p,
         k_ellipsoid: ellipsoid_coverage_factor(m, p),
         k_rectangle: rectangle_coverage_factor(m, p),
+        warnings,
     })
 }
 
@@ -672,9 +855,57 @@ pub struct MultivariateMcm {
     pub seed: u64,
     /// Output values, trial by trial (m values each), when kept.
     pub values: Option<Vec<f64>>,
+    /// Standard errors that the Monte Carlo sampling leaves in the results
+    /// which a validation compares (see [`block_errors`]); `None` when the
+    /// trials are too few to estimate them.
+    pub standard_errors: Option<MultiErrors>,
     /// Conditions that affect how the result may be read (inputs without a
     /// finite variance or fourth moment).
     pub warnings: Vec<crate::mcm::McmWarning>,
+}
+
+/// Standard errors of the Monte Carlo results that a validation compares.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MultiErrors {
+    pub estimate: Vec<f64>,
+    pub uncertainty: Vec<f64>,
+    pub lambda_max: f64,
+    /// NaN where k_p is not defined (singular covariance matrix).
+    pub k_ellipsoid: f64,
+    pub k_rectangle: f64,
+}
+
+/// Standard errors of the estimates, the standard uncertainties, λ_max, k_p
+/// and k_q of a Monte Carlo run, from blocks of its draws.
+///
+/// The draws are cut into h blocks, each block is summarized as the whole
+/// run is, and the standard deviation of the block results divided by √h is
+/// the standard error of the result of the run: these results are averages
+/// and quantiles, which converge as M^(−1/2). h is the largest power of two
+/// up to 64 for which a block holds at least J = 100/(1 − p) draws, the
+/// smallest number for which JCGM 102 7.8.3 forms a coverage region; with
+/// fewer than 8 such blocks there is no estimate.
+fn block_errors(values: &[f64], m: usize, p: f64) -> Result<Option<MultiErrors>, UncError> {
+    let n = values.len() / m;
+    let j_min = (100.0 / (1.0 - p)).ceil() as usize;
+    let mut blocks = 64usize;
+    while blocks >= 8 && n / blocks < j_min {
+        blocks /= 2;
+    }
+    if blocks < 8 {
+        return Ok(None);
+    }
+    let size = n / blocks;
+    let stats: Vec<Summary> =
+        values.chunks_exact(size * m).take(blocks).map(|b| summarize(b, m, p)).collect::<Result<_, _>>()?;
+    let se = |f: &dyn Fn(&Summary) -> f64| sd_of_average(&stats.iter().map(f).collect::<Vec<_>>());
+    Ok(Some(MultiErrors {
+        estimate: (0..m).map(|j| se(&|s| s.y[j])).collect(),
+        uncertainty: (0..m).map(|j| se(&|s| s.u[j])).collect(),
+        lambda_max: se(&|s| s.lambda),
+        k_ellipsoid: se(&|s| s.kp),
+        k_rectangle: se(&|s| s.kq),
+    }))
 }
 
 struct Summary {
@@ -864,6 +1095,15 @@ pub fn mcm(
                 return Err(invalid("adaptive MCM needs ndig ≥ 1 and divisor ≥ 1"));
             }
             let chunk_size = j_min.max(10_000);
+            // The results of the blocks are compared from the eleventh block on [JCGM 102 7.8.3 g)].
+            if max_trials < 11 * chunk_size {
+                return Err(invalid(format!(
+                    "the adaptive procedure runs batches of {chunk_size} trials and needs at least eleven of them \
+                     (JCGM 102 7.8.3): max_trials = {max_trials} is too small — allow at least {} trials or give a \
+                     fixed number",
+                    11 * chunk_size
+                )));
+            }
             let mut stats: Vec<Summary> = Vec::new();
             let mut chunk = Vec::with_capacity(chunk_size * m);
             let mut converged = false;
@@ -898,8 +1138,11 @@ pub fn mcm(
         }
     };
     let s = summarize(&values, m, p)?;
+    let standard_errors = block_errors(&values, m, p)?;
     let trials = values.len() / m;
-    let smallest_region_area = (m == 2 && options.mesh > 0).then(|| smallest_region_area(&values, p, options.mesh));
+    // Dependent output quantities lie on a line, which has no area: the mesh would give the area of its cells.
+    let smallest_region_area =
+        (m == 2 && options.mesh > 0 && !s.kp.is_nan()).then(|| smallest_region_area(&values, p, options.mesh));
     let (mut gum_ellipsoid_coverage, mut gum_rectangle_coverage) = (None, None);
     if let Some(g) = gum {
         if let Some(l) = cholesky(&g.covariance).filter(|l| (0..m).all(|j| l[j][j] > 1e-7 * g.covariance[j][j].sqrt()))
@@ -939,7 +1182,10 @@ pub fn mcm(
     let mut warnings = crate::mcm::input_warnings(&single);
     for g in &model.students {
         let names: Vec<&str> = g.0.iter().map(|&i| model.inputs[i].name.as_str()).collect();
-        crate::mcm::student_warning(&names.join(", "), g.3, &mut warnings);
+        crate::mcm::student_warning(&names.join(", "), g.3, false, false, &mut warnings);
+    }
+    if !converged {
+        warnings.push(crate::mcm::McmWarning::NotConverged { trials });
     }
     Ok(MultivariateMcm {
         estimate: s.y,
@@ -958,8 +1204,17 @@ pub fn mcm(
         converged,
         seed: options.seed,
         values: options.keep_values.then_some(values),
+        standard_errors,
         warnings,
     })
+}
+
+/// True when the covariance matrix has no Cholesky factor with pivots above
+/// 10⁻⁷ of the standard deviations (dependent output quantities): it then
+/// defines no hyper-ellipsoidal coverage region (JCGM 102 9.4.2.3 note 2).
+pub fn is_singular(cov: &[Vec<f64>]) -> bool {
+    let m = cov.len();
+    !cholesky(cov).is_some_and(|l| (0..m).all(|j| l[j][j] > 1e-7 * cov[j][j].sqrt()))
 }
 
 /// Area of the coverage ellipse of two quantities: π k² √det U.
@@ -989,14 +1244,83 @@ pub struct MultiValidation {
     pub d_kp: f64,
     pub kappa_q: f64,
     pub d_kq: f64,
-    /// Estimates, uncertainties and λ_max agree (8.3 e).
+    /// Standard errors of the Monte Carlo results compared; `None` when the
+    /// trials are too few to estimate them.
+    pub standard_errors: Option<MultiErrors>,
+    /// Estimates, uncertainties and λ_max (8.3 e).
+    pub moments: Verdict,
+    /// The moments and k_p; `None` where the hyper-ellipsoid is not defined
+    /// (a singular covariance matrix: dependent output quantities).
+    pub ellipsoid: Option<Verdict>,
+    /// The moments and k_q.
+    pub rectangle: Verdict,
+    /// `moments == Verdict::Validated`, and likewise for the two regions.
     pub moments_validated: bool,
     pub ellipsoid_validated: bool,
     pub rectangle_validated: bool,
 }
 
+impl MultiValidation {
+    /// The quantities compared, each with its difference, its tolerance, the
+    /// standard error of its Monte Carlo value and the outcome: the estimate
+    /// and the standard uncertainty of each output quantity, then λ_max, k_p
+    /// (left out where the hyper-ellipsoid is not defined) and k_q (λ_max and
+    /// k_q left out for one output quantity, where they say nothing more).
+    /// `names` are those of the output quantities.
+    pub fn rows(&self, names: &[String]) -> Vec<ValidationRow> {
+        let se = self.standard_errors.as_ref();
+        let row = |what: String, d: f64, tolerance: f64, s: Option<f64>| ValidationRow {
+            what,
+            difference: d,
+            tolerance,
+            standard_error: s,
+            outcome: compare(d, tolerance, s),
+        };
+        let mut out = Vec::new();
+        for (j, name) in names.iter().enumerate().take(self.delta.len()) {
+            out.push(row(name.clone(), self.d_estimate[j], self.delta[j], se.map(|s| s.estimate[j])));
+            out.push(row(format!("u({name})"), self.d_uncertainty[j], self.delta[j], se.map(|s| s.uncertainty[j])));
+        }
+        // For one output quantity λ_max is 1 and the two regions are the same interval.
+        let several = self.delta.len() > 1;
+        if several {
+            out.push(row("λ_max".into(), self.d_lambda, self.rho, se.map(|s| s.lambda_max)));
+        }
+        if self.ellipsoid.is_some() {
+            out.push(row("k_p".into(), self.d_kp, self.kappa_p, se.map(|s| s.k_ellipsoid)));
+        }
+        if several || self.ellipsoid.is_none() {
+            out.push(row("k_q".into(), self.d_kq, self.kappa_q, se.map(|s| s.k_rectangle)));
+        }
+        out
+    }
+
+    /// The verdict on everything that a statement of the result gives: the
+    /// estimates and standard uncertainties, and the coverage factors of the
+    /// regions that are defined.
+    pub fn verdict(&self) -> Verdict {
+        match (self.ellipsoid, self.rectangle) {
+            (Some(Verdict::NotValidated), _) | (_, Verdict::NotValidated) => Verdict::NotValidated,
+            (Some(Verdict::Inconclusive), _) | (_, Verdict::Inconclusive) => Verdict::Inconclusive,
+            _ => Verdict::Validated,
+        }
+    }
+}
+
+/// One comparison of a validation ([`MultiValidation::rows`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ValidationRow {
+    pub what: String,
+    pub difference: f64,
+    pub tolerance: f64,
+    pub standard_error: Option<f64>,
+    pub outcome: Comparison,
+}
+
 /// Compares the GUM results with Monte Carlo results (8.3); the tolerances
-/// are formed from the Monte Carlo values.
+/// are formed from the Monte Carlo values. The verdicts take into account
+/// how well the Monte Carlo run determines its results
+/// ([`crate::mcm::Verdict`]).
 pub fn validate(g: &MultivariateGum, mc: &MultivariateMcm, ndig: u32) -> MultiValidation {
     let m = g.estimate.len();
     let delta: Vec<f64> = (0..m).map(|j| numerical_tolerance(mc.standard_uncertainties[j], ndig)).collect();
@@ -1009,8 +1333,22 @@ pub fn validate(g: &MultivariateGum, mc: &MultivariateMcm, ndig: u32) -> MultiVa
     let d_kp = (g.k_ellipsoid - mc.k_ellipsoid).abs();
     let kappa_q = numerical_tolerance(mc.k_rectangle, ndig);
     let d_kq = (g.k_rectangle - mc.k_rectangle).abs();
-    let moments_validated =
-        (0..m).all(|j| d_estimate[j] <= delta[j] && d_uncertainty[j] <= delta[j]) && d_lambda <= rho;
+    let se = mc.standard_errors.as_ref();
+    let mut moments: Vec<Comparison> = Vec::with_capacity(2 * m + 1);
+    for j in 0..m {
+        moments.push(compare(d_estimate[j], delta[j], se.map(|s| s.estimate[j])));
+        moments.push(compare(d_uncertainty[j], delta[j], se.map(|s| s.uncertainty[j])));
+    }
+    moments.push(compare(d_lambda, rho, se.map(|s| s.lambda_max)));
+    let with = |c: Comparison| {
+        let mut all = moments.clone();
+        all.push(c);
+        verdict_of(&all)
+    };
+    let defined = !mc.k_ellipsoid.is_nan() && !is_singular(&g.covariance);
+    let ellipsoid = defined.then(|| with(compare(d_kp, kappa_p, se.map(|s| s.k_ellipsoid))));
+    let rectangle = with(compare(d_kq, kappa_q, se.map(|s| s.k_rectangle)));
+    let moments = verdict_of(&moments);
     MultiValidation {
         ndig,
         delta,
@@ -1022,15 +1360,169 @@ pub fn validate(g: &MultivariateGum, mc: &MultivariateMcm, ndig: u32) -> MultiVa
         d_kp,
         kappa_q,
         d_kq,
-        moments_validated,
-        ellipsoid_validated: moments_validated && d_kp <= kappa_p,
-        rectangle_validated: moments_validated && d_kq <= kappa_q,
+        standard_errors: mc.standard_errors.clone(),
+        moments,
+        ellipsoid,
+        rectangle,
+        moments_validated: moments == Verdict::Validated,
+        ellipsoid_validated: ellipsoid == Some(Verdict::Validated),
+        rectangle_validated: rectangle == Verdict::Validated,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// C U_x Cᵀ by ordinary matrix products, for comparison.
+    fn plain_product(model: &MultivariateModel, c: &Matrix) -> Matrix {
+        let ux = model.input_covariance();
+        let m = c.len();
+        (0..m)
+            .map(|a| {
+                (0..m)
+                    .map(|b| {
+                        let mut s = 0.0;
+                        for (i, row) in ux.iter().enumerate() {
+                            for (j, v) in row.iter().enumerate() {
+                                s += c[a][i] * v * c[b][j];
+                            }
+                        }
+                        s
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn three_inputs(s: [f64; 3], r12: f64) -> MultivariateBuilder {
+        MultivariateModel::builder()
+            .quantity("X1", Distribution::Normal { mean: 0.0, sd: s[0] })
+            .quantity("X2", Distribution::Normal { mean: 0.0, sd: s[1] })
+            .quantity("X3", Distribution::Normal { mean: 0.0, sd: s[2] })
+            .correlation("X1", "X2", r12)
+    }
+
+    #[test]
+    fn propagated_covariance_survives_cancellation() {
+        // Y1 = X1 − X2 + X3 with r(X1, X2) = 1 and u(X3) = 10⁻⁹: u(Y1) is 10⁻⁹, not what rounding leaves of 1 + 1 − 2.
+        let m = three_inputs([1.0, 1.0, 1e-9], 1.0)
+            .output("Y1", None, "X1 - X2 + X3", None)
+            .output("Y2", None, "X1 + X2", None)
+            .build()
+            .unwrap();
+        let g = gum(&m, 0.95).unwrap();
+        assert!(close(g.standard_uncertainties[0], 1e-9, 1e-21), "{:?}", g.standard_uncertainties);
+        assert_eq!(g.standard_uncertainties[1], 2.0);
+        assert_eq!(g.covariance[0][1], g.covariance[1][0]);
+        // Contributions that cancel but are not the same floating-point number: 7 × 0.1 and 0.7.
+        let m = three_inputs([0.1, 0.7, 1e-9], 1.0)
+            .output("Y1", None, "7 * X1 - X2 + X3", None)
+            .output("Y2", None, "X1 + X2", None)
+            .build()
+            .unwrap();
+        let g = gum(&m, 0.95).unwrap();
+        assert!(close(g.standard_uncertainties[0], 1e-9, 1e-18), "{:?}", g.standard_uncertainties);
+        // Full correlation alone: the variance is the square of the difference of the contributions, never
+        // negative, and the matrix is symmetric.
+        for (c1, s1, c2, s2) in [
+            (7.905655167855504, 1.8209619975119054, 2.7264328288034214, 5.2801218772063265),
+            (3.0, 0.1, 1.0, 0.3),
+            (1.1, 1.1, 1.21, 1.0),
+            (0.37, 2.9, 2.9, 0.37),
+        ] {
+            let m = three_inputs([s1, s2, 1.0], 1.0)
+                .output("Y1", None, &format!("{c1:e} * X1 - {c2:e} * X2"), None)
+                .output("Y2", None, "X1 + X2 + X3", None)
+                .build()
+                .unwrap();
+            let g = gum(&m, 0.95).unwrap();
+            let u = g.standard_uncertainties[0];
+            assert!(g.covariance[0][0] >= 0.0 && u <= 4.0 * f64::EPSILON * c1 * s1, "u = {u:e}");
+            assert_eq!(g.covariance[0][1], g.covariance[1][0]);
+            assert!(
+                g.correlation.iter().flatten().all(|r| r.is_finite() && r.abs() <= 1.0 + 1e-12),
+                "{:?}",
+                g.correlation
+            );
+        }
+    }
+
+    /// An implicit model is examined without derivatives: the outputs are solved one standard uncertainty away
+    /// from the estimates and compared with their sensitivity coefficients.
+    #[test]
+    fn implicit_outputs_are_compared_with_their_sensitivity_coefficients() {
+        let build = |sd: f64, first: &str| {
+            MultivariateModel::builder()
+                .quantity("X1", Distribution::Normal { mean: 0.0, sd })
+                .quantity("X2", Distribution::Normal { mean: 0.0, sd })
+                .implicit(true)
+                .output("Y1", None, first, Some(0.0))
+                .output("Y2", None, "Y2 - X1 - X2", Some(0.0))
+                .build()
+                .unwrap()
+        };
+        // Y1 = X1² at x1 = 0: one standard uncertainty away Y1 = sd², its coefficient gives 0 and u(Y1) = 0.
+        let g = gum(&build(0.5, "Y1 - X1^2"), 0.95).unwrap();
+        assert_eq!(g.warnings.len(), 1, "{:?}", g.warnings);
+        match &g.warnings[0] {
+            (name, GumWarning::NotLinear { inputs, deviation, ratio }) => {
+                assert_eq!((name.as_str(), inputs.as_slice()), ("Y1", ["X1".to_string()].as_slice()));
+                assert!((deviation - 0.25).abs() < 1e-12 && ratio.is_infinite(), "{deviation} {ratio}");
+            }
+            other => panic!("{other:?}"),
+        }
+        // Y1 = exp(X1) − 1 with u(X1) = 0.01: curved, but by 5·10⁻⁵ against u(Y1) = 0.01 — not flagged.
+        assert!(gum(&build(0.01, "ln(1 + Y1) - X1"), 0.95).unwrap().warnings.is_empty());
+        // With u(X1) = 0.5 the same model is e^0.5 − 1 − 0.5 = 0.149 from its tangent: 0.30 u(Y1).
+        let g = gum(&build(0.5, "ln(1 + Y1) - X1"), 0.95).unwrap();
+        match &g.warnings[..] {
+            [(name, GumWarning::NotLinear { deviation, ratio, .. })] => {
+                assert_eq!(name, "Y1");
+                assert!((deviation - (0.5_f64.exp() - 1.5)).abs() < 1e-9, "{deviation}");
+                assert!((ratio - (0.5_f64.exp() - 1.5) / 0.5).abs() < 1e-9, "{ratio}");
+            }
+            other => panic!("{other:?}"),
+        }
+        // A linear implicit model is exactly what its coefficients give.
+        assert!(gum(&build(0.5, "3 * Y1 - X1 + 2 * X2"), 0.95).unwrap().warnings.is_empty());
+    }
+
+    #[test]
+    fn propagated_covariance_agrees_with_the_matrix_product() {
+        // Without cancellation the two ways of forming C U_x Cᵀ agree to the last places.
+        let m = three_inputs([0.3, 1.7, 0.02], -0.4)
+            .correlation("X2", "X3", 0.25)
+            .output("Y1", None, "2.5 * X1 + X2 * X3 + 1", None)
+            .output("Y2", None, "X1 / (2 + X2) - 3 * X3", None)
+            .output("Y3", None, "exp(X1) + X3", None)
+            .build()
+            .unwrap();
+        let g = gum(&m, 0.95).unwrap();
+        let plain = plain_product(&m, &g.sensitivity);
+        for a in 0..3 {
+            for b in 0..3 {
+                assert!(close(g.covariance[a][b], plain[a][b], 1e-14 * (plain[a][a] * plain[b][b]).sqrt()), "{a}, {b}");
+                assert_eq!(g.covariance[a][b], g.covariance[b][a]);
+            }
+        }
+        // A joint distribution of indications gives its covariances as such: they are used as given.
+        let rows = vec![vec![1.0, 2.0], vec![1.2, 2.1], vec![0.9, 2.4], vec![1.1, 1.8], vec![1.0, 2.2]];
+        let m = MultivariateModel::builder()
+            .indications(&["A", "B"], rows, ObservationCovariance::Mean)
+            .quantity("C", Distribution::Normal { mean: 0.5, sd: 0.1 })
+            .output("Y1", None, "A - B + C", None)
+            .output("Y2", None, "A * B", None)
+            .build()
+            .unwrap();
+        let g = gum(&m, 0.95).unwrap();
+        let plain = plain_product(&m, &g.sensitivity);
+        for a in 0..2 {
+            for b in 0..2 {
+                assert!(close(g.covariance[a][b], plain[a][b], 1e-14 * (plain[a][a] * plain[b][b]).sqrt()), "{a}, {b}");
+            }
+        }
+    }
 
     fn close(a: f64, b: f64, t: f64) -> bool {
         (a - b).abs() <= t

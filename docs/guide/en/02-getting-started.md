@@ -32,8 +32,9 @@ Options of `run`:
 | `--format md`, `html`, `json`, `pdf` | Markdown, self-contained HTML with charts, machine-readable results, or a PDF document (A4, without the charts); by default taken from the extension of `--output`, otherwise Markdown |
 | `--output FILE` (`-o`) | write the report to a file |
 | `--no-mcm` | skip the Monte Carlo evaluation |
-| `--trials N` | fixed number of Monte Carlo trials (overrides the project) |
+| `--trials N` | fixed number of Monte Carlo trials (overrides the project; in a conformity project that gives `global_trials`, that number as well, 11) |
 | `--seed S` | random-number seed (overrides the project) |
+| `--strict` | exit status 1 if the result carries a warning of the GUM uncertainty framework or of the Monte Carlo method, if the estimate lies outside the physical bounds of the measurand, or if the comparison with the Monte Carlo method does not validate the result — whether it refutes it (`not_validated`) or leaves it undecided (`validation_inconclusive`, 4.4). The report is written all the same; the warnings are repeated on standard error with their codes, in English whatever the language of the report (for scripts that must not pass such a result on unseen) |
 
 Options of `check`:
 

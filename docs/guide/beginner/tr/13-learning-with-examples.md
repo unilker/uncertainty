@@ -158,7 +158,7 @@ Sınırları belirlemenin üç yolu: verilerden (istatistiksel), bir hedeften ya
 
 ### Yeterlilik testinin atanan değeri
 
-Aynı sonuçlar iki dayanıklı kestiriciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler.
+Aynı sonuçlar iki dayanıklı tahmin ediciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler.
 
 - [İçme suyunda atrazin: Algoritma A ile robust ortalama (ISO 13528 E.3)](examples.md#iso13528-e3-atrazine-algorithm-a)
 - [İçme suyunda atrazin: medyan ve nIQR (ISO 13528 E.3)](examples.md#iso13528-e3-atrazine-median)
@@ -659,7 +659,7 @@ Aynı veriler varyans analiziyle ve daha basit aralık yöntemiyle değerlendiri
 
 ### Numune alma: lapada A vitamini
 
-Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda kestirilen analitik varyans negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır.
+Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda tahmin edilen analitik varyans negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır.
 
 - [Bebek lapasında A vitamini, 40 g deney numunesi: çift numune yöntemi (Eurachem UfS Örnek A4)](examples.md#ufs-a4-vitamin-a-porridge-40g)
 - [Bebek lapasında A vitamini, 4 g deney numunesi: negatif numune alma varyansı (Eurachem UfS Örnek A4)](examples.md#ufs-a4-vitamin-a-porridge-4g)
@@ -786,7 +786,7 @@ Sıradan ve ağırlıklı en küçük karelerle uydurulan, orijinden geçen bir 
 
 Hubble–Lemaître sabitinin yirmi iki tutarsız tahmini, laboratuvar etkileri Laplace dağılımına uyan ve aykırı değerlerden daha az etkilenen bir Bayesçi modelle birleştirilir.
 
-- [Birbiriyle tutarsız 22 kestirimden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)](examples.md#possolo-meija-2022-hubble-lemaitre-constant-laplace)
+- [Birbiriyle tutarsız 22 tahminden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)](examples.md#possolo-meija-2022-hubble-lemaitre-constant-laplace)
 
 ### Kapalı bir kimyasal model
 
@@ -901,6 +901,6 @@ BIPM'in qNMR iç standartları için referans verileri. Tam saflık bütçeleri;
 
 ### Gy'nin numune alma teorisi
 
-Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden kestirilir.
+Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden tahmin edilir.
 
 - [Tavuk yeminde enzim: Gy kuramıyla temel numune alma hatası (Eurachem UfS Örnek A5)](examples.md#ufs-a5-enzyme-feed-gy)

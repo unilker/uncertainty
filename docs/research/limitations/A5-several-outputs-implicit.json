@@ -1,0 +1,44 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Several output quantities of an implicit model: a sensitivity coefficient of zero"
+  },
+  "multivariate": {
+    "implicit": true,
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Y1",
+        "expression": "Y1 - X1^2",
+        "start": 0.0
+      },
+      {
+        "name": "Y2",
+        "expression": "Y2 - X1 - X2",
+        "start": 0.0
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

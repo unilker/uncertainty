@@ -104,7 +104,15 @@ alanlarıdır. Birimi verilmemiş bir girdi boyutsuz sayılmaz: duyarlılık kat
 **Korelasyonlar.** Ortak etkilere bağlı girdiler (aynı terazi, aynı referans standardı, ortak sıcaklık)
 korelasyonludur. Korelasyon katsayılarını `"correlations"` içine giriniz. Çoğu zaman ortak etkiyi kendi başına
 bir girdi büyüklüğü olarak açıkça modellemek korelasyonu ortadan kaldırmanın daha iyi yoludur — IDMS örneği
-(QUAM A7) kütle ayrımı çarpanlarıyla bunu yapar.
+(QUAM A7) kütle ayrımı çarpanlarıyla bunu yapar. Katsayılar bir korelasyon matrisi oluşturmalıdır (birkaç
+basamakla verilen katsayılar için 10⁻¹² içinde pozitif yarı tanımlı); böyle olmayan bir matris veya farklı
+değerlerle iki kez verilen bir çift hatadır.
+
+**Birbirini götüren katkılar.** r = ±1 ile iki katkı birbirini götürebilir: belirsizlikleri eşit olan
+Y = X₁ − X₂ için u_c(y) = 0'dır. Program yukarıdaki toplamın çarpımlarını yuvarlama hatası olmadan oluşturur
+ve aralarında yuvarlama yapmadan toplar; böylece küçük bir üçüncü katkı, birbirini götüren iki büyük katkının
+yanında kaybolmaz. Geriye kalan, cᵢu(xᵢ) katkılarının kendi yuvarlamasıdır; u_c(y)'nin altıdan az anlamlı
+basamağı kaldığında sonuç, kalan basamak sayısını veren `cancellation` uyarısını taşır.
 
 ## 3.5 Doğrusal olmayan modeller ve ikinci mertebe terimler
 
@@ -116,21 +124,21 @@ $$u_c^2(y) = \sum_i c_i^2 u^2(x_i) + \sum_i\sum_j \left[\tfrac12\left(\frac{\par
 Bu terimler özellikle, girdinin belirsizliği olduğu halde **duyarlılık katsayısı tahmin değerlerinde sıfırsa**
 önemlidir — tipik olarak beklenen değerleri sıfır olan iki büyüklüğün çarpımı, örneğin bir sıcaklık sapması ile
 genleşme katsayıları farkı (GUM H.1, EA-4/02 S4 ve S13, JCGM 101 9.3). Birinci mertebe sonuç bu katkıyı tamamen
-yok sayar. **Program bu durumu algılar:** belirsiz bir girdinin duyarlılık katsayısı sıfır olduğu halde ikinci
+yok sayar. **Program bu durumu algılar:** belirsizliği olan bir girdinin duyarlılık katsayısı sıfır olduğu halde ikinci
 mertebe terimlerle katkıda bulunuyorsa rapor uyarır ve birinci mertebe değerlendirmenin kaçırdığı varyans payını
 belirtir (GUM H.1'de %12). Terimleri `"gum": { "higher_order": true }` ile etkinleştiriniz; program bu durumda
 notun normal dağılımlı girdiler varsaydığı konusunda uyarır. Bu durumlarda güvenilir denetim Monte Carlo yöntemidir (4. bölüm).
 
-**Kestirim.** GUM'un 1. düzeltmesi (JCGM 100:2008/Amd.1:2026) 4.1.4'e not 1'i ekler: doğrusal olmama belirginse
-Taylor serisinin ikinci mertebe terimi kestirime de eklenmelidir:
+**Tahmin.** GUM'un 1. düzeltmesi (JCGM 100:2008/Amd.1:2026) 4.1.4'e not 1'i ekler: doğrusal olmama belirginse
+Taylor serisinin ikinci mertebe terimi tahmine de eklenmelidir:
 
 $$y = f(x_1, \dots, x_N) + \tfrac12\sum_i\sum_j \frac{\partial^2 f}{\partial x_i\,\partial x_j}\,u(x_i, x_j).$$
 
 Bu, GUM Denklem (H.10)'dur; bağımsız girdilerde yalnızca ∂²f/∂xᵢ² u²(xᵢ) terimleri kalır. Program bu terimi her zaman
 hesaplar (JSON sonuçlarında `second_order_estimate_term`). `"higher_order": true` ile terimi y'ye ekler ve aralığı
-düzeltilmiş kestirime ortalar. Seçenek kapalıyken terim u_c(y)'nin onda birini aşarsa rapor uyarır. JCGM 101 9.4'ün
-karşılaştırma kaybı δY = X₁² + X₂² için düzeltilmiş kestirim analitik ortalamaya eşittir (x₁ = 0'da 50·10⁻⁶); birinci
-mertebe kestirim 0 ise geçersizdir (JCGM 101 9.4.2.2.8). GUM H.1'de terim, Amd.1'in belirttiği gibi sıfırdır.
+düzeltilmiş tahmine ortalar. Seçenek kapalıyken terim u_c(y)'nin onda birini aşarsa rapor uyarır. JCGM 101 9.4'ün
+karşılaştırma kaybı δY = X₁² + X₂² için düzeltilmiş tahmin analitik ortalamaya eşittir (x₁ = 0'da 50·10⁻⁶); birinci
+mertebe tahmin 0 ise geçersizdir (JCGM 101 9.4.2.2.8). GUM H.1'de terim, Amd.1'in belirttiği gibi sıfırdır.
 
 **İlişkili girdiler.** GUM yüksek mertebe varyans terimlerini yalnızca bağımsız girdiler için verir; bu nedenle GUM-5
 Örnek 16 ilişkili yansıma katsayılarına bunları uygulamaz. Kovaryans matrisi Σ olan normal dağılımlı girdiler için
@@ -149,9 +157,16 @@ Birleşik standart belirsizliğin **etkin serbestlik derecesi** (GUM G.4.1, Eş.
 
 $$\nu_\text{eff} = \frac{u_c^4(y)}{\sum_i u_i^4(y)/\nu_i}.$$
 
-ν = ∞ olan girdiler (B tipi değerlendirmelerin çoğu) paydaya katkıda bulunmaz. Program, GUM'un önerdiği gibi
-(G.4.1 notu) t dağılımına bakmadan önce varsayılan olarak ν_eff'i bir alt tam sayıya keser;
-`"dof_rounding": "exact"` kesirli değeri kullanır.
+ν = ∞ olan girdiler (B tipi değerlendirmelerin çoğu) paydaya katkıda bulunmaz. Program, t dağılımına bakmadan
+önce varsayılan olarak ν_eff'i bir alt tam sayıya keser; bu, GUM'un verdiği iki yoldan biridir (G.4.1 not 1:
+ara değer bulma veya kesme). `"dof_rounding": "exact"` kesirli değeri kullanır. Üç ayrıntı. Bir tam sayıdan
+yalnızca aritmetiğin yuvarlaması kadar ayrılan bir değer (tam sayının 10⁻¹² yakınında; örneğin 4 için
+3,9999999999999996) bir alttaki değil o tam sayıdır. 1'in altındaki bir değer olduğu gibi kullanılır, çünkü
+kesme 0 serbestlik derecesi verirdi. ν_eff ayrıca bağımsız bileşenler için geçerli olan sınırlar içinde
+tutulur: Σνᵢ'den büyük (Eş. G.2c) ve en küçük νᵢ'den, her girdinin en az bir serbestlik derecesi varsa 1'den
+küçük alınmaz. Formül bu sınırların dışına yalnızca sonlu ν'li korelasyonlu girdiler u_c(y)'de birbirini
+götürdüğünde çıkar — aşağıdaki durum; formül bu durumda geçerli değildir ve program uyarır — ve orada verdiği
+değer (örneğin ν_eff = 0,1; %95 için kapsam faktörü 1,7 × 10¹²) ölçüm hakkında bir şey söylemez.
 
 **İlişkili girdiler.** G.2b eşitliği girdilerin bağımsız olduğunu varsayar. Sonlu ν'li iki girdi ilişkiliyse
 program eşitliği yine uygular ve uyarır. Bir durum ise tam olarak ele alınır: bir analitin ve iç standardının
@@ -195,7 +210,7 @@ aralığı bulunan y ± U ile uyuşur.
 * Belirsiz bir girdinin **sıfır duyarlılık katsayısı** bir uyarı işaretidir: ikinci mertebe terimlerin veya
   Monte Carlo yönteminin gerekip gerekmediğini kontrol ediniz (3.5). Girdi bir standart belirsizlik kadar
   değiştiğinde model değeri değiştiği hâlde ikinci mertebe terim de sıfırsa (0'da |x| gibi bir köşe, bir
-  basamak, 0'da x³), program yayılma yasasının bu katkıyı görmediğini bildirir (`unseen_dependence`); bu
+  basamak, 0'da x³), program belirsizliğin yayılımı yasasının bu katkıyı görmediğini bildirir (`unseen_dependence`); bu
   katkıyı yalnızca Monte Carlo yöntemi değerlendirir.
 * **İşaretli katkılar** (cᵢu(xᵢ) < 0) yalnızca korelasyonlar aracılığıyla önem taşır; kareleri toplanır.
 * Yaklaşık 10'un altındaki **etkin serbestlik dereceleri** kapsam faktörünü belirgin biçimde artırır; baskın A
@@ -203,3 +218,32 @@ aralığı bulunan y ± U ile uyuşur.
 
 İncelenecek örnekler: QUAM A1–A3 (çarpımlar ve bölümler), A7 (33 girdili büyük bir model), GUM H.1 (serbestlik
 dereceleri ve %99 kapsam), EA-4/02 S4 ve S13 (ikinci mertebe terimler), S12 (Welch–Satterthwaite).
+
+## 3.9 GUM sonucunun uyarıları
+
+Belirsizliğin yayılımı yasası, tahmin değerlerinde türevi alınabilen her model için bir sayı verir. Bu sayıya güvenilmemesi
+gereken durumlar sonuçla birlikte bildirilir: raporda "Uyarılar" başlığı altında, makinece okunabilir
+sonuçlarda her biri bir `code` ve bir `message` ile `gum.warnings` alanında.
+
+| Uyarı (kod) | Koşul | Ne yapılmalı |
+|---|---|---|
+| `zero_sensitivity` | belirsizliği olan bir girdinin duyarlılık katsayısı tahmin değerlerinde sıfırdır ve model orada eğridir; yüksek mertebe terimler olmadan ileti, birinci mertebe değerlendirmenin kaçırdığı varyans payını verir (3.5) | yüksek mertebe terimleri etkinleştiriniz veya Monte Carlo yöntemini kullanınız |
+| `zero_sensitivity` (yüksek mertebe terimlerle) | u_c(y) yalnız yüksek mertebe terimlerden gelir: bu terimlerin Welch–Satterthwaite formülünde serbestlik derecesi yoktur ve kapsam faktörü normal dağılımınkidir; çıktı büyüklüğünün bu dağılıma uyması gerekmez | kapsam aralığını Monte Carlo yöntemiyle doğrulayınız |
+| `nonlinear_estimate` | tahminin ikinci mertebe terimi u_c(y)'nin onda birini aşar ve yüksek mertebe terimler etkin değildir (etkinken terim tahminin parçasıdır, 3.5) | yüksek mertebe terimleri etkinleştiriniz veya Monte Carlo yöntemini kullanınız |
+| `unseen_dependence` | bir girdi bir standart belirsizlik kadar değiştiğinde model değeri u_c(y)'nin onda birinden fazla değişir, ancak birinci ve ikinci türevleri tahmin değerlerinde sıfırdır: bir köşe (0'da \|x\|), bir basamak, 0'da x³ | Monte Carlo yöntemini kullanınız |
+| `beyond_second_order` | girdiler tek tek, çiftler hâlinde veya hep birlikte bir standart belirsizlik kadar değiştiğinde üçüncü veya daha yüksek mertebeden terimler model değerini u_c(y)'nin onda birinden fazla değiştirir (sıfırda X₁²·X₂: bütün birinci ve ikinci türevler sıfırdır; yüksek mertebe terimlerle de onlarsız da u_c(y) = 0) | Monte Carlo yöntemini kullanınız; GUM'un yüksek mertebe terimleri bu terimlerin yalnız bir bölümünü içerir |
+| `cancellation` | katkılar korelasyon yoluyla birbirini götürür ve u_c(y)'nin altıdan az anlamlı basamağı kalır (3.4) | korelasyon katsayılarını denetleyiniz veya modeli birbirini götürmeyen büyüklük cinsinden yazınız |
+| `higher_order_non_gaussian` | yüksek mertebe terimler normal olmayan girdilerle istenmiştir (3.5) | Monte Carlo yöntemiyle doğrulayınız |
+| `welch_satterthwaite_correlated` | Welch–Satterthwaite formülü sonlu serbestlik dereceli korelasyonlu girdilere uygulanmıştır (3.6) | etkin serbestlik derecesi yaklaşıktır |
+| `estimate_outside_bounds` | tahmin, ölçülen büyüklük için verilen fiziksel sınırların dışındadır (`bounds`, 4.5) | y ± U aralığı sınırlarda kesilir veya hiçbir bölümü sınırların içinde değilse verilmez; Monte Carlo sonucunu kullanınız |
+| `not_validated` | Monte Carlo yöntemi çalıştırılmıştır ve kapsam aralığını doğrulamamaktadır (4.4) | JCGM 101 8.1.1'in önerdiği gibi bunun yerine Monte Carlo sonucunun kullanılmasını değerlendiriniz; sonuç ifadesi bunu belirtir ve o sonucu verir |
+| `validation_inconclusive` | Monte Carlo yöntemi çalıştırılmıştır ve denemeleri kapsam aralığının doğrulanıp doğrulanmadığına karar vermeye yetmemektedir (4.4) | daha çok deneme çalıştırınız veya daha az anlamlı basamak isteyiniz; GUM belirsizlik yaklaşımının sonucu geçerliliğini korur |
+
+`unseen_dependence` ve `beyond_second_order` türev kullanılmadan, model tahmin değerlerinden bir standart
+belirsizlik (ve yarısı) uzakta hesaplanarak bulunur: her girdi için, her girdi çifti için iki bağıl işaretle
+(belirsizliği olan en çok 48 girdiye kadar) ve, böyle üç veya daha çok girdi varsa, hepsi birlikte ve ayrıca on
+beş sabit işaret örüntüsü için. Bunlar birer yoklamadır, kanıt değildir: incelenen bütün yönlerde sıfır olan bir
+terim bulunmaz ve bir model, bir standart belirsizlikten daha uzakta doğrusallıktan çok ayrılabilir. GUM
+sonucunun denetimi yine Monte Carlo yöntemiyle karşılaştırmadır (4.4). Çok çıktılı bir modelde aynı uyarılar her
+çıktı için verilir; örtük bir modelde ise `not_linear` (13.2). Sonuç bu uyarılardan birini taşıdığında `kapsam
+run --strict` 1 çıkış koduyla biter (2.2).

@@ -30,7 +30,7 @@
       },
       {
         "en": "The estimate with the second-order term of JCGM 100:2008/Amd.1:2026 is x₁² + 2u² = 150·10⁻⁶. Both agree with the analytic column A of GUM-5 Table 16.2 and with the Monte Carlo result.",
-        "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 150·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
+        "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 150·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
       }
     ],
     "field": "electrical",

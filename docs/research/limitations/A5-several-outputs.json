@@ -1,0 +1,41 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Several output quantities: a sensitivity coefficient of zero"
+  },
+  "multivariate": {
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Y1",
+        "expression": "X1^2"
+      },
+      {
+        "name": "Y2",
+        "expression": "X1 + X2"
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

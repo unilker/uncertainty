@@ -121,6 +121,20 @@ impl Rng {
         if nu.is_infinite() {
             return self.normal();
         }
+        if nu < 1.0 {
+            // The acceptance test of Table C.5 presupposes ν ≥ 1: its envelope falls as t⁻², the density for
+            // ν < 1 more slowly, so that the tails would be those of ν = 1. From the definition instead:
+            // t = z/√(w/ν) with z standard normal and w ~ χ²_ν, that is twice a gamma variate of shape ν/2.
+            // The gamma variate is formed as its logarithm: for a shape a ≪ 1 it is below the smallest
+            // floating-point number with probability about 10^(−308a) (some 3 % for ν = 0.01), where t is still
+            // representable; t itself is beyond the largest one in 0.08 % of the draws only.
+            let z = self.normal();
+            let ln_w = self.ln_gamma_variate(0.5 * nu);
+            if z == 0.0 {
+                return 0.0;
+            }
+            return z * (0.5 * (nu.ln() - std::f64::consts::LN_2 - ln_w)).exp();
+        }
         loop {
             let r1 = self.uniform();
             let r2 = self.uniform();
@@ -137,6 +151,17 @@ impl Rng {
                 return t;
             }
         }
+    }
+
+    /// Logarithm of a draw from the gamma distribution with the given shape and unit scale. For a shape below 1
+    /// the variate is G(shape + 1)·U^(1/shape) (Marsaglia & Tsang 2000, §6), whose second factor underflows for
+    /// a small shape; its logarithm does not.
+    fn ln_gamma_variate(&mut self, shape: f64) -> f64 {
+        if shape < 1.0 {
+            let u = self.uniform();
+            return self.gamma(shape + 1.0).ln() + u.ln() / shape;
+        }
+        self.gamma(shape).ln()
     }
 
     /// Draw from the gamma distribution with the given shape and unit scale
@@ -248,15 +273,37 @@ mod tests {
         assert!((s4 / n - 3.0).abs() < 0.05);
     }
 
+    /// A small fraction of a degree of freedom: the tails are those of the distribution up to the largest
+    /// floating-point number. For ν = 0.01, P(|T| > 1.8 × 10³⁰⁸), the share of the draws that are not
+    /// representable, is 0.08 %; with a gamma variate that underflowed it was 2.8 %.
+    #[test]
+    fn student_t_with_a_small_fraction_of_a_degree_of_freedom_keeps_its_tails() {
+        use crate::special::student_t_sf;
+        for &nu in &[0.2, 0.05, 0.01, 0.003] {
+            let mut rng = Rng::new(7);
+            let n = 400_000;
+            let draws: Vec<f64> = (0..n).map(|_| rng.student_t(nu)).collect();
+            assert!(draws.iter().all(|t| !t.is_nan()));
+            for &t in &[1.0, 1e10, 1e100, 1e154, 1e250, f64::MAX] {
+                let emp = draws.iter().filter(|&&x| x.abs() > t).count() as f64 / n as f64;
+                let exact = 2.0 * student_t_sf(t, nu);
+                assert!(
+                    (emp - exact).abs() < 4.5 * (exact * (1.0 - exact) / n as f64).sqrt() + 1e-5,
+                    "nu={nu} t={t:e} emp={emp} exact={exact}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn student_t_matches_distribution_function() {
         // Empirical CDF at several points versus the exact t distribution function.
         use crate::special::student_t_cdf;
-        for &nu in &[3.0, 7.5, 30.0] {
+        for &nu in &[0.5, 0.9, 1.0, 3.0, 7.5, 30.0] {
             let mut rng = Rng::new(99);
             let n = 400_000;
             let draws: Vec<f64> = (0..n).map(|_| rng.student_t(nu)).collect();
-            for &t in &[-2.5, -1.0, 0.0, 0.7, 2.0] {
+            for &t in &[-150.0, -12.0, -2.5, -1.0, 0.0, 0.7, 2.0, 12.0, 150.0] {
                 let emp = draws.iter().filter(|&&x| x <= t).count() as f64 / n as f64;
                 let exact = student_t_cdf(t, nu);
                 // 4.5 standard errors of a proportion at n = 4e5.

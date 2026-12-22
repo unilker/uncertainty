@@ -68,7 +68,7 @@ for variant, ud in (("printed", 0.033), ("rms-bias-uncertainty", round(rms_u / 1
           T(f"u²(w)/w² = u²(δ̂)/w² + s_I²/w² + (c_T u_T)² + (c_t u_t)² + (u(γ₀)/γ₀)² with relative summary values from precision, trueness and ruggedness studies; u(δ̂)/w = {ud}.",
             f"u²(w)/w² = u²(δ̂)/w² + s_I²/w² + (c_T u_T)² + (c_t u_t)² + (u(γ₀)/γ₀)²; kesinlik, gerçeklik ve sağlamlık çalışmalarından bağıl özet değerlerle; u(δ̂)/w = {c(ud)}."),
           [T("ISO 21748 model y = µ + δ + B + Σc_i x′_i + e (E3.4.2): an 11 × 2 nested design on four materials gives the intermediate precision; its median RSD is 3.2 % and the more conservative root-mean-square RSD 3.6 % (zinc in C279a excluded).",
-             "ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; ortanca RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç)."),
+             "ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; medyan RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç)."),
            T("Bias against two CRMs and two PT materials, u²(δ̂) = s²_δ̂ + u²_ref with s²_δ̂ = (s_I² − (1 − 1/n)s_r²)/p (E3.4.4–5). The procedure shows a consistent low bias near 10 %, within the permitted limits, so it is not corrected.",
              "İki SRM ve iki YT malzemesine karşı sapma, u²(δ̂) = s²_δ̂ + u²_ref, s²_δ̂ = (s_I² − (1 − 1/n)s_r²)/p (E3.4.4–5). Yöntem izin verilen sınırlar içinde yaklaşık %10'luk tutarlı bir düşük sapma gösterir; bu nedenle düzeltilmez."),
            T("Extraction temperature and time are not represented in the precision study; their relative sensitivity coefficients 0.004 °C⁻¹ and 9·10⁻⁴ min⁻¹ come from a 2 × 2 factorial experiment (Table E3.4.3), with rectangular uncertainties ±5 °C and ±5 min. The stock solution of Pb (984.74 ± 0.985 mg/kg) enters as a proportional effect.",
@@ -210,8 +210,8 @@ for corr in (True, False):
                               "description": T("Pressure difference (error of the gauge)", "Basınç farkı (ölçerin hatası)")}, "inputs": ins},
          "analysis": {"gum": {"coverage_factor": 2}, "mcm": None},
          "conformity": {"lower": round(-lim, 6), "upper": round(lim, 6)},
-         "expected": {"gum": {"estimate": chk(round(dp, 4), 5e-4), "standard_uncertainty": chk(round(u_dp, 3), 0.005)},
-                      "conformity": {"results": {"dp": {"conformance_probability": chk(round(pc, 3), 0.005), "accepted": True}}},
+         "expected": {"gum": {"estimate": chk(round(dp, 4), 5e-4), "standard_uncertainty": chk(0.91 if corr else 1.14, 0.005)},
+                      "conformity": {"results": {"dp": {"conformance_probability": chk(0.75 if corr else 0.67, 0.005), "accepted": True}}},
                       "reference": T("EMUE E2.2.7: u(p_std) = 0.90 Pa, u(p_UUC) = 0.51 Pa; u(Δp) = 1.14 Pa without and 0.91 Pa with the correlation; p_c = 0.67 and 0.75.",
                                      "EMUE E2.2.7: u(p_std) = 0,90 Pa, u(p_UUC) = 0,51 Pa; u(Δp) korelasyonsuz 1,14 Pa, korelasyonla 0,91 Pa; p_c = 0,67 ve 0,75.")}}
     Path(f"library/pressure/emue-e2.2-vacuum-gauge-sum-model-{slug}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

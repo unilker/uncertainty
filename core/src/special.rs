@@ -254,6 +254,38 @@ fn beta_continued_fraction(a: f64, b: f64, x: f64) -> f64 {
     h
 }
 
+/// Degrees of freedom from which Student's t-distribution is evaluated through its expansion about the normal
+/// distribution. The incomplete beta function takes ν/(ν + t²), which loses the digits of t²/ν as ν grows, its
+/// continued fraction needs a number of terms of the order of √ν, and the logarithms of gamma functions of the
+/// order of ν ln ν are subtracted: at ν = 10⁴ these still give eleven digits, at ν = 10¹¹ four, and from
+/// ν = 10¹⁵ none. The expansions in 1/ν below (terms up to 1/ν⁴) are exact to the last digit from ν = 10⁴ for
+/// |t| up to 6 and to eleven digits for |t| up to 10.
+const LARGE_NU: f64 = 1e4;
+
+/// The value z of a standard normal quantity with the same probability as t under Student's t-distribution with
+/// ν degrees of freedom, Pr(Z ≤ z) = Pr(T ≤ t), for large ν (Abramowitz and Stegun, 26.7.5 inverted; Hill 1970):
+/// the series in 1/ν to the fourth order. It works on the scale of the quantile, so that the tail probability
+/// Pr(Z > z) keeps its relative accuracy.
+fn student_t_as_normal(t: f64, nu: f64) -> f64 {
+    let t2 = t * t;
+    let c1 = -(t2 + 1.0) / 4.0;
+    let c2 = ((13.0 * t2 + 8.0) * t2 + 3.0) / 96.0;
+    let c3 = -(((35.0 * t2 + 19.0) * t2 + 1.0) * t2 - 15.0) / 384.0;
+    let c4 = ((((6271.0 * t2 + 3224.0) * t2 - 102.0) * t2 - 1680.0) * t2 - 945.0) / 92160.0;
+    t * (1.0 + (c1 + (c2 + (c3 + c4 / nu) / nu) / nu) / nu)
+}
+
+/// Quantile of Student's t-distribution for large ν from the normal quantile z of the same probability
+/// (Cornish–Fisher expansion, Abramowitz and Stegun 26.7.5), to the fourth order in 1/ν.
+fn student_t_quantile_large_nu(z: f64, nu: f64) -> f64 {
+    let z2 = z * z;
+    let g1 = (z2 + 1.0) / 4.0;
+    let g2 = ((5.0 * z2 + 16.0) * z2 + 3.0) / 96.0;
+    let g3 = (((3.0 * z2 + 19.0) * z2 + 17.0) * z2 - 15.0) / 384.0;
+    let g4 = ((((79.0 * z2 + 776.0) * z2 + 1482.0) * z2 - 1920.0) * z2 - 945.0) / 92160.0;
+    z * (1.0 + (g1 + (g2 + (g3 + g4 / nu) / nu) / nu) / nu)
+}
+
 /// Upper tail probability Pr(T > t) of Student's t-distribution with ν degrees
 /// of freedom (ν may be non-integer).
 pub fn student_t_sf(t: f64, nu: f64) -> f64 {
@@ -261,8 +293,19 @@ pub fn student_t_sf(t: f64, nu: f64) -> f64 {
     if nu.is_infinite() {
         return normal_cdf(-t);
     }
+    if nu >= LARGE_NU {
+        return normal_cdf(-student_t_as_normal(t, nu));
+    }
     let x = nu / (nu + t * t);
-    let tail = 0.5 * beta_inc(0.5 * nu, 0.5, x);
+    let tail = if x < f64::MIN_POSITIVE {
+        // ν/(ν + t²) is below the smallest normal number (a small fraction of a degree of freedom, or |t| beyond
+        // 10¹⁵⁴): the leading term of I_x(a, ½) for x → 0, x^a Γ(a + ½)/(Γ(a + 1) Γ(½)), with ln x taken as
+        // ln ν − 2 ln|t|. The next term is smaller by the factor x.
+        let a = 0.5 * nu;
+        0.5 * (a * (nu.ln() - 2.0 * t.abs().ln()) + ln_gamma(a + 0.5) - ln_gamma(a + 1.0) - ln_gamma(0.5)).exp()
+    } else {
+        0.5 * beta_inc(0.5 * nu, 0.5, x)
+    };
     if t >= 0.0 {
         tail
     } else {
@@ -283,6 +326,12 @@ pub fn student_t_cdf(t: f64, nu: f64) -> f64 {
 pub fn student_t_pdf(t: f64, nu: f64) -> f64 {
     if nu.is_infinite() {
         return normal_pdf(t);
+    }
+    if nu >= LARGE_NU {
+        // ln Γ(a + ½) − ln Γ(a) = ½ ln a − 1/(8a) + 1/(192a³) − … with a = ν/2 (Stirling's series): the two
+        // logarithms of the gamma function, each of the order of ν ln ν, are not subtracted.
+        let ln_ratio = -1.0 / (4.0 * nu) + 1.0 / (24.0 * nu * nu * nu);
+        return (ln_ratio - 0.5 * (2.0 * PI).ln() - 0.5 * (nu + 1.0) * (t * t / nu).ln_1p()).exp();
     }
     (ln_gamma(0.5 * (nu + 1.0))
         - ln_gamma(0.5 * nu)
@@ -307,6 +356,9 @@ pub fn student_t_quantile(p: f64, nu: f64) -> f64 {
     if p == 0.5 {
         return 0.0;
     }
+    if nu >= LARGE_NU {
+        return student_t_quantile_large_nu(normal_quantile(p), nu);
+    }
     let target = 1.0 - p; // upper tail probability to match
                           // Bracket the root: sf is decreasing in t.
     let mut lo = 0.0_f64;
@@ -314,6 +366,8 @@ pub fn student_t_quantile(p: f64, nu: f64) -> f64 {
     while student_t_sf(hi, nu) > target {
         lo = hi;
         hi *= 2.0;
+        // The quantile of a distribution with a small fraction of a degree of freedom can exceed every
+        // representable number (t₀.₉₇₅ = 10²¹⁵ for ν = 0.006 and 10³²³ for ν = 0.004).
         if hi > 1e300 {
             return f64::INFINITY;
         }
@@ -631,6 +685,218 @@ mod tests {
         assert!(rel(student_t_quantile(0.975, 2.5), 3.574_654_842_003_681_7) < 1e-11);
         assert!(rel(student_t_quantile(0.975, 16.7), 2.112_706_420_659_590_5) < 1e-11);
         assert_eq!(student_t_quantile(0.975, f64::INFINITY), normal_quantile(0.975));
+    }
+
+    #[test]
+    fn student_t_with_many_degrees_of_freedom() {
+        // Reference values computed with mpmath (90 digits) from the regularized incomplete beta function:
+        // quantiles, upper tail probabilities and densities for ν from 3000 to 10²⁵. An effective number of
+        // degrees of freedom of 10¹³ comes from an ordinary budget (a Type A component a thousandth of u_c with
+        // ν = 10); up to release 0.1.6 the quantile was 1.9623 there instead of 1.95996, 1.77 at ν = 10¹⁵ and
+        // 2.83 at ν = 10¹⁷.
+        #[allow(clippy::excessive_precision)]
+        let quantiles: [(f64, f64, f64); 52] = [
+            (0.84, 3000.0, 0.994622737464717567),
+            (0.84, 9999.0, 0.99450733869974017),
+            (0.84, 1e4, 0.994507333753945491),
+            (0.84, 3e4, 0.994474366178591113),
+            (0.84, 1e5, 0.994462828043087071),
+            (0.84, 1e6, 0.994458377690875759),
+            (0.84, 1e8, 0.994457888154561962),
+            (0.84, 1e11, 0.994457883214697977),
+            (0.84, 1e13, 0.994457883209802616),
+            (0.84, 1e15, 0.994457883209753662),
+            (0.84, 1e17, 0.994457883209753173),
+            (0.84, 1e20, 0.994457883209753168),
+            (0.84, 1e25, 0.994457883209753168),
+            (0.975, 3000.0, 1.96075505532245845),
+            (0.975, 9999.0, 1.96020126362135768),
+            (0.975, 1e4, 1.96020123989062626),
+            (0.975, 3e4, 1.96004306338393509),
+            (0.975, 1e5, 1.95998770753460964),
+            (0.975, 1e6, 1.95996635681410704),
+            (0.975, 1e8, 1.95996400826276682),
+            (0.975, 1e11, 1.95996398456377695),
+            (0.975, 1e13, 1.95996398454029146),
+            (0.975, 1e15, 1.95996398454005661),
+            (0.975, 1e17, 1.95996398454005426),
+            (0.975, 1e20, 1.95996398454005424),
+            (0.975, 1e25, 1.95996398454005424),
+            (0.995, 3000.0, 2.57746913483860829),
+            (0.995, 9999.0, 2.57632109585659774),
+            (0.995, 1e4, 2.57632104666852889),
+            (0.995, 3e4, 2.57599319828570684),
+            (0.995, 1e5, 2.5758784699083753),
+            (0.995, 1e6, 2.57583422010533415),
+            (0.995, 1e8, 2.57582935271437763),
+            (0.995, 1e11, 2.57582930359806624),
+            (0.995, 1e13, 2.57582930354939242),
+            (0.995, 1e15, 2.57582930354890568),
+            (0.995, 1e17, 2.57582930354890081),
+            (0.995, 1e20, 2.57582930354890076),
+            (0.995, 1e25, 2.57582930354890076),
+            (0.999999, 3000.0, 4.76278681618184343),
+            (0.999999, 9999.0, 4.75622996576704324),
+            (0.999999, 1e4, 4.75622968505677901),
+            (0.999999, 3e4, 4.7543591130820514),
+            (0.999999, 1e5, 4.75370471639128825),
+            (0.999999, 1e6, 4.7534523482796808),
+            (0.999999, 1e8, 4.75342458921603676),
+            (0.999999, 1e11, 4.75342430910329207),
+            (0.999999, 1e13, 4.75342430882570288),
+            (0.999999, 1e15, 4.75342430882292699),
+            (0.999999, 1e17, 4.75342430882289923),
+            (0.999999, 1e20, 4.75342430882289895),
+            (0.999999, 1e25, 4.75342430882289895),
+        ];
+        for (p, nu, want) in quantiles {
+            assert!(
+                rel(student_t_quantile(p, nu), want) < 5e-11,
+                "quantile p={p} nu={nu}: {}",
+                student_t_quantile(p, nu)
+            );
+        }
+        #[allow(clippy::excessive_precision)]
+        let tails: [(f64, f64, f64); 52] = [
+            (0.1, 3000.0, 0.460175503600028132),
+            (0.1, 9999.0, 0.460173165115775468),
+            (0.1, 1e4, 0.460173165015537449),
+            (0.1, 3e4, 0.460172496823296821),
+            (0.1, 1e5, 0.460172262953363111),
+            (0.1, 1e6, 0.460172172746021581),
+            (0.1, 1e8, 0.460172162823201537),
+            (0.1, 1e11, 0.460172162723071249),
+            (0.1, 1e13, 0.460172162722972021),
+            (0.1, 1e15, 0.460172162722971029),
+            (0.1, 1e17, 0.460172162722971019),
+            (0.1, 1e20, 0.460172162722971019),
+            (0.1, 1e25, 0.460172162722971019),
+            (2.0, 3000.0, 0.02279513153547398),
+            (2.0, 9999.0, 0.0227636316807550531),
+            (2.0, 1e4, 0.0227636303307177214),
+            (2.0, 3e4, 0.0227546312666181078),
+            (2.0, 1e5, 0.0227514817287532316),
+            (2.0, 1e6, 0.0227502669256596042),
+            (2.0, 1e8, 0.0227501332979533764),
+            (2.0, 1e11, 0.0227501319495289814),
+            (2.0, 1e13, 0.0227501319481927049),
+            (2.0, 1e15, 0.0227501319481793422),
+            (2.0, 1e17, 0.0227501319481792086),
+            (2.0, 1e20, 0.0227501319481792072),
+            (2.0, 1e25, 0.0227501319481792072),
+            (5.0, 3000.0, 3.03126357190883034e-7),
+            (5.0, 9999.0, 2.91516820511415962e-7),
+            (5.0, 1e4, 2.91516330683132365e-7),
+            (5.0, 3e4, 2.88265834329465108e-7),
+            (5.0, 1e5, 2.87135083932083643e-7),
+            (5.0, 1e6, 2.86699893544537078e-7),
+            (5.0, 1e8, 2.86652055063364301e-7),
+            (5.0, 1e11, 2.86651572362377754e-7),
+            (5.0, 1e13, 2.8665157188402575e-7),
+            (5.0, 1e15, 2.8665157187924223e-7),
+            (5.0, 1e17, 2.86651571879194395e-7),
+            (5.0, 1e20, 2.86651571879193912e-7),
+            (5.0, 1e25, 2.86651571879193912e-7),
+            (8.0, 3000.0, 8.80183251805515059e-16),
+            (8.0, 9999.0, 6.91067671914382239e-16),
+            (8.0, 1e4, 6.91060436453269103e-16),
+            (8.0, 3e4, 6.44347067271270167e-16),
+            (8.0, 1e5, 6.28695993812818679e-16),
+            (8.0, 1e6, 6.2275317166012598e-16),
+            (8.0, 1e8, 6.22102625411476913e-16),
+            (8.0, 1e11, 6.22096063995130853e-16),
+            (8.0, 1e13, 6.22096057492857936e-16),
+            (8.0, 1e15, 6.22096057427835208e-16),
+            (8.0, 1e17, 6.2209605742718498e-16),
+            (8.0, 1e20, 6.22096057427178419e-16),
+            (8.0, 1e25, 6.22096057427178412e-16),
+        ];
+        for (t, nu, want) in tails {
+            assert!(rel(student_t_sf(t, nu), want) < 1e-9, "sf t={t} nu={nu}: {}", student_t_sf(t, nu));
+            if nu >= 1e5 {
+                assert!(rel(student_t_sf(t, nu), want) < 1e-13, "sf t={t} nu={nu}: {}", student_t_sf(t, nu));
+            }
+        }
+        #[allow(clippy::excessive_precision)]
+        let densities: [(f64, f64, f64); 39] = [
+            (0.0, 3000.0, 0.398909036597192599),
+            (0.0, 9999.0, 0.398932305971677184),
+            (0.0, 1e4, 0.398932306969107688),
+            (0.0, 3e4, 0.398938955896282072),
+            (0.0, 1e5, 0.398941283046978385),
+            (0.0, 1e6, 0.398942180665875045),
+            (0.0, 1e8, 0.398942279404076978),
+            (0.0, 1e11, 0.398942280400435322),
+            (0.0, 1e13, 0.398942280401422704),
+            (0.0, 1e15, 0.398942280401432578),
+            (0.0, 1e17, 0.398942280401432677),
+            (0.0, 1e20, 0.398942280401432678),
+            (0.0, 1e25, 0.398942280401432678),
+            (2.0, 3000.0, 0.0540224304574944655),
+            (2.0, 9999.0, 0.0540004131046210084),
+            (2.0, 1e4, 0.0540004121602390445),
+            (2.0, 3e4, 0.053994115678182398),
+            (2.0, 1e5, 0.0539919113273759942),
+            (2.0, 1e6, 0.0539910609971021845),
+            (2.0, 1e8, 0.0539909674580299382),
+            (2.0, 1e11, 0.0539909665141328939),
+            (2.0, 1e13, 0.0539909665131975004),
+            (2.0, 1e15, 0.0539909665131881464),
+            (2.0, 1e17, 0.0539909665131880529),
+            (2.0, 1e20, 0.053990966513188052),
+            (2.0, 1e25, 0.053990966513188052),
+            (5.0, 3000.0, 1.55914106143087888e-6),
+            (5.0, 9999.0, 1.50817305654738662e-6),
+            (5.0, 1e4, 1.50817089946815774e-6),
+            (5.0, 3e4, 1.49384396460836285e-6),
+            (5.0, 1e5, 1.48885412432508678e-6),
+            (5.0, 1e6, 1.48693287065302525e-6),
+            (5.0, 1e8, 1.48672164817796816e-6),
+            (5.0, 1e11, 1.48671951686774021e-6),
+            (5.0, 1e13, 1.48671951475563213e-6),
+            (5.0, 1e15, 1.48671951473451105e-6),
+            (5.0, 1e17, 1.48671951473429984e-6),
+            (5.0, 1e20, 1.48671951473429771e-6),
+            (5.0, 1e25, 1.48671951473429771e-6),
+        ];
+        for (t, nu, want) in densities {
+            assert!(rel(student_t_pdf(t, nu), want) < 1e-9, "pdf t={t} nu={nu}: {}", student_t_pdf(t, nu));
+            if nu >= 1e5 {
+                assert!(rel(student_t_pdf(t, nu), want) < 1e-14, "pdf t={t} nu={nu}: {}", student_t_pdf(t, nu));
+            }
+        }
+        // Beyond every tabulated value the distribution is the normal one to the last digit.
+        for nu in [1e30, 1e100, 1e300, f64::MAX] {
+            assert!(rel(student_t_quantile(0.975, nu), normal_quantile(0.975)) < 1e-15, "nu={nu}");
+            assert!(rel(student_t_sf(2.0, nu), normal_cdf(-2.0)) < 1e-15, "nu={nu}");
+            assert!(rel(student_t_pdf(2.0, nu), normal_pdf(2.0)) < 1e-15, "nu={nu}");
+        }
+        // A small fraction of a degree of freedom (mpmath): the quantile is given as long as it is representable.
+        for (p, nu, want) in [
+            (0.975, 0.5, 164.557_673_480_488_53),
+            (0.975, 0.1, 1.682_362_288_75e12),
+            (0.975, 0.02, 8.026_113_906_4e63),
+            (0.975, 0.01, 6.364_181_928_4e128),
+            (0.975, 0.006, 2.675_747_587_64e215),
+            (0.6, 0.02, 4_994.662_945_13),
+            (0.6, 0.004, 5.348_297_490_21e22),
+            (0.6, 1e-3, 1.285_764_641_29e95),
+        ] {
+            assert!(rel(student_t_quantile(p, nu), want) < 1e-9, "p={p} nu={nu}: {}", student_t_quantile(p, nu));
+        }
+        for (p, nu) in [(0.975, 0.004), (0.975, 1e-3), (0.975, 1e-300), (0.6, 1e-6), (0.6, 1e-300)] {
+            assert_eq!(student_t_quantile(p, nu), f64::INFINITY, "p={p} nu={nu}");
+        }
+        for (t, nu, want) in [
+            (2.0, 1e-3, 0.497_585_934_740_858),
+            (2.0, 1e-6, 0.499_995_852_992_552),
+            (1e10, 1e-3, 0.486_596_692_715_617),
+        ] {
+            assert!(rel(student_t_sf(t, nu), want) < 1e-12, "sf t={t} nu={nu}: {}", student_t_sf(t, nu));
+        }
+        // The limit ν → 0 is one half; the logarithms of the gamma functions leave about thirteen digits there.
+        assert!(rel(student_t_sf(2.0, 1e-300), 0.5) < 1e-12);
+        assert!(rel(student_t_sf(1e200, 1e-300), 0.5) < 1e-12);
     }
 
     #[test]

@@ -10,7 +10,7 @@
     },
     "description": {
       "en": "w_ij = ω + β_j + ε_ij with bottle effects β_j ~ N(0, τ²) and errors ε_ij ~ N(0, σ²). The value assigned to the material is the estimate of ω; its uncertainty includes the between-bottle and the within-bottle variability.",
-      "tr": "w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın kestirimidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir."
+      "tr": "w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın tahminidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir."
     },
     "explanation": [
       {
@@ -19,7 +19,7 @@
       },
       {
         "en": "Bayesian model as in the paper: ω flat (N(0, 10⁵)); τ half-Cauchy with median the standard deviation of the bottle averages, 4.2656 mg/kg; σ half-Cauchy with median the median of the within-bottle standard deviations, 2.4389 mg/kg.",
-        "tr": "Makaledeki Bayes modeli: ω düz (N(0, 10⁵)); τ ortancası şişe ortalamalarının standart sapması olan yarım Cauchy, 4,2656 mg/kg; σ ortancası şişe içi standart sapmaların ortancası olan yarım Cauchy, 2,4389 mg/kg."
+        "tr": "Makaledeki Bayes modeli: ω düz (N(0, 10⁵)); τ medyanı şişe ortalamalarının standart sapması olan yarım Cauchy, 4,2656 mg/kg; σ medyanı şişe içi standart sapmaların medyanı olan yarım Cauchy, 2,4389 mg/kg."
       },
       {
         "en": "The paper samples the posterior by MCMC (R2jags): ω = 121.62 mg/kg, u = 1 mg/kg; its Laplace approximation gives 0.98 mg/kg. The program integrates ω and the bottle effects out exactly and evaluates (τ, σ) on a grid.",

@@ -239,7 +239,7 @@ pub(super) fn workbook(p: &Project, a: &InterlabAnalysis, lang: Lang) -> Result<
     } else {
         t(lang,
           "The project uses restricted maximum likelihood (Annex B.2), which needs an iterative optimisation: its estimates are not recomputed here.",
-          "Proje kısıtlı en çok olabilirlik (Ek B.2) kullanıyor; bu yinelemeli bir eniyileme gerektirdiğinden kestirimleri burada yeniden hesaplanmaz.")
+          "Proje kısıtlı en çok olabilirlik (Ek B.2) kullanıyor; bu yinelemeli bir eniyileme gerektirdiğinden tahminleri burada yeniden hesaplanmaz.")
     });
     how.push(t(lang,
         "Not recomputed: repeated Cochran tests, Grubbs' double tests, the critical values (Tables 4–8) and the functional relationships between s and m (8.5).",

@@ -8774,7 +8774,7 @@ The measured quantity must be between -1.2795 and 1.2795. Because every measured
 With the GUM method the source gives:
 
 - estimate y = -0.6282 Pa
-- standard uncertainty u = 0.909 Pa
+- standard uncertainty u = 0.91 Pa
 
 Reference: EMUE E2.2.7: u(p_std) = 0.90 Pa, u(p_UUC) = 0.51 Pa; u(Δp) = 1.14 Pa without and 0.91 Pa with the correlation; p_c = 0.67 and 0.75.
 

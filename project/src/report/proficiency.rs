@@ -454,15 +454,13 @@ pub(super) fn markdown(
                 let n = |x: f64| fmt_num(x, 3, lang);
                 let _ = writeln!(
                     s,
-                    "| {name} | {}{unit} | {}{unit} | {}{unit} | {}{unit} | [{}, {}]{unit} | [{}, {}]{unit} |",
+                    "| {name} | {}{unit} | {}{unit} | {}{unit} | {}{unit} | {}{unit} | {}{unit} |",
                     n(p.mean),
                     n(p.sd),
                     n(p.median),
                     n(p.mode),
-                    n(p.q025),
-                    n(p.q975),
-                    n(p.hpd.0),
-                    n(p.hpd.1)
+                    fmt_interval(&n(p.q025), &n(p.q975), lang),
+                    fmt_interval(&n(p.hpd.0), &n(p.hpd.1), lang)
                 );
             }
             let _ = writeln!(

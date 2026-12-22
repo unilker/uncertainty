@@ -1,0 +1,33 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Adaptive Monte Carlo with max_trials = 20000"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X"
+    },
+    "inputs": [
+      {
+        "name": "X",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "adaptive": {
+        "ndig": 2,
+        "max_trials": 20000
+      },
+      "seed": 1
+    }
+  }
+}

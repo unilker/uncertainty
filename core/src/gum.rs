@@ -14,6 +14,7 @@
 use crate::error::UncError;
 use crate::expr::{Expr, Program};
 use crate::model::Model;
+use crate::report::format_significant;
 use crate::special::try_student_t_quantile;
 
 /// How a non-integer effective degrees of freedom is turned into a
@@ -130,6 +131,34 @@ pub enum GumWarning {
     /// alone. The Welch–Satterthwaite formula then has no component, and the
     /// coverage factor is that of the normal distribution.
     HigherOrderTermsAlone { inputs: Vec<String> },
+    /// The model value changes by `term` (`ratio` times u_c(y)) through terms
+    /// of the third or a higher order of its Taylor series when `inputs`
+    /// (empty: all uncertain inputs) vary together by one standard
+    /// uncertainty. The law of propagation of uncertainty does not contain
+    /// such terms. The higher-order terms of the GUM 5.1.2 note contain a
+    /// part of them: the third derivatives where they multiply a first
+    /// derivative, which is the variance to the fourth order of the
+    /// uncertainties; X1²·X2 at x1 = x2 = 0 has a variance of the sixth order
+    /// and gives u_c(y) = 0 with both. Found by evaluating the model away
+    /// from the estimates, see [`beyond_second_order`].
+    BeyondSecondOrder { inputs: Vec<String>, term: f64, ratio: f64 },
+    /// The combined variance is the small difference of contributions that
+    /// cancel through their correlation: it is `ratio` of the sum of the
+    /// magnitudes of its terms. The sum itself is formed without rounding
+    /// error; what limits it is the rounding of the contributions c_i u(x_i)
+    /// and of the correlation coefficients, which leaves about `digits`
+    /// significant digits of u_c(y) (0: none can be relied on). Given when
+    /// fewer than six remain.
+    Cancellation { ratio: f64, digits: u32 },
+    /// For an output quantity of an implicit model with several outputs,
+    /// which has no expression to differentiate twice: when `inputs` (empty:
+    /// all uncertain inputs) vary together by one standard uncertainty, the
+    /// output differs by `deviation` (`ratio` times its standard uncertainty)
+    /// from what its sensitivity coefficients give. The model is not linear
+    /// over the uncertainties of the inputs, which the law of propagation
+    /// assumes. Found by solving the model away from the estimates
+    /// ([`crate::multivariate::MultivariateGum::warnings`]).
+    NotLinear { inputs: Vec<String>, deviation: f64, ratio: f64 },
 }
 
 impl std::fmt::Display for GumWarning {
@@ -155,17 +184,19 @@ impl std::fmt::Display for GumWarning {
             ),
             GumWarning::NonlinearEstimate { term, ratio } => write!(
                 f,
-                "the model is nonlinear: the second-order term of the estimate, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = {term:.3e}, \
-                 is {:.2} u_c(y) (JCGM 100:2008/Amd.1:2026, note 1 to 4.1.4) — enable the higher-order terms or use \
-                 the Monte Carlo method",
+                "the model is nonlinear: the second-order term of the estimate, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = {}, is \
+                 {:.2} u_c(y) (JCGM 100:2008/Amd.1:2026, note 1 to 4.1.4) — enable the higher-order terms or use the \
+                 Monte Carlo method",
+                format_significant(*term, 4),
                 ratio
             ),
             GumWarning::UnseenDependence { inputs, change } => write!(
                 f,
-                "the model value changes by up to {change:.3e} when {} varies by one standard uncertainty, but the \
+                "the model value changes by up to {} when {} varies by one standard uncertainty, but the \
                  sensitivity coefficient and the second-order term are zero at the estimates (a kink, a step or a \
                  stationary point of higher order): the law of propagation of uncertainty does not see this \
                  contribution — use the Monte Carlo method",
+                format_significant(*change, 4),
                 inputs.join(", ")
             ),
             GumWarning::HigherOrderTermsAlone { inputs } => write!(
@@ -176,8 +207,443 @@ impl std::fmt::Display for GumWarning {
                  output quantity need not follow — validate the coverage interval with the Monte Carlo method",
                 inputs.join(", ")
             ),
+            GumWarning::BeyondSecondOrder { inputs, term, ratio } => {
+                let who = match inputs.len() {
+                    0 => "the inputs vary together".to_string(),
+                    1 => format!("{} varies", inputs[0]),
+                    _ => format!("{} vary together", inputs.join(" and ")),
+                };
+                let size =
+                    if ratio.is_finite() { format!("{ratio:.2} u_c(y)") } else { "while u_c(y) is zero".to_string() };
+                write!(
+                    f,
+                    "the model value changes by {} ({size}) through terms of the third or a higher order of \
+                     its Taylor series when {who} by one standard uncertainty: the law of propagation of uncertainty \
+                     does not contain these terms, and the higher-order terms of the GUM 5.1.2 note contain only a \
+                     part of them — u_c(y) can be too small; use the Monte Carlo method",
+                    format_significant(*term, 4)
+                )
+            }
+            GumWarning::Cancellation { ratio, digits } => {
+                let left = match digits {
+                    0 => "no significant digit of u_c(y) can be relied on".to_string(),
+                    1 => "about 1 significant digit of u_c(y) remains".to_string(),
+                    d => format!("about {d} significant digits of u_c(y) remain"),
+                };
+                write!(
+                    f,
+                    "the combined variance is the small difference of contributions that cancel through their \
+                     correlation ({ratio:.1e} of the sum of their magnitudes): {left} — check the correlation \
+                     coefficients, or state the model in the quantity that does not cancel"
+                )
+            }
+            GumWarning::NotLinear { inputs, deviation, ratio } => {
+                let who = match inputs.len() {
+                    0 => "the inputs vary together".to_string(),
+                    1 => format!("{} varies", inputs[0]),
+                    _ => format!("{} vary together", inputs.join(" and ")),
+                };
+                let size = if ratio.is_finite() {
+                    format!("{ratio:.2} times its standard uncertainty")
+                } else {
+                    "while its standard uncertainty is zero".to_string()
+                };
+                write!(
+                    f,
+                    "the output quantity differs by {} ({size}) from what its sensitivity coefficients \
+                     give when {who} by one standard uncertainty: the model is not linear over the uncertainties of \
+                     the inputs, which the law of propagation of uncertainty assumes — use the Monte Carlo method",
+                    format_significant(*deviation, 4)
+                )
+            }
         }
     }
+}
+
+/// a·b as the sum of two numbers, without rounding error (the second is the
+/// rounding error of the first) unless the product overflows or underflows.
+pub(crate) fn two_product(a: f64, b: f64) -> (f64, f64) {
+    let hi = a * b;
+    if hi.is_finite() {
+        (hi, a.mul_add(b, -hi))
+    } else {
+        (hi, 0.0)
+    }
+}
+
+/// Sum of the terms, rounded once: the partial sums are carried without
+/// rounding error (Shewchuk, Discrete Comput. Geom. 18 (1997) 305; the
+/// algorithm of `math.fsum`). Terms that cancel (X1 − X2 with r = 1) then
+/// leave a small third term intact instead of rounding it away. A sum with a
+/// partial sum beyond the largest floating-point number is returned as the
+/// infinity that this partial sum overflows to, whatever the later terms
+/// are: the caller reports a result that is not representable.
+pub(crate) fn exact_sum(terms: &[f64]) -> f64 {
+    if terms.iter().any(|t| !t.is_finite()) {
+        return terms.iter().sum();
+    }
+    let mut partials: Vec<f64> = Vec::new();
+    for &term in terms {
+        let mut x = term;
+        let mut kept = 0;
+        for j in 0..partials.len() {
+            let mut y = partials[j];
+            if x.abs() < y.abs() {
+                std::mem::swap(&mut x, &mut y);
+            }
+            let hi = x + y;
+            if !hi.is_finite() {
+                return hi;
+            }
+            let lo = y - (hi - x);
+            if lo != 0.0 {
+                partials[kept] = lo;
+                kept += 1;
+            }
+            x = hi;
+        }
+        partials.truncate(kept);
+        partials.push(x);
+    }
+    // The partials do not overlap and increase in magnitude.
+    partials.iter().sum()
+}
+
+/// ν_eff truncated to the next lower integer [GUM G.4.1 note 1]. The
+/// Welch–Satterthwaite formula is evaluated in floating point: a value within
+/// its rounding error of an integer is that integer (1.9999999999999993 is 2,
+/// not 1), while a value that is really below it (1.98) is truncated. Below 1
+/// there is no lower integer: the value itself is used, which gives the
+/// larger coverage factor (the formula gives such a value only for an input
+/// with less than one degree of freedom, see the lower bound where it is
+/// evaluated). A value that is zero or not a number is taken as 1.
+fn truncated_dof(nu: f64) -> f64 {
+    if !(nu > 0.0) {
+        return 1.0;
+    }
+    if nu < 1.0 {
+        return nu;
+    }
+    let nearest = nu.round();
+    if (nu - nearest).abs() <= 1e-12 * nearest {
+        nearest
+    } else {
+        nu.floor()
+    }
+}
+
+/// Largest change of the model value through terms of the third or a higher
+/// order when uncertain inputs vary together by one standard uncertainty.
+///
+/// Along a direction δ the model is f(x + tδ) = y + a₁t + a₂t² + a₃t³ + a₄t⁴ + …
+/// The odd part O(t) = [f(x + tδ) − f(x − tδ)]/2 and the even part
+/// E(t) = [f(x + tδ) + f(x − tδ)]/2 − y give, without derivatives,
+/// a₃ + … = 4/3·[O(1) − 2·O(½)] and a₄ + … = 4/3·[E(1) − 4·E(½)]:
+/// the first- and second-order terms drop out. The directions are those of
+/// [`probe_directions`], which follow the correlations of the inputs. A
+/// direction in which the model is not defined is skipped. This is a probe,
+/// not a bound: a term that vanishes in all these directions is not found.
+///
+/// What is found is compared with the rounding of the model values that
+/// enter it, of two kinds: that of the model value itself, and that of the
+/// arguments. x_i + tδ_i is rounded to a floating-point number, by up to half
+/// a unit in its last place, and the model passes this on with its slope in
+/// x_i (measured here as the change of the model when x_i alone moves by its
+/// standard uncertainty). For estimates that are large against their
+/// uncertainties the second kind is the larger one: X1 − X2 with estimates of
+/// 4 × 10¹⁴ and u = 0.07 has model values that are multiples of 1/16, and
+/// their differences are not terms of the model.
+///
+/// Returns the inputs of the direction (empty for a pattern of all inputs)
+/// and the size of the term.
+pub(crate) fn beyond_second_order(
+    f: &dyn Fn(&[f64]) -> f64,
+    x: &[f64],
+    u: &[f64],
+    correlation: &[Vec<f64>],
+    y: f64,
+) -> Option<(Vec<usize>, f64)> {
+    let active: Vec<usize> = (0..x.len()).filter(|&i| u[i] > 0.0 && u[i].is_finite()).collect();
+    if active.is_empty() || !y.is_finite() {
+        return None;
+    }
+    let mut shifted = x.to_vec();
+    let slope = partial_slopes(f, x, u, y);
+    let mut best: Option<(Vec<usize>, f64)> = None;
+    for (members, label) in probe_directions(&active, correlation) {
+        let mut at = |t: f64| {
+            shifted.copy_from_slice(x);
+            for &(i, step) in &members {
+                shifted[i] += t * step * u[i];
+            }
+            f(&shifted)
+        };
+        let (p1, m1, p2, m2) = (at(1.0), at(-1.0), at(0.5), at(-0.5));
+        if !(p1.is_finite() && m1.is_finite() && p2.is_finite() && m2.is_finite()) {
+            continue;
+        }
+        let odd = 4.0 / 3.0 * (0.5 * (p1 - m1) - (p2 - m2));
+        let even = 4.0 / 3.0 * ((0.5 * (p1 + m1) - y) - 4.0 * (0.5 * (p2 + m2) - y));
+        // Differences of model values: what is below their rounding error is not a term of the model.
+        let noise = 1e3 * f64::EPSILON * [p1, m1, p2, m2, y].iter().fold(0.0_f64, |a, v| a.max(v.abs()))
+            + argument_rounding(&members, x, u, |i| slope[i]);
+        let term = odd.abs().max(even.abs());
+        if term > noise && best.as_ref().map_or(true, |b| term > b.1) {
+            best = Some((label, term));
+        }
+    }
+    best
+}
+
+/// |f(x ± u_i e_i) − y|/u_i, the larger of the two: the slope of the model in each input over one standard
+/// uncertainty, without derivatives (zero for an input without uncertainty, or where the model is not defined).
+fn partial_slopes(f: &dyn Fn(&[f64]) -> f64, x: &[f64], u: &[f64], y: f64) -> Vec<f64> {
+    let mut shifted = x.to_vec();
+    (0..x.len())
+        .map(|i| {
+            if !(u[i] > 0.0 && u[i].is_finite()) {
+                return 0.0;
+            }
+            let mut slope = 0.0_f64;
+            for sign in [1.0, -1.0] {
+                shifted[i] = x[i] + sign * u[i];
+                let v = f(&shifted);
+                if v.is_finite() {
+                    slope = slope.max((v - y).abs() / u[i]);
+                }
+            }
+            shifted[i] = x[i];
+            slope
+        })
+        .collect()
+}
+
+/// What the rounding of the arguments x_i + tδ_i of a direction contributes to a combination of four or five
+/// model values such as those of [`beyond_second_order`]: each argument is off by up to ε(|x_i| + |δ_i|)/2, the
+/// combinations weigh the model values with a total of at most 20/3, and the slope away from the estimates can
+/// exceed the one measured over ±u(x_i), for which a factor of about two is left: 8 ε Σ slope_i (|x_i| + |δ_i|).
+pub(crate) fn argument_rounding(members: &[(usize, f64)], x: &[f64], u: &[f64], slope: impl Fn(usize) -> f64) -> f64 {
+    8.0 * f64::EPSILON * members.iter().map(|&(i, step)| slope(i) * (x[i].abs() + (step * u[i]).abs())).sum::<f64>()
+}
+
+/// The terms of the quadratic form Σ u_i(y)² + 2 Σ r_ij u_i(y) u_j(y) of the
+/// contributions u_i(y) = c_i u(x_i), each product without rounding error
+/// (as the sum of two or three numbers), for [`exact_sum`].
+pub(crate) struct QuadraticForm {
+    pub terms: Vec<f64>,
+    /// Sum of the magnitudes of the terms.
+    pub magnitude: f64,
+    /// Magnitude of the correlation terms with a coefficient other than ±1, which is a rounded number in general.
+    rounded_r: f64,
+    /// Σ |u_i(y)| |Σ_j r_ij u_j(y)|: half the change of the form with the relative error of the contributions.
+    gradient: f64,
+}
+
+impl QuadraticForm {
+    /// What the exact sum does not know: the contributions are themselves
+    /// rounded (a few units in the last place, taken as 4ε), and so are the
+    /// correlation coefficients other than ±1 (ε). To the first order the
+    /// variance changes by 2 Σ |u_i(y)| |Σ_j r_ij u_j(y)| times the relative
+    /// error of the contributions, which is small when they cancel; the
+    /// second-order term is of the size of the squared error. `magnitude` is
+    /// that of all the terms that are summed.
+    pub fn rounding(&self, magnitude: f64) -> f64 {
+        let eps = f64::EPSILON;
+        8.0 * eps * self.gradient + 16.0 * eps * eps * magnitude + eps * self.rounded_r
+    }
+}
+
+pub(crate) fn quadratic_form(ui_y: &[f64], correlation: &[Vec<f64>]) -> QuadraticForm {
+    let n = ui_y.len();
+    let mut terms: Vec<f64> = Vec::with_capacity(2 * n + 1);
+    let mut magnitude = 0.0;
+    let mut rounded_r = 0.0;
+    for i in 0..n {
+        let (hi, lo) = two_product(ui_y[i], ui_y[i]);
+        terms.extend([hi, lo]);
+        magnitude += hi;
+        for j in (i + 1)..n {
+            let r = correlation[i][j];
+            if r != 0.0 {
+                let (p, p_lo) = two_product(ui_y[i], ui_y[j]);
+                let (hi, lo) = two_product(p, r);
+                terms.extend([2.0 * hi, 2.0 * lo, 2.0 * p_lo * r]);
+                magnitude += 2.0 * hi.abs();
+                if r.abs() != 1.0 {
+                    rounded_r += 2.0 * hi.abs();
+                }
+            }
+        }
+    }
+    let gradient: f64 = (0..n)
+        .map(|i| {
+            let row: Vec<f64> = (0..n).map(|j| if i == j { ui_y[j] } else { correlation[i][j] * ui_y[j] }).collect();
+            ui_y[i].abs() * exact_sum(&row).abs()
+        })
+        .sum();
+    QuadraticForm { terms, magnitude, rounded_r, gradient }
+}
+
+/// The variance that the exact sum of a quadratic form gives, and the
+/// warning that goes with it. A variance that is negative within the
+/// rounding of its terms, or within the tolerance with which a correlation
+/// matrix is accepted (rounded coefficients that miss positive
+/// semi-definiteness), is zero within what the coefficients say. A positive
+/// one is flagged when fewer than six significant digits of its square root
+/// remain. One that is more negative is returned as it is, for the caller to
+/// refuse.
+pub(crate) fn cancellation(variance: f64, magnitude: f64, rounding: f64) -> (f64, Option<GumWarning>) {
+    if !(variance.is_finite() && magnitude.is_finite() && rounding.is_finite()) {
+        // Terms that overflow say nothing about cancellation; the caller refuses a variance that is not finite.
+        return (if variance.is_finite() { f64::NAN } else { variance }, None);
+    }
+    if variance < 0.0 && (-variance <= rounding || -variance <= 1e-12 * magnitude) {
+        (0.0, Some(GumWarning::Cancellation { ratio: 0.0, digits: 0 }))
+    } else if variance > 0.0 && 0.5 * rounding > 1e-6 * variance {
+        // Relative error of u_c(y), half of that of the variance. Six digits and more are not worth a warning.
+        let relative_error = 0.5 * rounding / variance;
+        let digits = if relative_error >= 0.1 { 0 } else { (-relative_error.log10()).floor().max(0.0) as u32 };
+        (variance, Some(GumWarning::Cancellation { ratio: variance / magnitude, digits }))
+    } else {
+        (variance, None)
+    }
+}
+
+/// The directions in which a model is evaluated away from the estimates. For
+/// independent inputs: every single uncertain input, every pair with equal
+/// and with opposite signs (up to 48 inputs), all inputs together, and a
+/// fixed set of sign patterns of all inputs, each input moving by its
+/// standard uncertainty.
+///
+/// Correlated inputs do not vary independently. With r(X1, X2) = 1 the two
+/// move together: a direction in which one of them moves alone, or in which
+/// they move against each other, is one that the inputs never take, and a
+/// model such as X1/X2 that is constant where the inputs can be is not
+/// nonlinear there. A sign pattern s is therefore mapped to the direction
+/// U R s (U the standard uncertainties, R the correlation matrix), the
+/// position that the inputs take on average when those of the pattern are
+/// displaced, scaled by √(k/sᵀRs) for a pattern of k inputs: its Mahalanobis
+/// length is then √k, that of the pattern for independent inputs. A pattern
+/// with sᵀRs = 0 (inputs with r = ±1 moved against their correlation) is no
+/// direction at all and is left out. For R = I these are the directions of
+/// the first paragraph, to the last bit.
+///
+/// Each direction is the inputs that move, with their steps in units of
+/// u(x_i), and the inputs it is named after (none for a pattern of all
+/// inputs).
+pub(crate) type ProbeDirection = (Vec<(usize, f64)>, Vec<usize>);
+
+/// The direction U R s of a sign pattern s (see [`probe_directions`]) over the inputs `active`, in units of
+/// u(x_i) and scaled to the Mahalanobis length of the pattern for independent inputs; none if sᵀRs = 0.
+pub(crate) fn conditional_direction(
+    pattern: &[(usize, f64)],
+    active: &[usize],
+    correlation: &[Vec<f64>],
+) -> Option<Vec<(usize, f64)>> {
+    let steps: Vec<(usize, f64)> = active
+        .iter()
+        .map(|&k| (k, pattern.iter().map(|&(j, sign)| if j == k { sign } else { correlation[k][j] * sign }).sum()))
+        .collect();
+    let step_of = |j: usize| steps.iter().find(|m| m.0 == j).map_or(0.0, |m| m.1);
+    let length2: f64 = pattern.iter().map(|&(j, sign)| sign * step_of(j)).sum();
+    let k = pattern.len() as f64;
+    if !(length2 > 1e-12 * k) {
+        return None;
+    }
+    let scale = if length2 == k { 1.0 } else { (k / length2).sqrt() };
+    Some(steps.into_iter().filter(|m| m.1 != 0.0).map(|(i, step)| (i, scale * step)).collect())
+}
+
+/// Variance of the second- and third-order Taylor terms for normally distributed inputs with the covariance
+/// matrix Σ over the inputs `which` [Mana & Pennecchi, Metrologia 44 (2007) 246]:
+/// ½ Σ_ijkl f_ij f_kl Σ_jk Σ_li + Σ_ijkl c_l f_ijk Σ_li Σ_jk.
+fn higher_order_variance(
+    first: &[Expr],
+    c: &[f64],
+    x: &[f64],
+    u: &[f64],
+    correlation: &[Vec<f64>],
+    which: &[usize],
+) -> f64 {
+    let m = which.len();
+    let cov = |a: usize, b: usize| {
+        let (i, j) = (which[a], which[b]);
+        if i == j {
+            u[i] * u[i]
+        } else {
+            correlation[i][j] * u[i] * u[j]
+        }
+    };
+    let second: Vec<Vec<Expr>> = which.iter().map(|&i| which.iter().map(|&j| first[i].diff(j)).collect()).collect();
+    let h: Vec<Vec<f64>> = second.iter().map(|row| row.iter().map(|e| e.eval(x)).collect()).collect();
+    let hs: Vec<Vec<f64>> =
+        (0..m).map(|a| (0..m).map(|b| (0..m).map(|k| h[a][k] * cov(k, b)).sum()).collect()).collect();
+    let mut v = 0.0;
+    for a in 0..m {
+        for b in 0..m {
+            v += 0.5 * hs[a][b] * hs[b][a];
+        }
+    }
+    for i in 0..m {
+        let csig: f64 = (0..m).map(|l| c[which[l]] * cov(l, i)).sum();
+        if csig == 0.0 {
+            continue;
+        }
+        for j in 0..m {
+            for k in 0..m {
+                if cov(j, k) != 0.0 {
+                    v += csig * second[i][j].diff(which[k]).eval(x) * cov(j, k);
+                }
+            }
+        }
+    }
+    v
+}
+
+pub(crate) fn probe_directions(active: &[usize], correlation: &[Vec<f64>]) -> Vec<ProbeDirection> {
+    const PAIR_LIMIT: usize = 48;
+    const PATTERNS: usize = 16;
+    let direction = |pattern: &[(usize, f64)]| conditional_direction(pattern, active, correlation);
+    let named = |members: &[(usize, f64)]| members.iter().map(|m| m.0).collect::<Vec<usize>>();
+    let mut out: Vec<ProbeDirection> = Vec::new();
+    for &i in active {
+        if let Some(members) = direction(&[(i, 1.0)]) {
+            let label = named(&members);
+            out.push((members, label));
+        }
+    }
+    if active.len() >= 2 && active.len() <= PAIR_LIMIT {
+        for (a, &i) in active.iter().enumerate() {
+            for &j in &active[a + 1..] {
+                for sign in [1.0, -1.0] {
+                    if let Some(members) = direction(&[(i, 1.0), (j, sign)]) {
+                        let label = named(&members);
+                        out.push((members, label));
+                    }
+                }
+            }
+        }
+    }
+    if active.len() >= 3 {
+        // All inputs together, then fixed sign patterns (a linear congruential sequence, the same for every run).
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        for pattern in 0..PATTERNS {
+            let signs: Vec<(usize, f64)> = active
+                .iter()
+                .map(|&i| {
+                    if pattern == 0 {
+                        return (i, 1.0);
+                    }
+                    state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+                    (i, if (state >> 63) == 0 { 1.0 } else { -1.0 })
+                })
+                .collect();
+            if let Some(members) = direction(&signs) {
+                out.push((members, Vec::new()));
+            }
+        }
+    }
+    out
 }
 
 /// Kragten's spreadsheet approximation of the law of propagation of
@@ -219,6 +685,11 @@ pub fn kragten(model: &Model) -> Result<Kragten, UncError> {
     }
     Ok(Kragten { contributions, combined_standard_uncertainty: var.max(0.0).sqrt() })
 }
+
+/// Share of u_c(y) above which a term of the third or a higher order is
+/// reported ([`GumWarning::BeyondSecondOrder`]), as for the other warnings
+/// about nonlinearity.
+pub const BEYOND_SECOND_ORDER_SHARE: f64 = 0.1;
 
 /// Applies the GUM uncertainty framework to a model.
 pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncError> {
@@ -361,17 +832,33 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         let zero: Vec<usize> =
             (0..n).filter(|&i| u[i] > 0.0 && (ui_y[i].abs() <= 1e-12 * scale || c[i] == 0.0)).collect();
         if !zero.is_empty() {
+            let uncertain: Vec<usize> = (0..n).filter(|&i| u[i] > 0.0).collect();
+            let correlated =
+                uncertain.iter().any(|&i| uncertain.iter().any(|&j| i != j && model.correlation[i][j] != 0.0));
             let mut missed = 0.0;
-            for i in 0..n {
-                for j in 0..n {
-                    if u[i] == 0.0 || u[j] == 0.0 || !(zero.contains(&i) || zero.contains(&j)) {
-                        continue;
-                    }
-                    let dij = first[i].diff(j);
-                    let second = dij.eval(&x);
-                    let third = dij.diff(j).eval(&x);
-                    if second.is_finite() && third.is_finite() {
-                        missed += (0.5 * second * second + c[i] * third) * u[i].powi(2) * u[j].powi(2);
+            if correlated {
+                // The expression of the GUM 5.1.2 note is that of independent inputs. With correlations the
+                // terms are those of the covariance matrix (see the higher-order terms above): what the inputs
+                // with a sensitivity coefficient of zero add to them. (X1 − X2)² with r = 1 and equal
+                // uncertainties is constant and misses nothing.
+                let others: Vec<usize> = uncertain.iter().copied().filter(|i| !zero.contains(i)).collect();
+                let all = higher_order_variance(&first, &c, &x, &u, &model.correlation, &uncertain);
+                let rest = higher_order_variance(&first, &c, &x, &u, &model.correlation, &others);
+                if all.is_finite() && rest.is_finite() {
+                    missed = all - rest;
+                }
+            } else {
+                for i in 0..n {
+                    for j in 0..n {
+                        if u[i] == 0.0 || u[j] == 0.0 || !(zero.contains(&i) || zero.contains(&j)) {
+                            continue;
+                        }
+                        let dij = first[i].diff(j);
+                        let second = dij.eval(&x);
+                        let third = dij.diff(j).eval(&x);
+                        if second.is_finite() && third.is_finite() {
+                            missed += (0.5 * second * second + c[i] * third) * u[i].powi(2) * u[j].powi(2);
+                        }
                     }
                 }
             }
@@ -395,8 +882,21 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     // then gives u_c(y) = 0 (flagged above unless the missed variance is out
     // of range); with the higher-order terms u_c(y) comes from them alone.
     if ui_y.iter().all(|v| *v == 0.0) {
+        // Curved where the inputs can be: Σ_k ∂²f/∂x_i∂x_k u(x_k, x_j) ≠ 0 for some j, which for independent
+        // inputs is a second derivative that is not zero. Fully correlated inputs can leave a model that is
+        // curved in each of them constant, as (X1 − X2)² with r = 1 and equal uncertainties.
+        let curved_with = |i: usize, j: usize| {
+            let terms: Vec<f64> = (0..n)
+                .filter(|&k| u[k] > 0.0 && (k == j || model.correlation[k][j] != 0.0))
+                .map(|k| {
+                    let r = if k == j { 1.0 } else { model.correlation[k][j] };
+                    first[i].diff(k).eval(&x) * r * u[k]
+                })
+                .collect();
+            exact_sum(&terms).abs() > 1e-12 * terms.iter().map(|t| t.abs()).sum::<f64>()
+        };
         let curved: Vec<String> = (0..n)
-            .filter(|&i| u[i] > 0.0 && (0..n).any(|j| u[j] > 0.0 && first[i].diff(j).eval(&x) != 0.0))
+            .filter(|&i| u[i] > 0.0 && (0..n).any(|j| u[j] > 0.0 && curved_with(i, j)))
             .map(|i| model.inputs[i].name.clone())
             .collect();
         if !curved.is_empty() {
@@ -408,7 +908,24 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         }
     }
 
-    let combined_var = first_order_var + correlation_var + higher_order_var;
+    // The combined variance is the quadratic form Σ u_i(y)² + 2 Σ r_ij u_i(y) u_j(y) of the contributions. Its
+    // products are formed without rounding error (each as a sum of two numbers) and summed without rounding
+    // between them: contributions that cancel through a correlation coefficient of ±1 then neither take a small
+    // third contribution with them nor leave a variance that is negative by the rounding of its terms.
+    let form = quadratic_form(&ui_y, &model.correlation);
+    let first_order_combined = exact_sum(&form.terms);
+    let mut terms = form.terms.clone();
+    terms.push(higher_order_var);
+    let magnitude = form.magnitude + higher_order_var.abs();
+    let (combined_var, cancelled) = cancellation(exact_sum(&terms), magnitude, form.rounding(magnitude));
+    warnings.extend(cancelled);
+    if !combined_var.is_finite() {
+        // The squares of the contributions, or their sum, are beyond the largest floating-point number
+        // (contributions above about 10¹⁵⁴), although the contributions themselves are not.
+        return Err(UncError::NotRepresentable(
+            "the combined variance overflows; express the quantities in other units".into(),
+        ));
+    }
     if !(combined_var >= 0.0) {
         return Err(UncError::ModelNotDefined(
             "the combined variance is negative; check the correlation coefficients".into(),
@@ -442,28 +959,69 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     // coefficient nor the second-order term sees it at the estimates.
     let mut unseen = Vec::new();
     let mut change = 0.0_f64;
+    let uncertain: Vec<usize> = (0..n).filter(|&i| u[i] > 0.0 && u[i].is_finite()).collect();
+    let slope = partial_slopes(&|v| model.evaluate(v), &x, &u, y);
     for i in 0..n {
         if u[i] == 0.0 {
             continue;
         }
+        // X_i moves by its standard uncertainty and the inputs correlated with it follow (see
+        // `probe_directions`): for independent inputs, X_i alone.
+        let members = if uncertain.contains(&i) {
+            conditional_direction(&[(i, 1.0)], &uncertain, &model.correlation).unwrap_or_else(|| vec![(i, 1.0)])
+        } else {
+            vec![(i, 1.0)]
+        };
         let mut d = 0.0_f64;
+        let mut size = y.abs();
         for sign in [-1.0, 1.0] {
             let mut shifted = x.clone();
-            shifted[i] += sign * u[i];
+            for &(k, step) in &members {
+                shifted[k] += sign * step * u[k];
+            }
             let v = model.evaluate(&shifted);
             if v.is_finite() {
                 d = d.max((v - y).abs());
+                size = size.max(v.abs());
             }
         }
-        let second = first[i].diff(i).eval(&x);
-        let seen = ui_y[i].abs() + if second.is_finite() { 0.5 * second.abs() * u[i] * u[i] } else { 0.0 };
-        if d > 0.1 * uc && seen < 0.01 * d {
+        // A change within the rounding of the model values and of their arguments is not a dependence (it
+        // matters where u_c(y) is zero and any change exceeds a tenth of it).
+        let noise = 1e3 * f64::EPSILON * size + argument_rounding(&members, &x, &u, |k| slope[k]);
+        // What the sensitivity coefficients and the second derivatives give for this displacement.
+        let linear: f64 = members.iter().map(|&(k, step)| c[k] * (step * u[k])).sum();
+        let mut quadratic = 0.0;
+        for &(k, step_k) in &members {
+            for &(l, step_l) in &members {
+                let second = first[k].diff(l).eval(&x);
+                if second.is_finite() {
+                    quadratic += second * (step_k * u[k]) * (step_l * u[l]);
+                }
+            }
+        }
+        let seen = linear.abs() + 0.5 * quadratic.abs();
+        if d > noise && d > 0.1 * uc && seen < 0.01 * d {
             unseen.push(model.inputs[i].name.clone());
             change = change.max(d);
         }
     }
+    let unseen_names = unseen.clone();
     if !unseen.is_empty() {
         warnings.push(GumWarning::UnseenDependence { inputs: unseen, change });
+    }
+
+    // Terms of the third or a higher order, which neither the first-order evaluation nor the higher-order
+    // terms of the GUM 5.1.2 note contain.
+    if let Some((members, term)) = beyond_second_order(&|v| model.evaluate(v), &x, &u, &model.correlation, y) {
+        let names: Vec<String> = members.iter().map(|&i| model.inputs[i].name.clone()).collect();
+        let reported = names.len() == 1 && unseen_names.contains(&names[0]);
+        if term > BEYOND_SECOND_ORDER_SHARE * uc && !reported {
+            warnings.push(GumWarning::BeyondSecondOrder {
+                inputs: names,
+                term,
+                ratio: if uc > 0.0 { term / uc } else { f64::INFINITY },
+            });
+        }
     }
 
     // Welch–Satterthwaite [GUM G.2b]. Higher-order variance is treated as
@@ -512,8 +1070,19 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     // G.2c: ν_eff ≤ Σ ν_i (an ensemble counts once). Without any first-order
     // contribution the formula has no component and the sum no term: ν_eff
     // is then infinite, not the value of an empty sum.
-    let nu_sum: f64 = components.iter().map(|c| c.1).sum();
-    let nu_eff = if components.is_empty() { f64::INFINITY } else { nu_eff.min(nu_sum) };
+    // The bound holds for the components of the formula; variance from the
+    // higher-order terms is a further component with infinite degrees of
+    // freedom, with which the sum is infinite.
+    let nu_sum: f64 = if higher_order_var > 0.0 { f64::INFINITY } else { components.iter().map(|c| c.1).sum() };
+    // A lower bound of the same kind. For independent components the formula gives at least the smallest of
+    // their degrees of freedom, since Σ u_i⁴/ν_i ≤ (Σ u_i²)²/ν_min. A smaller value arises only where
+    // correlated inputs with finite degrees of freedom cancel in u_c(y), which the formula does not cover
+    // [GUM G.4.1] and for which the warning above is given: u_c⁴(y) then tends to zero while the denominator
+    // does not, and the coverage factor of the t-distribution grows without limit (ν = 0.1 gives 1.7 × 10¹²
+    // at 95 %). No combination of quantities that each have at least one degree of freedom has fewer than
+    // one, so the value is not taken below 1, or below the smallest ν_i where an input has less than one.
+    let nu_min = components.iter().map(|c| c.1).fold(f64::INFINITY, f64::min).min(1.0);
+    let nu_eff = if components.is_empty() { f64::INFINITY } else { nu_eff.min(nu_sum).max(nu_min) };
 
     let (k, p) = match options.coverage {
         CoverageSpec::Factor(k) => {
@@ -528,12 +1097,12 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
             }
             let nu_k = match options.dof_rounding {
                 _ if nu_eff.is_infinite() => f64::INFINITY,
-                DofRounding::Truncate => nu_eff.floor().max(1.0),
+                DofRounding::Truncate => truncated_dof(nu_eff),
                 DofRounding::Exact => nu_eff,
             };
             // k_p = t_{(1+p)/2}(ν) [GUM G.3]. ν_eff = 0 (contributions with
             // finite degrees of freedom that cancel in u_c(y)) has no such
-            // factor unless it is truncated to 1.
+            // factor unless it is truncated, see `truncated_dof`.
             let k = try_student_t_quantile(0.5 * (1.0 + p), nu_k).map_err(|_| {
                 UncError::Unsupported(format!(
                     "the effective degrees of freedom is {nu_k}: the t-distribution has no coverage factor for it \
@@ -575,7 +1144,7 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         estimate,
         second_order_estimate_term: second_order_term,
         combined_standard_uncertainty: uc,
-        first_order_uncertainty: (first_order_var + correlation_var).max(0.0).sqrt(),
+        first_order_uncertainty: first_order_combined.max(0.0).sqrt(),
         correlation_variance: correlation_var,
         higher_order_variance: higher_order_var,
         effective_dof: nu_eff,
@@ -603,4 +1172,142 @@ pub fn sensitivity_expressions(model: &Model) -> Vec<String> {
 /// Compiled sensitivity coefficients (useful for repeated evaluation).
 pub fn sensitivity_programs(model: &Model) -> Vec<Program> {
     (0..model.n_inputs()).map(|i| model.expr.diff(i).compile()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_sum_keeps_what_cancellation_leaves() {
+        // The variance of X1 − X2 + X3 with r(X1, X2) = 1 and u(X3) = 10⁻⁹.
+        assert_eq!(exact_sum(&[1.0, 1.0, 1e-18, -2.0]), 1e-18);
+        assert_eq!([1.0, 1.0, 1e-18, -2.0].iter().sum::<f64>(), 0.0);
+        assert_eq!(exact_sum(&[1e16, 1.0, -1e16]), 1.0);
+        assert_eq!(exact_sum(&[1e308, 1.0, -1e308, 1e-300]), 1.0);
+        // A partial sum that overflows: the infinity it overflows to, not the NaN of ∞ − ∞.
+        assert_eq!(exact_sum(&[1e308, 1e308]), f64::INFINITY);
+        assert_eq!(exact_sum(&[-1e308, -1e308, 1e308]), f64::NEG_INFINITY);
+        assert_eq!(exact_sum(&[1e308, 1e308, -1e308]), f64::INFINITY);
+        // Rounded once: ten times 0.1 is 1, not 0.9999999999999999.
+        assert_eq!(exact_sum(&[0.1; 10]), 1.0);
+        assert_eq!(exact_sum(&[]), 0.0);
+        assert_eq!(exact_sum(&[2.5]), 2.5);
+        // Values that are not finite are summed in order, as before.
+        assert_eq!(exact_sum(&[1.0, f64::INFINITY]), f64::INFINITY);
+        assert!(exact_sum(&[f64::INFINITY, f64::NEG_INFINITY]).is_nan());
+        assert!(exact_sum(&[1.0, f64::NAN]).is_nan());
+    }
+
+    #[test]
+    fn effective_degrees_of_freedom_are_truncated_not_rounded_away() {
+        // Within the rounding error of the formula of an integer: that integer.
+        assert_eq!(truncated_dof(1.9999999999999993), 2.0);
+        assert_eq!(truncated_dof(6.999999999999999), 7.0);
+        assert_eq!(truncated_dof(35.99999999999999), 36.0);
+        assert_eq!(truncated_dof(2.0000000000000004), 2.0);
+        // Really below an integer: truncated [GUM G.4.1 note 1].
+        assert_eq!(truncated_dof(1.98), 1.0);
+        assert_eq!(truncated_dof(1.999999), 1.0);
+        assert_eq!(truncated_dof(2.5), 2.0);
+        assert_eq!(truncated_dof(99.99), 99.0);
+        // Below 1 there is no lower integer; zero and NaN belong to u_c = 0.
+        assert_eq!(truncated_dof(0.5), 0.5);
+        assert_eq!(truncated_dof(0.999), 0.999);
+        assert_eq!(truncated_dof(0.0), 1.0);
+        assert_eq!(truncated_dof(f64::NAN), 1.0);
+        assert_eq!(truncated_dof(f64::INFINITY), f64::INFINITY);
+    }
+
+    #[test]
+    fn probe_directions_follow_the_correlations() {
+        let matrix = |r: f64| vec![vec![1.0, r], vec![r, 1.0]];
+        // Independent inputs: each alone, then the pair with equal and with opposite signs.
+        assert_eq!(
+            probe_directions(&[0, 1], &matrix(0.0)),
+            vec![
+                (vec![(0, 1.0)], vec![0]),
+                (vec![(1, 1.0)], vec![1]),
+                (vec![(0, 1.0), (1, 1.0)], vec![0, 1]),
+                (vec![(0, 1.0), (1, -1.0)], vec![0, 1]),
+            ]
+        );
+        // r = 1: the two move together, and the direction against the correlation does not exist.
+        let root2 = 2.0_f64.sqrt();
+        assert_eq!(
+            probe_directions(&[0, 1], &matrix(1.0)),
+            vec![
+                (vec![(0, 1.0), (1, 1.0)], vec![0, 1]),
+                (vec![(0, 1.0), (1, 1.0)], vec![0, 1]),
+                (vec![(0, root2), (1, root2)], vec![0, 1]),
+            ]
+        );
+        // r = −1: they move against each other.
+        let d = probe_directions(&[0, 1], &matrix(-1.0));
+        assert_eq!(d.len(), 3);
+        assert_eq!(d[0].0, vec![(0, 1.0), (1, -1.0)]);
+        assert_eq!(d[2].0, vec![(0, root2), (1, -root2)]);
+        // r = 0.6: the other input follows with r, and every direction keeps its Mahalanobis length
+        // (1 for one input, √2 for a pair): δᵀ R⁻¹ δ with R⁻¹ = [[1, −r], [−r, 1]]/(1 − r²).
+        let r = 0.6;
+        let d = probe_directions(&[0, 1], &matrix(r));
+        assert_eq!(d[0].0, vec![(0, 1.0), (1, 0.6)]);
+        assert_eq!(d[1].0, vec![(0, 0.6), (1, 1.0)]);
+        for (members, want) in d.iter().map(|m| &m.0).zip([1.0, 1.0, 2.0, 2.0]) {
+            let (a, b) = (members[0].1, members[1].1);
+            let length2 = (a * a - 2.0 * r * a * b + b * b) / (1.0 - r * r);
+            assert!((length2 - want).abs() < 1e-12, "{members:?}: {length2}");
+        }
+        // Three independent inputs: the singles, the pairs, all together and fifteen further sign patterns.
+        let identity: Vec<Vec<f64>> = (0..3).map(|i| (0..3).map(|j| f64::from(u8::from(i == j))).collect()).collect();
+        let d = probe_directions(&[0, 1, 2], &identity);
+        assert_eq!(d.len(), 3 + 6 + 16);
+        assert_eq!(d[9], (vec![(0, 1.0), (1, 1.0), (2, 1.0)], vec![]));
+        assert!(d.iter().all(|(members, _)| members.iter().all(|m| m.1.abs() == 1.0)));
+    }
+
+    #[test]
+    fn third_and_fourth_order_terms_are_measured_without_derivatives() {
+        let independent =
+            |n: usize| (0..n).map(|i| (0..n).map(|j| f64::from(u8::from(i == j))).collect()).collect::<Vec<Vec<f64>>>();
+        let term =
+            |f: &dyn Fn(&[f64]) -> f64, x: &[f64], u: &[f64]| beyond_second_order(f, x, u, &independent(x.len()), f(x));
+        // x1²·x2 at the origin: along (1, 1) the model is t³.
+        let (inputs, size) = term(&|x| x[0] * x[0] * x[1], &[0.0, 0.0], &[1.0, 1.0]).unwrap();
+        assert_eq!(inputs, [0, 1]);
+        assert!((size - 1.0).abs() < 1e-12, "{size}");
+        // x1²·x2²: along (1, 1) the model is t⁴.
+        let (inputs, size) = term(&|x| x[0] * x[0] * x[1] * x[1], &[0.0, 0.0], &[2.0, 0.5]).unwrap();
+        assert_eq!(inputs, [0, 1]);
+        assert!((size - 1.0).abs() < 1e-12, "{size}");
+        // One input: x³ and x⁴ with u = 0.1.
+        let (inputs, size) = term(&|x| x[0].powi(3), &[0.0], &[0.1]).unwrap();
+        assert_eq!(inputs, [0]);
+        assert!((size - 1e-3).abs() < 1e-15, "{size}");
+        let (_, size) = term(&|x| x[0].powi(4), &[0.0], &[0.1]).unwrap();
+        assert!((size - 1e-4).abs() < 1e-16, "{size}");
+        // Three inputs that only act together: x1·x2·x3 is found by the pattern of all inputs.
+        let (inputs, size) = term(&|x| x[0] * x[1] * x[2], &[0.0; 3], &[1.0; 3]).unwrap();
+        assert!(inputs.is_empty(), "{inputs:?}");
+        assert!((size - 1.0).abs() < 1e-12, "{size}");
+        // Models of the first and second order have no such term, whatever their size.
+        for f in [
+            &(|x: &[f64]| 3.0 * x[0] - 2.0 * x[1] + 7.0) as &dyn Fn(&[f64]) -> f64,
+            &|x: &[f64]| x[0] * x[1],
+            &|x: &[f64]| x[0] * x[0] + x[1] * x[1] - x[0] * x[1],
+            &|x: &[f64]| 1e30 * x[0] - 1e30 * x[1],
+            &|x: &[f64]| 1e-30 * x[0] * x[1] + 1e-30,
+        ] {
+            for x in [[0.0, 0.0], [3.0, -5.0], [1e8, 1e-8]] {
+                let found = term(f, &x, &[1.0, 0.3]);
+                let scale = [f(&x), f(&[x[0] + 1.0, x[1] + 0.3]), f(&[x[0] - 1.0, x[1] - 0.3])]
+                    .iter()
+                    .fold(0.0_f64, |a, v| a.max(v.abs()));
+                assert!(found.as_ref().map_or(true, |t| t.1 <= 1e-10 * scale), "{found:?} at {x:?}");
+            }
+        }
+        // An input without uncertainty is not varied, and a model that is not defined along a direction is skipped.
+        assert!(term(&|x| x[0].powi(3), &[0.0], &[0.0]).is_none());
+        assert!(term(&|x| (x[0] - 0.5).ln(), &[1.0], &[1.0]).is_none());
+    }
 }

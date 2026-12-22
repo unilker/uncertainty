@@ -35,7 +35,9 @@ probability and the kind of interval (shortest or probabilistically symmetric).
   `reporting.significant_digits` is larger.
 - An accredited laboratory shall not report an uncertainty smaller than its CMC (5.5). With
   `"reporting": { "cmc": { "expanded": … } }` (or `"relative_percent"`) the program reports max(U, CMC) and says
-  so in the statement. The library project `ilac-p14-cmc-floor-weight-10kg` shows this.
+  so in the statement. The library project `ilac-p14-cmc-floor-weight-10kg` shows this. The rule holds for the
+  number that is printed: where rounding to two significant digits would take U below the CMC (a CMC of 1.04
+  to 1.0), U is rounded upwards instead (1.1), and the statement says so.
 
 ## 6.3 Results not corrected for a known bias
 
@@ -80,8 +82,12 @@ A mass fraction cannot exceed 1 g/g, a concentration cannot be negative. When y 
   coverage interval; the estimate moves away from the bound and the interval is usually narrower than the
   truncated GUM interval.
 
-If the estimate itself lies outside the bounds, the statement says so and the restricted Monte Carlo result
-should be reported. Library project: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (999.8 +0.2/−1.5 mg/g, as printed).
+If the estimate itself lies outside the bounds, the statement says so, the result carries the warning
+`estimate_outside_bounds` (3.9) and the restricted Monte Carlo result should be reported. When even y ± U lies wholly outside the bounds, no part of the GUM interval is possible for
+the measurand: the program then gives no truncated interval (`bounded.gum_interval` is `null` and
+`bounded.gum_outside` is `true` in the machine-readable results) and the statement says that the GUM
+uncertainty framework gives no interval here. Library project: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (999.8 +0.2/−1.5 mg/g,
+as printed).
 
 ## 6.4 Contents of a report
 

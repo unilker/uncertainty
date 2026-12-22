@@ -72,7 +72,7 @@ project("h1-220g-zero",
     T("At zero load only the rounding at zero and the repeatability contribute; the repeatability with ν = 4 sets the coverage factor.", "Sıfır yükte yalnızca sıfırda yuvarlama ve tekrarlanabilirlik katkı verir; ν = 4 ile tekrarlanabilirlik kapsam faktörünü belirler."),
     [T("u(E) = √(0.000 114² + 0.000 029²) g = 0.000 118 g, ν_eff = 4.5, truncated to 4: k = 2.87, U = 0.000 34 g.", "u(E) = √(0,000 114² + 0,000 029²) g = 0,000 118 g, ν_eff = 4,5, 4'e kesilir: k = 2,87, U = 0,000 34 g.")],
     0.0, 0.0, None, None, None, None,
-    {"estimate": chk(0.0, 1e-12), "standard_uncertainty": chk(0.000118, 5e-7), "effective_dof": chk(4.5, 0.6), "coverage_factor": chk(2.87, 0.005), "expanded_uncertainty": chk(0.00034, 5e-6)},
+    {"estimate": chk(0.0, 1e-12), "standard_uncertainty": chk(0.000118, 5e-7), "effective_dof": chk(4, 0.6), "coverage_factor": chk(2.87, 0.005), "expanded_uncertainty": chk(0.00034, 5e-6)},
     T("EURAMET cg-18 v4.0 H1.3/A, option 1, load 0: u(E) = 0.000 118 g, ν_eff = 4, k = 2.87, U = 0.000 34 g.", "EURAMET cg-18 v4.0 H1.3/A, seçenek 1, yük 0: u(E) = 0,000 118 g, ν_eff = 4, k = 2,87, U = 0,000 34 g."))
 project("h1-220g-max-option1",
     T("Laboratory balance 220 g / 0.1 mg: error at 220 g without buoyancy correction (EURAMET cg-18 H1, option 1)", "Laboratuvar terazisi 220 g / 0,1 mg: kaldırma kuvveti düzeltmesi olmadan 220 g'da hata (EURAMET cg-18 H1, seçenek 1)"),

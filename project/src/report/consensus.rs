@@ -111,12 +111,12 @@ const CS_TR: CsLabels = CsLabels {
     ml: "En çok olabilirlik",
     bayes: "Bayesçi rastgele etkiler modeli",
     bayes_int: "{p} inanılırlık aralığı (sonsal dağılımın kantilleri)",
-    bayes_tau: "Karanlık belirsizlik τ: sonsal ortanca ve {p} aralık",
-    method_bayes: "u_j'leri bilinen normal olabilirlik; önsel: τ için ortancası {t}{unit} olan yarım Cauchy; μ için {mu}. μ analitik olarak integre edilir, τ'nun sonsalı önsel olasılıkta düzgün 10⁵ noktalı bir ızgarada hesaplanır; sonuç rastgele tohuma bağlı değildir (IUPAC 2024, Örnek 4M ve 4N MCMC kullanır).",
+    bayes_tau: "Karanlık belirsizlik τ: sonsal medyan ve {p} aralık",
+    method_bayes: "u_j'leri bilinen normal olabilirlik; önsel: τ için medyanı {t}{unit} olan yarım Cauchy; μ için {mu}. μ analitik olarak integre edilir, τ'nun sonsalı önsel olasılıkta düzgün 10⁵ noktalı bir ızgarada hesaplanır; sonuç rastgele tohuma bağlı değildir (IUPAC 2024, Örnek 4M ve 4N MCMC kullanır).",
     prior_flat: "düz",
     laplace: "Standart sapması τ olan Laplace laboratuvar etkileri (NIST Decision Tree); μ ve τ iki boyutlu ızgarada. ",
     prior_normal: "ortalaması {m}{unit}, standart sapması {s}{unit} olan normal",
-    statement_bayes: "{m}: {x}{unit}, standart belirsizlik {u}{unit}, {p} inanılırlık aralığı [{lo}, {hi}]{unit}; τ'nun sonsal ortancası {t}{unit} (Bayes)",
+    statement_bayes: "{m}: {x}{unit}, standart belirsizlik {u}{unit}, {p} inanılırlık aralığı [{lo}; {hi}]{unit}; τ'nun sonsal medyanı {t}{unit} (Bayes)",
     ml_tau: "Karanlık belirsizlik τ",
     method_ml: "u_j'leri bilinen normal rastgele etkiler modeli; olabilirlik τ üzerinden, μ̂(τ) ağırlıklı ortalama olmak üzere en büyüklenir; standart belirsizlikler negatif log-olabilirliğin Hessian matrisinin tersinden gelir (IUPAC 2024, Örnek 4F). Katılımcı sayısı az olduğunda bunlar küçük kalma eğilimindedir; bootstrap ve Bayesçi yöntemler tercih edilir.",
     statement_ml: "{m}: {x}{unit}, standart belirsizlik {u}{unit}; τ = {t}{unit} (en çok olabilirlik)",
@@ -132,8 +132,8 @@ const CS_TR: CsLabels = CsLabels {
     method_dl: "Rastgele etkiler modeli x_j = μ + λ_j + ε_j; τ momentler yöntemiyle; bootstrap τ'yu Q'nun dağılımının gama yaklaşımından (Biggerstaff ve Tweedie 1997), x_j'yi N(μ̂, τ² + u_j²) dağılımından ve ν_j verilmişse u_j'yi u_j √(ν_j/χ²) olarak çeker; {n} tekrar (NICOB §A.2).",
     method_lp: "Doğrusal havuz: ortalamaları x_j, standart sapmaları u_j olan normal (ya da ölçeklenmiş Student t) dağılımların karışımından {n} çekiliş (NICOB §A.4).",
     chart: "Tek taraflı eşdeğerlik dereceleri D ve U95 %(D)",
-    statement_dl: "{m}: uzlaşı değeri {x}{unit}, standart belirsizlik {u}{unit}, {p} kapsam aralığı [{lo}, {hi}]{unit} (DerSimonian–Laird, parametrik bootstrap)",
-    statement_lp: "{m}: {x}{unit}, standart belirsizlik {u}{unit}, {p} kapsam aralığı [{lo}, {hi}]{unit} (doğrusal havuz)",
+    statement_dl: "{m}: uzlaşı değeri {x}{unit}, standart belirsizlik {u}{unit}, {p} kapsam aralığı [{lo}; {hi}]{unit} (DerSimonian–Laird, parametrik bootstrap)",
+    statement_lp: "{m}: {x}{unit}, standart belirsizlik {u}{unit}, {p} kapsam aralığı [{lo}; {hi}]{unit} (doğrusal havuz)",
     statement_tau: "Karanlık belirsizlik τ = {t}{unit}; Cochran Q = {q}, serbestlik derecesi {df}",
     heterogeneous: "sonuçlar %5 düzeyinde birbiriyle tutarsızdır",
     homogeneous: "%5 düzeyinde tutarsızlık saptanmadı",
@@ -291,10 +291,9 @@ pub(super) fn markdown(
         let _ = writeln!(s, "- {}: {}{unit}", d.boot_u, fmt_num(b.u, 3, lang));
         let _ = writeln!(
             s,
-            "- {}: [{}, {}]{unit}",
+            "- {}: {}{unit}",
             d.boot_int.replace("{p}", &pc),
-            fx(a, b.interval.0, lang),
-            fx(a, b.interval.1, lang)
+            fmt_interval(&fx(a, b.interval.0, lang), &fx(a, b.interval.1, lang), lang)
         );
         let _ = writeln!(s, "\n{}\n", d.method_dl.replace("{n}", &b.trials.to_string()));
     } else {
@@ -306,10 +305,9 @@ pub(super) fn markdown(
         let _ = writeln!(s, "- {}: {}{unit}", d.lp_u, fmt_num(b.u, 3, lang));
         let _ = writeln!(
             s,
-            "- {}: [{}, {}]{unit}",
+            "- {}: {}{unit}",
             d.lp_int.replace("{p}", &pc),
-            fx(a, b.interval.0, lang),
-            fx(a, b.interval.1, lang)
+            fmt_interval(&fx(a, b.interval.0, lang), &fx(a, b.interval.1, lang), lang)
         );
         let _ = writeln!(s, "\n{}\n", d.method_lp.replace("{n}", &b.trials.to_string()));
     }
@@ -318,18 +316,16 @@ pub(super) fn markdown(
         let _ = writeln!(s, "- {}: {}{unit}, u = {}{unit}", d.consensus, fx(a, b.mean, lang), fmt_num(b.sd, 3, lang));
         let _ = writeln!(
             s,
-            "- {}: [{}, {}]{unit}",
+            "- {}: {}{unit}",
             d.bayes_int.replace("{p}", &pc),
-            fx(a, b.interval.0, lang),
-            fx(a, b.interval.1, lang)
+            fmt_interval(&fx(a, b.interval.0, lang), &fx(a, b.interval.1, lang), lang)
         );
         let _ = writeln!(
             s,
-            "- {}: {}{unit} [{}, {}]{unit}",
+            "- {}: {}{unit} {}{unit}",
             d.bayes_tau.replace("{p}", &pc),
             fmt_num(b.tau_median, 3, lang),
-            fmt_num(b.tau_interval.0, 3, lang),
-            fmt_num(b.tau_interval.1, 3, lang)
+            fmt_interval(&fmt_num(b.tau_interval.0, 3, lang), &fmt_num(b.tau_interval.1, 3, lang), lang)
         );
         let mu = match (pr.mu_mean, pr.mu_sd) {
             (Some(m0), Some(s0)) => d

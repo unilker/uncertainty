@@ -279,10 +279,72 @@ pub fn build_model(p: &Project) -> Result<Model, ProjectError> {
 /// The expanded uncertainty to report: the evaluated U, or the CMC of the
 /// laboratory if U is smaller (ILAC P14:09/2020, 5.5); true if raised.
 pub fn reported_expanded(p: &Project, y: f64, u: f64) -> (f64, bool) {
-    match p.reporting.cmc.as_ref().and_then(|c| c.at(y)) {
+    match cmc_at(p, y) {
         Some(cmc) if cmc > u => (cmc, true),
         _ => (u, false),
     }
+}
+
+/// What stands beside the warnings of the two methods for a model with one
+/// output quantity, each with its code: an estimate outside the physical
+/// bounds of the measurand, a result of the GUM uncertainty framework that the
+/// Monte Carlo method does not validate, and a comparison that shows nothing.
+pub fn model_signals(a: &Analysis, lang: Lang) -> Vec<(&'static str, String)> {
+    let mut out = Vec::new();
+    out.extend(report::estimate_outside_text(a, lang).map(|m| ("estimate_outside_bounds", m)));
+    out.extend(report::not_validated_text(a, lang).map(|m| ("not_validated", m)));
+    out.extend(report::inconclusive_text(a, lang).map(|m| ("validation_inconclusive", m)));
+    out
+}
+
+/// The verdict of a comparison with the Monte Carlo method in the JSON output.
+pub fn verdict_code(v: mcm::Verdict) -> &'static str {
+    match v {
+        mcm::Verdict::Validated => "validated",
+        mcm::Verdict::NotValidated => "not_validated",
+        mcm::Verdict::Inconclusive => "inconclusive",
+    }
+}
+
+/// The laboratory's CMC at the value y, if the project gives one. The
+/// reported expanded uncertainty is not smaller than it, also after rounding
+/// (ILAC P14:09/2020, 5.5).
+pub fn cmc_at(p: &Project, y: f64) -> Option<f64> {
+    p.reporting.cmc.as_ref().and_then(|c| c.at(y))
+}
+
+/// What must not be overlooked in a result: the warnings of the GUM
+/// uncertainty framework and of the Monte Carlo method, an estimate outside
+/// the physical bounds of the measurand, and a comparison of the two methods
+/// that does not validate the framework [JCGM 101:2008, 8.1.3] or shows
+/// nothing [8.2]. Each with the code it has in the JSON output. Empty for a
+/// result without any.
+pub fn signals(e: &Evaluation) -> Vec<(&'static str, String)> {
+    let mut out = Vec::new();
+    match e {
+        Evaluation::Model(a) => {
+            if let Some(g) = &a.gum {
+                out.extend(g.warnings.iter().map(|w| (warning_code(w), w.to_string())));
+            }
+            out.extend(model_signals(a, Lang::En));
+            if let Some(m) = &a.mcm {
+                out.extend(m.warnings.iter().map(|w| (mcm_warning_code(w), w.to_string())));
+            }
+        }
+        Evaluation::Multivariate(a) => {
+            if let Some(g) = &a.gum {
+                out.extend(
+                    g.warnings.iter().map(|(output, w)| (warning_code(w), for_several_outputs(output, w.to_string()))),
+                );
+            }
+            out.extend(report::multivariate_validation_texts(a, Lang::En));
+            if let Some(m) = &a.mcm {
+                out.extend(m.warnings.iter().map(|w| (mcm_warning_code(w), w.to_string())));
+            }
+        }
+        _ => {}
+    }
+    out
 }
 
 /// Options that may override the project file (e.g. from the command line).
@@ -318,9 +380,13 @@ pub struct Bounded {
     pub lower: Option<f64>,
     pub upper: Option<f64>,
     /// y ± U truncated at the bounds (U after the CMC rule), and whether a
-    /// bound was crossed.
+    /// bound was crossed. None if no part of y ± U lies within the bounds
+    /// (`gum_outside`): there is then no interval to give, not one with its
+    /// lower end above its upper end.
     pub gum_interval: Option<(f64, f64)>,
     pub gum_truncated: bool,
+    /// The whole of y ± U lies beyond a bound.
+    pub gum_outside: bool,
     /// The estimate lies outside the bounds.
     pub estimate_outside: bool,
     pub mcm: Option<BoundedMcm>,
@@ -332,6 +398,7 @@ pub struct Bounded {
 pub struct BoundedMcm {
     pub fraction: f64,
     pub estimate: f64,
+    pub median: f64,
     pub standard_uncertainty: f64,
     pub symmetric_interval: (f64, f64),
     pub shortest_interval: (f64, f64),
@@ -362,7 +429,7 @@ fn bounded_result(
         }
     }
     let inside = |v: f64| !lower.is_some_and(|l| v < l) && !upper.is_some_and(|h| v > h);
-    let (mut gum_interval, mut gum_truncated, mut estimate_outside) = (None, false, false);
+    let (mut gum_interval, mut gum_truncated, mut gum_outside, mut estimate_outside) = (None, false, false, false);
     if let Some(g) = gum {
         let (u, _) = reported_expanded(p, g.estimate, g.expanded_uncertainty);
         let (a, b) = (g.estimate - u, g.estimate + u);
@@ -370,25 +437,46 @@ fn bounded_result(
         let hi = upper.map_or(b, |h| b.min(h));
         gum_truncated = lo != a || hi != b;
         estimate_outside = !inside(g.estimate);
-        gum_interval = Some((lo, hi));
+        // An estimate beyond a bound by more than U leaves nothing of y ± U within the bounds.
+        gum_outside = lo > hi;
+        gum_interval = (!gum_outside).then_some((lo, hi));
     }
     let mcm = match mcm.and_then(|m| m.values.as_ref().map(|v| (m, v))) {
         Some((m, values)) => {
             let mut kept: Vec<f64> = values.iter().copied().filter(|v| inside(*v)).collect();
             if kept.len() < 100 {
-                return Err(input_err(
-                    "model.output.lower_bound",
-                    "fewer than 100 Monte Carlo values lie within the bounds",
-                ));
+                let (field, bounds) = match (lower, upper) {
+                    (Some(_), None) => ("model.output.lower_bound", "the bound"),
+                    (None, _) => ("model.output.upper_bound", "the bound"),
+                    (Some(_), Some(_)) => ("model.output.lower_bound, model.output.upper_bound", "the bounds"),
+                };
+                let message = if kept.is_empty() {
+                    format!(
+                        "none of the {} Monte Carlo values lies within {bounds}: the model and {bounds} contradict \
+                         each other",
+                        values.len()
+                    )
+                } else {
+                    format!(
+                        "only {} of the {} Monte Carlo values lie within {bounds}; a result restricted to {bounds} \
+                         needs at least 100 — use more trials, or the model and {bounds} contradict each other",
+                        kept.len(),
+                        values.len()
+                    )
+                };
+                return Err(input_err(field, message));
             }
             kept.sort_by(f64::total_cmp);
             let n = kept.len() as f64;
             let mean = kept.iter().sum::<f64>() / n;
             let sd = (kept.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (n - 1.0)).sqrt();
             let (sym, short) = mcm::coverage_intervals(&kept, m.coverage_probability);
+            let k = kept.len();
+            let median = if k % 2 == 1 { kept[k / 2] } else { 0.5 * (kept[k / 2 - 1] + kept[k / 2]) };
             Some(BoundedMcm {
                 fraction: n / values.len() as f64,
                 estimate: mean,
+                median,
                 standard_uncertainty: sd,
                 symmetric_interval: sym,
                 shortest_interval: short,
@@ -396,7 +484,7 @@ fn bounded_result(
         }
         None => None,
     };
-    Ok(Some(Bounded { lower, upper, gum_interval, gum_truncated, estimate_outside, mcm }))
+    Ok(Some(Bounded { lower, upper, gum_interval, gum_truncated, gum_outside, estimate_outside, mcm }))
 }
 
 pub fn gum_options(spec: &GumSpec) -> GumOptions {
@@ -537,6 +625,11 @@ pub fn run(p: &Project, overrides: &Overrides) -> Result<Evaluation, ProjectErro
         let mut spec = spec.clone();
         if let Some(seed) = overrides.seed {
             spec.seed = seed;
+        }
+        // The number of trials replaces that of the project; a project without `global_trials` does not ask for
+        // the total global risks, and none are evaluated.
+        if let (Some(trials), Some(_)) = (overrides.trials, spec.global_trials) {
+            spec.global_trials = Some(trials);
         }
         return Ok(Evaluation::Multicomponent(Box::new(multiconformity::evaluate(&spec)?)));
     }
@@ -780,7 +873,12 @@ fn check_model(p: &Project, a: &Analysis) -> Vec<CheckOutcome> {
         push("mcm.bounded_low", bi.map(|i| i.0), &e.bounded_low);
         push("mcm.bounded_high", bi.map(|i| i.1), &e.bounded_high);
         if let Some(v) = e.gum_validated {
-            let got = a.validation.as_ref().map(|x| x.validated);
+            // A comparison that shows nothing has no verdict: it matches neither expectation.
+            let got = a.validation.as_ref().and_then(|x| match x.verdict {
+                mcm::Verdict::Validated => Some(true),
+                mcm::Verdict::NotValidated => Some(false),
+                mcm::Verdict::Inconclusive => None,
+            });
             out.push(CheckOutcome {
                 what: "mcm.gum_validated".into(),
                 computed: got.map(|b| b as u8 as f64).unwrap_or(f64::NAN),
@@ -903,7 +1001,25 @@ pub fn mcm_warning_code(w: &mcm::McmWarning) -> &'static str {
         mcm::McmWarning::InfiniteVarianceInput { .. } => "infinite_variance_input",
         mcm::McmWarning::SlowConvergenceInput { .. } => "slow_convergence_input",
         mcm::McmWarning::ImpreciseStandardUncertainty { .. } => "imprecise_standard_uncertainty",
+        mcm::McmWarning::NotConverged { .. } => "not_converged",
     }
+}
+
+/// The text of a warning of the law of propagation for one of several output quantities: it names that
+/// quantity and its standard uncertainty u(Y_j), not u_c(y), and it does not speak of higher-order terms that
+/// could be enabled or that contain a part of the effect — JCGM 102:2011 applies the first-order law, and the
+/// advice is the Monte Carlo method alone.
+pub(crate) fn for_several_outputs(output: &str, text: String) -> String {
+    let text = text
+        .replace("enable the higher-order terms or use the Monte Carlo method", "use the Monte Carlo method")
+        .replace(
+            "yüksek mertebe terimleri etkinleştiriniz veya Monte Carlo yöntemini kullanınız",
+            "Monte Carlo yöntemini kullanınız",
+        )
+        .replace(", and the higher-order terms of the GUM 5.1.2 note contain only a part of them", "")
+        .replace("; GUM 5.1.2 notundaki yüksek mertebe terimler de bunların yalnız bir bölümünü içerir", "")
+        .replace("u_c(y)", &format!("u({output})"));
+    format!("{output}: {text}")
 }
 
 /// Stable identifier of a GUM warning in machine-readable results.
@@ -914,6 +1030,9 @@ pub fn warning_code(w: &gum::GumWarning) -> &'static str {
         gum::GumWarning::ZeroSensitivity { .. } | gum::GumWarning::HigherOrderTermsAlone { .. } => "zero_sensitivity",
         gum::GumWarning::NonlinearEstimate { .. } => "nonlinear_estimate",
         gum::GumWarning::UnseenDependence { .. } => "unseen_dependence",
+        gum::GumWarning::BeyondSecondOrder { .. } => "beyond_second_order",
+        gum::GumWarning::Cancellation { .. } => "cancellation",
+        gum::GumWarning::NotLinear { .. } => "not_linear",
     }
 }
 
@@ -1087,7 +1206,11 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
                 "contribution": r.contribution,
                 "variance_share": r.variance_share,
             })).collect::<Vec<_>>(),
-            "warnings": g.warnings.iter().map(|w| json!({ "code": warning_code(w), "message": w.to_string() })).collect::<Vec<_>>(),
+            // The warnings of the evaluation, an estimate outside the physical bounds, and the outcome of the
+            // comparison with the Monte Carlo method where it is not a validation: here, where warnings are read.
+            "warnings": g.warnings.iter().map(|w| json!({ "code": warning_code(w), "message": w.to_string() }))
+                .chain(model_signals(a, Lang::En).into_iter().map(|(code, m)| json!({ "code": code, "message": m })))
+                .collect::<Vec<_>>(),
             "kragten": a.kragten.as_ref().map(|k| json!({
                 "contributions": k.contributions,
                 "combined_standard_uncertainty": k.combined_standard_uncertainty,
@@ -1105,6 +1228,9 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
             "coverage_probability": m.coverage_probability,
             "symmetric_interval": [m.symmetric_interval.0, m.symmetric_interval.1],
             "shortest_interval": [m.shortest_interval.0, m.shortest_interval.1],
+            // Standard errors that the sampling leaves in the endpoints (null: too few trials to estimate them).
+            "symmetric_interval_se": [m.symmetric_interval_se.0, m.symmetric_interval_se.1],
+            "shortest_interval_se": m.shortest_interval_se.map(|s| json!([s.0, s.1])),
             "expanded_about_estimate": m.expanded_about_estimate,
             "median": m.median,
             "skewness": m.skewness,
@@ -1142,7 +1268,17 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
         _ => None,
     };
     let validation = a.validation.as_ref().map(|v| {
-        json!({"ndig": v.ndig, "tolerance": v.tolerance, "d_low": v.d_low, "d_high": v.d_high, "validated": v.validated})
+        json!({
+            "ndig": v.ndig,
+            "tolerance": v.tolerance,
+            "tolerance_from": if v.tolerance_from_gum { "gum" } else { "mcm" },
+            "d_low": v.d_low,
+            "d_high": v.d_high,
+            "s_low": v.endpoint_errors.map(|s| s.0),
+            "s_high": v.endpoint_errors.map(|s| s.1),
+            "verdict": verdict_code(v.verdict),
+            "validated": v.validated,
+        })
     });
     json!({
         "software": software,
@@ -1158,7 +1294,7 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
         "bounded": a.bounded.as_ref().map(|b| json!({
             "lower": b.lower, "upper": b.upper,
             "gum_interval": b.gum_interval.map(|i| [i.0, i.1]), "gum_truncated": b.gum_truncated,
-            "estimate_outside": b.estimate_outside,
+            "gum_outside": b.gum_outside, "estimate_outside": b.estimate_outside,
             "mcm": b.mcm.as_ref().map(|m| json!({
                 "fraction": m.fraction, "estimate": m.estimate, "standard_uncertainty": m.standard_uncertainty,
                 "symmetric_interval": [m.symmetric_interval.0, m.symmetric_interval.1],
@@ -1257,7 +1393,7 @@ mod tests {
                  Contribution [mg/L] | Share of variance |\n|---|---|---:|---:|---:|---:|---:|---:|\n\
                  | m | mg | 100.280 | 0.0500 | ∞ | 10.0 (mg/L)/mg | 0.500 | 33.5 % |\n\
                  | P |  | 0.999900 | 5.77 × 10⁻⁵ | ∞ | 1003 | 0.0579 | 0.449 % |\n\
-                 | V | mL | 100.000 | 0.0700 | ∞ | -10.0 (mg/L)/mL | -0.702 | 66.0 % |\n"
+                 | V | mL | 100.000 | 0.0700 | ∞ | −10.0 (mg/L)/mL | −0.702 | 66.0 % |\n"
             ),
             "{md}"
         );
@@ -1302,7 +1438,7 @@ mod tests {
                  Contribution | Share of variance |\n|---|---:|---:|---:|---:|---:|---:|\n\
                  | m | 100.280 | 0.0500 | ∞ | 10.0 | 0.500 | 33.5 % |\n\
                  | P | 0.999900 | 5.77 × 10⁻⁵ | ∞ | 1003 | 0.0579 | 0.449 % |\n\
-                 | V | 100.000 | 0.0700 | ∞ | -10.0 | -0.702 | 66.0 % |\n"
+                 | V | 100.000 | 0.0700 | ∞ | −10.0 | −0.702 | 66.0 % |\n"
             ),
             "{md0}"
         );

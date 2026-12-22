@@ -36,7 +36,9 @@ Monte Carlo yöntemi kullanıldığında sonuç kapsam aralığının kendisidir
   uyarır.
 - Akredite bir laboratuvar CMC'sinden küçük bir belirsizlik raporlayamaz (5.5). `"reporting": { "cmc": {
   "expanded": … } }` (veya `"relative_percent"`) ile program max(U, CMC) değerini raporlar ve bunu ifadede belirtir.
-  Kütüphanedeki `ilac-p14-cmc-floor-weight-10kg` projesi bunu gösterir.
+  Kütüphanedeki `ilac-p14-cmc-floor-weight-10kg` projesi bunu gösterir. Kural, basılan sayı için geçerlidir:
+  iki anlamlı basamağa yuvarlama U'yu CMC'nin altına indirecekse (1,04'lük bir CMC'yi 1,0'a), U bunun yerine
+  yukarı yuvarlanır (1,1) ve ifade bunu belirtir.
 
 ## 6.3 Bilinen bir sapma için düzeltilmemiş sonuçlar
 
@@ -79,8 +81,12 @@ bölümünde `"lower_bound"` ve/veya `"upper_bound"` ile belirtilir. Program bu 
   2023, 4.2.5). İçerideki çekiliş oranı, ortalama, standart sapma ve kapsam aralığı verilir; tahmin sınırdan
   uzaklaşır ve aralık genellikle kesilmiş GUM aralığından dardır.
 
-Tahminin kendisi sınırların dışındaysa sonuç ifadesi bunu belirtir; bu durumda kısıtlanmış Monte Carlo sonucu
-raporlanmalıdır. Kütüphane projesi: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (basılı gibi 999,8 +0,2/−1,5 mg/g).
+Tahminin kendisi sınırların dışındaysa sonuç ifadesi bunu belirtir ve sonuç `estimate_outside_bounds` uyarısını
+taşır (3.9); bu durumda kısıtlanmış Monte Carlo sonucu raporlanmalıdır. y ± U aralığının tamamı sınırların dışında kalıyorsa GUM aralığının hiçbir bölümü ölçülen
+büyüklük için olanaklı değildir: program bu durumda kesilmiş aralık vermez (makinece okunabilir sonuçlarda
+`bounded.gum_interval` `null`, `bounded.gum_outside` `true` olur) ve ifade, GUM belirsizlik yaklaşımının burada
+bir aralık vermediğini belirtir. Kütüphane projesi: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (basılı gibi
+999,8 +0,2/−1,5 mg/g).
 
 ## 6.4 Raporun içeriği
 

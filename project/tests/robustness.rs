@@ -16,7 +16,9 @@ fn t(dof: f64) -> Value {
     json!({"type": "t", "mean": 0.0, "scale": 1.0, "dof": dof})
 }
 
-/// A project with one output quantity, GUM and Monte Carlo (200 000 trials).
+/// A project with one output quantity, GUM and Monte Carlo: 200 000 trials, with which the endpoints of the
+/// probabilistically symmetric interval are determined well enough to compare the two methods to one
+/// significant digit of the standard uncertainty (JCGM 101:2008, 8.1.3 and 8.2).
 fn project(expression: &str, inputs: &[(&str, Value)], correlations: &[(&str, &str, f64)]) -> Value {
     json!({
         "format": "uncertainty-calculations/project",
@@ -27,7 +29,7 @@ fn project(expression: &str, inputs: &[(&str, Value)], correlations: &[(&str, &s
             "inputs": inputs.iter().map(|(n, d)| json!({"name": n, "distribution": d})).collect::<Vec<_>>(),
             "correlations": correlations.iter().map(|(a, b, r)| json!({"a": a, "b": b, "r": r})).collect::<Vec<_>>(),
         },
-        "analysis": {"gum": {}, "mcm": {"trials": 200000, "seed": 1}},
+        "analysis": {"gum": {}, "mcm": {"trials": 200000, "seed": 1, "interval": "symmetric", "validation_ndig": 1}},
     })
 }
 
@@ -111,8 +113,9 @@ fn t_inputs_without_finite_variance_are_flagged() {
     for dof in [1.0, 2.0] {
         let r = evaluate(&project("X1", &[("X1", t(dof))], &[])).unwrap();
         let c = codes(&r, "mcm");
-        assert!(c.contains(&"infinite_variance_input".to_string()), "ν = {dof}: {c:?}");
-        assert!(c.contains(&"imprecise_standard_uncertainty".to_string()), "ν = {dof}: {c:?}");
+        // That the variance does not exist is the warning; one that asks for more trials to determine the
+        // standard uncertainty would contradict it.
+        assert_eq!(c, ["infinite_variance_input"], "ν = {dof}");
         // The GUM convention takes the scale as standard uncertainty.
         assert_eq!(f(&r["gum"]["standard_uncertainty"]), 1.0);
         // The 95 % interval is that of the t-distribution whatever ν.
@@ -173,7 +176,7 @@ fn monte_carlo_warnings_appear_in_both_report_languages() {
     let tr = report::markdown(&p, &e, Lang::Tr, None);
     assert!(en.contains("## Warnings") && en.contains("no finite variance"), "{en}");
     assert!(tr.contains("## Uyarılar") && tr.contains("sonlu varyansı yoktur"), "{tr}");
-    assert_eq!(report::mcm_warning_texts(&e, Lang::Tr).len(), 2);
+    assert_eq!(report::mcm_warning_texts(&e, Lang::Tr).len(), 1);
 }
 
 #[test]
@@ -409,24 +412,26 @@ fn zero_sensitivity_is_flagged_by_the_law_of_propagation() {
 
 #[test]
 fn dependence_that_the_derivatives_do_not_see_is_flagged() {
-    let unseen = "unseen_dependence".to_string();
+    // The warning of the law of propagation, and that of the comparison with the Monte Carlo method, which
+    // does not validate a standard uncertainty of zero.
+    let flagged = ["unseen_dependence".to_string(), "not_validated".to_string()];
     // A kink at the estimate: |X| at 0. The true standard deviation is
     // √(1 − 2/π); the law of propagation gives zero.
     let r = evaluate(&project("abs(X1)", &[("X1", normal(0.0, 1.0))], &[])).unwrap();
     assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
-    assert_eq!(codes(&r, "gum"), std::slice::from_ref(&unseen));
+    assert_eq!(codes(&r, "gum"), flagged);
     let exact = (1.0 - 2.0 / std::f64::consts::PI).sqrt();
     assert!((f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.01);
     // A stationary point of higher order: X³ at 0 (true standard deviation
     // √15); first and second derivative vanish.
     let r = evaluate(&project("X1^3", &[("X1", normal(0.0, 1.0))], &[])).unwrap();
     assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
-    assert_eq!(codes(&r, "gum"), std::slice::from_ref(&unseen));
+    assert_eq!(codes(&r, "gum"), flagged);
     assert!((f(&r["mcm"]["standard_uncertainty"]) / 15.0_f64.sqrt() - 1.0).abs() < 0.05);
     // A step within one standard uncertainty of the estimate: sign(X) at 0.1.
     let r = evaluate(&project("X1 / abs(X1)", &[("X1", normal(0.1, 1.0))], &[])).unwrap();
     assert!(f(&r["gum"]["standard_uncertainty"]) < 1e-12);
-    assert!(codes(&r, "gum").contains(&unseen));
+    assert!(codes(&r, "gum").contains(&flagged[0]));
     assert!(f(&r["mcm"]["standard_uncertainty"]) > 0.99);
     // The same kink far from the estimate is an ordinary linear model, and
     // an input that the model does not use is not flagged.
@@ -436,7 +441,7 @@ fn dependence_that_the_derivatives_do_not_see_is_flagged() {
     // A product of two corrections with zero estimates is seen by the
     // second-order terms, not by this check.
     let r = evaluate(&project("X1 * X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[])).unwrap();
-    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string(), "not_validated".to_string()]);
 }
 
 /// The library projects of JCGM 101 9.4 with the estimates X1 = X2 = 0 (δY = X1² + X2², in 10⁻⁶): with the
@@ -521,7 +526,9 @@ fn square_at_zero_with_higher_order_terms_has_normal_coverage_and_is_flagged() {
     p["analysis"]["gum"]["higher_order"] = json!(true);
     let r = evaluate(&p).unwrap();
     normal_coverage(&r, 2.0_f64.sqrt(), 1.959964 * 2.0_f64.sqrt());
-    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string()]);
+    // Y = X² is a χ²₁ quantity: its coverage interval is not the symmetric one of the framework, and the
+    // comparison with the Monte Carlo method says so.
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity".to_string(), "not_validated".to_string()]);
     for lang in [Lang::En, Lang::Tr] {
         let parsed = parse(&p.to_string()).unwrap();
         let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), lang, None);
@@ -550,27 +557,44 @@ fn unused_input_is_not_flagged() {
     normal_coverage(&r, 0.0, 0.0);
 }
 
-/// X1 − X2 with r = 1 and five degrees of freedom each: the contributions cancel, u_c = 0 and the
-/// Welch–Satterthwaite formula gives ν_eff = 0, for which the t-distribution has no coverage factor.
+/// X1 − X2 with r = 1 and five degrees of freedom each: the contributions cancel and u_c = 0. The
+/// Welch–Satterthwaite formula, which does not hold for correlated inputs, gives 0/Σ u_i⁴/ν_i = 0, for which the
+/// t-distribution has no coverage factor.
 fn cancelling_t_inputs() -> Value {
     without_mcm(project("X1 - X2", &[("X1", t(5.0)), ("X2", t(5.0))], &[("X1", "X2", 1.0)]))
 }
 
+/// The value is not taken below one degree of freedom (see the test of correlated inputs that nearly cancel):
+/// the result is u_c = 0 and U = 0 with the warning about the formula, whichever way ν_eff is rounded.
 #[test]
-fn zero_degrees_of_freedom_are_an_error_not_a_crash() {
-    let mut p = cancelling_t_inputs();
-    p["analysis"]["gum"]["dof_rounding"] = json!("exact");
-    let e = error(&p);
-    assert!(e.contains("unsupported") && e.contains("degrees of freedom"), "{e}");
+fn zero_degrees_of_freedom_from_cancellation_are_a_result_not_a_crash() {
+    for rounding in ["truncate", "exact"] {
+        let mut p = cancelling_t_inputs();
+        p["analysis"]["gum"]["dof_rounding"] = json!(rounding);
+        let r = evaluate(&p).unwrap();
+        assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0);
+        assert_eq!(f(&r["gum"]["expanded_uncertainty"]), 0.0);
+        assert_eq!(f(&r["gum"]["effective_dof"]), 1.0, "{rounding}");
+        assert!((f(&r["gum"]["coverage_factor"]) - 12.706204736174698).abs() < 1e-9, "{rounding}");
+        assert!(codes(&r, "gum").contains(&"welch_satterthwaite_correlated".to_string()));
+    }
 }
 
-/// The same value reaching the coverage factor of a test uncertainty ratio.
+/// A test uncertainty ratio has no value for an uncertainty of zero: the error names that, not the ratio.
 #[test]
-fn zero_degrees_of_freedom_in_a_test_uncertainty_ratio_are_an_error_not_a_crash() {
+fn a_test_uncertainty_ratio_for_an_uncertainty_of_zero_is_an_error_that_says_so() {
     let mut p = cancelling_t_inputs();
     p["conformity"] = json!({"lower": -1.0, "upper": 1.0, "tur_method": "rss"});
     let e = error(&p);
-    assert!(e.contains("degrees of freedom"), "{e}");
+    assert!(e.contains("test uncertainty ratio is not finite") && e.contains("is zero"), "{e}");
+}
+
+/// Degrees of freedom of zero that are given, not computed, remain an error.
+#[test]
+fn zero_degrees_of_freedom_in_a_test_uncertainty_ratio_are_an_error_not_a_crash() {
+    let p = conformity(json!({"lower": -1.0, "upper": 1.0, "u": 0.1, "dof": 0.0, "tur_method": "rss"}));
+    let e = error_of(&p);
+    assert!(e.contains("conformity.dof") && e.contains("must be positive"), "{e}");
 }
 
 // ---------------------------------------------------------------------------
@@ -592,6 +616,32 @@ fn overflow_and_underflow_are_errors_not_infinite_or_zero_uncertainties() {
         let e = error(&p);
         assert!(e.contains("not representable") && e.contains(word), "{e}");
     }
+}
+
+/// Contributions whose squares, or the sum of them, are beyond the largest floating-point number: the error
+/// says so. (The sum of two squares of 10³⁰⁸ was once taken for a negative variance, and X1 − X2 with r = 1 and
+/// u = 1.2 × 10¹⁵⁴ and 10¹⁵⁴, for which u_c(y) = 2 × 10¹⁵³, was reported as u_c(y) = 0.)
+#[test]
+fn a_variance_that_overflows_is_an_error_that_says_so() {
+    for (expression, sd1, sd2, r) in [
+        ("X1 + X2", 1e154, 1e154, 0.0),
+        ("X1 - X2", 1.2e154, 1e154, 1.0),
+        ("X1 - X2", 1.2e154, 1e154, 0.5),
+        ("X1 + X2", 1e154, 1e154, -1.0),
+    ] {
+        let inputs = [("X1", normal(0.0, sd1)), ("X2", normal(0.0, sd2))];
+        let correlations: &[(&str, &str, f64)] = if r == 0.0 { &[] } else { &[("X1", "X2", r)] };
+        let e = error(&without_mcm(project(expression, &inputs, correlations)));
+        assert!(e.contains("not representable") && e.contains("overflows"), "{expression}, r = {r}: {e}");
+        let outputs = [("Y1", expression), ("Y2", "X1")];
+        let e = error_of(&several(&inputs, correlations, &outputs, Value::Null));
+        assert!(e.contains("not representable") && e.contains("overflows"), "{expression}, r = {r}: {e}");
+    }
+    // Within the range the result is exact: u_c = √2 × 10¹⁵³.
+    let inputs = [("X1", normal(0.0, 1e153)), ("X2", normal(0.0, 1e153))];
+    let r = evaluate(&without_mcm(project("X1 + X2", &inputs, &[]))).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) / (2.0_f64.sqrt() * 1e153) - 1.0).abs() < 1e-15);
+    assert!(codes(&r, "gum").is_empty());
 }
 
 #[test]
@@ -985,4 +1035,1144 @@ fn validation_with_zero_significant_digits_is_an_error() {
     assert!(refused(&m).contains("validation_ndig"), "{}", refused(&m));
     m["analysis"]["mcm"]["validation_ndig"] = json!(2);
     assert!(evaluate(&m).is_ok());
+}
+
+// ---------------------------------------------------------------------------
+// Terms beyond the second order, cancellation, degrees of freedom
+// ---------------------------------------------------------------------------
+
+fn higher_order(mut p: Value) -> Value {
+    p["analysis"]["gum"]["higher_order"] = json!(true);
+    p
+}
+
+/// A model whose first and second derivatives all vanish at the estimates has a standard uncertainty that the
+/// law of propagation does not see, with and without the higher-order terms of the GUM 5.1.2 note. Y = X1²·X2
+/// at x1 = x2 = 0 has the standard deviation √3 (E X1⁴ · E X2² = 3); the law of propagation gives zero. The
+/// model is evaluated away from the estimates, and the change that the series up to the second order does not
+/// explain is reported.
+#[test]
+fn terms_of_the_third_order_are_flagged() {
+    let beyond = "beyond_second_order".to_string();
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    for (expression, exact) in [("X1^2 * X2", 3.0_f64.sqrt()), ("X1^2 * X2^2", 8.0_f64.sqrt())] {
+        for p in [project(expression, &two, &[]), higher_order(project(expression, &two, &[]))] {
+            let r = evaluate(&p).unwrap();
+            assert_eq!(f(&r["gum"]["standard_uncertainty"]), 0.0, "{expression}");
+            assert!(codes(&r, "gum").contains(&beyond), "{expression}: {:?}", codes(&r, "gum"));
+            assert!((f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.03, "{expression}");
+            assert!(!r["validation"]["validated"].as_bool().unwrap(), "{expression}");
+        }
+    }
+    // Beside a first-order contribution that hides it (u = 0.1 instead of 1.735), and near the point (x1 = 0.05).
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let r = evaluate(&without_mcm(project("X1^2 * X2 + 0.1 * X3", &three, &[]))).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 0.1).abs() < 1e-12);
+    assert!(codes(&r, "gum").contains(&beyond), "{:?}", codes(&r, "gum"));
+    let near = [("X1", normal(0.05, 1.0)), ("X2", normal(0.0, 1.0))];
+    let r = evaluate(&without_mcm(higher_order(project("X1^2 * X2", &near, &[])))).unwrap();
+    assert!(codes(&r, "gum").contains(&beyond), "{:?}", codes(&r, "gum"));
+    // The message names the inputs and the size, in both languages.
+    for (lang, needle) in [(Lang::En, "third or a higher order"), (Lang::Tr, "üçüncü veya daha yüksek")] {
+        let parsed = parse(&without_mcm(project("X1^2 * X2", &two, &[])).to_string()).unwrap();
+        let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), lang, None);
+        assert!(text.contains(needle) && text.contains("X1") && text.contains("X2"), "{lang:?}: {text}");
+    }
+}
+
+/// Models that the series up to the second order describes exactly, or closely, are not flagged.
+#[test]
+fn models_of_the_first_and_second_order_are_not_flagged_for_higher_terms() {
+    let beyond = "beyond_second_order".to_string();
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    let off = [("X1", normal(3.0, 0.2)), ("X2", normal(5.0, 0.1))];
+    let cases = [
+        project("X1 + X2", &two, &[]),
+        higher_order(project("X1 * X2", &two, &[])),
+        higher_order(project("X1^2 + X2^2", &two, &[])),
+        project("X1 * X2", &off, &[]),
+        project("X1 / X2", &off, &[]),
+        project("X1^2 * X2", &off, &[]),
+        project("exp(0.1 * X1) + sqrt(X2)", &off, &[]),
+        project("1e30 * X1 - 1e30 * X2", &off, &[]),
+    ];
+    for p in cases {
+        let r = evaluate(&without_mcm(p.clone())).unwrap();
+        assert!(!codes(&r, "gum").contains(&beyond), "{}: {:?}", p["model"]["output"]["expression"], codes(&r, "gum"));
+    }
+}
+
+/// The Welch–Satterthwaite formula is evaluated in floating point: two components of 0.45 with one degree of
+/// freedom each give ν_eff = 1.9999999999999993, and a single t-distributed input with ν = 7 gives
+/// 6.999999999999999. These are 2 and 7; a value that is really below an integer (1.98) is truncated.
+#[test]
+fn effective_degrees_of_freedom_within_rounding_of_an_integer_are_that_integer() {
+    let mut p = without_mcm(project("X1 + X2", &[("X1", normal(0.0, 0.45)), ("X2", normal(0.0, 0.45))], &[]));
+    p["model"]["inputs"][0]["dof"] = json!(1);
+    p["model"]["inputs"][1]["dof"] = json!(1);
+    let r = evaluate(&p).unwrap();
+    assert!(f(&r["gum"]["effective_dof"]) < 2.0, "the formula rounds below 2: {}", r["gum"]["effective_dof"]);
+    assert!((f(&r["gum"]["coverage_factor"]) - 4.302652729749464).abs() < 1e-9, "{}", r["gum"]["coverage_factor"]);
+    let seven = json!({"type": "t", "mean": 0.0, "scale": 0.45, "dof": 7.0});
+    let r = evaluate(&without_mcm(project("X1", &[("X1", seven)], &[]))).unwrap();
+    assert!((f(&r["gum"]["coverage_factor"]) - 2.364624251592785).abs() < 1e-9, "{}", r["gum"]["coverage_factor"]);
+    // ν_eff = (1 + a²)²/(1 + a⁴) = 1.98 for a = 0.904: truncated to 1, k = 12.706.
+    let mut p = without_mcm(project("X1 + X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 0.904))], &[]));
+    p["model"]["inputs"][0]["dof"] = json!(1);
+    p["model"]["inputs"][1]["dof"] = json!(1);
+    let r = evaluate(&p).unwrap();
+    let nu = f(&r["gum"]["effective_dof"]);
+    assert!((nu - 1.98).abs() < 1e-4, "ν_eff = {nu}");
+    assert!((f(&r["gum"]["coverage_factor"]) - 12.706204736174698).abs() < 1e-8, "{}", r["gum"]["coverage_factor"]);
+}
+
+/// A model that is exactly linear has no terms of a higher order, whatever the rounding of its values. Two ways
+/// in which rounding looked like such a term: estimates that are large against their uncertainties, where
+/// x_i ± u(x_i) is itself a rounded number (X1 − X2 at 4.29 × 10¹⁴ with u = 0.07 has model values that are
+/// multiples of 1/16), and correlated inputs that cancel, where u_c(y) = 0 leaves nothing to compare a rounding
+/// error with.
+#[test]
+fn rounding_of_a_linear_model_is_not_a_term_of_higher_order() {
+    let cases = [
+        project("X1 - X2", &[("X1", normal(100.02, 0.01)), ("X2", normal(100.01, 0.01))], &[("X1", "X2", 1.0)]),
+        project("X1 - X2", &[("X1", normal(4.29e14, 0.07)), ("X2", normal(4.29e14 + 0.3, 0.07))], &[]),
+        project(
+            "X1 + X2 - X3",
+            &[("X1", normal(0.1, 0.01)), ("X2", normal(0.2, 0.01)), ("X3", normal(0.3, 0.02))],
+            &[("X1", "X2", 1.0), ("X1", "X3", 1.0), ("X2", "X3", 1.0)],
+        ),
+        project("1e8 * X1 - 1e8 * X2", &[("X1", normal(1.1, 1e-9)), ("X2", normal(1.3, 1e-9))], &[("X1", "X2", 1.0)]),
+    ];
+    for p in cases {
+        let r = evaluate(&without_mcm(p.clone())).unwrap();
+        assert!(codes(&r, "gum").is_empty(), "{}: {:?}", p["model"]["output"]["expression"], codes(&r, "gum"));
+    }
+    // The same for an implicit model: Y1 = X1 − X2 and Y2 = X1 + X2 as equations.
+    let inputs = [("X1", normal(100.02, 0.01)), ("X2", normal(100.01, 0.01))];
+    let mut p = several(&inputs, &[("X1", "X2", 1.0)], &[("Y1", "Y1 - X1 + X2"), ("Y2", "Y2 - X1 - X2")], Value::Null);
+    p["multivariate"]["implicit"] = json!(true);
+    p["multivariate"]["outputs"][0]["start"] = json!(0.0);
+    p["multivariate"]["outputs"][1]["start"] = json!(200.0);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["multivariate"]["gum"]["warnings"].as_array().unwrap().len(), 0, "{}", r["multivariate"]["gum"]);
+}
+
+/// Correlated inputs do not vary independently, and a model is examined where they can be. With r = 1 and
+/// uncertainties in the ratio of the estimates, X1/X2 is constant: the direction in which X1 rises and X2
+/// falls is one that the inputs never take. X1 + (X1 − X2)³ is then linear, and (X1 − X2)² constant, although
+/// each is curved in every input. A term that the inputs do reach is still found.
+#[test]
+fn nonlinearity_is_looked_for_where_correlated_inputs_can_be() {
+    let unit = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    let full = [("X1", "X2", 1.0)];
+    let ratio = [("X1", normal(10.0, 0.5)), ("X2", normal(5.0, 0.25))];
+    for p in [
+        project("X1 / X2", &ratio, &full),
+        higher_order(project("X1 / X2", &ratio, &full)),
+        project("X1 + (X1 - X2)^3", &unit, &full),
+        project("(X1 - X2)^2", &unit, &full),
+        higher_order(project("(X1 - X2)^2", &unit, &full)),
+        project("X1 + (X1 + X2)^3", &unit, &[("X1", "X2", -1.0)]),
+    ] {
+        let r = evaluate(&without_mcm(p.clone())).unwrap();
+        assert!(codes(&r, "gum").is_empty(), "{}: {:?}", p["model"]["output"]["expression"], codes(&r, "gum"));
+    }
+    // Y = X1 + ½(X1 + X2)³ with r = 1 is X1 + 4·X1³: a term of the third order that the inputs reach. Its
+    // variance is 1 + 24 + 240; the terms of the GUM 5.1.2 note give 1 + 24, of which the first order has 1.
+    let r = evaluate(&without_mcm(project("X1 + 0.5 * (X1 + X2)^3", &unit, &full))).unwrap();
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity", "beyond_second_order"]);
+    let r = evaluate(&without_mcm(higher_order(project("X1 + 0.5 * (X1 + X2)^3", &unit, &full)))).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 5.0).abs() < 1e-12, "{}", r["gum"]["standard_uncertainty"]);
+    assert_eq!(codes(&r, "gum"), ["beyond_second_order"]);
+    // (X1 + X2)² with r = 1 is 4·X1²: no first-order contribution, and curved where the inputs are.
+    let r = evaluate(&without_mcm(project("(X1 + X2)^2", &unit, &full))).unwrap();
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity"]);
+    let r = evaluate(&without_mcm(higher_order(project("(X1 + X2)^2", &unit, &full)))).unwrap();
+    // Y = 4·X1² has the variance 2·(4u²)² = 32.
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 32.0_f64.sqrt()).abs() < 1e-12);
+    assert_eq!(codes(&r, "gum"), ["zero_sensitivity"]);
+    assert!(r["gum"]["warnings"][0]["message"].as_str().unwrap().contains("higher-order terms alone"));
+    // A kink that fully correlated inputs reach together, |X2| + X1 at x2 = 0, is found as a term of a higher
+    // order of the two; with the inputs independent it is the dependence on X2 that the derivatives do not see.
+    let r = evaluate(&without_mcm(project("abs(X2) + X1", &unit, &full))).unwrap();
+    assert_eq!(codes(&r, "gum"), ["beyond_second_order"]);
+    let r = evaluate(&without_mcm(project("abs(X2) + X1", &unit, &[]))).unwrap();
+    assert_eq!(codes(&r, "gum"), ["unseen_dependence"]);
+    // Several outputs, explicit and implicit: X1/X2 with r = 1 is constant.
+    let p = several(&ratio, &full, &[("Y1", "X1 / X2"), ("Y2", "X1 + X2")], Value::Null);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["multivariate"]["gum"]["warnings"].as_array().unwrap().len(), 0, "{}", r["multivariate"]["gum"]);
+    let mut p = several(&ratio, &full, &[("Y1", "Y1 * X2 - X1"), ("Y2", "Y2 - X1 - X2")], Value::Null);
+    p["multivariate"]["implicit"] = json!(true);
+    p["multivariate"]["outputs"][0]["start"] = json!(2.0);
+    p["multivariate"]["outputs"][1]["start"] = json!(15.0);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["multivariate"]["gum"]["warnings"].as_array().unwrap().len(), 0, "{}", r["multivariate"]["gum"]);
+}
+
+/// ν_eff ≤ Σν holds for the components of the Welch–Satterthwaite formula. Variance from the higher-order
+/// terms is a further component with infinite degrees of freedom: Y = X1² + X2 at x1 = 0 with ν(X2) = 4 has
+/// u² = 2 + 1 and ν_eff = 3²/(1/4) = 36, not 4.
+#[test]
+fn higher_order_variance_does_not_cap_the_degrees_of_freedom() {
+    let mut p =
+        without_mcm(higher_order(project("X1^2 + X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[])));
+    p["model"]["inputs"][1]["dof"] = json!(4);
+    let r = evaluate(&p).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 3.0_f64.sqrt()).abs() < 1e-12);
+    assert!((f(&r["gum"]["effective_dof"]) - 36.0).abs() < 1e-9, "{}", r["gum"]["effective_dof"]);
+    assert!((f(&r["gum"]["coverage_factor"]) - 2.028094000980452).abs() < 1e-9, "{}", r["gum"]["coverage_factor"]);
+}
+
+/// A t-distribution with ν < 1 is sampled from its definition and has its own coverage factor: the 97.5 %
+/// quantile for ν = 0.5 is 164.558 (ν = 1: 12.706).
+#[test]
+fn t_input_with_less_than_one_degree_of_freedom() {
+    let mut p = project("X1", &[("X1", t(0.5))], &[]);
+    p["analysis"]["mcm"]["interval"] = json!("symmetric");
+    let r = evaluate(&p).unwrap();
+    assert!((f(&r["gum"]["coverage_factor"]) / 164.55767348 - 1.0).abs() < 1e-8, "{}", r["gum"]["coverage_factor"]);
+    let (lo, hi) = (f(&r["mcm"]["symmetric_interval"][0]), f(&r["mcm"]["symmetric_interval"][1]));
+    // 200 000 trials: the quantile has a relative standard error of 2.6 %.
+    assert!((hi / 164.55767348 - 1.0).abs() < 0.12 && (lo / -164.55767348 - 1.0).abs() < 0.12, "[{lo}, {hi}]");
+    assert!(codes(&r, "mcm").contains(&"infinite_variance_input".to_string()));
+}
+
+/// Correlated inputs with finite degrees of freedom that nearly cancel: the Welch–Satterthwaite formula, which
+/// does not hold for them (GUM G.4.1), gives u_c⁴(y)/Σ u_i⁴(y)/ν_i → 0. X1 − X2 with u = 0.1 (the standard
+/// uncertainty of a Type A evaluation, GUM 4.2.3), ν = 5 and
+/// r = 0.9 has u_c² = 0.002 and the formula value 0.1, for which the t-distribution has the coverage factor
+/// 1.7 × 10¹². The value is not taken below one degree of freedom, with the warning, in both ways of rounding.
+#[test]
+fn correlated_inputs_that_cancel_do_not_give_less_than_one_degree_of_freedom() {
+    let five = |m: f64| json!({"type": "t", "mean": m, "scale": 0.1, "dof": 5.0});
+    for rounding in ["truncate", "exact"] {
+        for (expression, r, uc) in [
+            ("X1 - X2", 0.8, 0.004_f64.sqrt()),
+            ("X1 - X2", 0.9, 0.002_f64.sqrt()),
+            ("X1 - X2", 0.999999, 2e-8_f64.sqrt()),
+            ("7*X1 - X2", 1.0, 0.6),
+        ] {
+            let mut p = without_mcm(project(expression, &[("X1", five(10.0)), ("X2", five(10.0))], &[("X1", "X2", r)]));
+            p["analysis"]["gum"]["dof_rounding"] = json!(rounding);
+            let res = evaluate(&p).unwrap();
+            let (nu, k) = (f(&res["gum"]["effective_dof"]), f(&res["gum"]["coverage_factor"]));
+            assert!((f(&res["gum"]["standard_uncertainty"]) / uc - 1.0).abs() < 1e-9, "{expression} r = {r}");
+            assert!(nu >= 1.0, "{expression}, r = {r}, {rounding}: ν_eff = {nu}");
+            assert!(k <= 12.706204736174698 + 1e-9, "{expression}, r = {r}, {rounding}: k = {k}");
+            assert!(codes(&res, "gum").contains(&"welch_satterthwaite_correlated".to_string()));
+        }
+    }
+    // Independent inputs are not affected: the formula gives 2ν = 10 for two equal contributions.
+    let p = without_mcm(project("X1 - X2", &[("X1", five(10.0)), ("X2", five(10.0))], &[]));
+    let res = evaluate(&p).unwrap();
+    assert!((f(&res["gum"]["effective_dof"]) - 10.0).abs() < 1e-9, "{}", res["gum"]["effective_dof"]);
+    // The bound follows an input that itself has less than one degree of freedom.
+    let half = json!({"type": "t", "mean": 0.0, "scale": 1.0, "dof": 0.5});
+    let mut p = without_mcm(project("X1", &[("X1", half)], &[]));
+    p["analysis"]["gum"]["dof_rounding"] = json!("exact");
+    let res = evaluate(&p).unwrap();
+    assert!((f(&res["gum"]["effective_dof"]) - 0.5).abs() < 1e-12, "{}", res["gum"]["effective_dof"]);
+}
+
+/// The warning that the Monte Carlo standard uncertainty does not converge belongs to an output that inherits
+/// the tails of the input. arctan of a Cauchy quantity is rectangular on (−π/2, π/2): its standard deviation,
+/// π/√12, is finite, and the warning is not given. A product with a quantity whose estimate is zero does
+/// inherit them, although it does not grow with the input at the estimates.
+#[test]
+fn a_model_that_bounds_a_heavy_tailed_input_is_not_flagged() {
+    let flag = "infinite_variance_input".to_string();
+    for model in ["atan(X1)", "X1 / (1 + X1^2)", "1 / (1 + exp(-X1))", "ln(1 + X1^2)"] {
+        let r = evaluate(&project(model, &[("X1", t(1.0))], &[])).unwrap();
+        assert!(!codes(&r, "mcm").contains(&flag), "{model}: {:?}", codes(&r, "mcm"));
+    }
+    let r = evaluate(&project("atan(X1)", &[("X1", t(1.0))], &[])).unwrap();
+    let exact = std::f64::consts::PI / 12.0_f64.sqrt();
+    assert!((f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.01);
+    for (model, dof) in
+        [("X1", 2.0), ("X1 * X2", 1.0), ("sqrt(1 + abs(X1))", 1.0), ("X1^2 + X2", 2.0), ("exp(X1 / 1e3)", 1.0)]
+    {
+        let inputs = [("X1", t(dof)), ("X2", normal(0.0, 1.0))];
+        let mut p = project(model, &inputs, &[]);
+        // The warning follows from the model, not from the sample: no trial is needed to show it.
+        p["analysis"]["mcm"]["trials"] = json!(2000);
+        match evaluate(&p) {
+            Ok(r) => assert!(codes(&r, "mcm").contains(&flag), "{model}: {:?}", codes(&r, "mcm")),
+            Err(e) => {
+                assert!(e.contains("not finite") || e.contains("non-finite") || e.contains("overflow"), "{model}: {e}")
+            }
+        }
+    }
+    // √(1 + |X|) grows as |x|^(1/2): its variance is infinite for ν = 1 and finite for ν = 2.
+    let r = evaluate(&project("sqrt(1 + abs(X1))", &[("X1", t(2.0))], &[])).unwrap();
+    assert!(!codes(&r, "mcm").contains(&flag), "{:?}", codes(&r, "mcm"));
+}
+
+// ---------------------------------------------------------------------------
+// Correlations: pairs given twice, cancellation, very large standard deviations
+// ---------------------------------------------------------------------------
+
+#[test]
+fn a_correlation_pair_given_twice_with_different_values_is_an_error() {
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    for second in [("X1", "X2", -0.9), ("X2", "X1", -0.9)] {
+        let e = error(&project("X1 + X2", &two, &[("X1", "X2", 0.9), second]));
+        assert!(e.contains("invalid correlation") && e.contains("given twice"), "{e}");
+        assert!(e.contains("0.9") && e.contains("-0.9"), "{e}");
+    }
+    // The same statement twice is one statement.
+    let r = evaluate(&without_mcm(project("X1 + X2", &two, &[("X1", "X2", 0.9), ("X2", "X1", 0.9)]))).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) - 3.8_f64.sqrt()).abs() < 1e-12);
+    // Several output quantities.
+    let m = |second: f64| {
+        json!({
+            "format": "uncertainty-calculations/project",
+            "version": 1,
+            "metadata": {"id": "robustness", "title": {"en": "robustness", "tr": "dayanıklılık"}},
+            "multivariate": {
+                "inputs": [{"name": "X1", "distribution": normal(1.0, 0.1)}, {"name": "X2", "distribution": normal(2.0, 0.1)}],
+                "correlations": [{"a": "X1", "b": "X2", "r": 0.5}, {"a": "X2", "b": "X1", "r": second}],
+                "outputs": [{"name": "Y1", "expression": "X1 + X2"}, {"name": "Y2", "expression": "X1 - X2"}],
+            },
+            "analysis": {"gum": {}, "mcm": null},
+        })
+    };
+    assert!(refused(&m(0.2)).contains("given twice"), "{}", refused(&m(0.2)));
+    assert!(evaluate(&m(0.5)).is_ok());
+}
+
+/// Y = X1 − X2 + X3 with r(X1, X2) = 1 and u(X3) = 10⁻⁹: the first two contributions cancel exactly, and the
+/// third is the whole standard uncertainty. Summed in order, 1 + 1 + 10⁻¹⁸ − 2 loses it. The products of the
+/// combined variance are formed and summed without rounding error, so that the result has its full digits and
+/// needs no warning — also when the contributions that cancel are not the same floating-point number
+/// (7 × 0.1 and 0.7).
+#[test]
+fn contributions_that_cancel_do_not_take_a_small_one_with_them() {
+    let cancellation = "cancellation".to_string();
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1e-9))];
+    let r = evaluate(&project("X1 - X2 + X3", &three, &[("X1", "X2", 1.0)])).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) / 1e-9 - 1.0).abs() < 1e-12, "{}", r["gum"]["standard_uncertainty"]);
+    assert!((f(&r["gum"]["first_order_uncertainty"]) / 1e-9 - 1.0).abs() < 1e-12);
+    assert!((f(&r["mcm"]["standard_uncertainty"]) / 1e-9 - 1.0).abs() < 0.01, "{}", r["mcm"]["standard_uncertainty"]);
+    assert!(codes(&r, "gum").is_empty(), "{:?}", codes(&r, "gum"));
+    for (model, s1, s2) in
+        [("7 * X1 - X2 + X3", 0.1, 0.7), ("3 * X1 - X2 + X3", 0.1, 0.3), ("X1 - 49 * X2 + X3", 1.0, 1.0 / 49.0)]
+    {
+        let inputs = [("X1", normal(0.0, s1)), ("X2", normal(0.0, s2)), ("X3", normal(0.0, 1e-9))];
+        let r = evaluate(&without_mcm(project(model, &inputs, &[("X1", "X2", 1.0)]))).unwrap();
+        assert!(
+            (f(&r["gum"]["standard_uncertainty"]) / 1e-9 - 1.0).abs() < 1e-9,
+            "{model}: {}",
+            r["gum"]["standard_uncertainty"]
+        );
+        assert!(codes(&r, "gum").is_empty(), "{model}: {:?}", codes(&r, "gum"));
+    }
+    // Without cancellation there is no such warning.
+    let r = evaluate(&without_mcm(project("X1 + X2 + X3", &three, &[("X1", "X2", 0.5)]))).unwrap();
+    assert!(!codes(&r, "gum").contains(&cancellation));
+}
+
+/// A correlation coefficient of ±1 with contributions that cancel is a valid input whatever the numbers: the
+/// variance is the square of the difference of the contributions and cannot be negative. (Formed from rounded
+/// products, it came out negative for about one such model in twenty, and the evaluation stopped with an
+/// error.) What is left is zero, or the rounding of the contributions themselves, which the warning names.
+#[test]
+fn full_correlation_never_gives_a_negative_variance() {
+    let cancellation = "cancellation".to_string();
+    // (sensitivity, standard deviation) pairs with c1·s1 = c2·s2 in exact arithmetic.
+    let cases = [
+        (7.905655167855504, 1.8209619975119054, 2.7264328288034214, 5.2801218772063265),
+        (3.0, 0.1, 1.0, 0.3),
+        (7.0, 0.1, 1.0, 0.7),
+        (1.1, 1.1, 1.21, 1.0),
+        (1.0 / 3.0, 3.0, 1.0, 1.0),
+        (0.37, 2.9, 2.9, 0.37),
+        (1e-7, 3e9, 0.03, 1e4),
+    ];
+    for (c1, s1, c2, s2) in cases {
+        let inputs = [("X1", normal(0.0, s1)), ("X2", normal(0.0, s2))];
+        for (model, r12) in [(format!("{c1:e} * X1 - {c2:e} * X2"), 1.0), (format!("{c1:e} * X1 + {c2:e} * X2"), -1.0)]
+        {
+            let r = evaluate(&without_mcm(project(&model, &inputs, &[("X1", "X2", r12)]))).unwrap();
+            let u = f(&r["gum"]["standard_uncertainty"]);
+            assert!(u >= 0.0 && u <= 4.0 * f64::EPSILON * c1 * s1, "{model}: u = {u:e}");
+            assert_eq!(codes(&r, "gum").contains(&cancellation), u > 0.0, "{model}: u = {u:e}");
+            assert!((f(&r["gum"]["expanded_uncertainty"]) - 1.959963984540054 * u).abs() <= 1e-12 * u, "{model}");
+        }
+    }
+    // Rounded coefficients that miss positive semi-definiteness in their last digit (accepted with the
+    // tolerance of the matrix check): the variance is zero within what they say, with the warning.
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let h = 0.5_f64.sqrt();
+    let r = evaluate(&without_mcm(project(
+        "X1 + X2 - 1.4142135623730951 * X3",
+        &three,
+        &[("X1", "X3", h), ("X2", "X3", h)],
+    )));
+    match r {
+        Ok(r) => {
+            let u = f(&r["gum"]["standard_uncertainty"]);
+            assert!(u < 1e-7, "u = {u:e}");
+            assert!(u == 0.0 || codes(&r, "gum").contains(&cancellation), "u = {u:e}: {:?}", codes(&r, "gum"));
+        }
+        Err(e) => panic!("a valid correlation matrix was refused: {e}"),
+    }
+}
+
+/// r = 1 − 10⁻¹³ is not r = 1: X1 − X2 has the standard deviation √(2·10⁻¹³) = 4.47 × 10⁻⁷ in both methods.
+/// The Monte Carlo method used to take the pivot 1 − r² = 2 × 10⁻¹³ of the Cholesky factor as zero.
+#[test]
+fn a_correlation_coefficient_close_to_one_is_not_taken_as_one() {
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    for (r_given, digits) in [(1.0 - 1e-12, 1e-3), (1.0 - 1e-13, 1e-2)] {
+        let exact = (2.0_f64 * (1.0 - r_given)).sqrt();
+        let r = evaluate(&project("X1 - X2", &two, &[("X1", "X2", r_given)])).unwrap();
+        assert!((f(&r["gum"]["standard_uncertainty"]) / exact - 1.0).abs() < digits, "r = {r_given}");
+        assert!(
+            (f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.02,
+            "r = {r_given}: {}",
+            r["mcm"]["standard_uncertainty"]
+        );
+        assert!(codes(&r, "gum").contains(&"cancellation".to_string()), "r = {r_given}");
+    }
+}
+
+/// Correlated inputs with standard deviations of 10⁷⁸: the variances (10¹⁵⁶) are in range, their product is not.
+/// Y = 10⁻⁷⁸·(X1 + X2) with r = 0.5 has u = √3.
+#[test]
+fn correlated_inputs_with_very_large_and_very_small_standard_deviations_are_sampled() {
+    // Beyond 10^±154 the product of two standard deviations is out of range, the standard deviations are not.
+    for s in [1e77, 1e78, 1e120, 1e150, 1e160, 1e300, 1e-150, 1e-161, 1e-170, 1e-300] {
+        let two = [("X1", normal(0.0, s)), ("X2", normal(0.0, s))];
+        let r = evaluate(&project(&format!("{:e} * (X1 + X2)", 1.0 / s), &two, &[("X1", "X2", 0.5)])).unwrap();
+        assert!((f(&r["gum"]["standard_uncertainty"]) / 3.0_f64.sqrt() - 1.0).abs() < 1e-12, "s = {s:e}");
+        assert!((f(&r["mcm"]["standard_uncertainty"]) / 3.0_f64.sqrt() - 1.0).abs() < 0.01, "s = {s:e}");
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The adaptive procedure and the number of trials
+// ---------------------------------------------------------------------------
+
+/// The adaptive procedure of JCGM 101 7.9.4 compares batches of 10 000 trials and needs two of them. A limit
+/// below that is an error; a limit that it reaches without converging is never exceeded and is reported among
+/// the warnings, where a program that reads the results looks.
+#[test]
+fn adaptive_procedure_respects_and_reports_its_limit() {
+    let mut p = project("X1", &[("X1", normal(0.0, 1.0))], &[]);
+    p["analysis"]["mcm"] = json!({"adaptive": {"ndig": 2, "max_trials": 1000}, "seed": 1});
+    let e = error(&p);
+    assert!(e.contains("max_trials") && e.contains("20000"), "{e}");
+    for max in [20_000, 25_000, 50_000] {
+        p["analysis"]["mcm"]["adaptive"]["max_trials"] = json!(max);
+        let r = evaluate(&p).unwrap();
+        assert!(f(&r["mcm"]["trials"]) <= max as f64, "max_trials = {max}: {}", r["mcm"]["trials"]);
+        assert_eq!(r["mcm"]["converged"], json!(false), "max_trials = {max}");
+        assert!(codes(&r, "mcm").contains(&"not_converged".to_string()), "{:?}", codes(&r, "mcm"));
+    }
+    // With enough trials it converges and says nothing.
+    p["analysis"]["mcm"]["adaptive"] = json!({"ndig": 1, "max_trials": 10_000_000});
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["mcm"]["converged"], json!(true));
+    assert!(!codes(&r, "mcm").contains(&"not_converged".to_string()));
+    // The report says it once, in both languages.
+    p["analysis"]["mcm"]["adaptive"] = json!({"ndig": 2, "max_trials": 20_000});
+    for (lang, needle) in
+        [(Lang::En, "did not reach the requested tolerance"), (Lang::Tr, "istenen toleransa ulaşmadı")]
+    {
+        let parsed = parse(&p.to_string()).unwrap();
+        let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), lang, None);
+        assert_eq!(text.matches(needle).count(), 1, "{lang:?}: {text}");
+    }
+}
+
+/// The number of trials given on the command line replaces that of the project in every Monte Carlo
+/// evaluation, the total global risks of a multicomponent conformity project included.
+#[test]
+fn trials_override_applies_to_the_multicomponent_risks() {
+    let p = json!({
+        "format": "uncertainty-calculations/project",
+        "version": 1,
+        "metadata": {"id": "robustness", "title": {"en": "robustness", "tr": "dayanıklılık"}},
+        "multicomponent_conformity": {
+            "unit": "%",
+            "components": [
+                {"name": "A", "prior_mean": 100, "prior_sd": 1, "lower": 95, "upper": 105},
+                {"name": "B", "prior_mean": 100, "prior_sd": 1, "lower": 95, "upper": 105},
+            ],
+            "correlation": [[1, 0.5], [0.5, 1]],
+            "u_relative": 0.02,
+            "global_trials": 20000,
+            "seed": 1,
+        },
+    });
+    let parsed = parse(&p.to_string()).unwrap();
+    let trials = |ov: &Overrides| {
+        let r = results_json(&parsed, &run(&parsed, ov).unwrap());
+        f(&r["multicomponent_conformity"]["global"]["trials"])
+    };
+    assert_eq!(trials(&Overrides::default()), 20000.0);
+    assert_eq!(trials(&Overrides { trials: Some(1000), ..Overrides::default() }), 1000.0);
+}
+
+// ---------------------------------------------------------------------------
+// The reported result
+// ---------------------------------------------------------------------------
+
+fn statement(p: &Value, lang: Lang) -> String {
+    let parsed = parse(&p.to_string()).unwrap();
+    report::reported_statements(&parsed, &run(&parsed, &Overrides::default()).unwrap(), lang).join(" ")
+}
+
+/// A reported expanded uncertainty is not below the laboratory's CMC (ILAC P14:09/2020, 5.5), also after
+/// rounding: a CMC of 1.04 is reported as 1.1 with two significant digits, not as 1.0.
+#[test]
+fn the_cmc_is_not_undercut_by_rounding() {
+    let mut p = without_mcm(project("X1", &[("X1", normal(1.0, 0.01))], &[]));
+    for (cmc, reported) in [(1.04, "(1.0 ± 1.1)"), (1.06, "(1.0 ± 1.1)"), (1.0, "(1.0 ± 1.0)"), (0.25, "(1.00 ± 0.25)")]
+    {
+        p["reporting"] = json!({"cmc": {"expanded": cmc}});
+        let s = statement(&p, Lang::En);
+        assert!(s.contains(reported), "CMC {cmc}: {s}");
+        assert_eq!(s.contains("rounded upwards"), cmc == 1.04, "CMC {cmc}: {s}");
+    }
+    // An evaluated U just above the CMC that the stated rule would round below it: U = 1.96 × 0.533 = 1.0447,
+    // CMC 1.04; ordinary rounding gives 1.0.
+    let mut p = without_mcm(project("X1", &[("X1", normal(1.0, 0.533))], &[]));
+    p["reporting"] = json!({"cmc": {"expanded": 1.04}});
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("± 1.1)") && s.contains("rounded upwards"), "{s}");
+    // The CMC was not mentioned before in this statement (U is above it): the sentence names it and its value.
+    assert!(s.contains("calibration and measurement capability (CMC), 1.04, so U is rounded upwards"), "{s}");
+    let tr = statement(&p, Lang::Tr);
+    assert!(tr.contains("(CMC), 1,04, altında") && tr.contains("yukarı yuvarlanmıştır"), "{tr}");
+    // Without a CMC the stated rule alone decides.
+    p["reporting"] = json!({});
+    assert!(statement(&p, Lang::En).contains("± 1.0)"), "{}", statement(&p, Lang::En));
+}
+
+/// An estimate beyond a bound of the measurand by more than U leaves no part of y ± U within the bounds: there
+/// is no interval to give, and none with its lower end above its upper end is given.
+#[test]
+fn an_estimate_outside_a_bound_gives_no_inverted_interval() {
+    let mut p = without_mcm(project("X1", &[("X1", normal(1.2, 0.01))], &[]));
+    p["model"]["output"]["upper_bound"] = json!(1.0);
+    let r = evaluate(&p).unwrap();
+    let b = &r["bounded"];
+    assert!(b["gum_interval"].is_null(), "{b}");
+    assert_eq!((b["gum_outside"].clone(), b["estimate_outside"].clone()), (json!(true), json!(true)));
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("(1.200 ± 0.020)") && s.contains("no part of the interval"), "{s}");
+    assert!(!s.contains("+0.000"), "{s}");
+    assert!(statement(&p, Lang::Tr).contains("hiçbir bölümü"));
+    // An estimate just beyond the bound: part of y ± U is inside, and the interval is given as an interval.
+    p["model"]["inputs"][0]["distribution"] = normal(1.01, 0.01);
+    let r = evaluate(&p).unwrap();
+    let (lo, hi) = (f(&r["bounded"]["gum_interval"][0]), f(&r["bounded"]["gum_interval"][1]));
+    assert!(lo < hi && hi == 1.0 && (lo - (1.01 - 1.959963984540054 * 0.01)).abs() < 1e-12, "[{lo}, {hi}]");
+    assert_eq!(r["bounded"]["gum_outside"], json!(false));
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("(1.010 ± 0.020)") && s.contains("truncated at the bound") && !s.contains("+0.000"), "{s}");
+    // An estimate inside the bounds keeps the notation y +U_U/−U_L.
+    p["model"]["inputs"][0]["distribution"] = normal(0.99, 0.01);
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("(0.990 +0.010/−0.020)"), "{s}");
+}
+
+/// A result of the GUM uncertainty framework that the Monte Carlo method does not validate says so where the
+/// result is read: in the statement of the reported result, with the Monte Carlo result that the guide advises to
+/// consider instead (JCGM 101:2008, 8.1.1 and 8.1.3), and among the warnings of the machine-readable results.
+#[test]
+fn a_result_that_is_not_validated_says_so() {
+    let ratio = [
+        ("a", normal(32.0, 0.5)),
+        ("b", normal(0.9, 0.025)),
+        ("c", json!({"type": "triangular", "lower": 0.265, "upper": 1.735})),
+    ];
+    let p = project("a * b / c", &ratio, &[]);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["validation"]["validated"], json!(false));
+    assert!(codes(&r, "gum").contains(&"not_validated".to_string()), "{:?}", codes(&r, "gum"));
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("does not validate") && s.contains("JCGM 101:2008, 8.1.3"), "{s}");
+    // What follows is the advice of the guide, in its words; the program does not turn it into a rule.
+    assert!(
+        s.contains("Consideration should then be given to using the Monte Carlo method instead (JCGM 101:2008, 8.1.1)")
+    );
+    let warning = r["gum"]["warnings"].as_array().unwrap().iter().find(|w| w["code"] == "not_validated").unwrap();
+    assert!(warning["message"].as_str().unwrap().ends_with("consider using the Monte Carlo result instead (8.1.1)"));
+    // The Monte Carlo result is given to the two significant digits of its standard uncertainty.
+    let u = format!("standard uncertainty {:.0},", f(&r["mcm"]["standard_uncertainty"]));
+    assert!(s.contains("estimate 32,") && s.contains(&u) && s.contains("95 % coverage interval ["), "{s}");
+    assert!(statement(&p, Lang::Tr).contains("doğrulamamaktadır"));
+    // A validated result has neither.
+    let p = project("X1 + X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[]);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["validation"]["validated"], json!(true));
+    assert!(codes(&r, "gum").is_empty(), "{:?}", codes(&r, "gum"));
+    assert!(!statement(&p, Lang::En).contains("validate"));
+}
+
+/// The comparison of the two methods is decided only where the Monte Carlo run determines the endpoints of its
+/// interval well enough (JCGM 101:2008, 8.2). For a linear model with normal inputs the result of the GUM
+/// uncertainty framework is exact: with a standard uncertainty of 9.7 the numerical tolerance for two digits is
+/// 0.05, and 10⁶ trials leave a standard error of about 0.1 in the endpoints of the shortest interval. The
+/// comparison used to turn out "not validated" for most seeds; it shows nothing, and says so.
+#[test]
+fn a_comparison_that_the_trials_do_not_decide_is_inconclusive() {
+    let mut p = project("X1 + X2", &[("X1", normal(10.0, 7.0)), ("X2", normal(5.0, 6.7))], &[]);
+    for seed in [1, 2, 3] {
+        p["analysis"]["mcm"] = json!({"seed": seed});
+        let r = evaluate(&p).unwrap();
+        let v = &r["validation"];
+        assert_eq!(v["verdict"], json!("inconclusive"), "seed {seed}: {v}");
+        assert_eq!(v["validated"], json!(false));
+        assert!((f(&v["tolerance"]) - 0.05).abs() < 1e-12 && v["tolerance_from"] == json!("mcm"), "{v}");
+        // The standard errors of the endpoints: about 0.012 u(y) at 10⁶ trials for a normal output quantity.
+        let (s_low, s_high) = (f(&v["s_low"]), f(&v["s_high"]));
+        assert!(s_low > 0.05 && s_low < 0.3 && s_high > 0.05 && s_high < 0.3, "{v}");
+        assert_eq!(f(&r["mcm"]["shortest_interval_se"][0]), s_low);
+        assert_eq!(codes(&r, "gum"), ["validation_inconclusive"]);
+    }
+    // The statement of the result stays that of the GUM uncertainty framework; the report lists the open
+    // comparison among its warnings, in both languages.
+    assert!(!statement(&p, Lang::En).contains("validate"), "{}", statement(&p, Lang::En));
+    let parsed = parse(&p.to_string()).unwrap();
+    let e = run(&parsed, &Overrides::default()).unwrap();
+    for (lang, verdict, warning) in [
+        (Lang::En, ":** inconclusive (n_dig = 2", "does not show whether the coverage interval"),
+        (Lang::Tr, ":** karar verilemedi (n_dig = 2", "geçerli olup olmadığını göstermemektedir"),
+    ] {
+        let text = report::markdown(&parsed, &e, lang, None);
+        assert!(text.contains(verdict) && text.contains(warning), "{lang:?}: {text}");
+    }
+    // The endpoints of the probabilistically symmetric interval are better determined: the same trials decide
+    // the comparison to one significant digit, and the adaptive procedure with the tolerance δ/5 of JCGM
+    // 101:2008, 8.2, decides it to two.
+    p["analysis"]["mcm"] = json!({"seed": 1, "interval": "symmetric", "validation_ndig": 1});
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["validation"]["verdict"], json!("validated"), "{}", r["validation"]);
+    assert!(codes(&r, "gum").is_empty());
+    assert_eq!(f(&r["mcm"]["symmetric_interval_se"][0]), f(&r["validation"]["s_low"]));
+    let mut p = project("X1 + X2", &[("X1", normal(0.0, 0.6)), ("X2", normal(0.0, 0.8))], &[]);
+    p["analysis"]["mcm"] = json!({"seed": 1, "interval": "symmetric", "adaptive": {"ndig": 2, "tolerance_divisor": 5}});
+    let r = evaluate(&p).unwrap();
+    let v = &r["validation"];
+    assert_eq!((v["verdict"].clone(), v["validated"].clone()), (json!("validated"), json!(true)), "{v}");
+    assert!(2.0 * f(&v["s_low"]).max(f(&v["s_high"])) <= f(&v["tolerance"]) / 5.0, "{v}");
+    // Too few trials to estimate the standard errors of the endpoints of the shortest interval: nothing is shown.
+    p["analysis"]["mcm"] = json!({"seed": 1, "trials": 15000});
+    let r = evaluate(&p).unwrap();
+    let v = &r["validation"];
+    assert!(v["s_low"].is_null() && r["mcm"]["shortest_interval_se"].is_null(), "{v}");
+    assert_eq!(v["verdict"], json!("inconclusive"));
+    assert!(statement(&p, Lang::En).len() > 10);
+    let parsed = parse(&p.to_string()).unwrap();
+    let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), Lang::En, None);
+    assert!(text.contains("15000 trials are too few to estimate the standard errors"), "{text}");
+}
+
+/// A difference that is far beyond the tolerance is "not validated" whatever the seed, and the warning names the
+/// endpoint that differs.
+#[test]
+fn a_failed_validation_names_the_endpoint_that_differs() {
+    // Y = X² at x = 0.1 with u(x) = 1: the Monte Carlo interval starts at 0, about where y − U lies, and ends at 5.
+    let mut p = project("X1^2", &[("X1", normal(0.1, 1.0))], &[]);
+    for seed in [1, 2, 3] {
+        p["analysis"]["mcm"]["seed"] = json!(seed);
+        let r = evaluate(&p).unwrap();
+        let v = &r["validation"];
+        assert_eq!(v["verdict"], json!("not_validated"), "seed {seed}: {v}");
+        assert!(f(&v["d_low"]) < f(&v["tolerance"]) && f(&v["d_high"]) > f(&v["tolerance"]), "{v}");
+        let warning = r["gum"]["warnings"].as_array().unwrap().iter().find(|w| w["code"] == "not_validated").unwrap();
+        let text = warning["message"].as_str().unwrap();
+        assert!(text.contains("the latter is more than the numerical tolerance"), "{text}");
+    }
+    let parsed = parse(&p.to_string()).unwrap();
+    let e = run(&parsed, &Overrides::default()).unwrap();
+    // The report lists it among the warnings (it used to stand in the Monte Carlo section only).
+    let text = report::markdown(&parsed, &e, Lang::Tr, None);
+    let warnings = text.split("## Uyarılar").nth(1).unwrap_or_else(|| panic!("{text}"));
+    assert!(warnings.contains("doğrulamamaktadır") && warnings.contains("bunlardan ikincisi"), "{warnings}");
+    // The statement speaks of the interval y ± U, and of "at least one" endpoint.
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("does not validate the interval y ± U: at least one of its endpoints differs"), "{s}");
+}
+
+/// The Monte Carlo result in a statement is given to the decimal place of two significant digits of its
+/// standard uncertainty, the endpoints of the interval rounded in the ordinary way. A rectangular distribution
+/// over [14.05, 114.05]: estimate 64.05, standard deviation 28.87, interval [16.55, 111.55]. The rule for the
+/// estimate looks at the first discarded digit only and would give 16 for the lower endpoint.
+#[test]
+fn the_monte_carlo_result_in_a_statement_is_rounded_as_a_whole() {
+    let mut p = project("X1", &[("X1", json!({"type": "rectangular", "lower": 14.05, "upper": 114.05}))], &[]);
+    p["analysis"]["mcm"]["trials"] = json!(2_000_000);
+    let s = statement(&p, Lang::En);
+    assert!(
+        s.contains("its result is: estimate 64, standard uncertainty 29, 95 % coverage interval [17, 112]."),
+        "{s}"
+    );
+    let s = statement(&p, Lang::Tr);
+    assert!(s.contains("tahmin 64, standart belirsizlik 29, %95 kapsam aralığı [17; 112]."), "{s}");
+    // Negative numbers carry the minus sign, and a value that rounds to zero carries none.
+    let p = project("X1 * X2", &[("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))], &[]);
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("estimate 0.0, standard uncertainty 1.0, 95 % coverage interval [−2.2, 2.2]"), "{s}");
+    assert!(!s.contains("-0.0") && !s.contains("−0.0") && !s.contains("[-"), "{s}");
+}
+
+/// An output quantity without a finite variance has no standard uncertainty to state or to form a tolerance from,
+/// and one without an expectation has no estimate either (JCGM 101:2008, 6.4.9.4).
+#[test]
+fn a_statement_gives_no_moment_that_does_not_exist() {
+    // ν = 1.5: an expectation but no variance. The tolerance comes from u_c(y), the scale of the t-distribution.
+    let p = project("X1", &[("X1", json!({"type": "t", "mean": 0.0, "scale": 1.0, "dof": 1.5}))], &[]);
+    let r = evaluate(&p).unwrap();
+    let v = &r["validation"];
+    assert_eq!((v["tolerance_from"].clone(), f(&v["tolerance"])), (json!("gum"), 0.5), "{v}");
+    assert_eq!(v["verdict"], json!("not_validated"));
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("its result is: estimate 0.0, 95 % coverage interval [−6.1, 6.1] (no standard uncertainty is"));
+    assert!(s.contains("the output quantity has no finite variance") && !s.contains("standard uncertainty 1"), "{s}");
+    // The warning that the variance does not exist is not accompanied by one that asks for more trials.
+    assert_eq!(codes(&r, "mcm"), ["infinite_variance_input"]);
+    // ν = 0.5: neither. The warning says so, and the report marks both numbers of the Monte Carlo section.
+    let p = project("X1", &[("X1", json!({"type": "t", "mean": 0.0, "scale": 1.0, "dof": 0.5}))], &[]);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(codes(&r, "mcm"), ["infinite_variance_input"]);
+    let message = r["mcm"]["warnings"][0]["message"].as_str().unwrap();
+    assert!(
+        message.contains("neither an expectation nor a finite variance") && message.contains("median"),
+        "{message}"
+    );
+    let parsed = parse(&p.to_string()).unwrap();
+    let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), Lang::En, None);
+    assert_eq!(text.matches("does not converge and is not to be reported").count(), 2, "{text}");
+    // A model that bounds the input restores both.
+    let p = project("atan(X1)", &[("X1", json!({"type": "t", "mean": 0.0, "scale": 1.0, "dof": 0.5}))], &[]);
+    let r = evaluate(&p).unwrap();
+    assert!(codes(&r, "mcm").is_empty(), "{:?}", codes(&r, "mcm"));
+    assert_eq!(r["validation"]["tolerance_from"], json!("mcm"));
+}
+
+/// An estimate outside the physical bounds of the measurand: y ± U is no result for it. The statement gives the
+/// Monte Carlo result restricted to the bounds where there is one and says that there is none otherwise; the
+/// machine-readable results carry a warning.
+#[test]
+fn an_estimate_outside_the_bounds_is_a_warning_with_the_restricted_result() {
+    let mut p = project("X1", &[("X1", normal(1.01, 0.01))], &[]);
+    p["model"]["output"]["upper_bound"] = json!(1.0);
+    let r = evaluate(&p).unwrap();
+    assert!(codes(&r, "gum").contains(&"estimate_outside_bounds".to_string()), "{:?}", codes(&r, "gum"));
+    let s = statement(&p, Lang::En);
+    assert!(
+        s.contains("truncated at the bound it crosses: [0.990, 1.000]")
+            && s.contains("consideration should be given to reporting the Monte Carlo result restricted to the bounds")
+            && s.contains("estimate 0.9948, standard uncertainty 0.0045, 95 % coverage interval [0.98"),
+        "{s}"
+    );
+    let s = statement(&p, Lang::Tr);
+    assert!(s.contains("raporlanması değerlendirilmelidir") && s.contains("[0,990; 1,000]"), "{s}");
+    // Without a Monte Carlo evaluation the statement does not point to a result that is not there.
+    let q = without_mcm(p.clone());
+    let s = statement(&q, Lang::En);
+    assert!(s.contains("a Monte Carlo result restricted to the bounds, which this evaluation does not have"), "{s}");
+    let r = evaluate(&q).unwrap();
+    let w = r["gum"]["warnings"].as_array().unwrap().iter().find(|w| w["code"] == "estimate_outside_bounds").unwrap();
+    assert!(w["message"].as_str().unwrap().contains("run the Monte Carlo method"), "{w}");
+    // A result that is also not validated gives the restricted Monte Carlo result once, in that sentence.
+    let mut p = project("X1^2", &[("X1", normal(0.1, 1.0))], &[]);
+    p["model"]["output"]["lower_bound"] = json!(0.0);
+    let s = statement(&p, Lang::En);
+    assert!(s.contains("its result, restricted to the physical bounds, is: estimate 1.0, standard uncertainty 1.4,"));
+    assert_eq!(s.matches("standard uncertainty 1.4").count(), 1, "{s}");
+    // Bounds that the Monte Carlo values do not reach are an error that names the bound given.
+    let mut p = project("X1", &[("X1", normal(1.2, 0.01))], &[]);
+    p["model"]["output"]["upper_bound"] = json!(1.0);
+    let e = error(&p);
+    assert!(e.contains("model.output.upper_bound") && e.contains("none of the 200000 Monte Carlo values"), "{e}");
+    assert!(!e.contains("lower_bound"), "{e}");
+    p["model"]["output"]["lower_bound"] = json!(0.0);
+    let e = error(&p);
+    assert!(e.contains("model.output.lower_bound, model.output.upper_bound") && e.contains("the bounds"), "{e}");
+}
+
+// ---------------------------------------------------------------------------
+// Conformity assessment: limits far from zero
+// ---------------------------------------------------------------------------
+
+/// The global risks depend on the differences between the limits, the process PDF and the measured values, not
+/// on where they lie. With the upper limit at the mean b of a normal process PDF (s.d. 1) and u = 0.1,
+/// R_C = R_P = arctan(u/s)/(2π) for every b, and a 1 kg weight with limits of ±0.5 mg has the same risks stated
+/// in kilograms as stated as deviations from the nominal value.
+#[test]
+fn global_risks_do_not_depend_on_the_distance_of_the_limits_from_zero() {
+    let exact = (0.1_f64).atan() / (2.0 * std::f64::consts::PI);
+    for b in [0.0, 1.0, -1e6, 1e9, 6e9, -6e9] {
+        let p = conformity(json!({
+            "quantity": "Y", "upper": b, "u": 0.1,
+            "process": {"distribution": "normal", "mean": b, "sd": 1.0},
+        }));
+        let r = evaluate(&p).unwrap();
+        let g = &r["conformity"]["global"];
+        for k in ["consumer_risk", "producer_risk"] {
+            assert!((f(&g[k]) / exact - 1.0).abs() < 1e-9, "b = {b:e}: {k} = {}", g[k]);
+        }
+    }
+    let weight = |lower: f64, upper: f64, mean: f64| {
+        let p = conformity(json!({
+            "quantity": "m", "lower": lower, "upper": upper, "u": 1e-7,
+            "process": {"distribution": "normal", "mean": mean, "sd": 2e-7},
+        }));
+        let r = evaluate(&p).unwrap();
+        (f(&r["conformity"]["global"]["consumer_risk"]), f(&r["conformity"]["global"]["producer_risk"]))
+    };
+    let (kilograms, deviations) = (weight(0.9999995, 1.0000005, 1.0), weight(-5e-7, 5e-7, 0.0));
+    assert!((kilograms.0 / deviations.0 - 1.0).abs() < 1e-8 && (kilograms.1 / deviations.1 - 1.0).abs() < 1e-8);
+    assert!((deviations.0 - 0.003_653_028_84).abs() < 1e-11, "{deviations:?}");
+}
+
+/// A number of the project file is read with about sixteen significant digits. Further than 2⁻¹⁶/ε = 6.9 × 10¹⁰
+/// measurement uncertainties from zero it no longer carries the uncertainty: the limit, the mean of the process
+/// PDF or a measured value would be rounded on reading by an amount that counts, without any sign. Such numbers
+/// are refused by name, with the remedy where there is one; so is a limit that far from the mean of the process
+/// PDF, for which the quadrature has no digits left.
+#[test]
+fn conformity_numbers_that_do_not_carry_the_measurement_uncertainty_are_refused() {
+    let global =
+        |upper: f64, process: Value| conformity(json!({"quantity": "Y", "upper": upper, "u": 0.1, "process": process}));
+    let normal = |mean: f64, sd: f64| json!({"distribution": "normal", "mean": mean, "sd": sd});
+    let restate = "relative to a value near them (for example as deviations from the nominal value)";
+    // The limit as given: 10¹¹, 10¹² and 10¹⁶ u from zero, with the process PDF beside it.
+    for b in [1e10, 1e11, 1e15] {
+        let e = error_of(&global(b, normal(b, 1.0)));
+        assert!(e.starts_with("input 'conformity': unsupported: conformity: the upper tolerance limit "), "{e}");
+        assert!(e.contains("from zero, where floating-point numbers no longer carry the uncertainty"), "{e}");
+        assert!(e.contains(restate), "{e}");
+    }
+    let e = error_of(&global(1e16 + 2.0, normal(1e16, 1.0)));
+    assert!(e.contains("the upper tolerance limit 10000000000000002 lies 1.0 × 10¹⁷ measurement uncertainties"), "{e}");
+    // The threshold: 6.8 × 10¹⁰ u is evaluated, 6.9 × 10¹⁰ u is not.
+    assert!(evaluate(&global(6.8e9, normal(6.8e9, 1.0))).is_ok());
+    assert!(error_of(&global(6.9e9, normal(6.9e9, 1.0))).contains("6.9 × 10¹⁰ measurement uncertainties"));
+    // The mean of the process PDF, when it is the larger number.
+    let e = error_of(&global(5.0, normal(-1e12, 1e12)));
+    assert!(e.contains("the mean of the process PDF -1000000000000 lies 1.0 × 10¹³ measurement uncertainties"), "{e}");
+    // A limit that far from the mean, both near zero in the sense above: not possible; the two conditions meet
+    // where the limit and the mean have opposite signs.
+    let e = error_of(&global(5e9, normal(-5e9, 1e10)));
+    assert!(e.contains("the upper tolerance limit 5000000000 lies 1.0 × 10¹¹ measurement uncertainties"), "{e}");
+    assert!(e.contains("from the mean of the process PDF, too far for floating-point numbers to resolve"), "{e}");
+    // A lognormal process PDF is tied to zero: there is nothing to restate.
+    let lognormal = |meanlog: f64| json!({"distribution": "lognormal", "meanlog": meanlog, "sdlog": 0.1});
+    let e = error_of(&global(1e10, lognormal(23.0)));
+    assert!(e.contains("this process PDF is tied to zero") && !e.contains(restate), "{e}");
+    assert!(evaluate(&global(1e7, lognormal(16.1))).is_ok());
+    // It is integrated on a logarithmic axis, which has fewer digits for a large number: 6 × 10⁹ u from zero.
+    let e = error_of(&global(6e8, lognormal(20.2)));
+    assert!(e.contains("on the logarithmic axis on which a lognormal process PDF is integrated"), "{e}");
+    // A measured value of a specific risk with a prior, and the acceptance limits, are numbers of the same kind.
+    let p = conformity(json!({
+        "quantity": "Y", "upper": 1e11 + 1.0, "posterior": true,
+        "results": [{"name": "a", "value": 1e11, "u": 0.1}],
+        "process": {"distribution": "normal", "mean": 1e11, "sd": 1.0},
+    }));
+    let e = error_of(&p);
+    assert!(e.contains("lies 1.0 × 10¹² measurement uncertainties (u = 0.1) from zero"), "{e}");
+}
+
+fn error_of(p: &Value) -> String {
+    match evaluate(p) {
+        Err(e) => e,
+        Ok(r) => panic!("an error was expected, got {r}"),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Several output quantities (JCGM 102)
+// ---------------------------------------------------------------------------
+
+fn several(
+    inputs: &[(&str, Value)],
+    correlations: &[(&str, &str, f64)],
+    outputs: &[(&str, &str)],
+    mcm: Value,
+) -> Value {
+    json!({
+        "format": "uncertainty-calculations/project",
+        "version": 1,
+        "metadata": {"id": "robustness", "title": {"en": "robustness", "tr": "dayanıklılık"}},
+        "multivariate": {
+            "inputs": inputs.iter().map(|(n, d)| json!({"name": n, "distribution": d})).collect::<Vec<_>>(),
+            "correlations": correlations.iter().map(|(a, b, r)| json!({"a": a, "b": b, "r": r})).collect::<Vec<_>>(),
+            "outputs": outputs.iter().map(|(n, e)| json!({"name": n, "expression": e})).collect::<Vec<_>>(),
+        },
+        "analysis": {"gum": {}, "mcm": mcm},
+    })
+}
+
+/// Output quantities that depend on each other have a covariance matrix without an inverse, which defines no
+/// hyper-ellipsoid (JCGM 102:2011, 9.4.2.3 note 2). The results say so in one way everywhere: no coverage factor
+/// k_p, no comparison of it, no area of a smallest region; the hyper-rectangle decides the validation.
+#[test]
+fn dependent_output_quantities_have_no_ellipsoid_anywhere() {
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    let mcm = json!({"trials": 200000, "seed": 1, "validation_ndig": 1});
+    let p = several(&two, &[], &[("Y1", "X1 + X2"), ("Y2", "2 * X1 + 2 * X2")], mcm.clone());
+    let r = evaluate(&p).unwrap();
+    let m = &r["multivariate"];
+    assert!(m["gum"]["k_ellipsoid"].is_null() && m["mcm"]["k_ellipsoid"].is_null(), "{}", m["gum"]);
+    assert!(m["mcm"]["smallest_region_area"].is_null(), "{}", m["mcm"]["smallest_region_area"]);
+    let v = &m["validation"];
+    assert!(v["ellipsoid"].is_null() && v["kappa_p"].is_null() && v["d_kp"].is_null(), "{v}");
+    assert_eq!((v["rectangle"].clone(), v["verdict"].clone()), (json!("validated"), json!("validated")), "{v}");
+    let parsed = parse(&p.to_string()).unwrap();
+    let e = run(&parsed, &Overrides::default()).unwrap();
+    let text = report::markdown(&parsed, &e, Lang::En, None);
+    assert_eq!(text.matches("not defined: the covariance matrix of the output quantities is singular").count(), 3);
+    assert!(!text.contains("| k_p |") && text.contains("| k_q |") && !text.contains("smallest coverage region"));
+    let none = "(the covariance matrix of the output quantities is singular: no hyper-ellipsoid)";
+    assert!(text.contains(&format!("k_q = 2.24 {none}")) && text.contains("(GUM)"), "{text}");
+    // A covariance matrix that is singular for one method only: Y1 = X1² at zero has no standard uncertainty by
+    // the law of propagation, so the GUM uncertainty framework defines no hyper-ellipsoid; the Monte Carlo
+    // method, whose results are the ones stated, does.
+    let p = several(&two, &[], &[("Y1", "X1^2"), ("Y2", "X1 + X2")], mcm.clone());
+    let r = evaluate(&p).unwrap();
+    let m = &r["multivariate"];
+    assert!(m["gum"]["k_ellipsoid"].is_null() && f(&m["mcm"]["k_ellipsoid"]) > 2.5, "{}", m["mcm"]);
+    assert!(m["validation"]["ellipsoid"].is_null() && m["validation"]["verdict"] == json!("not_validated"));
+    let parsed = parse(&p.to_string()).unwrap();
+    let e = run(&parsed, &Overrides::default()).unwrap();
+    let text = report::markdown(&parsed, &e, Lang::En, None);
+    assert_eq!(text.matches("not defined: the covariance matrix of the output quantities is singular").count(), 2);
+    let refuted = "(GUM; not validated by the Monte Carlo method, whose results follow)";
+    assert!(text.contains(&format!("**Reported result:** Y1 = 0, u(Y1) = 0 {refuted}")), "{text}");
+    assert!(text.contains(&format!("95 % coverage region {refuted}: hyper-rectangle")) && text.contains(none));
+    assert!(text.contains("**Reported result:** Y1 = 1.00, u(Y1) = 1.4 (MCM)"), "{text}");
+    assert!(text.contains("**Reported result:** 95 % coverage region (MCM): hyper-ellipsoid"), "{text}");
+    // Independent outputs have all of it.
+    let p = several(&two, &[], &[("Y1", "X1 + X2"), ("Y2", "X1 - X2")], mcm);
+    let r = evaluate(&p).unwrap();
+    let m = &r["multivariate"];
+    assert!((f(&m["gum"]["k_ellipsoid"]) - 2.447_746_830_680_816).abs() < 1e-12);
+    assert_eq!(m["validation"]["ellipsoid"], json!("validated"));
+    assert!(f(&m["mcm"]["smallest_region_area"]) > 30.0);
+}
+
+/// The comparison of the two methods for several output quantities allows for the standard errors of the Monte
+/// Carlo results too (JCGM 102:2011, 8.3 note 3). With standard uncertainties of 9.7 the tolerance for two
+/// digits is 0.05, and 200 000 trials leave a standard error of 0.02 in the estimates: nothing is shown, the
+/// table marks the open comparisons, and the results of the GUM uncertainty framework stand, with a warning —
+/// as for one output quantity.
+#[test]
+fn a_comparison_of_several_outputs_that_the_trials_do_not_decide_is_inconclusive() {
+    let inputs = [("X1", normal(0.0, 7.0)), ("X2", normal(0.0, 7.0)), ("X3", normal(0.0, 6.7))];
+    let outputs = [("Y1", "X1 + X3"), ("Y2", "X2 + X3")];
+    let p = several(&inputs, &[], &outputs, json!({"trials": 200000, "seed": 1}));
+    let r = evaluate(&p).unwrap();
+    let v = &r["multivariate"]["validation"];
+    assert_eq!(v["verdict"], json!("inconclusive"), "{v}");
+    assert_eq!((v["ellipsoid_validated"].clone(), v["rectangle_validated"].clone()), (json!(false), json!(false)));
+    let se = f(&v["standard_errors"]["estimate"][0]);
+    assert!((se / (9.69 / 200000.0_f64.sqrt()) - 1.0).abs() < 0.3, "{se}");
+    let warnings = r["multivariate"]["gum"]["warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0]["output"].is_null() && warnings[0]["code"] == json!("validation_inconclusive"));
+    let parsed = parse(&p.to_string()).unwrap();
+    let e = run(&parsed, &Overrides::default()).unwrap();
+    for (lang, word, warning) in [
+        (Lang::En, "inconclusive", "does not show whether the results of the GUM uncertainty framework are valid"),
+        (Lang::Tr, "karar verilemedi", "geçerli olup olmadığını göstermemektedir"),
+    ] {
+        let text = report::markdown(&parsed, &e, lang, None);
+        assert!(text.contains(&format!("≤ k_p²: {word}")) && text.contains(warning), "{lang:?}: {text}");
+        assert!(text.contains(" | ? |") && text.contains("(GUM)") && !text.contains("(MCM)"), "{lang:?}: {text}");
+    }
+    // Ten times the trials decide it, and the results of the GUM uncertainty framework are stated.
+    let p = several(&inputs, &[], &outputs, json!({"trials": 2000000, "seed": 1, "validation_ndig": 1}));
+    let r = evaluate(&p).unwrap();
+    assert_eq!(r["multivariate"]["validation"]["verdict"], json!("validated"));
+    assert!(r["multivariate"]["gum"]["warnings"].as_array().unwrap().is_empty());
+    let parsed = parse(&p.to_string()).unwrap();
+    let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), Lang::En, None);
+    assert!(text.contains("(GUM)") && !text.contains(" | ? |") && !text.contains("## Warnings"), "{text}");
+    // A difference beyond its tolerance is named, and the Monte Carlo results are stated beside the others.
+    let a = 3.0 * 3.0_f64.sqrt();
+    let wide = [
+        ("X1", normal(0.0, 1.0)),
+        ("X2", normal(0.0, 1.0)),
+        ("X3", json!({"type": "rectangular", "lower": -a, "upper": a})),
+    ];
+    let p = several(&wide, &[], &outputs, json!({"trials": 200000, "seed": 1}));
+    let r = evaluate(&p).unwrap();
+    let w = &r["multivariate"]["gum"]["warnings"][0];
+    assert_eq!(w["code"], json!("not_validated"));
+    let message = w["message"].as_str().unwrap();
+    assert!(
+        message.contains("exceed the numerical tolerances for n_dig = 2 in k_p, k_q (JCGM 102:2011, 8.3)"),
+        "{message}"
+    );
+    let parsed = parse(&p.to_string()).unwrap();
+    let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), Lang::Tr, None);
+    let refuted = "(GUM; Monte Carlo yöntemiyle doğrulanmamıştır, o yöntemin sonuçları aşağıdadır)";
+    assert_eq!((text.matches(refuted).count(), text.matches("(MCM)").count()), (3, 3), "{text}");
+}
+
+/// The covariance matrix of several output quantities is formed as the standard uncertainty of one: products
+/// and sums without rounding error. Y1 = X1 − X2 + X3 with r(X1, X2) = 1 keeps u(X3) = 10⁻⁹, the matrix is
+/// symmetric, and full correlation never leaves a negative variance.
+#[test]
+fn covariance_of_several_outputs_survives_cancellation() {
+    let inputs = [("X1", normal(0.0, 0.1)), ("X2", normal(0.0, 0.7)), ("X3", normal(0.0, 1e-9))];
+    let p = several(&inputs, &[("X1", "X2", 1.0)], &[("Y1", "7 * X1 - X2 + X3"), ("Y2", "X1 + X2")], Value::Null);
+    let r = evaluate(&p).unwrap();
+    let g = &r["multivariate"]["gum"];
+    assert!((f(&g["standard_uncertainties"][0]) / 1e-9 - 1.0).abs() < 1e-9, "{}", g["standard_uncertainties"]);
+    assert!((f(&g["standard_uncertainties"][1]) / 0.8 - 1.0).abs() < 1e-15);
+    assert_eq!(g["covariance"][0][1], g["covariance"][1][0]);
+    let p = several(&inputs[..2], &[("X1", "X2", 1.0)], &[("Y1", "7 * X1 - X2"), ("Y2", "X1 + X2")], Value::Null);
+    let r = evaluate(&p).unwrap();
+    let g = &r["multivariate"]["gum"];
+    let u = f(&g["standard_uncertainties"][0]);
+    assert!(f(&g["covariance"][0][0]) >= 0.0 && u < 1e-15, "u = {u:e}");
+    assert_eq!(g["covariance"][0][1], g["covariance"][1][0]);
+}
+
+/// The law of propagation for several output quantities (JCGM 102:2011, 6.2) is of the first order. What it
+/// cannot see is found for each output of an explicit model as for a model with one output quantity, and named
+/// with the output. An implicit model has no expression for its outputs: it is solved one standard uncertainty
+/// away from the estimates and compared with its sensitivity coefficients.
+#[test]
+fn several_outputs_carry_the_warnings_of_the_law_of_propagation() {
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    let warned = |p: &Value| -> Vec<(String, String)> {
+        let r = evaluate(p).unwrap();
+        r["multivariate"]["gum"]["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| (w["output"].as_str().unwrap().to_string(), w["code"].as_str().unwrap().to_string()))
+            .collect()
+    };
+    let pair = |output: &str, code: &str| (output.to_string(), code.to_string());
+    // Y1 = X1² at x1 = 0: u(Y1) = 0 by the first-order law, with the warning; Y2 is linear.
+    let p = several(&two, &[], &[("Y1", "X1^2"), ("Y2", "X1 + X2")], Value::Null);
+    assert_eq!(warned(&p), [pair("Y1", "zero_sensitivity")]);
+    let r = evaluate(&p).unwrap();
+    assert_eq!(f(&r["multivariate"]["gum"]["standard_uncertainties"][0]), 0.0);
+    let message = r["multivariate"]["gum"]["warnings"][0]["message"].as_str().unwrap();
+    assert!(message.starts_with("Y1: ") && message.ends_with("use the Monte Carlo method"), "{message}");
+    assert!(!message.contains("enable the higher-order terms"), "{message}");
+    for (lang, needle, unwanted) in [
+        (Lang::En, "Y1: the sensitivity coefficient of X1 is zero", "enable the"),
+        (Lang::Tr, "Y1: X1 için duyarlılık katsayısı", "etkinleştiriniz"),
+    ] {
+        let parsed = parse(&p.to_string()).unwrap();
+        let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), lang, None);
+        assert!(text.contains(needle) && !text.contains(unwanted), "{lang:?}: {text}");
+    }
+    // Terms of the third order, a kink at the estimate, and linear outputs.
+    assert_eq!(
+        warned(&several(&two, &[], &[("Y1", "X1 + X2"), ("Y2", "X1^2 * X2")], Value::Null)),
+        [pair("Y2", "beyond_second_order")]
+    );
+    assert_eq!(
+        warned(&several(&two, &[], &[("Y1", "abs(X1)"), ("Y2", "X1 - X2")], Value::Null)),
+        [pair("Y1", "unseen_dependence")]
+    );
+    assert!(warned(&several(&two, &[], &[("Y1", "X1 + X2"), ("Y2", "X1 - 3 * X2")], Value::Null)).is_empty());
+    let off = [("X1", normal(3.0, 0.2)), ("X2", normal(5.0, 0.1))];
+    assert!(
+        warned(&several(&off, &[("X1", "X2", 0.5)], &[("Y1", "X1 * X2"), ("Y2", "X1 / X2")], Value::Null)).is_empty()
+    );
+    // The same outputs as an implicit model, h1 = Y1 − X1², h2 = Y2 − X1 − X2: no expression to differentiate
+    // twice, so the outputs are solved one standard uncertainty away. Y1 = 1 there, its coefficients give 0.
+    let as_implicit =
+        |inputs: &[(&str, Value)], correlations: &[(&str, &str, f64)], equations: &[(&str, &str, f64)]| {
+            let outputs: Vec<(&str, &str)> = equations.iter().map(|(n, e, _)| (*n, *e)).collect();
+            let mut p = several(inputs, correlations, &outputs, Value::Null);
+            p["multivariate"]["implicit"] = json!(true);
+            for (k, (_, _, start)) in equations.iter().enumerate() {
+                p["multivariate"]["outputs"][k]["start"] = json!(start);
+            }
+            p
+        };
+    let implicit = as_implicit(&two, &[], &[("Y1", "Y1 - X1^2", 0.0), ("Y2", "Y2 - X1 - X2", 0.0)]);
+    assert_eq!(warned(&implicit), [pair("Y1", "not_linear")]);
+    let r = evaluate(&implicit).unwrap();
+    assert_eq!(f(&r["multivariate"]["gum"]["standard_uncertainties"][0]), 0.0);
+    let message = r["multivariate"]["gum"]["warnings"][0]["message"].as_str().unwrap();
+    assert!(
+        message.starts_with("Y1: the output quantity differs by 1.000 (while its standard uncertainty is zero)")
+            && message.contains("when X1 varies by one standard uncertainty")
+            && message.ends_with("use the Monte Carlo method"),
+        "{message}"
+    );
+    let parsed = parse(&implicit.to_string()).unwrap();
+    let text = report::markdown(&parsed, &run(&parsed, &Overrides::default()).unwrap(), Lang::Tr, None);
+    assert!(text.contains("Y1: X1 bir standart belirsizlik kadar değiştiğinde çıktı büyüklüğü"), "{text}");
+    assert!(text.contains("standart belirsizliği ise sıfır"), "{text}");
+    // Third-order terms in two inputs together (Y2 = X1²·X2), which no single input shows.
+    assert_eq!(
+        warned(&as_implicit(&two, &[], &[("Y1", "Y1 - X1 - X2", 0.0), ("Y2", "Y2 - X1^2 * X2", 0.0)])),
+        [pair("Y2", "not_linear")]
+    );
+    // Implicit models that are linear, or close to linear over the uncertainties, are not flagged: the two
+    // equations 2·Y1 + Y2 = X1 and Y1 − Y2 = X2, and Y1² = X1, Y1·Y2 = X2 at x = (9, 6) with small uncertainties.
+    assert!(warned(&as_implicit(&two, &[], &[("Y1", "2 * Y1 + Y2 - X1", 0.0), ("Y2", "Y1 - Y2 - X2", 0.0)])).is_empty());
+    let near = [("X1", normal(9.0, 0.03)), ("X2", normal(6.0, 0.02))];
+    assert!(warned(&as_implicit(
+        &near,
+        &[("X1", "X2", 0.3)],
+        &[("Y1", "Y1^2 - X1", 2.5), ("Y2", "Y1 * Y2 - X2", 1.5)]
+    ))
+    .is_empty());
+    // The same equations with a standard uncertainty of X1 that is a third of its estimate: Y1 = √X1 is curved.
+    let wide = [("X1", normal(9.0, 3.0)), ("X2", normal(6.0, 0.02))];
+    let found = warned(&as_implicit(&wide, &[], &[("Y1", "Y1^2 - X1", 2.5), ("Y2", "Y1 * Y2 - X2", 1.5)]));
+    assert_eq!(found, [pair("Y1", "not_linear"), pair("Y2", "not_linear")]);
+    // Contributions that cancel, in an implicit model: Y1 = 7·X1 − X2 with r = 1, u(X1) = 0.1 and u(X2) = 0.7.
+    // 7 × 0.1 is not 0.7 in binary, and what is left is the rounding of the contributions.
+    let cancel = [("X1", normal(0.0, 0.1)), ("X2", normal(0.0, 0.7))];
+    let found = warned(&as_implicit(&cancel, &[("X1", "X2", 1.0)], &[("Y1", "Y1 - 7 * X1 + X2", 0.0)]));
+    assert_eq!(found, [pair("Y1", "cancellation")]);
+}
+
+/// What `kapsam run --strict` takes as a signal, for one and for several output quantities.
+#[test]
+fn signals_name_warnings_and_a_failed_validation() {
+    let signals = |p: &Value| -> Vec<&'static str> {
+        let parsed = parse(&p.to_string()).unwrap();
+        let e = run(&parsed, &Overrides::default()).unwrap();
+        uncertainty_project::signals(&e).into_iter().map(|(code, _)| code).collect()
+    };
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    assert!(signals(&project("X1 + X2", &two, &[])).is_empty());
+    assert_eq!(signals(&project("X1 * X2", &two, &[])), ["zero_sensitivity", "not_validated"]);
+    assert_eq!(signals(&without_mcm(project("X1 * X2", &two, &[]))), ["zero_sensitivity"]);
+    assert!(signals(&project("X1", &[("X1", t(2.0))], &[])).contains(&"infinite_variance_input"));
+    // JCGM 102:2011, 9.2: Y1 = X1 + X3, Y2 = X2 + X3. With normal inputs the coverage regions of the GUM
+    // uncertainty framework are validated; with a rectangular X3 of standard deviation 3 they are not.
+    let mcm = json!({"trials": 200000, "seed": 1});
+    let outputs = [("Y1", "X1 + X3"), ("Y2", "X2 + X3")];
+    let normal3 = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    assert!(signals(&several(&normal3, &[], &outputs, mcm.clone())).is_empty());
+    let a = 3.0 * 3.0_f64.sqrt();
+    let wide = [
+        ("X1", normal(0.0, 1.0)),
+        ("X2", normal(0.0, 1.0)),
+        ("X3", json!({"type": "rectangular", "lower": -a, "upper": a})),
+    ];
+    assert_eq!(signals(&several(&wide, &[], &outputs, mcm)), ["not_validated"]);
+    // A comparison that the trials do not decide, and an estimate outside the bounds of the measurand.
+    let mut open = project("X1 + X2", &[("X1", normal(10.0, 7.0)), ("X2", normal(5.0, 6.7))], &[]);
+    open["analysis"]["mcm"] = json!({"trials": 200000, "seed": 1});
+    assert_eq!(signals(&open), ["validation_inconclusive"]);
+    let mut outside = without_mcm(project("X1", &[("X1", normal(1.01, 0.01))], &[]));
+    outside["model"]["output"]["upper_bound"] = json!(1.0);
+    assert_eq!(signals(&outside), ["estimate_outside_bounds"]);
+    assert!(signals(&several(&wide, &[], &outputs, Value::Null)).is_empty());
+    // A warning of the law of propagation for one of several outputs.
+    let two = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0))];
+    assert_eq!(signals(&several(&two, &[], &[("Y1", "X1^2"), ("Y2", "X1 + X2")], Value::Null)), ["zero_sensitivity"]);
 }
