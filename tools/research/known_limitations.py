@@ -1667,7 +1667,14 @@ def item_a2(prog):
         "neighbouring floating-point numbers exceeds 1/65536 of the measurement uncertainty, and a number of the "
         "project file is rounded, when it is read, by an amount that nothing shows. Rows A2.5 and A2.6 lie "
         "beyond that distance and below the one at which the risks lose accuracy; the controls A2.7 and A2.8 lie "
-        "below both.",
+        "below both. The search for the guard band of a required consumer's risk (item 2) fails much nearer to "
+        "zero: the acceptance limit T − w is formed from the limit as it is given and moves in steps of the "
+        "distance between neighbouring floating-point numbers at T, the risk at the limit that the search returns "
+        "then misses the requirement by more than the 10⁻⁸ that the program asks for, and the program stops with "
+        "an error although the problem has a solution (row A2.9, at 10¹⁰ u). A build in which this is not present "
+        "searches about the mean of the process distribution as well, and finds the guard band of the same "
+        "problem about zero (row A2.10). The acceptance limits that it prints are the floating-point numbers "
+        "nearest to T ∓ w, and the risk that it prints is the risk at these limits.",
         "Projects in which the tolerance limits and the process distribution are given in a unit in which they "
         "are about 10¹⁴ times the measurement uncertainty or more (a wrong number), or about 7 × 10¹⁰ times or "
         "more (an error by name in a build that refuses them). The rows have u = 0.1, a normal process "
@@ -1675,7 +1682,11 @@ def item_a2(prog):
         "Give the limits and the process distribution relative to a reference value near them, for example as "
         "deviations from a nominal value (row A2.4).",
         f"With the limit at the process mean, R_C = R_P = arctan(u/s)/(2π) = {fmt(ref, 12)} for every b "
-        "(closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²).")
+        "(closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²). For rows A2.9 "
+        "and A2.10: the guard band w at which the consumer's risk of the acceptance interval [T_L + w, T_U − w] "
+        "equals the requirement, with the risk as an integral in mpmath (30 digits) and the root by brentq, on the "
+        "numbers of the file less b in rational arithmetic. Row A2.9 counts as present when the program does not "
+        "return this guard band, be it another number or an error.")
 
     def row(label, name, what, kind="case"):
         r = prog.json(path(name))
@@ -1706,6 +1717,48 @@ def item_a2(prog):
     row("A2.6", "A2-limit-1e12.json", "b = 10¹²")
     row("A2.7", "A2-limit-1e9.json", "b = 10⁹, that is 10¹⁰ u", kind="control")
     row("A2.8", "A2-limit-6e9.json", "b = 6 × 10⁹, that is 6 × 10¹⁰ u", kind="control")
+
+    def guard_band(name, b):
+        """The guard band of the file's problem, with its numbers less b."""
+        c = spec(name)["conformity"]
+        lo, hi, m = (float(Fraction(x) - b) for x in (c["lower"], c["upper"], c["process"]["mean"]))
+        s_, um, target = mp.mpf(c["process"]["sd"]), mp.mpf(c["u"]), c["target_consumer_risk"]
+
+        def rc(w):
+            al, au = lo + w, hi - w
+            f = lambda x: mp.npdf(x, m, s_) * (mp.ncdf((au - x) / um) - mp.ncdf((al - x) / um))  # noqa: E731
+            return float(mp.quad(f, [hi, hi + 2 * um, hi + 10 * um, hi + 40 * um])
+                         + mp.quad(f, [lo - 40 * um, lo - 10 * um, lo - 2 * um, lo]))
+
+        w = optimize.brentq(lambda w: rc(w) - target, 0.0, 10 * float(um), xtol=1e-15, rtol=1e-15, maxiter=300)
+        if abs(rc(w) - target) > 1e-9 * target:
+            raise SystemExit(f"reference A2: R_C at the root is {rc(w)!r}, not {target!r}")
+        return w, target
+
+    def target_row(label, name, b, what, kind="case"):
+        w_ref, target = guard_band(name, b)
+        r = prog.json(path(name))
+        cmds = [command("run", path(name), "--format", "json")]
+        correct = f"guard band w = {fmt(w_ref, 10)}, at which R_C = {fmt(target)}"
+        if r.exit != 0:
+            returns, ok = failed(r), False
+        else:
+            c = r.data["conformity"]
+            w, rc = num(c["guard_band"]), num(c["global"]["consumer_risk"])
+            a = c["acceptance"]
+            ok = agrees(w, w_ref, rel=1e-8)
+            returns = (f"exit status 0; guard band w = {fmt(w, 10)}; acceptance limits {a['lower']!r} and "
+                       f"{a['upper']!r}, at which R_C = {fmt(rc, 10)}; {warn_text(warnings_in(c))}")
+        if kind == "case":
+            remark = ("" if r.exit == 0 else "The program stops with an error that states what the search found; "
+                      "the problem has the solution of the same problem about zero.")
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, not ok, remark=remark))
+        else:
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, None, kind, ok))
+
+    target_row("A2.9", "A2-target-1e9.json", Fraction(10 ** 9),
+               "guard band for R_C = 0.001; limits b − 2 and b + 2, process mean b + 0.5, b = 10⁹, that is 10¹⁰ u")
+    target_row("A2.10", "A2-target-0.json", Fraction(0), "the project of row A2.9 relative to b", kind="workaround")
     return it
 
 

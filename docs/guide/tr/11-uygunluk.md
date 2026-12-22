@@ -89,7 +89,11 @@ Bununla birlikte proje dosyasındaki sayılar yaklaşık on altı anlamlı basam
 7 × 10¹⁰ u'dan daha uzak bir sınır, ölçülen değer veya süreç olasılık yoğunluğu ortalaması ölçüm belirsizliğini
 artık taşımaz: okunurken, hesaba etki eden bir miktarda yuvarlanır ve bunu hiçbir şey göstermez. Program bu
 durumda sayıyı adıyla veren ve sınırların, süreç olasılık yoğunluğunun ve ölçülen değerlerin yakınlarındaki bir
-değere göre verilmesini isteyen bir hatayla durur. Gama ve lognormal yoğunluklar sıfıra bağlıdır, kaydırılarak
+değere göre verilmesini isteyen bir hatayla durur. İstenen bir R_C için koruma bandı da aynı şekilde ortalama
+çevresinde aranır. Bildirilen kabul sınırları, tolerans sınırlarından koruma bandı çıkarıldığında elde edilen
+değerlere en yakın kayan noktalı sayılardır ve riskler bu sınırlarda bildirilir: sıfırdan uzakta R_C bu
+nedenle istenen değerden biraz farklı çıkar (sınırları 4 × 10¹⁰ u uzaklıkta olan bir örnekte değerinin
+5 × 10⁻⁶ katı kadar). Gama ve lognormal yoğunluklar sıfıra bağlıdır, kaydırılarak
 yeniden yazılamaz; bunlar için hata, risklerin değerlendirilemediğini bildirir; logaritmik eksende integrali
 alınan lognormal yoğunlukta bu, 1'den çok uzak sayılar için sıfırdan yaklaşık 10⁹ u uzaklıkta başlar.
 `multicomponent_conformity` projesinde (11.5) `kapsam run` komutunun `--trials N` seçeneği, proje

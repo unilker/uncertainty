@@ -1,0 +1,21 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Guard band for a consumer's risk of 0.001; limits at 10^9 - 2 and 10^9 + 2, process mean 10^9 + 0.5, s.d. 1, u = 0.1"
+  },
+  "conformity": {
+    "quantity": "Y",
+    "unit": "1",
+    "lower": 999999998.0,
+    "upper": 1000000002.0,
+    "u": 0.1,
+    "rule": "guarded_acceptance",
+    "target_consumer_risk": 0.001,
+    "process": {
+      "distribution": "normal",
+      "mean": 1000000000.5,
+      "sd": 1.0
+    }
+  }
+}

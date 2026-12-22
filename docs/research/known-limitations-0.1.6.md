@@ -29,8 +29,8 @@ Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.
 
 Controls and workarounds: all 16 agree.
 
-Found after the release (21 and 22 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: present; A2 global risks for tolerance limits far from zero: present; A3 contributions that cancel through a correlation coefficient of ±1: present; A4 the reported result of an evaluation that the Monte Carlo method does not validate: present; A5 several output quantities: no warnings of the law of propagation: present; A6 coverage factor for a very large number of effective degrees of freedom: present; A7 verdict of the validation when the trials do not establish the Monte Carlo endpoints: present.
-Their controls and workarounds: all 12 agree.
+Found after the release (21 and 22 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: present; A2 global risks for tolerance limits far from zero: present; A3 contributions that cancel through a correlation coefficient of ±1: present; A4 the reported result of an evaluation that the Monte Carlo method does not validate: present; A5 several output quantities: no warnings of the law of propagation: present; A6 coverage factor for a very large number of effective degrees of freedom: present; A7 verdict of the validation when the trials do not establish the Monte Carlo endpoints: present; A8 numerical tolerance of the validation formed from a Monte Carlo standard deviation that does not measure the output quantity: present; A9 model values rounded by an amount comparable to the standard uncertainty: present; A10 models that have no finite value within one standard uncertainty of the estimates: present; A11 correlation matrices that a joint distribution has, refused for a coefficient next to ±1: present.
+Their controls and workarounds: all 19 agree.
 
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
@@ -795,13 +795,13 @@ The items below were found by further searches after the release of version 0.1.
 
 **Status: present.**
 
-*Limitation.* The global risks of a conformity project are evaluated by quadrature in the variable of the measured quantity. When the tolerance limit and the process distribution lie far from zero compared with the measurement uncertainty, the points of the quadrature lose digits in double precision: the global consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program stops with an error that names the cause (row A2.1). A build in which this item is not present evaluates a normal process distribution about its mean and refuses, with an error by name, a limit or a mean that lies more than about 7 × 10¹⁰ measurement uncertainties from zero: there the distance between neighbouring floating-point numbers exceeds 1/65536 of the measurement uncertainty, and a number of the project file is rounded, when it is read, by an amount that nothing shows. Rows A2.5 and A2.6 lie beyond that distance and below the one at which the risks lose accuracy; the controls A2.7 and A2.8 lie below both.
+*Limitation.* The global risks of a conformity project are evaluated by quadrature in the variable of the measured quantity. When the tolerance limit and the process distribution lie far from zero compared with the measurement uncertainty, the points of the quadrature lose digits in double precision: the global consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program stops with an error that names the cause (row A2.1). A build in which this item is not present evaluates a normal process distribution about its mean and refuses, with an error by name, a limit or a mean that lies more than about 7 × 10¹⁰ measurement uncertainties from zero: there the distance between neighbouring floating-point numbers exceeds 1/65536 of the measurement uncertainty, and a number of the project file is rounded, when it is read, by an amount that nothing shows. Rows A2.5 and A2.6 lie beyond that distance and below the one at which the risks lose accuracy; the controls A2.7 and A2.8 lie below both. The search for the guard band of a required consumer's risk (item 2) fails much nearer to zero: the acceptance limit T − w is formed from the limit as it is given and moves in steps of the distance between neighbouring floating-point numbers at T, the risk at the limit that the search returns then misses the requirement by more than the 10⁻⁸ that the program asks for, and the program stops with an error although the problem has a solution (row A2.9, at 10¹⁰ u). A build in which this is not present searches about the mean of the process distribution as well, and finds the guard band of the same problem about zero (row A2.10). The acceptance limits that it prints are the floating-point numbers nearest to T ∓ w, and the risk that it prints is the risk at these limits.
 
 *Inputs concerned.* Projects in which the tolerance limits and the process distribution are given in a unit in which they are about 10¹⁴ times the measurement uncertainty or more (a wrong number), or about 7 × 10¹⁰ times or more (an error by name in a build that refuses them). The rows have u = 0.1, a normal process distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.
 
 *Workaround.* Give the limits and the process distribution relative to a reference value near them, for example as deviations from a nominal value (row A2.4).
 
-*Reference.* With the limit at the process mean, R_C = R_P = arctan(u/s)/(2π) = 0.0158627587153 for every b (closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²).
+*Reference.* With the limit at the process mean, R_C = R_P = arctan(u/s)/(2π) = 0.0158627587153 for every b (closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²). For rows A2.9 and A2.10: the guard band w at which the consumer's risk of the acceptance interval [T_L + w, T_U − w] equals the requirement, with the risk as an integral in mpmath (30 digits) and the root by brentq, on the numbers of the file less b in rational arithmetic. Row A2.9 counts as present when the program does not return this guard band, be it another number or an error.
 
 **A2.1** — b = 10¹³, that is 10¹⁴ u
 
@@ -867,6 +867,22 @@ The items below were found by further searches after the release of version 0.1.
 - The program returns: exit status 0; R_C = 0.0158627587; R_P = 0.0158627587 (+9.4e-10 % of the reference); warnings: none
 - A correct evaluation gives: R_C = R_P = 0.0158627587
 - Status: control: agrees
+
+**A2.9** — guard band for R_C = 0.001; limits b − 2 and b + 2, process mean b + 0.5, b = 10⁹, that is 10¹⁰ u
+
+- Input: `docs/research/limitations/A2-target-1e9.json`
+- Command: `kapsam run docs/research/limitations/A2-target-1e9.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-target-1e9.json: input 'conformity.target_consumer_risk': invalid option: conformity: the search for the guard band ended at r = 0.5341878533363342, where the consumer's risk is 1.0000000476069037e-3 and not the target 1e-3 within a relative tolerance of 1e-8`
+- A correct evaluation gives: guard band w = 0.1068375135, at which R_C = 0.001
+- Status: present
+
+**A2.10** — the project of row A2.9 relative to b
+
+- Input: `docs/research/limitations/A2-target-0.json`
+- Command: `kapsam run docs/research/limitations/A2-target-0.json --format json`
+- The program returns: exit status 0; guard band w = 0.1068375135; acceptance limits -1.8931624864707997 and 1.8931624864707997, at which R_C = 0.001; warnings: none
+- A correct evaluation gives: guard band w = 0.1068375135, at which R_C = 0.001
+- Status: the workaround works
 
 ### A3. Contributions that cancel through a correlation coefficient of ±1
 
@@ -1072,6 +1088,183 @@ The items below were found by further searches after the release of version 0.1.
 - The program returns: exit status 0 for the 20 seeds; `validation.validated` = true for 20 of them
 - A correct evaluation gives: `validation.validated` = true for the 20 seeds
 - Status: the workaround works
+
+### A8. Numerical tolerance of the validation formed from a Monte Carlo standard deviation that does not measure the output quantity
+
+**Status: present.**
+
+*Limitation.* The numerical tolerance δ of the validation (JCGM 101:2008, 7.9.2 and 8.1.3) is formed from the standard deviation of the Monte Carlo values, whatever that number is. (a) An output quantity without a variance has no standard deviation: the number from the sample is carried by a few trials and is far larger than u_c(y), the tolerance formed from it is correspondingly wide, and a result of the GUM uncertainty framework whose interval differs from the Monte Carlo interval by a large fraction of its length is reported as validated. The warning `imprecise_standard_uncertainty` is given, but the verdict does not take it into account. (b) An output quantity that is constant has a Monte Carlo standard deviation of a few units in the last place of its value, the rounding of the arithmetic; the tolerance formed from it is smaller still, and two results that are both zero within that rounding are reported as not validated.
+
+*Inputs concerned.* (a) models with a denominator whose distribution includes zero, with both methods run; (b) models whose contributions cancel exactly through their correlations.
+
+*Workaround.* (a) do not use the verdict where the warning `imprecise_standard_uncertainty` is given (row A8.4), and compare the endpoints of the two intervals directly; (b) none is needed for the result, which is right: u_c(y) = 0.
+
+*Reference.* (a) The quantiles of a reciprocal from those of the quantity (SciPy). For Y = 1/X with X normal, mean 0.3 and s.d. 0.1: P(X < 0) = 0.00135, and for y > 0, P(Y ≤ y) = P(X < 0) + P(X ≥ 1/y), so that the probabilistically symmetric 95 % interval of Y is [2.00658, 9.41064]; the density of X at zero is 0.0443, not zero, so that Y has no variance. For Y = 1/(1 + X) with X a t-distribution of ν = 2 and scale 0.1: P(X < −1) = 0.00493, the interval is [0.673888, 1.6398], and the density of X at −1 is 0.00971. The tolerance of the reference is formed from u_c(y), which exists: for two significant digits δ = ½ × 10^l with u_c(y) = c × 10^l and c an integer of two digits. The rule of 8.1.3 validates when both endpoints differ by δ at most. (b) The variance of the sum in rational arithmetic on the numbers of the file is 0; a sum of three terms of magnitude 1 is rounded by less than 64 ε Σ|c_i u(x_i)| = 4.3e−14 (ε the spacing of double-precision numbers at 1), and endpoints that differ by less than this agree.
+
+**A8.1** — Y = 1/X1, X1 normal with mean 0.3 and s.d. 0.1; 1 000 000 trials, probabilistically symmetric interval
+
+- Input: `docs/research/limitations/A8-reciprocal-normal.json`
+- Command: `kapsam run docs/research/limitations/A8-reciprocal-normal.json --format json`
+- The program returns: exit status 0; `validation.validated` = true with the tolerance 5; GUM y = 3.33333, u_c(y) = 1.11111, interval [1.1556, 5.51107]; Monte Carlo standard deviation 150.6, interval [2.00626, 9.40986]; warnings: `imprecise_standard_uncertainty`
+- A correct evaluation gives: not validated: the endpoints of y ± U differ from those of the exact interval [2.00658, 9.41064] by 0.851 and 3.9, which is 17 and 78 times the tolerance δ = 0.05 formed from u_c(y)
+- Status: present
+
+**A8.2** — Y = 1/(1 + X1), X1 a t-distribution with ν = 2 and scale 0.1; 1 000 000 trials, probabilistically symmetric interval
+
+- Input: `docs/research/limitations/A8-reciprocal-t2.json`
+- Command: `kapsam run docs/research/limitations/A8-reciprocal-t2.json --format json`
+- The program returns: exit status 0; `validation.validated` = true with the tolerance 0.5; GUM y = 1, u_c(y) = 0.1, interval [0.569735, 1.43027]; Monte Carlo standard deviation 20.87, interval [0.674136, 1.639]; warnings: `infinite_variance_input`, `imprecise_standard_uncertainty`
+- A correct evaluation gives: not validated: the endpoints of y ± U differ from those of the exact interval [0.673888, 1.6398] by 0.104 and 0.21, which is 21 and 42 times the tolerance δ = 0.005 formed from u_c(y)
+- Status: present
+
+**A8.3** — Y = X1 + X2 + X3, s.d. 1 each, correlation coefficients −1/2; 200 000 trials
+
+- Input: `docs/research/limitations/A8-constant-sum.json`
+- Command: `kapsam run docs/research/limitations/A8-constant-sum.json --format json`
+- The program returns: exit status 0; `validation.validated` = false with the tolerance 5e−18; GUM u_c(y) = 0; Monte Carlo standard deviation 1.7e−16; the endpoints differ by 4.4e−16 and 2.2e−16
+- A correct evaluation gives: validated: u_c(y) = 0, and the endpoints of the two intervals agree within the rounding of the sum
+- Status: present
+
+**A8.4** — the runs of rows A8.1 and A8.2: the warning on the Monte Carlo standard deviation
+
+- Input: `docs/research/limitations/A8-reciprocal-normal.json, docs/research/limitations/A8-reciprocal-t2.json`
+- Command: `kapsam run docs/research/limitations/A8-reciprocal-normal.json --format json`
+- Command: `kapsam run docs/research/limitations/A8-reciprocal-t2.json --format json`
+- The program returns: `imprecise_standard_uncertainty` in `mcm.warnings` of 2 of the 2 runs
+- A correct evaluation gives: the warning in both runs
+- Status: the workaround works
+
+### A9. Model values rounded by an amount comparable to the standard uncertainty
+
+**Status: present.**
+
+*Limitation.* A model is evaluated in double-precision arithmetic, which carries about 16 significant digits. Where large terms cancel in the model, the value that is left has the rounding error of the large terms; if that error is comparable to the standard uncertainty, the estimate is off by a fraction of u_c(y), and the Monte Carlo values lie on a grid of that spacing. The program gives the estimate as it comes out, without a warning.
+
+*Inputs concerned.* Models in which a small quantity is added to a number about 10⁹ times larger than its standard uncertainty or more and the large number is taken off again: offsets (a temperature in kelvin of which a reference is subtracted, a frequency near a carrier), constants entered as quantities without uncertainty.
+
+*Workaround.* Write the model so that the large terms cancel first, or in differences from a reference value (row A9.4).
+
+*Reference.* The value of the model in rational arithmetic on the numbers of the file, which has no rounding; the standard uncertainty is that of the one input with an uncertainty, since its sensitivity coefficient is 1. The spacing of double-precision numbers at the large term is given with each row (NumPy). A row counts as present when the estimate differs from the exact value by more than 0.05 u_c(y), half a unit of the second significant digit of the uncertainty, and no warning says that the model value is rounded.
+
+**A9.1** — Y = (X1 + 10⁹) − 10⁹, X1 normal with mean 0.001 and s.d. 10⁻⁷
+
+- Input: `docs/research/limitations/A9-offset-1e9.json`
+- Command: `kapsam run docs/research/limitations/A9-offset-1e9.json --format json`
+- The program returns: exit status 0; y = 0.00100004673004, which differs from the exact value by 0.467 u_c(y); u_c(y) = 1e−7; warnings: none; the spacing of double-precision numbers at 1e9 is 1.19e−7
+- A correct evaluation gives: y = 0.001, u_c(y) = 1e−7
+- Status: present
+
+**A9.2** — Y = X3 + K1 − K2, X3 normal with mean 0.3 and s.d. 0.07, K1 = K2 = 4 × 10¹⁴ without uncertainty
+
+- Input: `docs/research/limitations/A9-constants-4e14.json`
+- Command: `kapsam run docs/research/limitations/A9-constants-4e14.json --format json`
+- The program returns: exit status 0; y = 0.3125, which differs from the exact value by 0.179 u_c(y); u_c(y) = 0.07; warnings: none; the spacing of double-precision numbers at 4e14 is 0.0625
+- A correct evaluation gives: y = 0.3, u_c(y) = 0.07
+- Status: present
+
+**A9.3** — the model of row A9.1 with s.d. 10⁻³, which the arithmetic resolves
+
+- Input: `docs/research/limitations/A9-offset-1e9-u1e-3.json`
+- Command: `kapsam run docs/research/limitations/A9-offset-1e9-u1e-3.json --format json`
+- The program returns: exit status 0; y = 0.00100004673004, which differs from the exact value by 4.67e−5 u_c(y); u_c(y) = 0.001; warnings: none; the spacing of double-precision numbers at 1e9 is 1.19e−7
+- A correct evaluation gives: y = 0.001, u_c(y) = 0.001
+- Status: control: agrees
+
+**A9.4** — the quantities of row A9.1 with the model Y = X1 + (10⁹ − 10⁹)
+
+- Input: `docs/research/limitations/A9-offset-rewritten.json`
+- Command: `kapsam run docs/research/limitations/A9-offset-rewritten.json --format json`
+- The program returns: exit status 0; y = 0.001, which differs from the exact value by 0 u_c(y); u_c(y) = 1e−7; warnings: none
+- A correct evaluation gives: y = 0.001, u_c(y) = 1e−7
+- Status: the workaround works
+
+### A10. Models that have no finite value within one standard uncertainty of the estimates
+
+**Status: present.**
+
+*Limitation.* The law of propagation uses the model at the estimates only (JCGM 100:2008, 5.1.2). A model that has no finite value for values of the input quantities within one standard uncertainty of their estimates — the logarithm or the square root of a quantity that can be negative, a denominator that can be zero — defines no output quantity for a substantial part of the distribution assigned to the inputs. Without the Monte Carlo method the program returns y ± U for it; the warning `nonlinear_estimate`, which it gives, speaks of the curvature of the model and not of this.
+
+*Inputs concerned.* Projects evaluated with the GUM uncertainty framework alone (`"mcm": null` or `--no-mcm`) whose model has a boundary of its domain, or a pole, within one standard uncertainty of the estimates.
+
+*Workaround.* Run the Monte Carlo method, which stops with a named error at a trial without a finite model value (row A10.5); then revise the model or the distributions of the inputs.
+
+*Reference.* The probability that the input lies where the model has no value, from the normal distribution (SciPy), and the density of the input at a pole. A row counts as present when the program returns a result and none of its warnings says that the model has no finite value there.
+
+**A10.1** — Y = ln(X1), X1 normal with mean 1 and s.d. 1; GUM uncertainty framework alone
+
+- Input: `docs/research/limitations/A10-ln.json`
+- Command: `kapsam run docs/research/limitations/A10-ln.json --format json`
+- The program returns: exit status 0; y = 0, u_c(y) = 1, U = 1.95996; warnings: `nonlinear_estimate`; none of them says that the model has no finite value near the estimates
+- A correct evaluation gives: a warning or an error: the logarithm has no value for X1 ≤ 0; P(X1 ≤ 0) = 0.159, and the density of X1 at 0 is 0.242
+- Status: present
+
+**A10.2** — Y = sqrt(X1), X1 normal with mean 1 and s.d. 1.01; GUM uncertainty framework alone
+
+- Input: `docs/research/limitations/A10-sqrt.json`
+- Command: `kapsam run docs/research/limitations/A10-sqrt.json --format json`
+- The program returns: exit status 0; y = 1, u_c(y) = 0.505, U = 0.989782; warnings: `nonlinear_estimate`; none of them says that the model has no finite value near the estimates
+- A correct evaluation gives: a warning or an error: the square root has no value for X1 < 0; P(X1 ≤ 0) = 0.161, and the density of X1 at 0 is 0.242
+- Status: present
+
+**A10.3** — Y = 1/X1, X1 normal with mean 1 and s.d. 1; GUM uncertainty framework alone
+
+- Input: `docs/research/limitations/A10-reciprocal.json`
+- Command: `kapsam run docs/research/limitations/A10-reciprocal.json --format json`
+- The program returns: exit status 0; y = 1, u_c(y) = 1, U = 1.95996; warnings: `nonlinear_estimate`; none of them says that the model has no finite value near the estimates
+- A correct evaluation gives: a warning or an error: the reciprocal has a pole at X1 = 0, where the density of X1 is not zero, so that Y has neither an expectation nor a variance; P(X1 ≤ 0) = 0.159, and the density of X1 at 0 is 0.242
+- Status: present
+
+**A10.4** — Y = ln(X1), X1 normal with mean 1 and s.d. 0.1; GUM uncertainty framework alone
+
+- Input: `docs/research/limitations/A10-ln-defined.json`
+- Command: `kapsam run docs/research/limitations/A10-ln-defined.json --format json`
+- The program returns: exit status 0; y = 0, u_c(y) = 0.1, U = 0.195996; warnings: none
+- A correct evaluation gives: y = 0, u_c(y) = 0.1 without such a warning: P(X1 ≤ 0) = 7.62e−24
+- Status: control: agrees
+
+**A10.5** — the project of row A10.1 with the Monte Carlo method, 200 000 trials
+
+- Input: `docs/research/limitations/A10-ln-mcm.json`
+- Command: `kapsam run docs/research/limitations/A10-ln-mcm.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A10-ln-mcm.json: 31508 of 200000 Monte Carlo trials gave a non-finite model value; the model is not defined over the whole support of the input distributions`
+- A correct evaluation gives: an error that says that the model is not defined over the support of the inputs
+- Status: the workaround works
+
+### A11. Correlation matrices that a joint distribution has, refused for a coefficient next to ±1
+
+**Status: present.**
+
+*Limitation.* The check that a correlation matrix is positive semi-definite factors the matrix and takes a pivot below 10⁻¹² as zero (item 7 (d)): two quantities with a correlation coefficient closer to ±1 than about 5 × 10⁻¹³ are then taken as fully correlated, and the coefficients of a third quantity with the two have to be equal. A matrix in which they differ by the small amount that the coefficient allows is positive definite, and the program stops with the error that it is not.
+
+*Inputs concerned.* Three or more correlated quantities of which two have a coefficient closer to ±1 than about 5 × 10⁻¹³, where the coefficients of another quantity with the two differ by more than 10⁻¹². With r(X1, X2) = 1 − d the coefficients of X3 may differ by up to √(2d (1 − r²(X1, X3))): 3.9 × 10⁻⁷ for d = 10⁻¹³ and r(X1, X3) = 0.5.
+
+*Workaround.* None within the program. The standard uncertainty of a linear model follows from u² = Σ c_i c_j r_ij u_i u_j outside it. Stating the coefficient further from ±1 is another problem.
+
+*Reference.* A symmetric matrix is positive definite if and only if its leading principal minors are positive (Sylvester's criterion); the minors, and the variance u² = Σ c_i c_j r_ij u_i u_j of the linear model, are computed in rational arithmetic on the numbers of the file. A row counts as present when the matrix is positive definite and the program stops with an error, or returns a standard uncertainty that differs from the reference (5 % are allowed for the Monte Carlo value).
+
+**A11.1** — Y = 10⁶ (X2 − X1) + X3, s.d. 1 each, r(X1, X2) = 0.9999999999999, r(X1, X3) = 0.5, r(X2, X3) = 0.5000001; 200 000 trials
+
+- Input: `docs/research/limitations/A11-coefficient-1e-13.json`
+- Command: `kapsam run docs/research/limitations/A11-coefficient-1e-13.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A11-coefficient-1e-13.json: invalid correlation: the covariance matrix of X1, X2, X3 is not positive definite [JCGM 101 C.5.2 note 2]`
+- A correct evaluation gives: u = 1.18324: the matrix is positive definite (the leading principal minors are 1, 2e−13 and 1.4e−13)
+- Status: present
+
+**A11.2** — Y = 10⁷ (X2 − X1) + X3, s.d. 1 each, r(X1, X2) = 0.99999999999999, r(X1, X3) = 0.5, r(X2, X3) = 0.50000005; 200 000 trials
+
+- Input: `docs/research/limitations/A11-coefficient-1e-14.json`
+- Command: `kapsam run docs/research/limitations/A11-coefficient-1e-14.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A11-coefficient-1e-14.json: invalid correlation: the covariance matrix of X1, X2, X3 is not positive definite [JCGM 101 C.5.2 note 2]`
+- A correct evaluation gives: u = 1.9996: the matrix is positive definite (the leading principal minors are 1, 2e−14 and 1.25e−14)
+- Status: present
+
+**A11.3** — Y = 10⁶ (X2 − X1) + X3, s.d. 1 each, r(X1, X2) = 0.9999999999999, r(X1, X3) = 0.5, r(X2, X3) = 0.500001; 200 000 trials
+
+- Input: `docs/research/limitations/A11-not-a-correlation-matrix.json`
+- Command: `kapsam run docs/research/limitations/A11-not-a-correlation-matrix.json --format json`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A11-not-a-correlation-matrix.json: invalid correlation: the covariance matrix of X1, X2, X3 is not positive definite [JCGM 101 C.5.2 note 2]`
+- A correct evaluation gives: an error: no joint distribution has this matrix (the leading principal minors are 1, 2e−13 and −8.5e−13)
+- Status: control: agrees
 
 ## Note. One Monte Carlo reference value of the library is not safe for every seed
 

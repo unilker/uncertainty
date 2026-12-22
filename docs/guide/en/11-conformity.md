@@ -87,7 +87,11 @@ nominal value. The numbers of a project file are read with about sixteen signifi
 limit, a measured value or the mean of the process PDF that lies more than about 7 × 10¹⁰ u from zero no longer
 carries the measurement uncertainty: it would be rounded on reading by an amount that counts, and nothing would
 show it. The program then ends with an error that names the number and asks for the limits, the process PDF and
-the measured values to be stated relative to a value near them. A gamma or lognormal PDF is tied to zero and
+the measured values to be stated relative to a value near them. The guard band for a required R_C is searched
+about the mean in the same way. The acceptance limits that are reported are the floating-point numbers nearest
+to the tolerance limits less the guard band, and the risks are reported at these limits: far from zero R_C
+then differs slightly from the requirement (by 5 × 10⁻⁶ of its value in an example with limits at
+4 × 10¹⁰ u). A gamma or lognormal PDF is tied to zero and
 cannot be restated; for it the error says that the risks cannot be evaluated, for a lognormal PDF, which is
 integrated on a logarithmic axis, already from about 10⁹ u from zero for numbers far from 1. In a
 `multicomponent_conformity` project (11.5) the option `--trials N` of `kapsam run` replaces `global_trials`
