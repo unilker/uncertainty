@@ -6736,3 +6736,7 @@ application pass.
 all five jobs of the packaging workflow passed: Windows, Linux, Android, macOS and iOS. The 41 tests of the
 application passed on Windows and on macOS, the first runs on those systems of the test changed with D158. The two
 jobs that no hosted machine had taken for the earlier commits ran here.
+
+*Addendum to D159: the form of the row of F98.* In `class-c-impact.tsv` the row of F98 now gives the unit 10⁻⁴ with
+the quantity, and the printed and recomputed a₁ and u(a₁) as 4.280; 1.485 and 4.287; 1.508, the form of the row of
+F75. No value changed, and no other record changed with it.
