@@ -1,0 +1,31 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Reciprocal of a normal quantity whose distribution reaches zero"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "1/X1"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.3,
+          "sd": 0.1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 1000000,
+      "seed": 1,
+      "interval": "symmetric"
+    }
+  }
+}

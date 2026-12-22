@@ -1,0 +1,35 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "The inputs of A6-large-dof-scale-0.0003 with the second one as a normal distribution of the same standard uncertainty"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.0003
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

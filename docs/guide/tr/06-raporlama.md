@@ -35,8 +35,13 @@ Monte Carlo yöntemi kullanıldığında sonuç kapsam aralığının kendisidir
 - U en çok iki anlamlı basamak taşır (5.3). `reporting.significant_digits` daha büyükse program sonuç ifadesinde
   uyarır.
 - Akredite bir laboratuvar CMC'sinden küçük bir belirsizlik raporlayamaz (5.5). `"reporting": { "cmc": {
-  "expanded": … } }` (veya `"relative_percent"`) ile program max(U, CMC) değerini raporlar ve bunu ifadede belirtir.
-  Kütüphanedeki `ilac-p14-cmc-floor-weight-10kg` projesi bunu gösterir.
+  "expanded": … } }` (veya `"relative_percent"`) ile program max(U, CMC) değerini raporlar. CMC raporlandığında
+  ifade, raporlanan genişletilmiş belirsizliğin CMC olduğunu söyler ve değerlendirilen genişletilmiş belirsizliği
+  kapsam faktörü ve kapsam olasılığıyla birlikte verir; Monte Carlo yöntemiyle karşılaştırma (4.4)
+  değerlendirilen aralığın karşılaştırmasıdır ve cümlesi bu aralığı adlandırır. Kütüphanedeki
+  `ilac-p14-cmc-floor-weight-10kg` projesi bunu gösterir. Kural, basılan sayı için geçerlidir:
+  iki anlamlı basamağa yuvarlama U'yu CMC'nin altına indirecekse (1,04'lük bir CMC'yi 1,0'a), U bunun yerine
+  yukarı yuvarlanır (1,1) ve ifade bunu belirtir.
 
 ## 6.3 Bilinen bir sapma için düzeltilmemiş sonuçlar
 
@@ -79,8 +84,12 @@ bölümünde `"lower_bound"` ve/veya `"upper_bound"` ile belirtilir. Program bu 
   2023, 4.2.5). İçerideki çekiliş oranı, ortalama, standart sapma ve kapsam aralığı verilir; tahmin sınırdan
   uzaklaşır ve aralık genellikle kesilmiş GUM aralığından dardır.
 
-Tahminin kendisi sınırların dışındaysa sonuç ifadesi bunu belirtir; bu durumda kısıtlanmış Monte Carlo sonucu
-raporlanmalıdır. Kütüphane projesi: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (basılı gibi 999,8 +0,2/−1,5 mg/g).
+Tahminin kendisi sınırların dışındaysa sonuç ifadesi bunu belirtir ve sonuç `estimate_outside_bounds` uyarısını
+taşır (3.9); bu durumda kısıtlanmış Monte Carlo sonucu raporlanmalıdır. y ± U aralığının tamamı sınırların dışında kalıyorsa GUM aralığının hiçbir bölümü ölçülen
+büyüklük için olanaklı değildir: program bu durumda kesilmiş aralık vermez (makinece okunabilir sonuçlarda
+`bounded.gum_interval` `null`, `bounded.gum_outside` `true` olur) ve ifade, GUM belirsizlik yaklaşımının burada
+bir aralık vermediğini belirtir. Kütüphane projesi: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (basılı gibi
+999,8 +0,2/−1,5 mg/g).
 
 ## 6.4 Raporun içeriği
 
@@ -100,3 +109,28 @@ aynı metin ve tablolar, gömülü yazı tipleri, sayfa numaraları; aynı proje
 bir PDF'in SHA-256 özeti kontrol edilebilir) ve JSON (ileri işleme için tüm değerler tam hassasiyetle) olarak
 alınabilir. Türkçe raporlar ondalık virgül ve öne yazılan yüzde işareti
 (%95) kullanır.
+
+## 6.5 İkinci kez bakılması gereken sonuçlar
+
+Program bir değerlendirmenin aritmetiğini denetler. Modelin ölçümü anlatıp anlatmadığını, bir girdinin eksik olup
+olmadığını, dağılımların, korelasyonların ve serbestlik derecelerinin ölçüme ait olup olmadığını ya da değerlerin
+modelin varsaydığı birimlerle girilip girilmediğini göremez. Aşağıdakilerden biri geçerliyse sonuç olduğu gibi
+bir sertifikaya, deney raporuna ya da uygunluk beyanına girmemelidir: önce neden bulunur, sonra değerlendirme
+yinelenir.
+
+| İşaret | Ne anlama gelebilir | Bkz. |
+|---|---|---|
+| sonuç bir uyarı taşıyor (`kapsam run --strict` bu durumda çıkış durumu 1 ile biter) | sonuç, uyarının adlandırdığı yönden eksiktir | 3.9, 4.6 |
+| Monte Carlo yöntemi GUM sonucunu doğrulamıyor ya da karşılaştırma sonuçsuz | yayılma yasası modeli bu belirsizliklerde anlatmıyor ya da deneme sayısı karar vermeye yetmiyor | 4.4 |
+| standart belirsizlik sıfır ya da girdilerin izin verdiğinin çok altında | katkılar birbirini götürüyor ya da yayılma yasasının kullandığı terimler tahminlerde sıfır oluyor | 3.9 |
+| Monte Carlo tahmini ya da standart sapması "yok" ya da "denemelerle belirlenmiyor" diye işaretli | çıktı büyüklüğü ağır kuyrukludur: onu kapsam aralığı ve raporun verdiği yerde medyan anlatır; işaretli sayı anlatmaz | 4.6 |
+| tahmin ölçülen büyüklüğün bir sınırının dışında ya da kapsam aralığı orada boş | model ya da bir girdi ölçülen büyüklüğe uymuyor | 6.3b |
+| genişletilmiş belirsizlik CMC olarak raporlanıyor | değerlendirme laboratuvarın beyan edebileceğinden azını veriyor: bir katkı eksik olabilir | 6.2 |
+| ölçülen değerin bir kabul sınırına yakın olduğu bir uygunluk kararı | karar belirsizliğin ve süreç dağılımının son basamaklarına bağlıdır | 11. bölüm |
+
+Bir kalibrasyon sertifikasına ya da uygunluk beyanına giren sayı, her model türü için en az bir kez ikinci ve
+bağımsız bir yolla — bir elektronik tablo, başka bir program, elle hesap — hesaplanmalıdır; laboratuvar programı
+kendi kullanımı için, beklenen sonuçları ve toleransları önceden yazılmış durumlarla geçerli kılar (2.2).
+Programın bir sürümünün bunu söylemeden yanlış ya da eksik sonuç verdiği bilinen durumlar ve bunlardan süren
+tek durum, girdi dosyalarıyla birlikte `docs/research/known-limitations.md` dosyasında listelenir; liste
+bilinenlerdir, başka bir durum olmadığının kanıtı değildir.

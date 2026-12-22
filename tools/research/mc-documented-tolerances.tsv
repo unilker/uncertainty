@@ -1,0 +1,307 @@
+# Tolerances of the seed-dependent values as stated in the projects before D112 (commit 43620f5^).
+# Written by tools/research/mc_tolerances.py --dump-documented; columns: project, value, tolerance.
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	mcm.bounded_estimate	4e-06
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	mcm.bounded_fraction	0.0025
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	mcm.bounded_high	1e-07
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	mcm.bounded_low	1.2e-05
+bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	mcm.bounded_standard_uncertainty	3e-06
+emue-e2.1-multicomponent-medication	multicomponent_conformity.global_consumer_risk	0.0001
+emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_L].risk	5e-05
+emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = T_U].risk	5e-05
+emue-e2.1-multicomponent-medication	multicomponent_conformity.results[c_m = m].risk	5e-05
+emue-e3.8-ammonia-permeation	mcm.estimate	0.003
+emue-e3.8-ammonia-permeation	mcm.standard_uncertainty	0.003
+gum5-e1-ph-temperature-interpolation-correlated	mcm.estimate	0.0001
+gum5-e1-ph-temperature-interpolation-correlated	mcm.standard_uncertainty	0.0001
+gum5-e1-ph-temperature-interpolation	mcm.estimate	0.0001
+gum5-e1-ph-temperature-interpolation	mcm.standard_uncertainty	0.0001
+gum5-e1-ph-two-point-25c	mcm.estimate	0.0001
+gum5-e1-ph-two-point-25c	mcm.standard_uncertainty	0.0001
+gum5-e5-ghg-inventory-agriculture-shared-activity	mcm.estimate	3.0
+gum5-e5-ghg-inventory-agriculture-shared-activity	mcm.standard_uncertainty	2.0
+gum5-e5-ghg-inventory-agriculture	mcm.estimate	3.0
+gum5-e5-ghg-inventory-agriculture	mcm.standard_uncertainty	2.0
+iupac2024-4h-cadmium-standard-beta-mcm	mcm.estimate	5e-05
+iupac2024-4h-cadmium-standard-beta-mcm	mcm.interval_high	2e-05
+iupac2024-4h-cadmium-standard-beta-mcm	mcm.interval_low	2e-05
+iupac2024-4h-cadmium-standard-beta-mcm	mcm.standard_uncertainty	5e-05
+iupac2024-4i-argentometric-titration	mcm.estimate	0.0002
+iupac2024-4i-argentometric-titration	mcm.standard_uncertainty	0.0002
+iupac2024-5c-benzoic-acid-purity-beta	mcm.interval_high	1e-06
+iupac2024-5c-benzoic-acid-purity-beta	mcm.interval_low	2e-06
+nicob-pcb28-sediment-degrees-of-freedom	consensus.bilateral[Lab 1|Lab 2].expanded	0.182
+nicob-pcb28-sediment-degrees-of-freedom	consensus.bilateral[Lab 5|Lab 6].expanded	0.13774
+nicob-pcb28-sediment-degrees-of-freedom	consensus.bootstrap_u	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 1].d	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 1].expanded	0.103938
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 2].d	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 2].expanded	0.08818
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 3].d	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 3].expanded	0.097035
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 4].d	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 4].expanded	0.077518
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 5].d	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 5].expanded	0.073696
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 6].d	0.03
+nicob-pcb28-sediment-degrees-of-freedom	consensus.doe.linear_pool.unilateral[Lab 6].expanded	0.0733
+nicob-pcb28-sediment-degrees-of-freedom	consensus.interval_lower	0.1
+nicob-pcb28-sediment-degrees-of-freedom	consensus.interval_upper	0.1
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 1].expanded	0.13293
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 2].expanded	0.126963
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 3].expanded	0.129702
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 4].expanded	0.138597
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 5].expanded	0.12646
+nicob-pcb28-sediment-degrees-of-freedom	consensus.leave_one_out[Lab 6].expanded	0.059499
+nicob-pcb28-sediment-degrees-of-freedom	consensus.linear_pool_lower	0.1
+nicob-pcb28-sediment-degrees-of-freedom	consensus.linear_pool_mean	0.1
+nicob-pcb28-sediment-degrees-of-freedom	consensus.linear_pool_upper	0.1
+nist-tn1900-e8-molecular-weight-co2	mcm.gum_validated	0.0
+nist-tn1900-e8-molecular-weight-co2	mcm.interval_high	3e-05
+nist-tn1900-e8-molecular-weight-co2	mcm.interval_low	3e-05
+nist-tn1900-e9-cadmium-standard	mcm.gum_validated	0.0
+nist-tn1900-e9-cadmium-standard	mcm.interval_high	0.05
+nist-tn1900-e9-cadmium-standard	mcm.interval_low	0.05
+jcgm101-9.4-comparison-loss-x000-correlated-higher-order	mcm.estimate	0.2
+jcgm101-9.4-comparison-loss-x000-correlated-higher-order	mcm.interval_high	1.1
+jcgm101-9.4-comparison-loss-x000-correlated-higher-order	mcm.interval_low	0.001
+jcgm101-9.4-comparison-loss-x000-correlated-higher-order	mcm.standard_uncertainty	0.45
+jcgm101-9.4-comparison-loss-x000-correlated	mcm.estimate	0.2
+jcgm101-9.4-comparison-loss-x000-correlated	mcm.interval_high	1.1
+jcgm101-9.4-comparison-loss-x000-correlated	mcm.interval_low	0.001
+jcgm101-9.4-comparison-loss-x000-correlated	mcm.standard_uncertainty	0.45
+jcgm101-9.4-comparison-loss-x000	mcm.estimate	0.2
+jcgm101-9.4-comparison-loss-x000	mcm.interval_high	0.9
+jcgm101-9.4-comparison-loss-x000	mcm.interval_low	0.001
+jcgm101-9.4-comparison-loss-x000	mcm.standard_uncertainty	0.25
+jcgm101-9.4-comparison-loss-x010-correlated-higher-order	mcm.estimate	0.5
+jcgm101-9.4-comparison-loss-x010-correlated-higher-order	mcm.interval_high	2.5
+jcgm101-9.4-comparison-loss-x010-correlated-higher-order	mcm.interval_low	1.7
+jcgm101-9.4-comparison-loss-x010-correlated-higher-order	mcm.standard_uncertainty	0.6
+jcgm101-9.4-comparison-loss-x010-correlated	mcm.estimate	0.5
+jcgm101-9.4-comparison-loss-x010-correlated	mcm.interval_high	2.5
+jcgm101-9.4-comparison-loss-x010-correlated	mcm.interval_low	1.7
+jcgm101-9.4-comparison-loss-x010-correlated	mcm.standard_uncertainty	0.6
+jcgm101-9.4-comparison-loss-x010	mcm.estimate	0.5
+jcgm101-9.4-comparison-loss-x010	mcm.interval_high	1.5
+jcgm101-9.4-comparison-loss-x010	mcm.interval_low	0.003
+jcgm101-9.4-comparison-loss-x010	mcm.standard_uncertainty	0.4
+jcgm101-9.4-comparison-loss-x050-correlated-higher-order	mcm.estimate	2.5
+jcgm101-9.4-comparison-loss-x050-correlated-higher-order	mcm.interval_high	25.0
+jcgm101-9.4-comparison-loss-x050-correlated-higher-order	mcm.interval_low	25.0
+jcgm101-9.4-comparison-loss-x050-correlated-higher-order	mcm.standard_uncertainty	1.2
+jcgm101-9.4-comparison-loss-x050-correlated	mcm.estimate	2.5
+jcgm101-9.4-comparison-loss-x050-correlated	mcm.interval_high	25.0
+jcgm101-9.4-comparison-loss-x050-correlated	mcm.interval_low	25.0
+jcgm101-9.4-comparison-loss-x050-correlated	mcm.standard_uncertainty	1.2
+jcgm101-9.4-comparison-loss-x050	mcm.estimate	2.5
+jcgm101-9.4-comparison-loss-x050	mcm.interval_high	17.0
+jcgm101-9.4-comparison-loss-x050	mcm.interval_low	16.0
+jcgm101-9.4-comparison-loss-x050	mcm.standard_uncertainty	1.0
+jcgm102-9.3-polar-x001-correlated	multivariate.mcm.estimate[R]	0.0006
+jcgm102-9.3-polar-x001-correlated	multivariate.mcm.estimate[Theta]	0.006
+jcgm102-9.3-polar-x001-correlated	multivariate.mcm.r(R, Theta)	0.004
+jcgm102-9.3-polar-x001-correlated	multivariate.mcm.u[R]	0.0006
+jcgm102-9.3-polar-x001-correlated	multivariate.mcm.u[Theta]	0.004
+jcgm102-9.3-polar-x001	multivariate.mcm.estimate[R]	0.0006
+jcgm102-9.3-polar-x001	multivariate.mcm.estimate[Theta]	0.006
+jcgm102-9.3-polar-x001	multivariate.mcm.r(R, Theta)	0.004
+jcgm102-9.3-polar-x001	multivariate.mcm.u[R]	0.0006
+jcgm102-9.3-polar-x001	multivariate.mcm.u[Theta]	0.004
+jcgm102-9.3-polar-x010-correlated	multivariate.mcm.estimate[R]	0.0006
+jcgm102-9.3-polar-x010-correlated	multivariate.mcm.estimate[Theta]	0.006
+jcgm102-9.3-polar-x010-correlated	multivariate.mcm.r(R, Theta)	0.004
+jcgm102-9.3-polar-x010-correlated	multivariate.mcm.u[R]	0.0006
+jcgm102-9.3-polar-x010-correlated	multivariate.mcm.u[Theta]	0.004
+jcgm102-9.3-polar-x010	multivariate.mcm.estimate[R]	0.0006
+jcgm102-9.3-polar-x010	multivariate.mcm.estimate[Theta]	0.006
+jcgm102-9.3-polar-x010	multivariate.mcm.r(R, Theta)	0.004
+jcgm102-9.3-polar-x010	multivariate.mcm.u[R]	0.0006
+jcgm102-9.3-polar-x010	multivariate.mcm.u[Theta]	0.004
+jcgm102-9.3-polar-x100-correlated	multivariate.mcm.estimate[R]	0.0006
+jcgm102-9.3-polar-x100-correlated	multivariate.mcm.estimate[Theta]	0.006
+jcgm102-9.3-polar-x100-correlated	multivariate.mcm.r(R, Theta)	0.004
+jcgm102-9.3-polar-x100-correlated	multivariate.mcm.u[R]	0.0006
+jcgm102-9.3-polar-x100-correlated	multivariate.mcm.u[Theta]	0.004
+jcgm102-9.3-polar-x100	multivariate.mcm.estimate[R]	0.0006
+jcgm102-9.3-polar-x100	multivariate.mcm.estimate[Theta]	0.006
+jcgm102-9.3-polar-x100	multivariate.mcm.r(R, Theta)	0.004
+jcgm102-9.3-polar-x100	multivariate.mcm.u[R]	0.0006
+jcgm102-9.3-polar-x100	multivariate.mcm.u[Theta]	0.004
+jcgm102-9.4-resistance-reactance-alternative	multivariate.mcm.estimate[R]	0.002
+jcgm102-9.4-resistance-reactance-alternative	multivariate.mcm.estimate[X]	0.004
+jcgm102-9.4-resistance-reactance-alternative	multivariate.mcm.estimate[Z]	0.004
+jcgm102-9.4-resistance-reactance	multivariate.mcm.estimate[R]	0.002
+jcgm102-9.4-resistance-reactance	multivariate.mcm.estimate[X]	0.004
+jcgm102-9.4-resistance-reactance	multivariate.mcm.estimate[Z]	0.004
+nist-tn1900-e11-step-attenuator	mcm.estimate	0.0005
+nist-tn1900-e11-step-attenuator	mcm.interval_high	0.0005
+nist-tn1900-e11-step-attenuator	mcm.interval_low	0.0005
+num-10-resistance	mcm.estimate	0.0005
+num-10-resistance	mcm.interval_high	0.0015
+num-10-resistance	mcm.interval_low	0.0015
+num-10-resistance	mcm.standard_uncertainty	0.0005
+nist-tn1900-e4-pitot-tube	mcm.gum_validated	0.0
+nist-tn1900-e4-pitot-tube	mcm.interval_high	0.01
+nist-tn1900-e4-pitot-tube	mcm.interval_low	0.01
+jcgm101-9.2.2-additive-gaussian	mcm.estimate	0.01
+jcgm101-9.2.2-additive-gaussian	mcm.gum_validated	0.0
+jcgm101-9.2.2-additive-gaussian	mcm.interval_high	0.02
+jcgm101-9.2.2-additive-gaussian	mcm.interval_low	0.02
+jcgm101-9.2.2-additive-gaussian	mcm.standard_uncertainty	0.005
+jcgm101-9.2.3-additive-rectangular	mcm.gum_validated	0.0
+jcgm101-9.2.3-additive-rectangular	mcm.interval_high	0.01
+jcgm101-9.2.3-additive-rectangular	mcm.interval_low	0.01
+jcgm101-9.2.3-additive-rectangular	mcm.standard_uncertainty	0.005
+jcgm101-9.2.4-additive-dominant-rectangular	mcm.gum_validated	0.0
+jcgm101-9.2.4-additive-dominant-rectangular	mcm.interval_high	0.06
+jcgm101-9.2.4-additive-dominant-rectangular	mcm.interval_low	0.06
+jcgm101-9.2.4-additive-dominant-rectangular	mcm.standard_uncertainty	0.06
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.estimate[Y1]	0.00707
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.estimate[Y2]	0.00707
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.k_ellipsoid	0.01
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.k_rectangle	0.01
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.r(Y1, Y2)	0.003
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.u[Y1]	0.002121
+jcgm102-9.2.2-additive-gaussian	multivariate.mcm.u[Y2]	0.002121
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.estimate[Y1]	0.00707
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.estimate[Y2]	0.00707
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.k_ellipsoid	0.01
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.k_rectangle	0.01
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.r(Y1, Y2)	0.003
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.u[Y1]	0.002121
+jcgm102-9.2.3-additive-rectangular	multivariate.mcm.u[Y2]	0.002121
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.estimate[Y1]	0.01581
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.estimate[Y2]	0.01581
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.k_ellipsoid	0.01
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.k_rectangle	0.01
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.r(Y1, Y2)	0.003
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.u[Y1]	0.004743
+jcgm102-9.2.4-additive-dominant-rectangular	multivariate.mcm.u[Y2]	0.004743
+num-3-ratio-abc	mcm.estimate	0.05
+num-3-ratio-abc	mcm.gum_validated	0.0
+num-3-ratio-abc	mcm.interval_high	0.5
+num-3-ratio-abc	mcm.interval_low	0.07
+num-3-ratio-abc	mcm.standard_uncertainty	0.5
+jcgm101-9.5-gauge-block-approximate	mcm.estimate	0.5
+jcgm101-9.5-gauge-block-approximate	mcm.interval_high	1.5
+jcgm101-9.5-gauge-block-approximate	mcm.interval_low	1.5
+jcgm101-9.5-gauge-block-approximate	mcm.standard_uncertainty	0.5
+jcgm101-9.5-gauge-block-nonlinear	mcm.estimate	0.5
+jcgm101-9.5-gauge-block-nonlinear	mcm.interval_high	1.5
+jcgm101-9.5-gauge-block-nonlinear	mcm.interval_low	1.5
+jcgm101-9.5-gauge-block-nonlinear	mcm.standard_uncertainty	0.5
+num-8-end-gauge-gaussian	mcm.estimate	0.16
+num-8-end-gauge-gaussian	mcm.gum_validated	0.0
+num-8-end-gauge-gaussian	mcm.interval_high	1.5
+num-8-end-gauge-gaussian	mcm.interval_low	1.5
+num-8-end-gauge-gaussian	mcm.standard_uncertainty	0.1
+possolo-meija-2022-storage-tank-volume	mcm.estimate	0.5
+possolo-meija-2022-storage-tank-volume	mcm.standard_uncertainty	0.5
+jcgm101-9.3-mass-calibration-higher-order	mcm.gum_validated	0.0
+jcgm101-9.3-mass-calibration-higher-order	mcm.interval_high	0.0006
+jcgm101-9.3-mass-calibration-higher-order	mcm.interval_low	0.0006
+jcgm101-9.3-mass-calibration-higher-order	mcm.standard_uncertainty	0.0002
+jcgm101-9.3-mass-calibration	mcm.estimate	0.0002
+jcgm101-9.3-mass-calibration	mcm.gum_validated	0.0
+jcgm101-9.3-mass-calibration	mcm.interval_high	0.0006
+jcgm101-9.3-mass-calibration	mcm.interval_low	0.0006
+jcgm101-9.3-mass-calibration	mcm.standard_uncertainty	0.0002
+nist-tn1900-e1-weighing	mcm.estimate	0.0005
+nist-tn1900-e1-weighing	mcm.interval_high	0.0005
+nist-tn1900-e1-weighing	mcm.interval_low	0.0005
+nist-tn1900-e1-weighing	mcm.standard_uncertainty	5e-05
+gum5-e15-wire-rope-breaking-force	mcm.estimate	0.12
+gum5-e15-wire-rope-breaking-force	mcm.standard_uncertainty	0.02
+koepke2017-half-life-cs137	consensus.bootstrap_u	0.4
+koepke2017-half-life-cs137	consensus.interval_lower	1.5
+koepke2017-half-life-cs137	consensus.interval_upper	1.5
+koepke2017-half-life-cs137	consensus.linear_pool_lower	20.0
+koepke2017-half-life-cs137	consensus.linear_pool_mean	5.0
+koepke2017-half-life-cs137	consensus.linear_pool_u	4.1
+koepke2017-half-life-cs137	consensus.linear_pool_upper	20.0
+koepke2017-half-life-sr90	consensus.bootstrap_u	0.4
+koepke2017-half-life-sr90	consensus.interval_lower	1.5
+koepke2017-half-life-sr90	consensus.interval_upper	1.5
+koepke2017-half-life-sr90	consensus.linear_pool_lower	20.0
+koepke2017-half-life-sr90	consensus.linear_pool_mean	4.5
+koepke2017-half-life-sr90	consensus.linear_pool_u	3.7
+koepke2017-half-life-sr90	consensus.linear_pool_upper	20.0
+koepke2017-newtonian-constant-g	consensus.bootstrap_u	6e-06
+koepke2017-newtonian-constant-g	consensus.interval_lower	1e-05
+koepke2017-newtonian-constant-g	consensus.interval_upper	1e-05
+koepke2017-newtonian-constant-g	consensus.linear_pool_lower	3e-05
+koepke2017-newtonian-constant-g	consensus.linear_pool_mean	6e-06
+koepke2017-newtonian-constant-g	consensus.linear_pool_u	6e-06
+koepke2017-newtonian-constant-g	consensus.linear_pool_upper	3e-05
+merkatas2019-newtonian-constant-g-shades	consensus.linear_pool_lower	3e-05
+merkatas2019-newtonian-constant-g-shades	consensus.linear_pool_mean	8e-06
+merkatas2019-newtonian-constant-g-shades	consensus.linear_pool_u	8e-06
+merkatas2019-newtonian-constant-g-shades	consensus.linear_pool_upper	3e-05
+nicob-co60-activity-leave-one-out-bilateral	consensus.bilateral[Lab 1|Lab 2].expanded	1.923852
+nicob-co60-activity-leave-one-out-bilateral	consensus.bilateral[Lab 1|Lab 9].expanded	1.175433
+nicob-co60-activity-leave-one-out-bilateral	consensus.bilateral[Lab 7|Lab 15].expanded	1.307955
+nicob-co60-activity-leave-one-out-bilateral	consensus.bilateral[Lab 7|Lab 16].expanded	1.551279
+nicob-co60-activity-leave-one-out-bilateral	consensus.bilateral[Lab 7|Lab 9].expanded	1.20745
+nicob-co60-activity-leave-one-out-bilateral	consensus.bootstrap_u	0.6
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.bilateral[Lab 7|Lab 9].expanded	1.27245
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.bilateral[Lab 9|Lab 12].expanded	1.46519
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.bilateral[Lab 9|Lab 17].expanded	1.822903
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.unilateral[Lab 12].expanded	1.212015
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.unilateral[Lab 17].expanded	1.630282
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.unilateral[Lab 1].expanded	0.964505
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.unilateral[Lab 6].expanded	0.984688
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.unilateral[Lab 7].expanded	0.9735
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.bayes.unilateral[Lab 9].expanded	0.832539
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 1|Lab 9].d	0.7
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 1|Lab 9].expanded	2.581198
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 7|Lab 9].d	0.7
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 7|Lab 9].expanded	2.612556
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 12].d	0.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 12].expanded	1.944792
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 17].d	0.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 17].expanded	2.172016
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 1].d	0.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 1].expanded	1.819211
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 6].d	0.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 6].expanded	1.764207
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 7].d	0.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 7].expanded	1.869017
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 9].d	0.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.unilateral[Lab 9].expanded	1.799855
+nicob-co60-activity-leave-one-out-bilateral	consensus.interval_lower	0.6
+nicob-co60-activity-leave-one-out-bilateral	consensus.interval_upper	0.6
+nicob-co60-activity-leave-one-out-bilateral	consensus.leave_one_out[Lab 12].expanded	1.162797
+nicob-co60-activity-leave-one-out-bilateral	consensus.leave_one_out[Lab 17].expanded	1.585666
+nicob-co60-activity-leave-one-out-bilateral	consensus.leave_one_out[Lab 1].expanded	0.889093
+nicob-co60-activity-leave-one-out-bilateral	consensus.leave_one_out[Lab 6].expanded	0.991498
+nicob-co60-activity-leave-one-out-bilateral	consensus.leave_one_out[Lab 7].expanded	0.924766
+nicob-co60-activity-leave-one-out-bilateral	consensus.leave_one_out[Lab 9].expanded	0.792112
+nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_lower	1.5
+nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_mean	1.0
+nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_u	0.7
+nicob-co60-activity-leave-one-out-bilateral	consensus.linear_pool_upper	1.5
+nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.estimate	0.05
+nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.interval_high	0.06
+nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.interval_low	0.06
+nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.standard_uncertainty	0.05
+nist-tn1900-e13-thermal-expansion-gaussian-99	mcm.estimate	0.05
+nist-tn1900-e13-thermal-expansion-gaussian-99	mcm.interval_high	0.06
+nist-tn1900-e13-thermal-expansion-gaussian-99	mcm.interval_low	0.06
+nist-tn1900-e13-thermal-expansion-gaussian-99	mcm.standard_uncertainty	0.05
+nist-tn1900-e13-thermal-expansion-student-95	mcm.estimate	0.05
+nist-tn1900-e13-thermal-expansion-student-95	mcm.interval_high	0.06
+nist-tn1900-e13-thermal-expansion-student-95	mcm.interval_low	0.06
+nist-tn1900-e13-thermal-expansion-student-99	mcm.estimate	0.05
+nist-tn1900-e13-thermal-expansion-student-99	mcm.interval_high	0.06
+nist-tn1900-e13-thermal-expansion-student-99	mcm.interval_low	0.06
+nist-tn1900-e3-falling-ball-viscometer	mcm.estimate	0.01
+nist-tn1900-e3-falling-ball-viscometer	mcm.gum_validated	0.0
+nist-tn1900-e3-falling-ball-viscometer	mcm.interval_high	0.02
+nist-tn1900-e3-falling-ball-viscometer	mcm.interval_low	0.01
+nist-tn1900-e3-falling-ball-viscometer	mcm.standard_uncertainty	0.01
+num-11-stefan-boltzmann	mcm.gum_validated	0.0
+num-11-stefan-boltzmann	mcm.interval_high	5e-07
+num-11-stefan-boltzmann	mcm.interval_low	5e-07
+num-11-stefan-boltzmann	mcm.standard_uncertainty	5e-07
+nist-tn1900-e2-surface-temperature	mcm.interval_high	0.05
+nist-tn1900-e2-surface-temperature	mcm.interval_low	0.05

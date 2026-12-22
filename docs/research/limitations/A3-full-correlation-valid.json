@@ -1,0 +1,42 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Correlation 1 with contributions that cancel: a valid input"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "7.905655167855504 * X1 - 2.7264328288034214 * X2"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1.8209619975119054
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 5.2801218772063265
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 1.0
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

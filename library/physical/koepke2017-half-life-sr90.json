@@ -19,7 +19,7 @@
       },
       {
         "en": "The Linear Pool gives 28.68 a with standard uncertainty 0.77 a: the mixture of the discrepant results is much wider than the random-effects estimate, which down-weights the results with large stated uncertainties less than the plain weighted mean would.",
-        "tr": "Doğrusal havuz 28,68 a ve 0,77 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler kestiriminden çok daha geniştir."
+        "tr": "Doğrusal havuz 28,68 a ve 0,77 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler tahmininden çok daha geniştir."
       },
       {
         "en": "The degrees of equivalence D_j = x_j − μ̂ with U95 %(D_j) from the bootstrap show which results lie beyond the range allowed by the model (NICOB §A.5.1; Koepke et al., Figure 4).",
@@ -144,11 +144,11 @@
       },
       "interval_lower": {
         "value": 10410.0,
-        "tolerance": 1.5
+        "tolerance": 2.2
       },
       "interval_upper": {
         "value": 10577.4,
-        "tolerance": 1.5
+        "tolerance": 2.7
       },
       "linear_pool_mean": {
         "value": 10475.37,

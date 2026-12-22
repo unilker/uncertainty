@@ -1,6 +1,6 @@
 """Figures of the article, drawn from generated data only: the program's JSON output for the library projects and
 the tables of docs/research/article-numbers.md. Run from the repository root after
-`cargo build -p uncertainty-cli` and `python3 tools/research/article_stats.py`; needs matplotlib.
+`cargo build --release -p uncertainty-cli` and `python3 tools/research/article_stats.py`; needs matplotlib.
 
 Writes docs/article/figures/fig{1,3,4}.{pdf,png} (Fig. 2, a screenshot of the application, is taken from the app);
 docs/article/ is a local working directory that the repository does not track (research log D130):

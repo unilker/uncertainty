@@ -121,7 +121,7 @@ Mass fraction of the analyte A by quantitative NMR with an internal standard S (
 
 **Result:**
 
-- w_A = (0.9998 +0.0002/−0.0015) g/g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. The measurand cannot lie outside its physical bounds, so the interval y ± U is truncated at the bound it crosses: [0.998295, 1.00000] g/g (Westwood et al. 2023, 4.1.1). U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- w_A = (0.9998 +0.0002/−0.0015) g/g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. The measurand cannot lie outside its physical bounds, so the interval y ± U is truncated at the bound it crosses: [0.9983, 1.0000] g/g (Westwood et al. 2023, 4.1.1). U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 
@@ -246,7 +246,7 @@ NyQuil tablets: APAP, DEX, DOX and PE, tolerance 95–105 % of the labelled amou
 
 **Notes:**
 
-- The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws, standard error about 10⁻⁶) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value.
+- The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value. Over eleven seeds the standard deviation of the three specific risks is 3 × 10⁻⁷ to 1.3 × 10⁻⁵ (about a thousandth of each risk) and that of the global risk 2.9 × 10⁻⁵; the tolerances contain five times these.
 
 **Run:** `kapsam run library/chemistry/emue-e2.1-multicomponent-medication.json --lang en`
 
@@ -815,7 +815,7 @@ ISO 6142-1 model y_k = n_k/n_tot from three weighings, the purity tables of two 
 - y_H2O = 0.3887 µmol/mol, u(y_H2O) = 0.021 µmol/mol (GUM)
 - y_N2 = 799649.12 µmol/mol, u(y_N2) = 4.7 µmol/mol (GUM)
 - y_O2 = 1.066 µmol/mol, u(y_O2) = 0.52 µmol/mol (GUM)
-- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.73 (the outputs are dependent: no hyper-ellipsoid)
+- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.73 (the covariance matrix of the output quantities is singular: no hyper-ellipsoid)
 
 **Notes:**
 
@@ -1423,7 +1423,7 @@ x₂₈ = 1/(1 + R₂₉/₂₈ + R₃₀/₂₈), x₂₉ = R₂₉/₂₈·x�
 - x28 = 0.92338729 mol/mol, u(x28) = 3.6 × 10⁻⁶ mol/mol (GUM)
 - x29 = 0.04623003 mol/mol, u(x29) = 2.2 × 10⁻⁶ mol/mol (GUM)
 - x30 = 0.03038267 mol/mol, u(x30) = 3.0 × 10⁻⁶ mol/mol (GUM)
-- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.39 (the outputs are dependent: no hyper-ellipsoid)
+- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.39 (the covariance matrix of the output quantities is singular: no hyper-ellipsoid)
 
 **Run:** `kapsam run library/chemistry/iupac2024-4b-silicon-isotopic-abundances.json --lang en`
 
@@ -1631,7 +1631,7 @@ Tong et al. (2019) measured ²⁰⁴Pb/²⁰⁷Pb, ²⁰⁶Pb/²⁰⁷Pb and ²�
 - x207 = 0.2035126 mol/mol, u(x207) = 1.9 × 10⁻⁵ mol/mol (GUM)
 - x208 = 0.5127094 mol/mol, u(x208) = 4.5 × 10⁻⁵ mol/mol (GUM)
 - ArPb = 207.1791483 1, u(ArPb) = 8.4 × 10⁻⁵ 1 (GUM)
-- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.58 (the outputs are dependent: no hyper-ellipsoid)
+- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.58 (the covariance matrix of the output quantities is singular: no hyper-ellipsoid)
 
 **Notes:**
 
@@ -1680,9 +1680,9 @@ EURACHEM/CITAC QUAM Example A1: 1000 mg/L Cd standard from high-purity metal (su
 
 **Notes:**
 
-- The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8638 mg/L only by the finite-difference approximation; the reported result is unchanged.
+- The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8637 mg/L only by the finite-difference approximation; the reported result is unchanged.
 - Doubling the rounded u_c (0.9 → U = 1.8 mg/L) is more conservative than 2 × 0.86 = 1.7 mg/L; the program rounds U itself to two significant digits.
-- The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, reproduces the guide's printed spreadsheet value 0.8633 mg/L to all printed digits; the exact first-order value differs only through the finite-difference approximation.
+- The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, gives 0.8633 mg/L, which agrees to four digits with the square root of the sum of squares that the guide's spreadsheet prints (0.74529); the exact first-order value differs only through the finite-difference approximation.
 
 **Run:** `kapsam run library/chemistry/quam-a1-cadmium-standard.json --lang en`
 
@@ -2255,7 +2255,7 @@ Ultrapure water taken through the whole procedure (evaporation of 50 mL, HCl, di
 
 **Result:**
 
-- X-chart: central line 0.0390 mg/L; warning limits -0.0510 0.129 mg/L; action limits -0.0960 0.174 mg/L (s = 0.0450 mg/L, statistical control limits)
+- X-chart: central line 0.0390 mg/L; warning limits −0.0510 0.129 mg/L; action limits −0.0960 0.174 mg/L (s = 0.0450 mg/L, statistical control limits)
 
 **Run:** `kapsam run library/chemistry/tr569-ex9-zinc-procedural-blank.json --lang en`
 
@@ -3894,7 +3894,7 @@ JCGM 102:2011 9.4 (GUM H.2 extended): three output quantities from correlated av
 - R = 127.7322 Ω, u(R) = 0.058 Ω (GUM)
 - X = 219.847 Ω, u(X) = 0.24 Ω (GUM)
 - Z = 254.260 Ω, u(Z) = 0.19 Ω (GUM)
-- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.39 (the outputs are dependent: no hyper-ellipsoid)
+- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.39 (the covariance matrix of the output quantities is singular: no hyper-ellipsoid)
 
 **Notes:**
 
@@ -3923,7 +3923,7 @@ JCGM 102:2011 9.4 (GUM H.2 extended): three output quantities from correlated av
 - R = 127.732 Ω, u(R) = 0.13 Ω (GUM)
 - X = 219.847 Ω, u(X) = 0.54 Ω (GUM)
 - Z = 254.260 Ω, u(Z) = 0.43 Ω (GUM)
-- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.39 (the outputs are dependent: no hyper-ellipsoid)
+- 95 % coverage region (GUM): hyper-rectangle y_j ± k_q u(y_j), k_q = 2.39 (the covariance matrix of the output quantities is singular: no hyper-ellipsoid)
 
 **Notes:**
 
@@ -4421,7 +4421,7 @@ JCGM 101 9.2.3: four independent inputs, each rectangular with standard deviatio
 
 1. The model Y = X1 + X2 + X3 + X4 is linear with unit sensitivity coefficients, so the GUM law of propagation gives u(y)² = Σ u(xᵢ)² exactly.
 2. The output PDF is a convolution of four rectangular PDFs: its 95 % endpoints are ±2√3[2 − (3/5)^{1/4}] = ±3.88 (JCGM 101 Annex E), slightly inside the GUM interval ±3.92.
-3. With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.881 = 0.039 is below δ, so the GUM interval is validated — but only just.
+3. With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.879 = 0.041 is below δ, so the GUM interval is validated — but only just.
 
 **Result:**
 
@@ -4429,7 +4429,7 @@ JCGM 101 9.2.3: four independent inputs, each rectangular with standard deviatio
 
 **Notes:**
 
-- JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.039 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.
+- JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.041 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.
 
 **Run:** `kapsam run library/general/jcgm101-9.2.3-additive-rectangular.json --lang en`
 
@@ -4554,7 +4554,7 @@ JCGM 106:2012 7.3 Example 1: single upper tolerance limit V_b ≤ −5.40 V, mea
 
 **Result:**
 
-- Probability that diode conforms to V_b ≤ -5.4 V: p_c = 92 %; accepted under simple acceptance.
+- Probability that diode conforms to V_b ≤ −5.4 V: p_c = 92 %; accepted under simple acceptance.
 
 **Run:** `kapsam run library/general/jcgm106-7.3-zener-diode.json --lang en`
 
@@ -4710,8 +4710,8 @@ Tolerance ±1 (normalised), U₉₅ = 2u = 0.4, so TUR = 1/U₉₅ = 2.5. GBF = 
 
 **Result:**
 
-- Probability that reading 0.70 conforms to -1 ≤ Normalised deviation from nominal ≤ 1: p_c = 93 %; accepted under guarded acceptance.
-- Probability that reading 0.95 conforms to -1 ≤ Normalised deviation from nominal ≤ 1: p_c = 60 %; rejected under guarded acceptance.
+- Probability that reading 0.70 conforms to −1 ≤ Normalised deviation from nominal ≤ 1: p_c = 93 %; accepted under guarded acceptance.
+- Probability that reading 0.95 conforms to −1 ≤ Normalised deviation from nominal ≤ 1: p_c = 60 %; rejected under guarded acceptance.
 
 **Notes:**
 
@@ -4734,8 +4734,8 @@ Tolerance ±1 (normalised), U₉₅ = 2u = 0.5, so TUR = 1/U₉₅ = 2.0. GBF = 
 
 **Result:**
 
-- Probability that reading 0.70 conforms to -1 ≤ Normalised deviation from nominal ≤ 1: p_c = 88 %; accepted under guarded acceptance.
-- Probability that reading 0.95 conforms to -1 ≤ Normalised deviation from nominal ≤ 1: p_c = 58 %; rejected under guarded acceptance.
+- Probability that reading 0.70 conforms to −1 ≤ Normalised deviation from nominal ≤ 1: p_c = 88 %; accepted under guarded acceptance.
+- Probability that reading 0.95 conforms to −1 ≤ Normalised deviation from nominal ≤ 1: p_c = 58 %; rejected under guarded acceptance.
 
 **Notes:**
 
@@ -4758,8 +4758,8 @@ Tolerance ±1 (normalised), U₉₅ = 2u = 0.6667, so TUR = 1/U₉₅ = 1.5. GBF
 
 **Result:**
 
-- Probability that reading 0.70 conforms to -1 ≤ Normalised deviation from nominal ≤ 1: p_c = 82 %; accepted under guarded acceptance.
-- Probability that reading 0.95 conforms to -1 ≤ Normalised deviation from nominal ≤ 1: p_c = 56 %; rejected under guarded acceptance.
+- Probability that reading 0.70 conforms to −1 ≤ Normalised deviation from nominal ≤ 1: p_c = 82 %; accepted under guarded acceptance.
+- Probability that reading 0.95 conforms to −1 ≤ Normalised deviation from nominal ≤ 1: p_c = 56 %; rejected under guarded acceptance.
 
 **Notes:**
 
@@ -5286,7 +5286,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Result:**
 
-- E_appr(I) = -3.898 × 10⁻⁷·I; χ²_obs = 0.331, ν = 4 (C2.2-2a ✓); s_m = 0 g
+- E_appr(I) = −3.898 × 10⁻⁷·I; χ²_obs = 0.331, ν = 4 (C2.2-2a ✓); s_m = 0 g
 - u(a1) = 6.33 × 10⁻⁷
 - U_gl(W) = 0.0002422 g + 4.851 × 10⁻⁶·R
 - R_min,SF = 0.0728 g (Req = 1 %, SF = 3)
@@ -5369,7 +5369,7 @@ Error at 60 kg in the 10 g interval, the largest U of the certificate.
 
 **Result:**
 
-- E = (-10 ± 12) g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.03, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- E = (−10 ± 12) g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.03, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 
@@ -5397,7 +5397,7 @@ As option 1, with the buoyancy uncertainty from the expected temperature variati
 
 **Result:**
 
-- E = (-10 ± 12) g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.03, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- E = (−10 ± 12) g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.03, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 
@@ -5426,7 +5426,7 @@ The air density during calibration is computed from the CIPM formula and the buo
 
 **Result:**
 
-- E = (-10 ± 12) g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.03, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- E = (−10 ± 12) g, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.03, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 
@@ -5475,7 +5475,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Result:**
 
-- E_appr(I) = -0.0001717·I; χ²_obs = 1.82, ν = 4 (C2.2-2a ✓); s_m = 0 g
+- E_appr(I) = −0.0001717·I; χ²_obs = 1.82, ν = 4 (C2.2-2a ✓); s_m = 0 g
 - u(a1) = 6.46 × 10⁻⁵
 - U_gl(W) = 2.733 g + 0.0004291·R
 - R_min,SF = 598 g (Req = 1 %, SF = 2)
@@ -5810,7 +5810,7 @@ The 10 kg weight of EA-4/02 S2 (U = 58 mg) reported by a laboratory whose accred
 
 **Result:**
 
-- m_X = (25 ± 80) mg, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. The evaluated expanded uncertainty, 59 mg, is smaller than the laboratory's calibration and measurement capability, so the CMC is reported (ILAC P14:09/2020, 5.5). U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- m_X = (25 ± 80) mg, where the expanded uncertainty reported is the laboratory's calibration and measurement capability (CMC): the evaluated expanded uncertainty, 59 mg — the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 % — is smaller than the CMC, and an uncertainty smaller than the CMC is not reported (ILAC P14:09/2020, 5.5). U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 
@@ -5906,7 +5906,7 @@ Error of indication of an electronic balance with a 0.1 mg digit, loaded with a 
 
 **Result:**
 
-- dI_X = (-0.10 ± 0.31) mg, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- dI_X = (−0.10 ± 0.31) mg, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 
@@ -6422,8 +6422,8 @@ Scenario 2: the correction is not applied but folded into its uncertainty, u² =
 
 **Result:**
 
-- dp = (-0.6 ± 1.8) Pa, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
-- Probability that dp conforms to -1.2795 Pa ≤ dp ≤ 1.2795 Pa: p_c = 75 %; accepted under simple acceptance.
+- dp = (−0.6 ± 1.8) Pa, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- Probability that dp conforms to −1.2795 Pa ≤ dp ≤ 1.2795 Pa: p_c = 75 %; accepted under simple acceptance.
 
 **Run:** `kapsam run library/pressure/emue-e2.2-vacuum-gauge-sum-model-correlated.json --lang en`
 
@@ -6442,8 +6442,8 @@ Scenario 2: the correction is not applied but folded into its uncertainty, u² =
 
 **Result:**
 
-- dp = (-0.6 ± 2.3) Pa, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
-- Probability that dp conforms to -1.2795 Pa ≤ dp ≤ 1.2795 Pa: p_c = 67 %; accepted under simple acceptance.
+- dp = (−0.6 ± 2.3) Pa, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- Probability that dp conforms to −1.2795 Pa ≤ dp ≤ 1.2795 Pa: p_c = 67 %; accepted under simple acceptance.
 
 **Run:** `kapsam run library/pressure/emue-e2.2-vacuum-gauge-sum-model-correlation-ignored.json --lang en`
 

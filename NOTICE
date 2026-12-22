@@ -15,6 +15,7 @@ FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
 If you use this program or results obtained with it, please cite:
   Ün, İ. KAPSAM: open-source software for the evaluation of measurement
-  uncertainty (GUM, Monte Carlo and top-down), version 0.1.0. TÜBİTAK UME, 2026.
+  uncertainty (GUM, Monte Carlo and top-down). TÜBİTAK UME, 2026.
   https://github.com/unilker/uncertainty
-  (see CITATION.cff; to be replaced by the journal article once published)
+  with the version used and its DOI (CITATION.cff gives both for the current
+  version; to be replaced by the journal article once published)

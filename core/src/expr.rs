@@ -230,6 +230,84 @@ impl Expr {
         }
     }
 
+    /// The value of the expression and a running bound on the rounding error
+    /// of that value, to the first order: each operation passes on the errors
+    /// of its operands with the slope of its result in them and adds the
+    /// rounding of its own result (half a unit in the last place for the
+    /// arithmetic operations, one unit for the library functions). The
+    /// numbers and the variables are taken as given. Where large terms cancel
+    /// the bound stays at the rounding of the large terms: (X + 10⁹) − 10⁹
+    /// with x = 10⁻³ has a value of about 10⁻³ and a bound of 1.1 × 10⁻⁷.
+    /// A bound that cannot be formed (a value that is not finite) is infinite.
+    pub fn eval_with_rounding(&self, x: &[f64]) -> (f64, f64) {
+        const HALF: f64 = 0.5 * f64::EPSILON;
+        const UNIT: f64 = f64::EPSILON;
+        let finish = |v: f64, passed: f64, own: f64| {
+            let e = passed + own * v.abs();
+            (v, if v.is_finite() && e.is_finite() { e } else { f64::INFINITY })
+        };
+        match self {
+            Expr::Num(v) => (*v, 0.0),
+            Expr::Var(i) => (x[*i], 0.0),
+            Expr::Neg(a) => {
+                let (a, ea) = a.eval_with_rounding(x);
+                (-a, ea)
+            }
+            Expr::Add(a, b) => {
+                let ((a, ea), (b, eb)) = (a.eval_with_rounding(x), b.eval_with_rounding(x));
+                finish(a + b, ea + eb, HALF)
+            }
+            Expr::Sub(a, b) => {
+                let ((a, ea), (b, eb)) = (a.eval_with_rounding(x), b.eval_with_rounding(x));
+                finish(a - b, ea + eb, HALF)
+            }
+            Expr::Mul(a, b) => {
+                let ((a, ea), (b, eb)) = (a.eval_with_rounding(x), b.eval_with_rounding(x));
+                finish(a * b, zero_times(b.abs(), ea) + zero_times(a.abs(), eb), HALF)
+            }
+            Expr::Div(a, b) => {
+                let ((a, ea), (b, eb)) = (a.eval_with_rounding(x), b.eval_with_rounding(x));
+                let v = a / b;
+                finish(v, ea / b.abs() + zero_times((v / b).abs(), eb), HALF)
+            }
+            Expr::Pow(a, b) => {
+                let ((a, ea), (b, eb)) = (a.eval_with_rounding(x), b.eval_with_rounding(x));
+                let v = power(a, b);
+                // ∂/∂a = b a^(b−1), ∂/∂b = a^b ln a (for a > 0; an exponent with an error has no other base).
+                let in_base = zero_times((b * power(a, b - 1.0)).abs(), ea);
+                let in_exponent = zero_times((v * a.abs().ln()).abs(), eb);
+                finish(v, in_base + in_exponent, UNIT)
+            }
+            Expr::Call(f, a) => {
+                let (a, ea) = a.eval_with_rounding(x);
+                let v = f.apply(a);
+                let slope = match f {
+                    Func::Sqrt => 0.5 / v,
+                    Func::Exp => v,
+                    Func::Ln => 1.0 / a,
+                    Func::Log10 => 1.0 / (a * std::f64::consts::LN_10),
+                    Func::Sin => a.cos(),
+                    Func::Cos => a.sin(),
+                    Func::Tan => 1.0 + v * v,
+                    Func::Asin | Func::Acos => 1.0 / (1.0 - a * a).sqrt(),
+                    Func::Atan => 1.0 / (1.0 + a * a),
+                    Func::Sinh => a.cosh(),
+                    Func::Cosh => a.sinh(),
+                    Func::Tanh => 1.0 - v * v,
+                    Func::Abs => 1.0,
+                    Func::Sign => 0.0,
+                };
+                let own = if matches!(f, Func::Abs | Func::Sign) { 0.0 } else { UNIT };
+                finish(v, zero_times(slope.abs(), ea), own)
+            }
+            Expr::Atan2(a, b) => {
+                let ((a, ea), (b, eb)) = (a.eval_with_rounding(x), b.eval_with_rounding(x));
+                let r2 = a * a + b * b;
+                finish(a.atan2(b), zero_times((b / r2).abs(), ea) + zero_times((a / r2).abs(), eb), UNIT)
+            }
+        }
+    }
+
     /// True if the expression depends on variable `var`.
     pub fn depends_on(&self, var: usize) -> bool {
         match self {
@@ -450,6 +528,17 @@ fn bin(ops: &mut Vec<Op>, a: &Expr, b: &Expr, op: Op) {
     a.emit(ops);
     b.emit(ops);
     ops.push(op);
+}
+
+/// slope · error for a running error bound: an operand without an error adds nothing, whatever the slope
+/// (an infinite slope beside an exact operand would otherwise give 0 · ∞).
+#[inline]
+fn zero_times(slope: f64, error: f64) -> f64 {
+    if error == 0.0 {
+        0.0
+    } else {
+        slope * error
+    }
 }
 
 #[inline]
@@ -838,6 +927,40 @@ mod tests {
         assert!((p("pi").eval(&x) - std::f64::consts::PI).abs() < 1e-15);
         assert_eq!(p("pow(x, 3)").eval(&x), 8.0);
         assert_eq!(p("x − y").eval(&x), -1.0);
+    }
+
+    /// The running bound on the rounding error of a value: it covers the error actually made (the value against
+    /// the one computed without cancellation), stays at the rounding of the large terms where these cancel, and
+    /// is a few units in the last place of the value where nothing cancels.
+    #[test]
+    fn rounding_bound_covers_the_error_and_no_more() {
+        let eps = f64::EPSILON;
+        // (x + 10⁹) − 10⁹ at x = 10⁻³: the value is off by 4.7 × 10⁻⁸, the bound is 1.1 × 10⁻⁷.
+        let x = [1e-3, 0.0, 0.0, 0.0, 0.0];
+        let (v, e) = p("(x + 1e9) - 1e9").eval_with_rounding(&x);
+        assert!((v - 1e-3).abs() > 1e-8 && (v - 1e-3).abs() <= e, "{v}, {e}");
+        assert!(e > 1e-7 && e < 2.5e-7, "{e}");
+        // The same value without the detour: a bound of the order of its own last place.
+        let (v, e) = p("x * 3 / 3").eval_with_rounding(&x);
+        assert!((v - 1e-3).abs() <= e && e < 4.0 * eps * 1e-3, "{v}, {e}");
+        // Numbers and variables are taken as given.
+        assert_eq!(p("x").eval_with_rounding(&x), (1e-3, 0.0));
+        assert_eq!(p("2").eval_with_rounding(&x), (2.0, 0.0));
+        // Products, quotients, powers and functions: the error made is within the bound, and the bound is small.
+        let x = [1.3, 2.1, 0.7, 1.2, 0.5];
+        for src in
+            ["x * y / z", "x^3 - 2 * x * y + y^2", "exp(x) * sin(y) + ln(x + y)", "sqrt(x^2 + y^2) / atan2(x, y)"]
+        {
+            let (v, e) = p(src).eval_with_rounding(&x);
+            assert_eq!(v, p(src).eval(&x), "{src}");
+            assert!(e > 0.0 && e < 64.0 * eps * v.abs().max(1.0), "{src}: {e}");
+        }
+        // A sum that cancels keeps the rounding of its terms. The three numbers of 0.1 + 0.2 − 0.3, as the
+        // floating-point numbers they are, add up to 2.8 × 10⁻¹⁷; the value computed is 5.6 × 10⁻¹⁷.
+        let (v, e) = p("0.1 + 0.2 - 0.3").eval_with_rounding(&x);
+        assert!((v - 2.775_557_561_562_891_4e-17).abs() <= e && e < 1e-16, "{v}, {e}");
+        // A value that is not finite has no bound.
+        assert_eq!(p("1 / (x - x)").eval_with_rounding(&x).1, f64::INFINITY);
     }
 
     #[test]

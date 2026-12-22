@@ -64,7 +64,7 @@ CAPTIONS = {
                 "ve en ağır sınıfıyla sayılmıştır (diğer dördü geneldir: yöntemsel notlar ve özetler); basılı bir nihai "
                 "sonucu değiştiren doğrulanmış bulgular (c1) solda sayılmıştır. Üçten az bulgusu olan ve c1 bulgusu "
                 "olmayan belgeler birleştirilmiştir. (b) Sonucunun basılı bir genişletilmiş belirsizliği olan 10 c1 "
-                "bulgusunun bu belirsizlik birimiyle etkisi: kestirimdeki değişiklik |Δy|/U ve belirsizlikteki "
+                "bulgusunun bu belirsizlik birimiyle etkisi: tahmindeki değişiklik |Δy|/U ve belirsizlikteki "
                 "değişiklik |ΔU|/U. F101 çizilmemiştir: basılı sonucu onunla birlikte basılan veri tablosundan değil, düzeltilmiş "
                 "1994 baskısının verilerinden çıkar (şekildeki metin İngilizcedir).",
         "table2a": "**Tablo 2a.** Kütüphanedeki projeler, değerlendirme türüne göre (Tablo 1'in on bir türü; uygunluk "

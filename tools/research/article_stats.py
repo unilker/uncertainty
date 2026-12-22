@@ -1,6 +1,7 @@
 """Summary numbers for the article: library projects by section, field and source document; findings by class;
 the class-c findings by impact and status; validation-matrix rows; the compared values and their tolerances.
-Run from the repository root after `cargo build -p uncertainty-cli`; writes docs/research/article-numbers.md,
+Run from the repository root after `cargo build --release -p uncertainty-cli` (the binary can be given as the
+first argument; default target/release/kapsam); writes docs/research/article-numbers.md,
 docs/research/article-numbers.json (the same counts for the scripts that draw figures and build supplements, so that
 no count is typed by hand) and docs/research/near-tolerance.md."""
 import collections
@@ -8,6 +9,7 @@ import glob
 import json
 import re
 import subprocess
+import sys
 from decimal import Decimal
 from pathlib import Path
 
@@ -172,15 +174,16 @@ out += ["", f"With an indicator: {len(with_ind)} of {len(c1_settled)} (the other
         f"(at the printed digits: {sum(1 for f in small if ind[f][1] < 0.03)})."]
 
 # Compared values and tolerances (review items 12, 13): every check of every project, from the JSON results.
-exe = Path("target/debug/kapsam")
+exe = Path(sys.argv[1] if len(sys.argv) > 1 else "target/release/kapsam")
+if not exe.exists():
+    raise SystemExit(f"{exe}: no such binary; build it (cargo build --release -p uncertainty-cli) or give its path")
 checks = []
-if exe.exists():
-    for f in sorted(glob.glob("library/*/*.json")):
-        r = subprocess.run([str(exe), "run", f, "--format", "json"], capture_output=True, text=True)
-        if r.returncode != 0:
-            continue
-        for c in json.loads(r.stdout).get("checks", []):
-            checks.append((f, c))
+for f in sorted(glob.glob("library/*/*.json")):
+    r = subprocess.run([str(exe), "run", f, "--format", "json"], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"{f}: the program ended with status {r.returncode}")
+    for c in json.loads(r.stdout).get("checks", []):
+        checks.append((f, c))
 
 
 def half_unit(v):
@@ -189,25 +192,36 @@ def half_unit(v):
     return 0.5 * 10.0 ** d.as_tuple().exponent if d != 0 else 0.0
 
 
+# The values whose result depends on the seed: their tolerance is set by the rule of tools/research/mc_tolerances.py.
+SEEDED = {tuple(line.split("\t")[:2])
+          for line in Path(__file__).with_name("mc-documented-tolerances.tsv").read_text(encoding="utf-8").splitlines()
+          if line and not line.startswith("#")}
+
 if checks:
-    def basis(what, c):
-        if what.startswith("mcm.") or ".mcm" in what or "bootstrap" in what or "linear_pool" in what:
-            return "Monte Carlo dispersion"
+    def basis(f, c):
+        what = c["what"]
+        by_name = what.startswith("mcm.") or ".mcm" in what or "bootstrap" in what or "linear_pool" in what
+        assert not by_name or (Path(f).stem, what) in SEEDED, (f, what)
+        if (Path(f).stem, what) in SEEDED:
+            return "dispersion over seeds (Monte Carlo and other sampled values)"
         h = half_unit(c["expected"])
         if c["tolerance"] <= 1.0001 * h:
             return "half a unit in the last digit"
         if c["tolerance"] <= 2.0001 * h:
             return "up to one unit in the last digit"
         return "wider (justified in the project's reference or notes)"
-    by_basis = collections.Counter(basis(c["what"], c) for _, c in checks)
+    by_basis = collections.Counter(basis(f, c) for f, c in checks)
+    assert by_basis["dispersion over seeds (Monte Carlo and other sampled values)"] == len(SEEDED)
     ratios = sorted(abs(c["computed"] - c["expected"]) / c["tolerance"] for _, c in checks if c["tolerance"] > 0)
     zero_tol = [c for _, c in checks if not c["tolerance"] > 0]
     assert all(c["computed"] == c["expected"] for c in zero_tol)
     q = lambda p: ratios[min(len(ratios) - 1, int(p * len(ratios)))]
-    files_wide = len({f for f, c in checks if basis(c["what"], c).startswith("wider")})
+    files_wide = len({f for f, c in checks if basis(f, c).startswith("wider")})
     out += ["", "## Compared values and their tolerances", "",
             f"{len(checks)} values compared in {len({f for f, _ in checks})} projects (all reference values of the library, "
-            "Monte Carlo included). Tolerance basis, inferred from the decimal form of the reference value:", "",
+            "Monte Carlo included). Tolerance basis: a value whose result depends on the seed has the tolerance of the "
+            "rule for such values (`mc_tolerances.py`; the values are those of `mc-documented-tolerances.tsv`); for "
+            "the others the basis is inferred from the decimal form of the reference value:", "",
             "| Basis of the tolerance | Values |", "|---|---:|"]
     out += [f"| {k} | {v} |" for k, v in by_basis.most_common()]
     out += ["", f"Projects with at least one wider tolerance: {files_wide}. Distribution of |Δ|/tolerance over the "
@@ -218,7 +232,7 @@ if checks:
 # Values within 10 % of their tolerance (internal review, D110): whether such a value sits at the rounding limit of its
 # printed digits (tolerance = half a unit) or has a wider, stated tolerance.
 if checks:
-    near = sorted(((abs(c["computed"] - c["expected"]) / c["tolerance"], Path(f).stem, c) for f, c in checks
+    near = sorted(((abs(c["computed"] - c["expected"]) / c["tolerance"], Path(f).stem, c, basis(f, c)) for f, c in checks
                    if c["tolerance"] > 0 and abs(c["computed"] - c["expected"]) > 0.9 * c["tolerance"]),
                   key=lambda t: -t[0])
     nl = ["# Values close to their tolerance", "",
@@ -226,11 +240,11 @@ if checks:
           "\"half a unit in the last digit\" means a tolerance of at most half a unit in the last digit of the recorded "
           "value; there a ratio near 1 means that the exact value lies near the rounding limit of the recorded one "
           "(e.g. 93.155 recorded as 93.16). The other tolerances are wider for the reason stated in the project "
-          "file.", "", f"{len(near)} of {len(checks)} values; {sum(1 for q, _, c in near if basis(c['what'], c).startswith('half'))} "
+          "file.", "", f"{len(near)} of {len(checks)} values; {sum(1 for *_, b in near if b.startswith('half'))} "
           "of them with a tolerance of at most half a unit in the last digit of the recorded value.", "",
           "| Project | Value | Reference | Computed | Tolerance | ∣Δ∣/tol | Basis of the tolerance |", "|---|---|---:|---:|---:|---:|---|"]
     nl += [f"| {pid} | {c['what'].replace('|', '∣')} | {c['expected']:.10g} | {c['computed']:.10g} | {c['tolerance']:.3g} | "
-           f"{q:.3f} | {basis(c['what'], c)} |" for q, pid, c in near]
+           f"{q:.3f} | {b} |" for q, pid, c, b in near]
     Path("docs/research/near-tolerance.md").write_text("\n".join(nl) + "\n", encoding="utf-8")
 
 # Primary sources by kind and the basis of the reference values (D110)

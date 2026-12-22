@@ -121,7 +121,11 @@ standard uncertainty: (1.11 − 1.027)/1.11 = 0.075.
 **F39. ISO 21748 C.3 (flour).** Table C.4 components 2.4 %, 5.0 % and 3.0 %: u = √(2.4² + 5.0² + 3.0²) = 6.31 %
 (6.29 % with the unrounded s_L), U = 2u = 12.6 %. Printed u = 6.4 %, U = 12.8 %; the intervals of Table C.5 follow from
 12.8 % (with 12.6 % the flour interval is 80 to 282 CFU, not 79 to 285). Shrimp (7.8 %) and vegetables (8.9 %) are
-reproduced from the same table.
+reproduced from the same table. The rounding of the components does not explain the printed value: of the three,
+only s_L = 2.4 % is computed (from the collaborative data 5.8 % and 5.3 % of Table C.2); the 5.0 % is the limit
+that C.3.4 states for the repeatability of the laboratory ("5 % or less") and the 3.0 % the contribution that
+C.3.5.1 states for sample preparation. With s_L at the upper limit of its rounding (2.45 %), u = 6.32 % and
+U = 12.6 %; with the 3.0 % taken as 3.05 % as well, u = 6.35 % and U = 12.7 %.
 
 **F42. ISO 6143:2025 Example 3 (exponential function).** The standard states (B.1, B.2.4) that its program B_LEAST gives
 incorrect parameter uncertainties for the exponential function and prints them (u(b) = 8.1404 × 10⁻², 7.3965 × 10⁻²,
@@ -183,7 +187,13 @@ u_c = 40.7 nm, U = 81.5 nm (0.7 % of U). The second-order term assumes that Δα
 zero, as their rectangular distributions in the budget are; without it U is 82.03 nm instead of 82.06 nm, 0.7 % above
 the printed value either way. EA-4/02 S4 evaluates the same model as the stated model requires. The
 treatment of the two temperature terms is the same in Editions 3 to 6 (Editions 3 and 4, with ±30 nm for the
-variation in length: u_c = 39.0 nm, U = 77.9 nm).
+variation in length: u_c = 39.0 nm, U = 77.9 nm). The printed values follow from the budget as it is printed
+(u_c = 40.74 nm, U = 81.47 nm), and K.6.4 describes its treatment in words: the difference of the expansion
+coefficients is said to act on both temperature differences. The finding is that this is not the model of K.6.1,
+in which the temperature difference between the two blocks acts through the mean coefficient α. It is classed c1
+because the reported result (± 0.081 µm; 0.082 µm from the model) does not follow from the model that the example
+states; a reader who takes the wording of K.6.4 as the model of the example would class it as a difference of
+method. Of the settled c1 findings that change a result it has the smallest effect (0.7 % of U).
 
 **F75. EURAMET cg-18 Version 4.0, H2.4, first situation (multi-interval instrument).** For the intervals 2 and 3
 (12 000 g to 30 000 g and 30 000 g to 60 000 g) the example gives the expanded uncertainty of a weighing result as

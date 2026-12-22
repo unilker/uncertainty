@@ -3,7 +3,7 @@
 Written by `tools/research/mc_seeds.py`. Each of the 60 library projects with a Monte Carlo check was run with the ten seeds 101–110 instead of its own, and every Monte Carlo result was compared with its reference value and tolerance.
 
 - comparisons: 2630 (263 Monte Carlo values × 10 seeds); runs that failed: 0
-- |Δ|/tolerance: median 0.133, 90 % 0.488, 99 % 0.851, maximum 0.876
+- |Δ|/tolerance: median 0.132, 90 % 0.487, 99 % 0.851, maximum 0.876
 - outside the tolerance: 0
 
 The rule (D113): tolerance = max(documented tolerance, h + 5 s), the second term rounded up to two significant digits, where the documented tolerance is the one stated in the project before D112 (half a unit in the last printed digit and, for a reference that is itself a Monte Carlo or MCMC estimate, its sampling error), h is half a unit in the last digit of the reference value, at most the documented tolerance, and s is the standard deviation of the program's result over the project's own seed and the seeds 101–110 (`tools/research/mc_tolerances.py`, which also states which of the two terms is the larger). No term depends on the distance between the program's result and the reference value. Because the seeds 101–110 enter the tolerance, the run above is not a test of it; the test is the run with seeds that set no tolerance, below.
@@ -17,7 +17,7 @@ D137: the rule that a Monte Carlo standard deviation or correlation is not a ref
 The same projects with the twenty seeds 201–210 and 301–310 (D112, D113), which were not used to set any tolerance:
 
 - comparisons: 5260 (263 Monte Carlo values × 20 seeds); runs that failed: 0
-- |Δ|/tolerance: median 0.132, 90 % 0.494, 99 % 0.847, maximum 0.973
+- |Δ|/tolerance: median 0.131, 90 % 0.494, 99 % 0.847, maximum 0.973
 - outside the tolerance: 0
 
 The seven values whose tolerances were reset in D110 (largest |Δ|/tolerance over the twenty seeds):
@@ -32,53 +32,37 @@ The seven values whose tolerances were reset in D110 (largest |Δ|/tolerance ove
 | jcgm102-9.4-resistance-reactance | multivariate.mcm.r( | withdrawn as reference values (t₃ inputs) |
 | jcgm102-9.4-resistance-reactance-alternative | multivariate.mcm.r( | withdrawn as reference values (t₃ inputs) |
 
-## Further seeds, and the seed-dependent values outside the rule
+## Further seeds, and the other seed-dependent values
 
-Besides the 263 Monte Carlo values above, 42 recorded values of 6 projects depend on the seed: intervals of the consensus bootstrap, Bayesian consensus values, degrees of equivalence and a multicomponent risk. Their tolerances were not set by the rule above (they were set in the project from the sampling error of the reference and of the program, D89 to D93). 5 of these projects also hold values under the rule, so that 61 projects have a seed-dependent value. The table counts the comparisons outside the tolerance in the twenty seeds above and in three further blocks of twenty seeds, for the two sets separately. A seed gives the same random stream in every project, so the comparisons of one seed are not independent trials.
+Besides the 263 Monte Carlo values above, 42 recorded values of 6 projects depend on the seed: intervals of the consensus bootstrap, expanded uncertainties of degrees of equivalence (leave-one-out, bilateral, and those of the Bayesian model) and multicomponent risks. Until D157 their tolerances were those set in the projects from the sampling error of the reference and of the program (D89 to D93), and 14 of their 3360 comparisons with the eighty seeds below lay outside (largest ∣Δ∣/tolerance 1.27, D143). In D157 the rule above was applied to them as well: `mc_tolerances.py` takes every recorded value whose result changes with the seed, and the rule set 12 of these 42 tolerances larger than the one stated in the project (the others were already the larger term). None of the eighty seeds enters a tolerance. 5 of these projects also hold Monte Carlo values, so that 61 projects have a seed-dependent value. The table counts the comparisons outside the tolerance in the twenty seeds above and in three further blocks of twenty seeds, for the two sets separately. A seed gives the same random stream in every project, so the comparisons of one seed are not independent trials.
 
-| Seeds | Values under the rule: outside / comparisons | largest ∣Δ∣/tol | Other seed-dependent values: outside / comparisons | largest ∣Δ∣/tol |
+| Seeds | Monte Carlo values: outside / comparisons | largest ∣Δ∣/tol | Other seed-dependent values: outside / comparisons | largest ∣Δ∣/tol |
 |---|---:|---:|---:|---:|
-| 201–210, 301–310 | 0 / 5260 | 0.97 | 3 / 840 | 1.02 |
-| 4001–4020 | 0 / 5260 | 0.91 | 2 / 840 | 1.15 |
-| 54001–54020 | 0 / 5260 | 0.89 | 6 / 840 | 1.27 |
-| 91001–91020 | 1 / 5260 | 1.03 | 3 / 840 | 1.07 |
-| all eighty seeds | 1 / 21040 | | 14 / 3360 | |
+| 201–210, 301–310 | 0 / 5260 | 0.97 | 0 / 840 | 0.69 |
+| 4001–4020 | 0 / 5260 | 0.91 | 0 / 840 | 0.70 |
+| 54001–54020 | 0 / 5260 | 0.89 | 0 / 840 | 0.67 |
+| 91001–91020 | 1 / 5260 | 1.03 | 0 / 840 | 0.66 |
+| all eighty seeds | 1 / 21040 | | 0 / 3360 | |
 
-Of the 263 values under the rule, 12 did not change with the seed in any of these runs (the yes/no outcomes of the GUM validation), and 21 carry exactly the same sequence of results as another value (the same Monte Carlo sample in a variant of the project): 230 sequences are distinct.
+Of the 263 Monte Carlo values, 12 are yes/no outcomes of the comparison of the two methods (the validation of the GUM uncertainty framework), and 21 of the others carry exactly the same sequence of results as another value (the same Monte Carlo sample in a variant of the project): 230 sequences are distinct.
+
+The yes/no outcomes over all 90 seeds (101–110 and the eighty above). The comparison has three outcomes: the interval is validated, it is not, or the trials do not decide (`validation-verdicts.md`); the third matches neither recorded outcome and is counted here, not among the comparisons outside the tolerance. 11 of the 12 outcomes were the recorded one with every seed; no seed gave the opposite of a recorded outcome.
+
+The outcomes for which the trials of some seeds did not decide:
+
+| Project | Value | Recorded outcome | Undecided, of 90 seeds | Seeds |
+|---|---|---|---:|---|
+| nist-tn1900-e4-pitot-tube | mcm.gum_validated | not validated | 2 | 91011, 91018 |
+
+With the project's own seed each of these comparisons gives the recorded outcome (`kapsam check`). They stay reference values: a comparison that the trials do not decide does not contradict the recorded outcome, and a recorded outcome is withdrawn where seeds give both outcomes (D112).
 
 Comparisons outside the tolerance in the eighty seeds:
 
 | Project | Seed | Value | Set | Computed | Reference | Tolerance | ∣Δ∣/tol |
 |---|---|---|---|---|---|---|---|
-| emue-e2.1-multicomponent-medication | 205 | multicomponent_conformity.global_consumer_risk | other | 0.001902 | 0.0018 | 0.0001 | 1.02 |
-| koepke2017-newtonian-constant-g | 305 | consensus.interval_lower | other | 6.67323 | 6.67322 | 1e-05 | 1.00 |
-| koepke2017-half-life-sr90 | 309 | consensus.interval_lower | other | 10411.5 | 10410 | 1.5 | 1.01 |
-| koepke2017-newtonian-constant-g | 4003 | consensus.interval_lower | other | 6.67323 | 6.67322 | 1e-05 | 1.15 |
-| koepke2017-newtonian-constant-g | 4012 | consensus.interval_upper | other | 6.67436 | 6.67435 | 1e-05 | 1.10 |
-| emue-e2.1-multicomponent-medication | 54004 | multicomponent_conformity.global_consumer_risk | other | 0.0019055 | 0.0018 | 0.0001 | 1.06 |
-| koepke2017-newtonian-constant-g | 54004 | consensus.interval_lower | other | 6.67323 | 6.67322 | 1e-05 | 1.04 |
-| koepke2017-newtonian-constant-g | 54005 | consensus.interval_lower | other | 6.67323 | 6.67322 | 1e-05 | 1.04 |
-| koepke2017-newtonian-constant-g | 54011 | consensus.interval_upper | other | 6.67436 | 6.67435 | 1e-05 | 1.05 |
-| koepke2017-half-life-sr90 | 54019 | consensus.interval_upper | other | 10579.1 | 10577.4 | 1.5 | 1.16 |
-| koepke2017-newtonian-constant-g | 54020 | consensus.interval_lower | other | 6.67323 | 6.67322 | 1e-05 | 1.27 |
-| jcgm102-9.3-polar-x001-correlated | 91004 | multivariate.mcm.estimate[Theta] | under the rule | -0.562973 | -0.556 | 0.0068 | 1.03 |
-| koepke2017-newtonian-constant-g | 91009 | consensus.interval_lower | other | 6.67323 | 6.67322 | 1e-05 | 1.07 |
-| koepke2017-newtonian-constant-g | 91012 | consensus.interval_upper | other | 6.67436 | 6.67435 | 1e-05 | 1.06 |
-| koepke2017-newtonian-constant-g | 91017 | consensus.interval_upper | other | 6.67436 | 6.67435 | 1e-05 | 1.05 |
+| jcgm102-9.3-polar-x001-correlated | 91004 | multivariate.mcm.estimate[Theta] | Monte Carlo value | -0.562973 | -0.556 | 0.0068 | 1.03 |
 
-The values outside the rule with a comparison outside the tolerance; the mean and the standard deviation are those of the program's result over the 80 seeds:
-
-| Project | Value | Reference ± tolerance | Outside, of 80 seeds | largest ∣Δ∣/tol | (mean − reference)/tol | s.d./tol |
-|---|---|---|---:|---:|---:|---:|
-| emue-e2.1-multicomponent-medication | multicomponent_conformity.global_consumer_risk | 0.0018 ± 0.0001 | 2 | 1.06 | +0.36 | 0.31 |
-| koepke2017-half-life-sr90 | consensus.interval_lower | 10410 ± 1.5 | 1 | 1.01 | +0.21 | 0.36 |
-| koepke2017-half-life-sr90 | consensus.interval_upper | 10577.4 ± 1.5 | 1 | 1.16 | -0.09 | 0.38 |
-| koepke2017-newtonian-constant-g | consensus.interval_lower | 6.67322 ± 1e-05 | 6 | 1.27 | +0.59 | 0.29 |
-| koepke2017-newtonian-constant-g | consensus.interval_upper | 6.67435 ± 1e-05 | 4 | 1.10 | +0.32 | 0.33 |
-
-The interval endpoints of the DerSimonian–Laird bootstrap in the projects of Koepke et al. (2017) are derived values: they are compared with an independent NumPy bootstrap of 10⁵ replicates (`tools/research/consensus/koepke2017.py`), not with a printed interval (the project of G states the printed interval, which has fewer digits, separately; the two half-life projects record none). Such a reference is one sample estimate, rounded to its last digit; the last two columns give the distance of the program's mean from it and the program's seed-to-seed standard deviation in units of the tolerance. The references and the tolerances were not changed after these runs (D142).
-
-The seed-dependent values outside the rule:
+The other seed-dependent values:
 
 | Project | Values |
 |---|---|

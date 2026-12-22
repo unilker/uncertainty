@@ -170,7 +170,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 0
 - standart belirsizlik u = 2
 
-Kaynak: JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±3,8812).
+Kaynak: JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±2√3[2 − (3/5)^{1/4}] ≈ ±3,88, formül (E.1)).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -443,7 +443,7 @@ Modelde 6 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değer
 2. **dR_D**: Son kalibrasyondan beri sürüklenme. Yalnızca sınırlar biliniyor: değer 10 ile 30 mΩ arasında (20 ± 10) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 10/√3 = 5,77 mΩ.
 3. **dR_TS**: Standarda sıcaklık etkisi. Yalnızca sınırlar biliniyor: değer -2,75 ile 2,75 mΩ arasında (0 ± 2,75) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 2,75/√3 = 1,59 mΩ.
 4. **r_C**: Oran düzeltmesi (multimetre). Değer 0,999999 ile 1,000001 arasında ve merkez 1'ye yakın değerler sınırlara yakın değerlerden daha olası (üçgen dağılım). u = a/√6 = 0,000001/√6 = 4,08 × 10⁻⁷.
-5. **r**: Gözlenen oran R_iX/R_iS (5 okuma). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 1,00001; okumalar s = 1,58 × 10⁻⁷ standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,58 × 10⁻⁷/√5 = 7,07 × 10⁻⁸, serbestlik derecesi ν = n − 1 = 4.
+5. **r**: Gözlenen oran R_iX/R_iS (5 okuma). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 1,00001; okumalar s = 1,58 × 10⁻⁷ standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,58 × 10⁻⁷/√5 = 7,07 × 10⁻⁸, serbestlik derecesi ν = n − 1 = 4.
 6. **dR_TX**: Bilinmeyene sıcaklık etkisi. Yalnızca sınırlar biliniyor: değer -5,5 ile 5,5 mΩ arasında (0 ± 5,5) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 5,5/√3 = 3,18 mΩ.
 
 
@@ -745,7 +745,7 @@ e_Xav = e_X + de_X
 Modelde 2 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
 1. **e_X**: Tek çalışmanın hatası (belirsizlik ikinci bütçeden). En iyi değer 0, standart belirsizlik u = 0,00068132 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **de_X**: Üç çalışmanın bağıl hataları (A tipi). 3 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 0,00100000; okumalar s = 0,00104 standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,00104/√3 = 0,000603, serbestlik derecesi ν = n − 1 = 2.
+2. **de_X**: Üç çalışmanın bağıl hataları (A tipi). 3 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 0,00100000; okumalar s = 0,00104 standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,00104/√3 = 0,000603, serbestlik derecesi ν = n − 1 = 2.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -867,7 +867,7 @@ Modelde 7 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değer
 4. **dt**: Yağ banyosunun 20,0 °C'den sapması. Yalnızca sınırlar biliniyor: değer -0,1 ile 0,1 °C arasında (0 ± 0,1) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,1/√3 = 0,0577 °C.
 5. **d_VS**: DVM doğrusallığı ve çözünürlüğü, R_S üzerindeki okuma (göreli). Yalnızca sınırlar biliniyor: değer -2e-7 ile 2e-7 arasında (0 ± 2e-7) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 2e-7/√3 = 1,15 × 10⁻⁷.
 6. **d_VX**: DVM doğrusallığı ve çözünürlüğü, R_X üzerindeki okuma (göreli). Yalnızca sınırlar biliniyor: değer -2e-7 ile 2e-7 arasında (0 ± 2e-7) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 2e-7/√3 = 1,15 × 10⁻⁷.
-7. **r**: V_X/V_S gerilim oranı, beş okuma. 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 1,00001; okumalar s = 1,58 × 10⁻⁷ standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,58 × 10⁻⁷/√5 = 7,07 × 10⁻⁸, serbestlik derecesi ν = n − 1 = 4.
+7. **r**: V_X/V_S gerilim oranı, beş okuma. 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 1,00001; okumalar s = 1,58 × 10⁻⁷ standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,58 × 10⁻⁷/√5 = 7,07 × 10⁻⁸, serbestlik derecesi ν = n − 1 = 4.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -1059,7 +1059,7 @@ w = w_ave + d_res + d_cal + d_drift + d_unc + c_T*d_T
 
 Modelde 7 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **w_ave**: Gösterilen kalınlık, beş okuma. 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 1,51400 mm; okumalar s = 0,0114 mm standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0114/√5 = 0,00510 mm, serbestlik derecesi ν = n − 1 = 4.
+1. **w_ave**: Gösterilen kalınlık, beş okuma. 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 1,51400 mm; okumalar s = 0,0114 mm standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0114/√5 = 0,00510 mm, serbestlik derecesi ν = n − 1 = 4.
 2. **d_res**: Çözünürlük. Yalnızca sınırlar biliniyor: değer -0,005 ile 0,005 mm arasında (0 ± 0,005) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,005/√3 = 0,00289 mm.
 3. **d_cal**: Kalibrasyon (U = 0,015 mm, k = 2). En iyi değer 0 mm. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 0,015 mm, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 0,015/2 = 0,00750 mm olur (normal dağılım).
 4. **d_drift**: Kalibrasyon sürüklenmesi. Yalnızca sınırlar biliniyor: değer -0,00233 ile 0,00233 mm arasında (0 ± 0,00233) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,00233/√3 = 0,00135 mm.
@@ -1351,7 +1351,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 1002,7 mg/L
 - standart belirsizlik u = 0,8633 mg/L
 
-Kaynak: QUAM:2012 Tablo A1.3 (tablolama değeri u = 0,8633 mg/L).
+Kaynak: QUAM:2012 Tablo A1.3 (tablolamadaki kareler toplamı 0,74529, u = 0,8633 mg/L verir; tablo 0,9 basar).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -1377,7 +1377,7 @@ Bu, **c** için **yukarıdan aşağı** (top-down) bir değerlendirmedir. Yönte
 
 #### Adım 2. Veriler
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -1412,7 +1412,7 @@ Bu, **c** için **yukarıdan aşağı** (top-down) bir değerlendirmedir. Yönte
 
 #### Adım 2. Veriler
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -1447,7 +1447,7 @@ Bu, **c** için **yukarıdan aşağı** (top-down) bir değerlendirmedir. Yönte
 
 #### Adım 2. Veriler
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -1482,7 +1482,7 @@ Bu, **c** için **yukarıdan aşağı** (top-down) bir değerlendirmedir. Yönte
 
 #### Adım 2. Veriler
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -1609,7 +1609,7 @@ Bu, **c(NH₄-N)** (µg/L) için **yukarıdan aşağı** (top-down) bir değerle
 
 - **u(Rw)**: control_limits
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -1868,7 +1868,7 @@ Kaynak: JCGM 106:2012 7.4, Örnek (p_c = 0,66); C_m Formül (12)'den.
 
 ## Yeterlilik testinin atanan değeri (Başlangıç)
 
-Aynı sonuçlar iki dayanıklı kestiriciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler.
+Aynı sonuçlar iki dayanıklı tahmin ediciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler.
 
 <a id="iso13528-e3-atrazine-algorithm-a"></a>
 
@@ -2284,7 +2284,7 @@ tau = t
 
 Modelde 1 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **t**: Termometrenin günlük en yüksek sıcaklık okumaları. 22 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 25,5909 °C; okumalar s = 4,09 °C standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 4,09/√22 = 0,872 °C, serbestlik derecesi ν = n − 1 = 21.
+1. **t**: Termometrenin günlük en yüksek sıcaklık okumaları. 22 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 25,5909 °C; okumalar s = 4,09 °C standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 4,09/√22 = 0,872 °C, serbestlik derecesi ν = n − 1 = 21.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -3049,7 +3049,7 @@ Bu, **BOD** (mg/L) için **yukarıdan aşağı** (top-down) bir değerlendirmedi
 
 - **u(Rw)**: series
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -3088,7 +3088,7 @@ Bu, **BOD** (mg/L) için **yukarıdan aşağı** (top-down) bir değerlendirmedi
 
 - **u(Rw)**: series
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -3127,7 +3127,7 @@ Bu, **w(ΣPCB₇)** (µg/kg) için **yukarıdan aşağı** (top-down) bir değer
 
 - **u(Rw)**: standart sapma 8 % (örneğin bir kontrol grafiğinden: laboratuvar içi tekrar üretilebilirlik).
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -3166,7 +3166,7 @@ Bu, **w(ΣPCB₇)** (µg/kg) için **yukarıdan aşağı** (top-down) bir değer
 
 - **u(Rw)**: standart sapma 8 % (örneğin bir kontrol grafiğinden: laboratuvar içi tekrar üretilebilirlik).
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -4378,7 +4378,7 @@ x_pt = x_CRM + d
 Modelde 2 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
 1. **x_CRM**: CRM'nin sertifikalı değeri. En iyi değer 21,62 LA units, standart belirsizlik u = 0,26 LA units (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-2. **d**: 20 numunede ortalama fark YT numunesi − CRM. 20 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 1,72750 LA units; okumalar s = 1,07 LA units standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,07/√20 = 0,239 LA units, serbestlik derecesi ν = n − 1 = 19.
+2. **d**: 20 numunede ortalama fark YT numunesi − CRM. 20 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 1,72750 LA units; okumalar s = 1,07 LA units standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,07/√20 = 0,239 LA units, serbestlik derecesi ν = n − 1 = 19.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -5328,7 +5328,7 @@ Modelde 9 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değer
 6. **M_Xc**: Uyumsuzluk, bilinmeyen, 18 GHz. Değer 0,9832 ile 1,0168 arasında salınır ve çoğunlukla sınırlara yakındır (U biçimli ya da arksinüs dağılım; örneğin bir ayar noktası etrafında salınan sıcaklık ya da uyumsuzluk fazı). u = a/√2 = 0,016800/√2 = 0,0119.
 7. **p_Cr**: Güç ölçer, referans oranı. En iyi değer 1, standart belirsizlik u = 0,00142 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 8. **p_Cc**: Güç ölçer, 18 GHz oranı. En iyi değer 1, standart belirsizlik u = 0,000142 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
-9. **p**: Gözlenen güç oranı (3 ölçüm). 3 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 0,975988; okumalar s = 0,00833 standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,00833/√3 = 0,00481, serbestlik derecesi ν = n − 1 = 2.
+9. **p**: Gözlenen güç oranı (3 ölçüm). 3 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 0,975988; okumalar s = 0,00833 standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,00833/√3 = 0,00481, serbestlik derecesi ν = n − 1 = 2.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -5385,7 +5385,7 @@ L_X = L_S + dL_S + dL_D + dL_M + dL_K + dL_ib - dL_ia + dL_0b - dL_0a
 
 Modelde 9 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **L_S**: Gözlenen zayıflatma (4 okuma). 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 30,0403 dB; okumalar s = 0,0183 dB standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0183/√4 = 0,00913 dB, serbestlik derecesi ν = n − 1 = 3.
+1. **L_S**: Gözlenen zayıflatma (4 okuma). 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 30,0403 dB; okumalar s = 0,0183 dB standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0183/√4 = 0,00913 dB, serbestlik derecesi ν = n − 1 = 3.
 2. **dL_S**: Standardın kalibrasyonu. En iyi değer 0,003 dB. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 0,005 dB, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 0,005/2 = 0,00250 dB olur (normal dağılım).
 3. **dL_D**: Standardın sürüklenmesi. Yalnızca sınırlar biliniyor: değer -0,002 ile 0,002 dB arasında (0 ± 0,002) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,002/√3 = 0,00115 dB.
 4. **dL_M**: Uyumsuzluk (Eş. S7.2). En iyi değer 0 dB, standart belirsizlik u = 0,019788 dB (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -5451,7 +5451,7 @@ d_X = d_S + dl + dl_0 + dl_i + dl_T + dl_P + dl_E + dl_A
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
 1. **d_S**: Ayar halkası çap sapması (40 mm). En iyi değer 0,7 µm. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 0,2 µm, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 0,2/2 = 0,100 µm olur (normal dağılım).
-2. **dl**: 50 mm'ye göre gözlenen çap farkı (5 okuma). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama -0,464000 µm; okumalar s = 0,328 µm standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,328/√5 = 0,147 µm, serbestlik derecesi ν = n − 1 = 4.
+2. **dl**: 50 mm'ye göre gözlenen çap farkı (5 okuma). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama -0,464000 µm; okumalar s = 0,328 µm standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,328/√5 = 0,147 µm, serbestlik derecesi ν = n − 1 = 4.
 3. **dl_0**: Komparatörün sıfırlanması (s_p(0) = 0,25 µm). En iyi değer 0 µm, standart belirsizlik u = 0,25 µm (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 4. **dl_i**: Makine skalasının kalibrasyonu ve doğrusallığı. Yalnızca sınırlar biliniyor: değer -0,375 ile 0,375 µm arasında (0 ± 0,375) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,375/√3 = 0,217 µm.
 5. **dl_T**: Sıcaklık düzeltmesi (alt bütçe). En iyi değer 0 µm, standart belirsizlik u = 0,148 µm (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -5580,7 +5580,7 @@ K_X = K_obs + dK_S + dD_S + d_DC + d_REF + M_1 + M_2 + M_3 + M_4
 
 Modelde 9 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **K_obs**: Gözlenen kalibrasyon faktörü, dört bağlantı. 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 93,1550 %; okumalar s = 0,741 % standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,741/√4 = 0,371 %, serbestlik derecesi ν = n − 1 = 3.
+1. **K_obs**: Gözlenen kalibrasyon faktörü, dört bağlantı. 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 93,1550 %; okumalar s = 0,741 % standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,741/√4 = 0,371 %, serbestlik derecesi ν = n − 1 = 3.
 2. **dK_S**: Standardın kalibrasyon faktörü (U = %1,1, k = 2). En iyi değer 0 %. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 1,1 %, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 1,1/2 = 0,550 % olur (normal dağılım).
 3. **dD_S**: Kalibrasyondan beri standardın sürüklenmesi. Yalnızca sınırlar biliniyor: değer -0,2 ile 0,2 % arasında (0 ± 0,2) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,2/√3 = 0,115 %.
 4. **d_DC**: Ölçüm düzeni doğrusallığı (U = %0,1, k = 2). En iyi değer 0 %. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 0,1 %, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 0,1/2 = 0,0500 % olur (normal dağılım).
@@ -5645,7 +5645,7 @@ A_X = A_obs + dA_IF + dD_IF + dL_M + dR_D + dM + dA_L
 
 Modelde 7 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **A_obs**: Gösterilen zayıflama A_b − A_a, dört ölçüm. 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 30,0500 dB; okumalar s = 0,0183 dB standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0183/√4 = 0,00913 dB, serbestlik derecesi ν = n − 1 = 3.
+1. **A_obs**: Gösterilen zayıflama A_b − A_a, dört ölçüm. 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 30,0500 dB; okumalar s = 0,0183 dB standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0183/√4 = 0,00913 dB, serbestlik derecesi ν = n − 1 = 3.
 2. **dA_IF**: Referans IF zayıflatıcının kalibrasyonu (U = 0,005 dB, k = 2). En iyi değer 0 dB. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 0,005 dB, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 0,005/2 = 0,00250 dB olur (normal dağılım).
 3. **dD_IF**: IF zayıflatıcının sürüklenmesi. Yalnızca sınırlar biliniyor: değer -0,002 ile 0,002 dB arasında (0 ± 0,002) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,002/√3 = 0,00115 dB.
 4. **dL_M**: Karıştırıcı doğrusal olmama (10 dB başına ±0,002 dB). Yalnızca sınırlar biliniyor: değer -0,006 ile 0,006 dB arasında (0 ± 0,006) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,006/√3 = 0,00346 dB.
@@ -5704,7 +5704,7 @@ A_X = A_obs + dA_IF + dD_IF + dL_M + dR_D + dM + dA_L
 
 Modelde 7 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **A_obs**: Gösterilen zayıflama A_b − A_a, dört ölçüm. 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 30,0500 dB; okumalar s = 0,0183 dB standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0183/√4 = 0,00913 dB, serbestlik derecesi ν = n − 1 = 3.
+1. **A_obs**: Gösterilen zayıflama A_b − A_a, dört ölçüm. 4 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 30,0500 dB; okumalar s = 0,0183 dB standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0183/√4 = 0,00913 dB, serbestlik derecesi ν = n − 1 = 3.
 2. **dA_IF**: Referans IF zayıflatıcının kalibrasyonu (U = 0,005 dB, k = 2). En iyi değer 0 dB. Kaynak (örneğin bir sertifika) genişletilmiş belirsizliği U = 0,005 dB, k = 2 olarak verir; bu yüzden standart belirsizlik u = U/k = 0,005/2 = 0,00250 dB olur (normal dağılım).
 3. **dD_IF**: IF zayıflatıcının sürüklenmesi. Yalnızca sınırlar biliniyor: değer -0,002 ile 0,002 dB arasında (0 ± 0,002) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,002/√3 = 0,00115 dB.
 4. **dL_M**: Karıştırıcı doğrusal olmama (10 dB başına ±0,002 dB). Yalnızca sınırlar biliniyor: değer -0,006 ile 0,006 dB arasında (0 ± 0,006) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,006/√3 = 0,00346 dB.
@@ -8513,7 +8513,7 @@ F_0 = F - B - B_ref - e_res - e_T
 
 Modelde 5 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **F**: Altı parçanın kopma kuvvetleri. 6 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 10005,7 kN; okumalar s = 1,75 kN standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,75/√6 = 0,715 kN, serbestlik derecesi ν = n − 1 = 5.
+1. **F**: Altı parçanın kopma kuvvetleri. 6 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 10005,7 kN; okumalar s = 1,75 kN standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 1,75/√6 = 0,715 kN, serbestlik derecesi ν = n − 1 = 5.
 2. **B**: Deney makinesi yük hücresinin hatası. Yalnızca sınırlar biliniyor: değer -6,8 ile 6,8 kN arasında (0 ± 6,8) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 6,8/√3 = 3,93 kN.
 3. **B_ref**: Referans yük hücresinin hatası. Yalnızca sınırlar biliniyor: değer -8,2 ile 8,2 kN arasında (0 ± 8,2) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 8,2/√3 = 4,73 kN.
 4. **e_res**: Kuvvet ölçme sisteminin çözünürlüğü. Yalnızca sınırlar biliniyor: değer -8,7 ile 8,7 kN arasında (0 ± 8,7) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 8,7/√3 = 5,02 kN.
@@ -8774,7 +8774,7 @@ Modelde 6 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değer
 GUM yöntemiyle kaynak şunları verir:
 
 - tahmin y = -0,6282 Pa
-- standart belirsizlik u = 0,909 Pa
+- standart belirsizlik u = 0,91 Pa
 
 Kaynak: EMUE E2.2.7: u(p_std) = 0,90 Pa, u(p_UUC) = 0,51 Pa; u(Δp) korelasyonsuz 1,14 Pa, korelasyonla 0,91 Pa; p_c = 0,67 ve 0,75.
 
@@ -9093,7 +9093,7 @@ Belirsizlik 1 derişim düzeyinde değerlendirilir: 10 µg/mL.
 
 - **u(Rw), mean of 3**: standart sapma 2,424871 % (örneğin bir kontrol grafiğinden: laboratuvar içi tekrar üretilebilirlik).
 
-**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.
+**Sapma** (sistematik etkiler): 1 kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.
 
 
 #### Adım 3. Program ne hesaplıyor?
@@ -9674,7 +9674,7 @@ Kaynak: Düzeltme listesi 1.1 ile düzeltilmiş Tablo A3.7 aralık hesapları (s
 
 ## Numune alma: lapada A vitamini (Orta)
 
-Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda kestirilen analitik varyans negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır.
+Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda tahmin edilen analitik varyans negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır.
 
 <a id="ufs-a4-vitamin-a-porridge-40g"></a>
 
@@ -9783,7 +9783,7 @@ x_site = x_sqr * f_strat * f_depth * f_split * f_dry * f_Rw * f_ref * f_bias
 
 Modelde 8 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **x_sqr**: Beş karenin (A1, A3, B2, C1, C3) kompozit numunelerinde kadmiyum (Tablo A6.1). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 0,319200 mg/kg; okumalar s = 0,0387 mg/kg standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0387/√5 = 0,0173 mg/kg, serbestlik derecesi ν = n − 1 = 4.
+1. **x_sqr**: Beş karenin (A1, A3, B2, C1, C3) kompozit numunelerinde kadmiyum (Tablo A6.1). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 0,319200 mg/kg; okumalar s = 0,0387 mg/kg standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 0,0387/√5 = 0,0173 mg/kg, serbestlik derecesi ν = n − 1 = 4.
 2. **f_strat**: Numune alma stratejisi (konumsal düzenden sapma). En iyi değer 1, standart belirsizlik u = 0,01 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 3. **f_depth**: 'Derinlik etkisi': Tablo A6.2'deki gradyanla derinlikte ±%10, dikdörtgen. Yalnızca sınırlar biliniyor: değer 0,9376 ile 1,0624 arasında (1 ± 0,0624) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,0624/√3 = 0,0360.
 4. **f_split**: Konileme ve dörde bölme ile bölme: çift bölmelerin ortalama RSD'si (Tablo A6.3). En iyi değer 1, standart belirsizlik u = 0,037 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -9842,7 +9842,7 @@ x_site = x_sqr * f_strat * f_depth * f_split * f_dry * f_Rw * f_bias
 
 Modelde 7 girdi var. Her biri için bir en iyi değer (tahmin) ve gerçek değerin bu tahminden ne kadar uzakta olabileceğini anlatan bir **standart belirsizlik** u gerekir. Sayının nereden geldiği, u'nun nasıl bulunacağını belirler:
 
-1. **x_sqr**: Beş karenin (A1, A3, B2, C1, C3) kompozit numunelerinde fosfor (Tablo A6.1). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama 115,800 mg/kg; okumalar s = 7,43 mg/kg standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 7,43/√5 = 3,32 mg/kg, serbestlik derecesi ν = n − 1 = 4.
+1. **x_sqr**: Beş karenin (A1, A3, B2, C1, C3) kompozit numunelerinde fosfor (Tablo A6.1). 5 kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama 115,800 mg/kg; okumalar s = 7,43 mg/kg standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = 7,43/√5 = 3,32 mg/kg, serbestlik derecesi ν = n − 1 = 4.
 2. **f_strat**: Numune alma stratejisi (konumsal düzenden sapma). En iyi değer 1, standart belirsizlik u = 0,005 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
 3. **f_depth**: 'Derinlik etkisi': Tablo A6.2'deki gradyanla derinlikte ±%10, dikdörtgen. Yalnızca sınırlar biliniyor: değer 0,93528 ile 1,0647 arasında (1 ± 0,06472) ve aradaki hiçbir değer diğerinden daha olası değil (dikdörtgen dağılım; tolerans, üretici spesifikasyonu, gösterge çözünürlüğü ya da sürüklenme sınırı için tipiktir). Standart belirsizlik u = a/√3 = 0,06472/√3 = 0,0374.
 4. **f_split**: Konileme ve dörde bölme ile bölme: çift bölmelerin ortalama RSD'si (Tablo A6.3). En iyi değer 1, standart belirsizlik u = 0,0316 (normal dağılım: tahmine yakın değerler en olasıdır; kalibrasyon sertifikaları ya da çok sayıda okumanın ortalaması için tipiktir).
@@ -10224,7 +10224,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 50 10⁻⁶
 - standart belirsizlik u = 50 10⁻⁶
 
-Kaynak: JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM kestirimi analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir.
+Kaynak: JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM tahmini analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -10392,7 +10392,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 150 10⁻⁶
 - standart belirsizlik u = 112 10⁻⁶
 
-Kaynak: JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM kestirimi analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir.
+Kaynak: JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM tahmini analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -10560,7 +10560,7 @@ GUM yöntemiyle kaynak şunları verir:
 - tahmin y = 2550 10⁻⁶
 - standart belirsizlik u = 502 10⁻⁶
 
-Kaynak: JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM kestirimi analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir.
+Kaynak: JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM tahmini analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -11440,7 +11440,7 @@ Sıradan ve ağırlıklı en küçük karelerle uydurulan, orijinden geçen bir 
 
 #### Bu proje ne hakkında?
 
-Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
+Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
 
 
 #### Adım 1. Ne ölçüyoruz ve nasıl hesaplanıyor?
@@ -11498,7 +11498,7 @@ Kaynak: JCGM GUM-5:2026 Tablo 9.3, OLS: β = 1,0107, u = 0,0015, [1,0055; 1,0158
 
 #### Bu proje ne hakkında?
 
-Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
+Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır.
 
 
 #### Adım 1. Ne ölçüyoruz ve nasıl hesaplanıyor?
@@ -11586,7 +11586,7 @@ Kaynak: JCGM GUM-5:2026, Tablo 12.2 (MS 3,25·10⁻⁷ ve 4,90·10⁻⁷), 12.4.
 
 #### Bu proje ne hakkında?
 
-w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın kestirimidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir.
+w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın tahminidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir.
 
 
 #### Adım 1. Fikir: laboratuvarları karşılaştırmak
@@ -11665,13 +11665,13 @@ Hubble–Lemaître sabitinin yirmi iki tutarsız tahmini, laboratuvar etkileri L
 
 <a id="possolo-meija-2022-hubble-lemaitre-constant-laplace"></a>
 
-### Birbiriyle tutarsız 22 kestirimden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)
+### Birbiriyle tutarsız 22 tahminden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)
 
 `possolo-meija-2022-hubble-lemaitre-constant-laplace`
 
 #### Bu proje ne hakkında?
 
-H₀'ın son kestirimleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir.
+H₀'ın son tahminleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir.
 
 
 #### Adım 1. Fikir: birkaç laboratuvardan tek bir değer
@@ -11686,7 +11686,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: Possolo & Meija (2022), s. 150: sonsal ortalama 71,69 (km/s)/Mpc, standart sapma 0,66 (km/s)/Mpc, τ ortancası 2,03 (km/s)/Mpc (Stan). numpy ızgara (2000 × 1500): 71,6915, 0,6603, 2,0336.
+Kaynak: Possolo & Meija (2022), s. 150: sonsal ortalama 71,69 (km/s)/Mpc, standart sapma 0,66 (km/s)/Mpc, τ medyanı 2,03 (km/s)/Mpc (Stan). numpy ızgara (2000 × 1500): 71,6915, 0,6603, 2,0336.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -11774,7 +11774,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: IUPAC 2024, Örnek 3E: p = 0,0082; Örnek 4N: M = 192,2171(4) g/mol, τ ortancası 0,0005 g/mol (MCMC). numpy ızgara: 192,217 119, 0,000 440, τ ortancası 0,000 506.
+Kaynak: IUPAC 2024, Örnek 3E: p = 0,0082; Örnek 4N: M = 192,2171(4) g/mol, τ medyanı 0,0005 g/mol (MCMC). numpy ızgara: 192,217 119, 0,000 440, τ medyanı 0,000 506.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -11921,7 +11921,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: Merkatas vd. (2019), Tablo 4, DL, ML, BG ve LOP satırları. BG ve LOP MCMC ve Monte Carlo'dan (toleranslar: yarım birim artı MCMC örnekleme hatası, ortalama için yaklaşık 3 × 10⁻⁶, sınırlar için 10⁻⁵; kesin ızgara 6,673 896, 0,000 271, (6,673 342, 6,674 415), τ ortancası 0,000 936).
+Kaynak: Merkatas vd. (2019), Tablo 4, DL, ML, BG ve LOP satırları. BG ve LOP MCMC ve Monte Carlo'dan (toleranslar: yarım birim artı MCMC örnekleme hatası, ortalama için yaklaşık 3 × 10⁻⁶, sınırlar için 10⁻⁵; kesin ızgara 6,673 896, 0,000 271, (6,673 342, 6,674 415), τ medyanı 0,000 936).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -11952,7 +11952,7 @@ Birkaç yöntem var (DerSimonian–Laird, Linear Pool, hiyerarşik Bayes, en ço
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü.
+Kaynak: NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü (ν = 2 olan 4. laboratuvar için, programın sonucunun on bir tohum üzerindeki standart sapmasının bundan büyük olan beş katı).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -13469,7 +13469,7 @@ Kaynak: QUAM:2012 Örnek A7, Tablo A7.8 (1. tekrar).
 
 ## Gy'nin numune alma teorisi (İleri)
 
-Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden kestirilir.
+Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden tahmin edilir.
 
 <a id="ufs-a5-enzyme-feed-gy"></a>
 
@@ -13486,7 +13486,7 @@ Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve öze
 
 Bir sonuç bütün bir partiyi, tarlayı ya da yığını anlatır, ama yalnızca küçük bir numune analiz edilir. **Çift numune yöntemi** (Eurachem UfS), birkaç hedeften ikişer bağımsız numune alır ve her birini iki kez analiz eder. Varyans analizi sonra **numune almadan** ve **analizden** gelen değişimi birbirinden ayırır.
 
-Burada temel numune alma hatası da parçacıkların özelliklerinden kestirilir (Gy teorisi).
+Burada temel numune alma hatası da parçacıkların özelliklerinden tahmin edilir (Gy teorisi).
 
 
 > **Deneyin:** Sonuçlarda u(numune alma) ile u(analiz)'i karşılaştırın: çoğu zaman numune alma payı daha büyüktür ve daha iyi bir analiz işe yaramaz.

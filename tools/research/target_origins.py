@@ -166,21 +166,24 @@ md = ["# Origin of the reference values", "",
 for k, name in CLASSES.items():
     md.append(f"| {name} | {by_origin[k]} | {len({r['project'] for r in rows if r['origin'] == k})} |")
 md += [f"| all | {len(rows)} | {n_with} |", "",
-       "*Printed in the source*: the number is printed in the cited document, or is a printed number converted to "
-       "another unit. *Independent script*: computed from the data of the source by a script of this repository that "
-       "does not call the program. *Program first, then script*: the value was recorded from the program's own result "
-       "and a script that does not call the program reproduces it; such a value was not independent when it was "
-       "recorded. *External program*: the output of another program. *Origin open*: none of these can be shown.", "",
+       "*Printed in the source*: the number is printed in the cited document, or is a printed number in another "
+       "unit or form (a percentage, a factor 10ⁿ, the complement 1 − x, a pair a ± b). A number that is recorded "
+       "with more digits than the document prints, or that follows from printed numbers by arithmetic (a square "
+       "root, half the width of an interval, a mean), is not printed. *Independent script*: computed from the data "
+       "of the source by a script of this repository that does not call the program. *Program first, then script*: "
+       "the value was recorded from the program's own result and a script that does not call the program reproduces "
+       "it; such a value was not independent when it was recorded. *External program*: the output of another "
+       "program. *Origin open*: none of these can be shown.", "",
        "What the classes rest on. For a value without a rule the class \"printed in the source\" rests on the reference "
-       "statement of its project; the documents were not read again for this table. The rules were written from the "
-       "reference statements and notes of the projects, the generators and the research scripts, and from two scans "
-       "of the projects whose statement names only printed values: reference values with seven or more significant "
-       "digits, and statements with a word of derivation (computed, analytic, unrounded, formula, follows). Where a "
-       "value examined in this way is recorded with more digits than the source prints, it was classed as printed if "
-       "its tolerance is at least half a unit of the last printed digit, and as derived if the tolerance is smaller. "
-       "The yes/no values and counts are classed like the other values. The scripts named in the rules "
-       "were run for this table where the next sections say so; for the other rules the script named is the place of "
-       "the computation as the project states it.", "",
+       "statement of its project. The rules were written from the reference statements and notes of the projects, "
+       "the generators and the research scripts, from scans of the statements (reference values with seven or more "
+       "significant digits; statements with a word of derivation; statements that show a number with fewer digits "
+       "than the record holds), and from a search of the documents themselves: `tools/research/printed_digits.py` "
+       "looks for each printed value in the text of the document its project cites, and `printed-digits.md` gives "
+       "the result, the documents searched and the groups of projects whose documents were not searched. For the "
+       "latter the class rests on the reference statement alone. The yes/no values and counts are classed like the "
+       "other values. The scripts named in the rules were run for this table where the next sections say so; for "
+       "the other rules the script named is the place of the computation as the project states it.", "",
        "## The classifier of reference statements and the classes of origin", "",
        "`tools/research/sources.py` (`reference_basis`) reads the reference statement of a project and puts the "
        "project, with all its values, into one of three classes. The table sets these classes against the origin of "

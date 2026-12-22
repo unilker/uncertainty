@@ -48,6 +48,9 @@ as `{ "en": "…", "tr": "…" }`.
 values then also: `gum.bounded_low`, `gum.bounded_high` (the truncated interval) and `mcm.bounded_fraction`,
 `mcm.bounded_estimate`, `mcm.bounded_standard_uncertainty`, `mcm.bounded_low`, `mcm.bounded_high`.
 
+A pair of inputs may appear once in `correlations`; the same pair given twice with different values is an
+error (given twice with the same value it is accepted).
+
 `dof` of an input is its degrees of freedom for the GUM framework (default ∞; Type A distributions set it
 themselves).
 
@@ -84,7 +87,12 @@ formula (§3.6).
 
 Omitted fields take the defaults shown. `coverage_factor` overrides `coverage_probability`; `"dominant_rectangular": true` takes k from the convolution of the largest rectangular contribution with a normal distribution (UKAS M3003 Appendix C, section 3.7) and cannot be combined with `coverage_factor`; `adaptive`
 overrides `trials`; the Monte Carlo coverage probability defaults to that of the GUM result. Set `"gum": null`
-or `"mcm": null` to skip one of the methods.
+or `"mcm": null` to skip one of the methods. `max_trials` of the adaptive procedure must allow two of its
+batches of max(100/(1 − p), 10⁴) trials (eleven for a model with several output quantities, 13.3).
+
+The machine-readable results (`--format json`) carry the warnings as lists of `{ "code", "message" }`:
+`gum.warnings` (3.9), `mcm.warnings` (4.6) and, for a model with several output quantities,
+`multivariate.gum.warnings` with the `output` concerned (13.2) and `multivariate.mcm.warnings`.
 
 ## 7.5 `reporting`
 
@@ -419,7 +427,10 @@ distribution (NIST Decision Tree).
 The program refuses, with a message naming the field: unknown fields; a project with more or fewer than one
 of `model`, `topdown`, `proficiency`, `calibration`, `precision_experiment`, `multivariate`, `control_chart`, `sampling`, `error_function`, `multicomponent_conformity` and `consensus`; inconsistent alternatives (e.g. `sd` together with `expanded`); absolute top-down
 components without `levels`; a level where no component applies; correlated non-Gaussian inputs in the Monte
-Carlo method; non-finite data.
+Carlo method; correlation coefficients that do not form a correlation matrix, or a pair given twice with
+different values; an adaptive Monte Carlo procedure whose `max_trials` does not allow two batches; tolerance
+limits, measured values or a mean of the process PDF so far from zero, or limits so far from the process PDF,
+that floating-point numbers do not carry the measurement uncertainty there (11.3); non-finite data.
 
 ## 7.16 `expected`
 
@@ -433,9 +444,17 @@ names the field (`expected.topdown.levels[0].value: reference value recorded, no
 exit status 1. Its last line counts the reference values recorded and the comparisons made; with `--no-mcm` it
 also counts the Monte Carlo values that were left out.
 
+A recorded verdict (`gum_validated`, `ellipsoid_validated`, `rectangle_validated`) is compared with the verdict
+of the run, which has a third value: a comparison that the trials do not decide (`inconclusive`, 4.4) matches
+neither `true` nor `false`, and the check fails. `kapsam check` and the table of the report name the two
+verdicts in words; the machine-readable results give them as `computed_verdict` and `expected_verdict` beside
+`computed` (1, 0 or `null`) and `expected`. A verdict is worth recording only where it does not depend on the
+seed (`docs/research/mc-seeds.md`).
+
 * `gum`: `estimate`, `standard_uncertainty`, `expanded_uncertainty`, `coverage_factor`, `effective_dof`,
   `kragten_uncertainty`
-* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false)
+* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false: the
+  verdict of the comparison of 4.4, validated or not validated)
 * `topdown`:
   * `components`: `{ "<name>": check }` — standard uncertainty of a component (per cent if relative)
   * `bias`: `{ "<name>": { "mean", "rms", "mean_u_reference" } }`

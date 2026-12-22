@@ -1,11 +1,15 @@
-"""Tolerances of the Monte Carlo reference values from the dispersion over seeds (pre-submission review, D112, D113).
+"""Tolerances of the seed-dependent reference values from the dispersion over seeds (D112, D113, D157).
 
     cargo build --release -p uncertainty-cli
     python3 tools/research/mc_tolerances.py [--write]
 
-Every library project with a Monte Carlo check is run with its own seed and the ten seeds 101-110. For every Monte
-Carlo value the rule of Section 3.4 of the article is applied, with terms that do not depend on how far the program's
-result lies from the reference value (D113; the rule of D112 contained that distance and was withdrawn):
+Every library project is run with its own seed and the seeds 101 and 102; a recorded value is seed-dependent if it
+is a Monte Carlo value by its name (`is_mc`; this includes the yes/no outcomes of the comparison of the two methods)
+or if the program's result differs between these runs (intervals of the consensus bootstrap, expanded
+uncertainties of degrees of equivalence, multicomponent risks). The projects with such a value are then run with the seeds
+103-110 as well. For every seed-dependent value with a numerical tolerance the rule of Section 3.4 of the article is
+applied, with terms that do not depend on how far the program's result lies from the reference value (D113; the rule
+of D112 contained that distance and was withdrawn):
 
     tolerance = max(documented tolerance, h + 5 x standard deviation over the eleven seeds),
 
@@ -13,12 +17,21 @@ rounded up to two significant digits. The documented tolerance is the one the pr
 half a unit in the last printed digit and, where the reference is itself a Monte Carlo or MCMC estimate, its sampling
 error, as stated in the project); h is half a unit in the last digit of the reference value, at most the documented
 tolerance. A value that falls outside this tolerance with other seeds is listed, not widened. With --write the project files in
-library/ are updated; tools/research/mc_seeds.py then tests the tolerances with the seeds 201-210 and 301-310, which are
-not used here. Values whose sample standard deviation converges as M^(-1/3) instead of M^(-1/2) (inputs from
-t-distributions with three degrees of freedom) are not used as reference values at all: see HEAVY_TAILED.
+library/ are updated; tools/research/mc_seeds.py then tests the tolerances with the seeds 201-210 and 301-310 and
+three further blocks of twenty seeds, which are not used here. Values whose sample standard deviation converges as
+M^(-1/3) instead of M^(-1/2) (inputs from t-distributions with three degrees of freedom) are not used as reference
+values at all: see HEAVY_TAILED.
+
+Until D157 the rule was applied to the Monte Carlo values by name only; the other seed-dependent values kept the
+tolerances stated in their projects.
+
+The documented tolerances are read from tools/research/mc-documented-tolerances.tsv. That file was written by
+`--dump-documented` from the project files as committed before D112 (commit 43620f5^), which needs the history of
+the repository; a value that is not in it (a project or a value added later) has the tolerance of its project file as
+its documented tolerance.
 
 The generators in tools/generators write the tolerances they were written with; run this script after regenerating a
-project with a Monte Carlo check.
+project with a seed-dependent check.
 """
 import glob
 from decimal import Decimal
@@ -61,18 +74,22 @@ def is_mc(what):
     return what.startswith("mcm.") or ".mcm" in what or "bootstrap" in what or "linear_pool" in what
 
 
-def run(job):
+def run_all(job):
+    """Every check of a project with a seed (None: the project's own)."""
     f, seed = job
     args = [EXE, "run", f, "--format", "json"] + ([] if seed is None else ["--seed", str(seed)])
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
         raise SystemExit(f"{f} seed {seed}: {r.stderr}")
-    return f, seed, [c for c in json.loads(r.stdout).get("checks", []) if is_mc(c["what"])]
+    return f, seed, json.loads(r.stdout).get("checks", [])
 
 
-def documented(f):
+DOCUMENTED = Path(__file__).with_name("mc-documented-tolerances.tsv")
+
+
+def documented_from_git(f):
     """Tolerances of a project as committed before D112 (commit 43620f5^), keyed by check name; {} if it did not
-    exist then."""
+    exist then. Needs the history of the repository; used by --dump-documented only."""
     r = subprocess.run(["git", "show", f"43620f5^:{f}"], capture_output=True, text=True)
     if r.returncode != 0:
         return {}
@@ -87,6 +104,16 @@ def documented(f):
     return {c["what"]: c["tolerance"] for c in json.loads(out.stdout).get("checks", [])}
 
 
+def documented_all():
+    """The documented tolerances of the file: {project name: {check name: tolerance}}."""
+    out = {}
+    for line in DOCUMENTED.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            stem, what, tolerance = line.split("\t")
+            out.setdefault(stem, {})[what] = float(tolerance)
+    return out
+
+
 def half_unit(x):
     e = Decimal(repr(x)).normalize().as_tuple().exponent
     return 0.5 * 10.0 ** e if e < 0 else 0.5
@@ -96,7 +123,7 @@ def round_up(x):
     if x <= 0:
         return x
     e = math.floor(math.log10(x)) - 1
-    return math.ceil(x / 10**e - 1e-9) * 10**e
+    return float(f"{math.ceil(x / 10**e - 1e-9) * 10**e:.1e}")  # the two digits, without a rounding tail
 
 
 def locate(expected, what):
@@ -155,22 +182,39 @@ def remove(expected, what):
 
 def main():
     write = "--write" in sys.argv
-    files = []
-    for f in sorted(glob.glob("library/*/*.json")):
-        r = subprocess.run([EXE, "run", f, "--format", "json"], capture_output=True, text=True)
-        if r.returncode == 0 and any(is_mc(c["what"]) for c in json.loads(r.stdout).get("checks", [])):
-            files.append(f)
+    every = sorted(glob.glob("library/*/*.json"))
     with ThreadPoolExecutor(max_workers=8) as ex:
-        out = list(ex.map(run, [(f, s) for f in files for s in SEEDS]))
+        probe = list(ex.map(run_all, [(f, s) for f in every for s in SEEDS[:3]]))
+    seen = {}
+    for f, seed, checks in probe:
+        for c in checks:
+            seen.setdefault((f, c["what"]), []).append(c["computed"])
+    by_name = {k for k in seen if is_mc(k[1])}
+    varying = {k for k, v in seen.items() if not is_mc(k[1]) and len(set(map(repr, v))) > 1}
+    keys = by_name | varying
+    files = sorted({f for f, _ in keys})
+    if "--dump-documented" in sys.argv:
+        rows = ["# Tolerances of the seed-dependent values as stated in the projects before D112 (commit 43620f5^).",
+                "# Written by tools/research/mc_tolerances.py --dump-documented; columns: project, value, tolerance."]
+        for f in files:
+            old = documented_from_git(f)
+            rows += [f"{Path(f).stem}\t{what}\t{old[what]!r}" for g, what in sorted(keys) if g == f and what in old]
+        DOCUMENTED.write_text("\n".join(rows) + "\n", encoding="utf-8")
+        print(f"{len(rows) - 2} documented tolerances of {len(files)} projects written to {DOCUMENTED}")
+        return
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        out = probe + list(ex.map(run_all, [(f, s) for f in files for s in SEEDS[3:]]))
     values, tol, ref = {}, {}, {}
     for f, seed, checks in out:
         for c in checks:
             k = (f, c["what"])
-            values.setdefault(k, []).append(c["computed"])
-            tol[k], ref[k] = c["tolerance"], c["expected"]
+            if k in keys:
+                values.setdefault(k, []).append(c["computed"])
+                tol[k], ref[k] = c["tolerance"], c["expected"]
+    assert all(len(v) == len(SEEDS) for v in values.values()), "a value is missing for a seed"
     changes, removed = {}, {}
     larger = {"the documented tolerance": 0, "h + 5 s": 0, "equal": 0}   # which term sets the tolerance
-    docs = {f: documented(f) for f in files}
+    docs = documented_all()
     for (f, what), v in values.items():
         stem = Path(f).stem
         if any(what == p or (p.endswith(("[", "(")) and what.startswith(p)) for p in HEAVY_TAILED.get(stem, [])) or (
@@ -180,7 +224,7 @@ def main():
             continue
         if tol[(f, what)] == 0:  # a yes/no outcome
             continue
-        base = docs[f].get(what, tol[(f, what)])
+        base = docs.get(stem, {}).get(what, tol[(f, what)])
         h = min(half_unit(ref[(f, what)]), base)
         spread = round_up(h + 5 * statistics.stdev(v))
         new = max(base, spread)
@@ -189,7 +233,8 @@ def main():
         if abs(new - tol[(f, what)]) > 1e-12 * max(1.0, abs(new)):
             changes.setdefault(f, []).append((what, tol[(f, what)], new))
     n = sum(len(c) for c in changes.values())
-    print(f"{len(values)} Monte Carlo values in {len(files)} projects; {n} tolerances changed; "
+    print(f"{len(values)} seed-dependent values in {len(files)} projects ({len(by_name)} Monte Carlo values by name, "
+          f"{len(varying)} others); {n} tolerances changed; "
           f"{sum(len(r) for r in removed.values())} values removed as reference values")
     print(f"the larger term, over the {sum(larger.values())} values with a numerical tolerance: "
           + "; ".join(f"{k} {n}" for k, n in larger.items()))

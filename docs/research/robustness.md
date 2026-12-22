@@ -14,20 +14,38 @@ cause, a result with a warning, or the correct result. The cases are tests (`pro
 | model not defined at the estimates (x₁/0, ln of a negative number, negative base with a fractional exponent) | error "model not defined: f(x) = … at the input estimates" | same |
 | sensitivity coefficient not finite at the estimates (√x at 0) | error naming the input | — |
 | model not defined on part of the support (√X with X ~ N(0.1, 0.1²)) | result (only the estimates are used) | error stating how many trials gave a non-finite value |
+| model without a finite value at one standard uncertainty, or half of one, from the estimates, at values that the inputs can take (ln X, √X and 1/X with u(x) ≥ x) | result with `undefined_near_estimates`, which names the inputs | error stating how many trials gave a non-finite value |
+| model value rounded by an amount comparable to u_c(y): large terms that cancel in the model ((X + 10⁹) − 10⁹ with u(x) = 10⁻⁷; a constant of 4 × 10¹⁴ added and subtracted), or estimates so large against their uncertainties that double-precision numbers do not resolve them | result with `model_rounding` when a running bound on the rounding error of the model value exceeds a tenth of u_c(y); the estimate is given as it comes out | the model values lie on the grid of that rounding; the warning of the law of propagation says so |
 | output without a finite variance (1/X with X ~ N(0.3, 0.1²); tan X near a pole) | result with `nonlinear_estimate` | result with `imprecise_standard_uncertainty` |
-| t input with ν ≤ 2, including a Type A evaluation of three observations | result (u = s/√n by the GUM's convention) | result with `infinite_variance_input` |
+| t input with ν ≤ 2, including a Type A evaluation of three observations | result (u = s/√n by the GUM's convention) | result with `infinite_variance_input` where the model passes the tails of the input on; a model that bounds the input (arctan X, a saturating response) is examined far in both tails and is not flagged |
+| t input with ν ≤ 2 in a model that oscillates (X·sin X) | result | `infinite_variance_input`: the model is judged by its envelope along the tail, not by single points |
+| t input with ν < 1 | result; the coverage factor is that of ν, not of one degree of freedom | sampled with its own ν |
 | t input with 2 < ν < 4 | result | result with `slow_convergence_input` |
 | joint t-distribution of indications with ν = n − N ≤ 2 as input covariance | error (the covariance matrix does not exist) | error; with the covariance of the mean: `infinite_variance_input` |
 | kink, step or stationary point of higher order at the estimates (\|x\| at 0, x/\|x\| near 0, x³ at 0) | result with `unseen_dependence` | correct result |
 | zero sensitivity coefficient with non-zero curvature (x² at 0, product of two corrections with zero estimates) | result with `zero_sensitivity` and the share of the variance missed | correct result |
-| the same with the higher-order terms, when no input has a first-order contribution | result with `zero_sensitivity`: u_c(y) comes from these terms alone, ν_eff = ∞ and k is that of the normal distribution | correct result |
-| effective degrees of freedom of zero that reach the coverage factor (contributions with finite ν that cancel exactly, with `dof_rounding: exact`) | error stating ν_eff | — |
-| correlation matrix not positive semi-definite; \|r\| > 1; correlation with an unknown quantity | error, also in a project without the Monte Carlo method and for several output quantities | error |
+| zero sensitivity coefficient with non-zero curvature and the higher-order terms enabled, when no input has a first-order contribution | result with `zero_sensitivity` in its second form: u_c(y) comes from these terms alone, ν_eff = ∞ and k is that of the normal distribution | correct result |
+| curvature that cancels over the joint distribution (X₁² − X₂² at zero with r = ±1 and equal uncertainties: the output quantity is constant) | u_c = 0 without `zero_sensitivity` | correct result |
+| terms of the third or a higher order that neither the first nor the second derivatives show (X₁²·X₂ at zero; X³ with a large uncertainty) | result with `beyond_second_order`, with and without the higher-order terms | correct result |
+| terms of higher order that make the combined variance negative (X − X³/6 at zero with u(x) = 2: first-order variance 4, terms of higher order −16) | with the higher-order terms: error that names them and gives the two numbers; without them: result with `beyond_second_order` | correct result |
+| Welch–Satterthwaite value below one degree of freedom, from correlated inputs with finite ν that cancel (X₁ − X₂ with r = 0.9, 0.999999 and 1; 7·X₁ − X₂ with r = 1) | ν_eff is not taken below 1, or below the smallest νᵢ where an input has less than one, and not above Σνᵢ (GUM G.2c); result with `welch_satterthwaite_correlated`, in both ways of rounding (u_c = 0 gives U = 0) | — |
+| effective degrees of freedom that differ from an integer by the rounding of the arithmetic (3.9999999999999996) | truncated to that integer, not to the one below; a value below 1 is not truncated to 0 | — |
+| very large finite effective degrees of freedom (10⁷ to 10²¹: a dominant input without degrees of freedom beside one with ν = 9 and a standard uncertainty 30 to 10⁵ times smaller) | coverage factor of the t-distribution to 10⁻¹², falling monotonically to that of the normal distribution; for ν ≥ 10⁴ the quantile is computed from the normal quantile | — |
+| correlation matrix not positive semi-definite; \|r\| > 1; correlation with an unknown quantity; a pair given twice with different values | error, also in a project without the Monte Carlo method and for several output quantities | error |
 | correlated inputs that are not Gaussian | result (the covariance is all the law needs) | error "unsupported" with JCGM 101 6.4.8 |
-| r = 0.999999 and r = ±1 | exact result (u = 0 for X₁ − X₂ with r = 1) | exact result |
+| r = 0.999999 and r = ±1 | exact result (u = 0 for X₁ − X₂ with r = 1) | exact result; a coefficient such as 1 − 10⁻¹³ is used as given, not as 1 |
+| correlation matrix of three quantities with a coefficient next to ±1 (r₁₂ = 1 − 10⁻¹⁴, r₁₃ = 0.5, r₂₃ = 0.5 + 5 × 10⁻⁸: positive definite) | accepted, and the result is exact; the matrix with r₂₃ = 0.5 + 2 × 10⁻⁷, which no joint distribution has, is an error | sampled as given; the check and the sampler factor the matrix in the same way |
+| contributions that cancel through r = ±1 (7·X₁ − X₂ + X₃ with u = 0.1, 0.7 and 10⁻⁹) | the combined variance is a sum of products formed and added without rounding error: the small contribution is kept (u_c = 10⁻⁹), a valid input is not refused for a variance that rounding made negative; `cancellation` when fewer than six significant digits of u_c(y) remain | correct result |
 | negative standard deviation (also of a beta distribution given by mean and standard deviation), limits in the wrong order, ν ≤ 0, negative scale, fewer than two observations | error naming the input | error |
 | unknown quantity, syntax error, empty expression, quantity defined twice, malformed file | error | error |
 | too few trials for the coverage probability | — | error |
+| adaptive procedure that stops, because a further batch would exceed `max_trials`, before the results have stabilized | — | result with `not_converged`; a `max_trials` that does not allow two batches (eleven for several output quantities) is an error |
+| GUM result that the Monte Carlo method does not validate | result with `not_validated`; the statement of the reported result says so and gives the Monte Carlo result | — |
+| comparison of the two methods that the trials do not decide: a difference within two standard errors of the Monte Carlo endpoint of its tolerance, where these exceed a fifth of the tolerance (an exactly linear model with the shortest interval and 10⁶ trials) | result with `validation_inconclusive`; the result of the GUM uncertainty framework stands. More trials or fewer significant digits decide it | the standard errors of the endpoints are part of the result |
+| comparison of the two methods where the Monte Carlo standard deviation does not exist or is not determined by the trials (1/X with X ~ N(0.3, 0.1²); 1/(1 + X) with a t-distributed X, ν = 2) | the numerical tolerance is formed from u_c(y), not from the standard deviation of the trials (`validation.tolerance_from`) | the report marks the standard deviation and leaves out the ratio U/u |
+| comparison of the two methods for an output quantity that is constant (X₁ + X₂ + X₃ with correlation coefficients of −1/2) | u_c = 0; endpoints that differ by less than the rounding of the arithmetic are equal, and the result is validated | standard deviation of the size of that rounding |
+| estimate outside a physical bound of the measurand | result with `estimate_outside_bounds`; where y ± U lies wholly outside, no truncated interval is given (`bounded.gum_outside`) and the statement says that the framework gives no interval here | result restricted to the bounds |
+| expanded uncertainty below the CMC, CMC given with more than two significant digits (1.04) | the CMC is reported and rounded upwards where the stated rule would print a number below it (1.1, not 1.0) | — |
 | no uncertainty at all (constants, identical observations) | u = 0 | u = 0 |
 | combined variance above 10³⁰⁸ or below 10⁻³⁰⁸ (u outside about 10^±154) | error "result not representable" | error "result not representable" |
 | standard deviation of an input below 10⁻¹⁵⁴ or above 10¹⁵⁴ with a result of ordinary size (Y = 10¹⁷⁰ X, u(x) = 10⁻¹⁷⁰) | correct result; a contribution or a higher-order term that underflows to zero is an error "not representable" | correct result |
@@ -39,6 +57,11 @@ cause, a result with a warning, or the correct result. The cases are tests (`pro
 | interlaboratory data: all results identical | s_r = s_L = s_R = 0, h = 0 | |
 | interlaboratory data: gross error in one cell | Cochran's and Grubbs' tests report an outlier; nothing is excluded without the user's decision | |
 | conformity: global risks (JCGM 106 9.5) with a measurement uncertainty that is small against the process PDF, or a lognormal process with a large σ | correct result to 10⁻¹⁰ relative; the acceptance limit for a required consumer's risk is evaluated again and must give the requirement to 10⁻⁸ | |
+| conformity: limits far from zero compared with the measurement uncertainty (a 1 kg weight with limits of ±0.5 mg, stated in kilograms) | a normal process PDF is evaluated about its mean: the same risks as for the deviations from the nominal value; the guard band for a required consumer's risk is searched about the mean as well (limits at 10¹⁰ measurement uncertainties from zero give the guard band of the same problem about zero) | |
+| conformity: a limit, a measured value or the mean of the process PDF more than 2⁻¹⁶/ε = 6.9 × 10¹⁰ measurement uncertainties from zero, where a number read with sixteen digits no longer carries the uncertainty; a limit that far from the mean of a normal process PDF; a lognormal process PDF whose logarithmic axis does not resolve the uncertainty | error that names the number and, for a normal process PDF, the remedy (deviations from a value near the limits) | |
+| several output quantities (JCGM 102): contributions that cancel; outputs that are not linear over the uncertainties | covariance matrix formed without rounding error, symmetric by construction; each output carries the warnings of a model with one output quantity (`zero_sensitivity`, `nonlinear_estimate`, `unseen_dependence`, `beyond_second_order`, `cancellation`); an implicit model is solved one standard uncertainty away from the estimates and compared with its sensitivity coefficients (`not_linear`) | correct result; a coverage region that is not validated is a signal of `kapsam run --strict` |
+| several output quantities: output quantities that depend on each other (Y₂ = 2·Y₁; Z² = R² + X², JCGM 102 9.4.2.3 note 2) or one whose standard uncertainty is zero | no hyper-ellipsoid: the report states that the covariance matrix is singular instead of a coverage factor (`k_ellipsoid` is `null`) and gives the hyper-rectangle | the same where the covariance matrix of the trials is singular; k_p is then left out of the comparison of the two methods, and no area of a smallest region is given |
+| several output quantities: results of the GUM uncertainty framework that the Monte Carlo method does not validate, or a comparison that the trials do not decide | the results are stated as for one output quantity: those of the framework, followed by those of the Monte Carlo method where it does not validate them, with `not_validated` naming the quantities that differ (JCGM 102 8.1, 8.3); `validation_inconclusive` where the standard errors of the Monte Carlo results leave the comparison open | the standard errors of the estimates, the standard uncertainties, λ_max, k_p and k_q are part of the result |
 | conformity: a process PDF that the quadrature does not resolve to that accuracy (measured on the input of D145, a gamma PDF of mean 1 with an upper limit of 2 and u = 0.01: refused for a shape of 0.59 and below and for a relative standard deviation of 0.08 % and below; shapes of 0.91 and 0.69 are evaluated and agree with the reference) | error "the quadrature of the global risks did not converge … the process PDF cannot be resolved" | |
 | top-down evaluation: `coverage_dof` or `dof` of the recovery of zero or below; `confidence` outside (0, 1); one recovery test without repeated results and without `dof` | error naming the field; the last says that the significance test has no degrees of freedom | |
 | validation of the GUM result with `validation_ndig` 0 | error naming the field | error |
@@ -57,9 +80,39 @@ program returned a number without a warning for the coverage factor of the first
 95 %), for the correlation matrix, for the beta distribution, in the two rows on scales and in the first row on
 the global risks; it stopped with a panic for ν_eff = 0, for the fields of the top-down evaluation and for
 `validation_ndig` 0. `known-limitations-0.1.5.md` shows each of these with the smallest input found, and
-`known-limitations.md` what remains. `project/tests/robustness.rs` has 53 tests (24 before D145); the tests of
-the global risks are in `core/tests/global_risks.rs` and those of the posterior conformance probability in
+`known-limitations.md` what remains. `project/tests/robustness.rs` had 53 tests then (24 before D145); the tests
+of the global risks are in `core/tests/global_risks.rs` and those of the posterior conformance probability in
 `core/tests/posterior_conformance.rs`.
+
+Nineteen rows were added or changed with D153: the t input with ν ≤ 2 and with ν < 1, the terms of higher order,
+the three on the effective degrees of freedom, the pair of quantities given twice, r close to ±1, the contributions
+that cancel, the adaptive procedure, the result that is not validated and the comparison that is not decided, the
+estimate outside a bound, the CMC, the two on the distance of the limits from zero and the three on several
+output quantities. Before it the program returned in these rows a result that was wrong or incomplete without a
+warning that says so; in the row of the t input with ν ≤ 2 it was the warning that was wrong, given also for a
+model whose output has a finite variance (atan X); and in the row of the comparison it was the verdict: an
+exactly linear model with the shortest coverage interval and 10⁶ trials was reported as not validated for 16
+of the seeds 1 to 20, from the dispersion of the Monte Carlo endpoints alone (JCGM 101 8.2 asks for a numerical
+accuracy of one fifth of the tolerance, 9.2.3.4 names the cause), and is now reported as not decided for all
+twenty. In addition the program could refuse a valid input with r = ±1 for a variance that rounding had made
+negative. `known-limitations-0.1.6.md` shows every case with the smallest input found, and
+`known-limitations.md` what remains. `project/tests/robustness.rs` had 87 tests then; `kapsam run --strict` (exit
+status 1 for a result with a warning, with an estimate outside its bounds, or with a comparison that does not
+validate it, be it not validated or not decided) is tested in `cli/tests/strict.rs`.
+
+Nine rows were added or changed with D157: the model without a finite value near the estimates, the rounded
+model value, the t input with ν ≤ 2 in a model that oscillates, the curvature that cancels, the correlation
+matrix with a coefficient next to ±1, the two on the comparison where the Monte Carlo standard deviation does not
+measure the output quantity and where the output quantity is constant, the search for the guard band in the
+row on the distance of the limits from zero, and the terms of higher order that make the variance negative. Before it the program returned a result without a warning that says
+so in the first two of these rows; the build of D153 did not give `infinite_variance_input` in the third, which
+release 0.1.6 gives for every t input with ν ≤ 2; the program gave `zero_sensitivity` in the fourth, where the
+output quantity is constant and u_c = 0 is the result; it refused a valid matrix in the fifth and stopped with an
+error for a guard band that exists in the last; and in the two rows on the comparison the verdict came from a
+tolerance without a meaning: validated with a tolerance of 5 where u_c(y) = 1.11, and not validated for
+endpoints that differ by 4.4 × 10⁻¹⁶. `known-limitations-0.1.6.md` shows these as items A8 to A11 and row A2.9. The ninth row is not an item of
+that record: the program stopped with an error there before as well, and the error named the correlation
+coefficients in a project that has none. `project/tests/robustness.rs` has 102 tests.
 
 ## 2. Warnings of the Monte Carlo method
 
@@ -89,11 +142,11 @@ default M = 10⁶ and reaches 1 % only below 5000 trials, where the warning is a
 needs κ > 398. Where the fourth moment does not exist the sample kurtosis grows with M and the formula
 understates the real dispersion; this is why the inputs are tested separately.
 
-**Library.** With its own seeds, 11 of the 284 projects carry a warning:
+**Library.** With its own seeds, 11 of the 284 projects carry a warning of the Monte Carlo method:
 
 | Projects | Input | Warning |
 |---|---|---|
-| EA-4/02 S6 (power sensor), S12 (water meter) | Type A evaluation of three observations, ν = 2 | `infinite_variance_input`, `imprecise_standard_uncertainty` (standard error of u about 30 % and 17 %; excess kurtosis 3.5 × 10⁵ and 1.1 × 10⁵ with 10⁶ trials) |
+| EA-4/02 S6 (power sensor), S12 (water meter) | Type A evaluation of three observations, ν = 2 | `infinite_variance_input` (excess kurtosis of the model values 3.5 × 10⁵ and 1.1 × 10⁵ with 10⁶ trials; the sample-based warning, which would state a standard error of u of about 30 % and 17 % and ask for more trials, is not given beside it: more trials do not help) |
 | EA-4/02 S7; M3003 K2, K3 (two projects); NIST TN 1900 E11, E13 (two projects) | t-distribution with ν = 3 | `slow_convergence_input` |
 | JCGM 102 9.4 (two projects) | joint t-distribution of V, I, φ with ν = 3 | `slow_convergence_input` |
 
@@ -190,9 +243,24 @@ denominators run in continuous integration with `--check`.
 
 - The warnings of the Monte Carlo method concern the standard uncertainty. No test is made of whether a coverage
   interval is meaningful for a multimodal or a discrete output.
-- `unseen_dependence` probes each input at ±1 standard uncertainty about the estimates, one at a time. A
-  dependence that appears only when two inputs vary together, or only beyond one standard uncertainty, is not
-  seen; the comparison with the Monte Carlo method (JCGM 101 clause 8) is the general test.
+- `unseen_dependence` probes each input at ±1 standard uncertainty about the estimates, one at a time;
+  `beyond_second_order` (and `not_linear` for an implicit model with several outputs) also probes every pair of
+  inputs with equal and with opposite signs (up to 48 inputs) and, with three or more inputs that have an
+  uncertainty, all of them together and fifteen further fixed patterns of signs. These are probes, not bounds: a term that vanishes in all these directions, or a dependence that
+  appears only beyond one standard uncertainty, is not seen; the comparison with the Monte Carlo method
+  (JCGM 101 clause 8) is the general test.
+- `undefined_near_estimates` evaluates the model at one and at half a standard uncertainty from the estimates, in
+  the directions of `beyond_second_order`. A model that loses its value farther out (ln X with u(x) = 0.9 x), or
+  whose domain ends exactly one standard uncertainty away at a point where it still has a value (√X with
+  u(x) = x), is not named by it; both carry `nonlinear_estimate`, and the Monte Carlo method stops at a trial
+  without a model value.
+- `model_rounding` is a bound of the first order on the rounding of the arithmetic of the expression, with one
+  unit in the last place for each library function. It is a bound and not the error: a model can be more
+  accurate than it says.
+- The warning for a t input with ν ≤ 2 reads the growth of the model up to 10¹² scale parameters from the
+  estimate; a model that starts to grow beyond that is not found by it. A model that divides by a quantity
+  whose density is not zero at zero has no variance, and a warning appears only when the sample shows it
+  (`known-limitations.md`, row 11.2).
 - Correlated inputs are sampled as jointly Gaussian or, for indications, jointly t-distributed. Other joint
   distributions (copulas) are not supported; the program refuses instead of approximating.
 - The tests of this record are cases chosen by reasoning about where the methods break down. They are not a

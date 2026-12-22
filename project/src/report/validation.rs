@@ -268,14 +268,8 @@ pub fn validation_markdown(items: &[ValidationItem], mcm: bool, lang: Lang, gene
         let _ = writeln!(s, "| {} | | {} | {} | ± |\n|---|---|---:|---:|---:|", d.project, l.computed, l.expected);
         for (i, c) in failures {
             let id = i.project.as_ref().and_then(|p| p.metadata.id.clone()).unwrap_or_else(|| i.file.clone());
-            let _ = writeln!(
-                s,
-                "| `{id}` | {} | {} | {} | {} |",
-                c.what,
-                fmt_num(c.computed, 6, lang),
-                fmt_num(c.expected, 6, lang),
-                fmt_num(c.tolerance, 3, lang)
-            );
+            let (computed, expected, tolerance) = super::check_cells(c, 6, lang);
+            let _ = writeln!(s, "| `{id}` | {} | {computed} | {expected} | {tolerance} |", c.what);
         }
         let _ = writeln!(s);
     }

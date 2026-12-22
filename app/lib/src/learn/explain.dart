@@ -396,7 +396,7 @@ class _Explainer {
         final s = math.sqrt(obs.map((x) => (x - mean) * (x - mean)).reduce((x, y) => x + y) / (nn - 1));
         return t(
           'Measured $nn times (a **Type A** evaluation, from statistics). The estimate is the mean ${n(mean, 6)}$un; the readings scatter with a standard deviation s = ${n(s)}$un, and the standard uncertainty of the mean is u = s/√n = ${n(s)}/√$nn = ${n(s / math.sqrt(nn))}$un, with ν = n − 1 = ${nn - 1} degrees of freedom.',
-          '$nn kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Kestirim ortalama ${n(mean, 6)}$un; okumalar s = ${n(s)}$un standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = ${n(s)}/√$nn = ${n(s / math.sqrt(nn))}$un, serbestlik derecesi ν = n − 1 = ${nn - 1}.',
+          '$nn kez ölçülmüş (**A tipi** değerlendirme, istatistikten). Tahmin ortalama ${n(mean, 6)}$un; okumalar s = ${n(s)}$un standart sapmayla dağılır ve ortalamanın standart belirsizliği u = s/√n = ${n(s)}/√$nn = ${n(s / math.sqrt(nn))}$un, serbestlik derecesi ν = n − 1 = ${nn - 1}.',
         );
       case 'type_a_pooled':
         final sp = d['pooled_sd'];
@@ -454,7 +454,7 @@ class _Explainer {
       para(
         t(
           '**Bias** (systematic effects): ${bias.length} source${bias.length == 1 ? '' : 's'}, e.g. certified reference materials or proficiency tests. From the differences between the laboratory\'s results and the reference values, the program estimates u(bias), which includes the uncertainty of the reference values themselves.',
-          '**Sapma** (sistematik etkiler): ${bias.length} kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)\'yı kestirir; buna referans değerlerin kendi belirsizliği de dahildir.',
+          '**Sapma** (sistematik etkiler): ${bias.length} kaynak; örneğin sertifikalı referans malzemeler ya da yeterlilik testleri. Program, laboratuvar sonuçlarıyla referans değerler arasındaki farklardan u(sapma)\'yı tahmin eder; buna referans değerlerin kendi belirsizliği de dahildir.',
         ),
       );
     }
@@ -678,7 +678,7 @@ class _Explainer {
       para(
         t(
           'Here, the fundamental sampling error is also estimated from the properties of the particles (Gy\'s theory).',
-          'Burada temel numune alma hatası da parçacıkların özelliklerinden kestirilir (Gy teorisi).',
+          'Burada temel numune alma hatası da parçacıkların özelliklerinden tahmin edilir (Gy teorisi).',
         ),
       );
     }

@@ -1,0 +1,27 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Logarithm of a normal quantity at 1 with u = 0.1"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "ln(X1)"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 1,
+          "sd": 0.1
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

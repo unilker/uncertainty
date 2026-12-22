@@ -9,7 +9,7 @@
     },
     "description": {
       "en": "Slope β of Y = βX from eight torque levels; the WLS estimator (9.4) is linear in the means Y_i, so the LPU and Welch–Satterthwaite apply directly.",
-      "tr": "Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır."
+      "tr": "Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır."
     },
     "explanation": [
       {

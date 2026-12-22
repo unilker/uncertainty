@@ -107,7 +107,18 @@ dimensionless: its sensitivity coefficient is shown without a unit.
 **Correlations.** Inputs that depend on common effects (the same balance, the same reference standard, a
 common temperature) are correlated. Enter the correlation coefficients in `"correlations"`. Often a correlation
 is better removed by modelling the common effect explicitly as an input quantity of its own — the IDMS example
-(QUAM A7) does this with the mass-bias factors.
+(QUAM A7) does this with the mass-bias factors. The coefficients must form a correlation matrix (positive
+semi-definite within 10⁻¹², for coefficients given to a few digits); a matrix that is not one, or a pair given
+twice with different values, is an error. The check takes a coefficient next to ±1 as it is given, as the Monte
+Carlo method does (4.1).
+
+**Contributions that cancel.** With r = ±1 two contributions can cancel: Y = X₁ − X₂ with equal uncertainties
+has u_c(y) = 0. The program forms the products of the sum above without rounding error and adds them without
+rounding between them, so that a small third contribution is not lost beside two large ones that cancel. What
+remains is the rounding of the contributions cᵢu(xᵢ) themselves; when fewer than six significant digits of
+u_c(y) are left, the result carries the warning `cancellation` with the number of digits that remain. A sum that
+is exactly zero carries no warning: u_c(y) = 0 is then the result of the law of propagation for the numbers
+given, and a standard uncertainty of zero is itself a sign to look at (6.5).
 
 ## 3.5 Non-linear models and second-order terms
 
@@ -148,6 +159,12 @@ derivatives. The program uses it whenever `"higher_order": true`; for independen
 note. For the comparison loss with r = 0.9 it gives u = 67, 121 and 505·10⁻⁶ at x₁ = 0, 0.010 and 0.050, the
 analytic values of GUM-5 Table 16.2.
 
+**Where the series fails.** The terms of higher order are the next terms of a series, and they can be negative.
+For Y = X − X³/6 at x = 0 with u(x) = 2 the first-order variance is 4 and the term with the third derivative is
+−16: the sum is not a variance. The program then stops with an error that gives the two numbers. Such a model is
+evaluated without `"higher_order": true`, where the warning `beyond_second_order` is given (3.9), and with the
+Monte Carlo method.
+
 ## 3.6 Degrees of freedom and the Welch–Satterthwaite formula
 
 The **effective degrees of freedom** of the combined standard uncertainty (GUM G.4.1, Eq. G.2b):
@@ -155,8 +172,15 @@ The **effective degrees of freedom** of the combined standard uncertainty (GUM G
 $$\nu_\text{eff} = \frac{u_c^4(y)}{\sum_i u_i^4(y)/\nu_i}.$$
 
 Inputs with ν = ∞ (most Type B evaluations) contribute nothing to the denominator. By default the program
-truncates ν_eff to the next lower integer before looking up the t-distribution, as the GUM recommends (G.4.1
-note); `"dof_rounding": "exact"` uses the fractional value.
+truncates ν_eff to the next lower integer before looking up the t-distribution, one of the two ways that the
+GUM gives (G.4.1 note 1: interpolation or truncation); `"dof_rounding": "exact"` uses the fractional value.
+Three details. A value that differs from an integer only by the rounding of the arithmetic (within 10⁻¹² of it,
+such as 3.9999999999999996 for 4) is that integer, not the one below. A value below 1 is used as it is, since
+truncation would give 0 degrees of freedom. And ν_eff is kept within the limits that hold for independent
+components: not above Σνᵢ (Eq. G.2c) and not below the smallest νᵢ, or 1 where every input has at least one
+degree of freedom. The formula leaves these limits only where correlated inputs with finite ν cancel in
+u_c(y) — the case below, for which it is not valid and the program warns — and its value there (for example
+ν_eff = 0.1, with a coverage factor of 1.7 × 10¹² at 95 %) would say nothing about the measurement.
 
 **Correlated inputs.** Eq. G.2b assumes independent inputs. If two inputs with finite ν are correlated, the
 program applies it anyway and warns. One case is handled exactly: inputs evaluated from the **same set of
@@ -208,3 +232,34 @@ report names the input and the ratio. In the example of M3003 C.5 (library proje
 
 Examples to study: QUAM A1–A3 (products and quotients), A7 (a large model with 33 inputs), GUM H.1
 (degrees of freedom and 99 % coverage), EA-4/02 S4 and S13 (second-order terms), S12 (Welch–Satterthwaite).
+
+## 3.9 Warnings of the GUM result
+
+The law of propagation gives a number for every model that can be differentiated at the estimates. The
+conditions under which that number is not to be relied on are reported with the result: in the report under
+"Warnings", in the machine-readable results as `gum.warnings`, each with a `code` and a `message`.
+
+| Warning (code) | Condition | What to do |
+|---|---|---|
+| `zero_sensitivity` | an input with an uncertainty has a sensitivity coefficient of zero at the estimates and the model is curved there; without the higher-order terms the message gives the share of the variance that the first-order evaluation misses (3.5) | enable the higher-order terms or use the Monte Carlo method |
+| `zero_sensitivity` (with the higher-order terms) | u_c(y) comes from the higher-order terms alone: they have no degrees of freedom in the Welch–Satterthwaite formula, and the coverage factor is that of the normal distribution, which the output quantity need not follow | validate the coverage interval with the Monte Carlo method |
+| `nonlinear_estimate` | the second-order term of the estimate exceeds a tenth of u_c(y) and the higher-order terms are not enabled (with them the term is part of the estimate, 3.5) | enable the higher-order terms or use the Monte Carlo method |
+| `unseen_dependence` | the model value changes by more than a tenth of u_c(y) when an input varies by one standard uncertainty, but its first and second derivatives are zero at the estimates: a kink (\|x\| at 0), a step, x³ at 0 | use the Monte Carlo method |
+| `beyond_second_order` | terms of the third or a higher order change the model value by more than a tenth of u_c(y) when inputs vary by one standard uncertainty, singly, in pairs or all together (X₁²·X₂ at zero: every first and second derivative vanishes, and u_c(y) = 0 with or without the higher-order terms) | use the Monte Carlo method; the higher-order terms of the GUM contain only a part of these terms |
+| `cancellation` | contributions cancel through their correlation and fewer than six significant digits of u_c(y) remain (3.4) | check the correlation coefficients, or state the model in the quantity that does not cancel |
+| `model_rounding` | the rounding error of the model value exceeds a tenth of u_c(y): large terms cancel in the model (X₁ − X₂ with estimates near 10¹⁵ u), or the estimates are so large against their uncertainties that floating-point numbers, which carry about 16 significant digits, do not resolve the uncertainties | state the model and the inputs in differences from a reference value; the message gives the size of the error, by which the estimate and the model values of the Monte Carlo method are uncertain |
+| `undefined_near_estimates` | the model has no finite value at a point one standard uncertainty, or half of one, from the estimates, at values that the input quantities can take (√X or ln X with an estimate less than one standard uncertainty above zero; 1/X with the estimate one standard uncertainty from zero) | revise the model or the distributions of the inputs, for example with a distribution that is bounded; the law of propagation uses the model at the estimates only, and the Monte Carlo method stops at a trial without a finite model value |
+| `higher_order_non_gaussian` | higher-order terms requested with inputs that are not normal (3.5) | validate with the Monte Carlo method |
+| `welch_satterthwaite_correlated` | the Welch–Satterthwaite formula applied to correlated inputs with finite degrees of freedom (3.6) | the effective degrees of freedom are approximate |
+| `estimate_outside_bounds` | the estimate lies outside the physical bounds given for the measurand (`lower_bound`, `upper_bound` of the output, 6.3b) | the interval y ± U is cut at the bounds or, where no part of it lies within them, not given; consider reporting the Monte Carlo result restricted to the bounds. Where the Monte Carlo method was not run and the estimate lies outside the bounds by more than U, the model and the bounds contradict each other: examine the model, the inputs and the bounds (a Monte Carlo run needs model values within the bounds and ends with an error without them) |
+| `not_validated` | the Monte Carlo method was run and does not validate the coverage interval (4.4) | consider using the Monte Carlo result instead, as JCGM 101 8.1.1 advises; the statement of the result says so and gives that result |
+| `validation_inconclusive` | the Monte Carlo method was run, and its trials do not decide whether the coverage interval is validated (4.4) | the message estimates the number of trials at which a verdict is expected: give that as a fixed number of trials, use the probabilistically symmetric interval where it is offered, or ask for fewer significant digits; the result of the GUM uncertainty framework stands |
+
+`unseen_dependence` and `beyond_second_order` are found without derivatives, by evaluating the model one
+standard uncertainty (and half of one) away from the estimates: for each input, for each pair of inputs with
+both relative signs (up to 48 inputs with an uncertainty) and, with three or more such inputs, for all of them
+together and for fifteen further fixed patterns of signs. They are probes, not proofs: a term that vanishes in
+every direction examined is not found, and a model can be far from linear further out than one standard
+uncertainty. The comparison with the Monte Carlo method (4.4) remains the check of the GUM result. For a model
+with several output quantities the same warnings are given for each output, and `not_linear` for an implicit
+model (13.2). `kapsam run --strict` ends with exit status 1 when a result carries one of these warnings (2.2).

@@ -168,11 +168,11 @@
       },
       "interval_lower": {
         "value": 7053,
-        "tolerance": 0.6
+        "tolerance": 0.81
       },
       "interval_upper": {
         "value": 7071,
-        "tolerance": 0.6
+        "tolerance": 0.8
       },
       "linear_pool_mean": {
         "value": 7064,

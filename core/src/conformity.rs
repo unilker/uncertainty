@@ -5,6 +5,7 @@
 //! inspected by a measuring system.
 
 use crate::error::UncError;
+use crate::report::format_significant;
 use crate::special::{gamma_p, ln_gamma, normal_cdf, normal_pdf, student_t_cdf};
 
 fn invalid(m: impl Into<String>) -> UncError {
@@ -190,8 +191,15 @@ pub enum TurMethod {
 }
 
 pub fn tur_guard_band_factor(method: TurMethod, tur: f64) -> Result<f64, UncError> {
+    if tur == f64::INFINITY {
+        return Err(UncError::InvalidOption(
+            "the test uncertainty ratio is not finite: the uncertainty of the measurement is zero, and a guard band \
+             that is derived from the ratio has no value"
+                .into(),
+        ));
+    }
     if !(tur > 0.0) || !tur.is_finite() {
-        return Err(UncError::InvalidOption("the test uncertainty ratio must be positive".into()));
+        return Err(UncError::InvalidOption(format!("the test uncertainty ratio must be positive, got {tur}")));
     }
     Ok(match method {
         TurMethod::Rss => {
@@ -584,6 +592,85 @@ pub fn global_risks_relative(
     global_risks_with(process, |x| u_rel * x.abs(), t, a)
 }
 
+/// A normal process PDF with its mean at zero, and the limits relative to that mean; other process PDFs, which
+/// are tied to zero, unchanged. The last value is the mean that was subtracted.
+fn about_the_mean(process: &Process, t: &Tolerance, a: &Acceptance) -> (Process, Tolerance, Acceptance, f64) {
+    match *process {
+        Process::Normal { mean, sd } => (
+            Process::Normal { mean: 0.0, sd },
+            Tolerance { lower: t.lower.map(|x| x - mean), upper: t.upper.map(|x| x - mean) },
+            Acceptance { lower: a.lower.map(|x| x - mean), upper: a.upper.map(|x| x - mean) },
+            mean,
+        ),
+        other => (other, *t, *a, 0.0),
+    }
+}
+
+/// An error unless the numbers of the evaluation carry the measurement uncertainty, as they are given and on the
+/// axis of integration. `points` are the limits and measured values as given, each with its name; `um` is the
+/// measurement uncertainty at such a value.
+///
+/// As given: a step of one u_m at the value — and at the mean of a normal process PDF, from which the
+/// differences are formed — must be at least 2¹⁶ times the distance between neighbouring floating-point numbers
+/// there, that is the value must lie within about 7 × 10¹⁰ u_m of zero. Beyond it a number of the project file
+/// is rounded, when it is read, by an amount that is no longer small against u_m, and nothing shows it.
+///
+/// On the axis of integration (the differences from the mean of a normal process PDF, the logarithm for a
+/// lognormal one): the same condition for the coordinate. With fewer digits the integrand around the value is
+/// evaluated on a grid that is coarse against u_m, and the risks lose accuracy without any sign (about
+/// 0.1·(grid/u_m)² of their value).
+fn resolved(process: &Process, um: &dyn Fn(f64) -> f64, points: &[(Option<f64>, &str)]) -> Result<(), UncError> {
+    const STEPS: f64 = 65536.0;
+    let mean = match *process {
+        Process::Normal { mean, .. } => Some(mean),
+        _ => None,
+    };
+    let origin = mean.unwrap_or(0.0);
+    let times = |x: f64, u: f64| format_significant((x / u).abs(), 2);
+    for (x, what) in points.iter().filter_map(|&(x, what)| x.map(|x| (x, what))) {
+        let u = um(x);
+        if !(u > 0.0 && u.is_finite() && x.is_finite()) {
+            continue;
+        }
+        let (far, name) = if origin.abs() > x.abs() { (origin, "mean of the process PDF") } else { (x, what) };
+        if far.abs() * f64::EPSILON * STEPS > u {
+            let remedy = if mean.is_some() {
+                "state the limits, the process PDF and the measured values relative to a value near them (for \
+                 example as deviations from the nominal value)"
+            } else {
+                "this process PDF is tied to zero, so the risks cannot be evaluated for a measurement \
+                 uncertainty as small as this"
+            };
+            return Err(UncError::Unsupported(format!(
+                "conformity: the {name} {far} lies {} measurement uncertainties (u = {u}) from zero, where \
+                 floating-point numbers no longer carry the uncertainty; {remedy}",
+                times(far, u)
+            )));
+        }
+        let (z0, z1) = (process.coordinate(x - origin), process.coordinate(x - origin + u));
+        if !(z0.is_finite() && z1.is_finite()) {
+            continue;
+        }
+        let grid = z0.abs().max(z1.abs()) * f64::EPSILON;
+        if (z1 - z0).abs() < STEPS * grid {
+            let axis = if mean.is_some() {
+                format!("{} measurement uncertainties (u = {u}) from the mean of the process PDF", times(x - origin, u))
+            } else {
+                format!(
+                    "{} measurement uncertainties (u = {u}) from zero, on the logarithmic axis on which a \
+                     lognormal process PDF is integrated",
+                    times(x, u)
+                )
+            };
+            return Err(UncError::Unsupported(format!(
+                "conformity: the {what} {x} lies {axis}, too far for floating-point numbers to resolve the \
+                 uncertainty there; the risks cannot be evaluated for these numbers"
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn global_risks_with(
     process: &Process,
     um: impl Fn(f64) -> f64,
@@ -591,6 +678,23 @@ fn global_risks_with(
     a: &Acceptance,
 ) -> Result<GlobalRisks, UncError> {
     process.validate()?;
+    // A normal process PDF is evaluated about its mean: the risks depend on the differences between the limits,
+    // the mean and the measured values only, and limits far from zero (10¹⁴ u_m) leave no digits for these
+    // differences once they are formed from the points of the quadrature. The differences of the given numbers
+    // themselves are exact or rounded once.
+    resolved(
+        process,
+        &um,
+        &[
+            (t.lower, "lower tolerance limit"),
+            (t.upper, "upper tolerance limit"),
+            (a.lower, "lower acceptance limit"),
+            (a.upper, "upper acceptance limit"),
+        ],
+    )?;
+    let (process, t, a, origin) = about_the_mean(process, t, a);
+    let (process, t, a) = (&process, &t, &a);
+    let um = |x: f64| um(x + origin);
     // The integrals are taken over the regions that define the risks: R_C and the rejected non-conforming items
     // outside the tolerance interval, R_P and the accepted conforming items inside it. Within a region the
     // integrands are smooth, and they change over a few u_m around every limit: break points at the limits and
@@ -663,6 +767,14 @@ pub fn posterior_conformance_probability(process: &Process, y: f64, u: f64, t: &
     if !(y.is_finite() && u > 0.0 && u.is_finite()) {
         return Err(invalid("finite measured value and positive uncertainty required"));
     }
+    // As for the global risks: a normal process PDF about its mean.
+    resolved(
+        process,
+        &|_| u,
+        &[(t.lower, "lower tolerance limit"), (t.upper, "upper tolerance limit"), (Some(y), "measured value")],
+    )?;
+    let (process, t, _, origin) = about_the_mean(process, t, &Acceptance { lower: None, upper: None });
+    let (process, t, y) = (&process, &t, y - origin);
     // Range on the axis of integration of the process PDF (ln η for a lognormal prior): where the likelihood is
     // not zero in floating-point arithmetic, cut where the prior is. It is not cut at the bulk of the prior: a
     // measured value far from it puts the posterior PDF where the prior has almost no probability.
@@ -707,8 +819,15 @@ pub fn guard_band_for_consumer_risk(process: &Process, um: f64, t: &Tolerance, t
     if !(target > 0.0 && target < 1.0) {
         return Err(invalid("the target consumer's risk must lie between 0 and 1"));
     }
+    // The numbers must carry the measurement uncertainty as they are given (the same condition as for the risks).
+    resolved(process, &|_| um, &[(t.lower, "lower tolerance limit"), (t.upper, "upper tolerance limit")])?;
+    // The acceptance limits are formed relative to the mean of a normal process PDF. Formed as given, T + w is
+    // rounded to the floating-point numbers near T: with limits at 10⁹ u_m from zero the guard band moves in
+    // steps of 10⁻⁶ u_m, the risk in steps larger than the tolerance of the search, and the search ends on an
+    // error although the risks themselves are evaluated about the mean.
+    let (process, t, _, _) = about_the_mean(process, t, &Acceptance { lower: None, upper: None });
     guard_band_search(
-        |r| global_risks(process, um, t, &acceptance_from_guard_band(t, 2.0 * r * um)).map(|g| g.consumer),
+        |r| global_risks(&process, um, &t, &acceptance_from_guard_band(&t, 2.0 * r * um)).map(|g| g.consumer),
         target,
     )
 }
@@ -954,6 +1073,41 @@ mod tests {
     }
 
     /// The search for the guard band, on stand-ins for the consumer's risk as a function of r.
+    /// The guard band for a target risk does not depend on where the limits lie: at 10⁹ u_m from zero it is the
+    /// one for the same limits about zero. Formed from the limits as given, T + w moves in steps of 10⁻⁶ u_m
+    /// there and the search ends on an error.
+    #[test]
+    fn guard_band_for_a_target_risk_far_from_zero() {
+        let near = guard_band_for_consumer_risk(
+            &Process::Normal { mean: 0.5, sd: 1.0 },
+            0.1,
+            &Tolerance::new(Some(-2.0), Some(2.0)).unwrap(),
+            0.001,
+        )
+        .unwrap();
+        for offset in [1e6, 1e9, 4e9] {
+            let far = guard_band_for_consumer_risk(
+                &Process::Normal { mean: offset + 0.5, sd: 1.0 },
+                0.1,
+                &Tolerance::new(Some(offset - 2.0), Some(offset + 2.0)).unwrap(),
+                0.001,
+            )
+            .unwrap_or_else(|e| panic!("offset {offset:e}: {e}"));
+            assert!((far - near).abs() < 1e-9, "offset {offset:e}: {far} against {near}");
+        }
+        assert!((near - 0.534_187_568).abs() < 1e-8, "{near}");
+        // Beyond what the numbers carry it is the error of the risks themselves, not a guard band.
+        let e = guard_band_for_consumer_risk(
+            &Process::Normal { mean: 1e13 + 0.5, sd: 1.0 },
+            0.1,
+            &Tolerance::new(Some(1e13 - 2.0), Some(1e13 + 2.0)).unwrap(),
+            0.001,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(e.contains("relative to a value near them"), "{e}");
+    }
+
     #[test]
     fn guard_band_search_checks_the_risk_at_the_root() {
         // A smooth, decreasing risk: 0.05·exp(−r) = 0.001 at r = ln 50.

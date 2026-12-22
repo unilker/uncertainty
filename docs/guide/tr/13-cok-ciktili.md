@@ -44,6 +44,25 @@ Rapor şunları verir:
 
 İki çıktı varsa her iki bölgenin alanı da verilir.
 
+U_y'nin elemanları birbirini götürebilen çarpımların toplamıdır (r(X₁, X₂) = 1 ile Y = X₁ − X₂). Bunlar tek
+çıktılı modeldeki gibi oluşturulur (3.4): her çarpım yuvarlama hatası olmadan, toplam terimleri arasında
+yuvarlama yapılmadan. Böylece U_y yapısı gereği simetriktir ve bir varyans, terimlerinin yuvarlaması yüzünden
+negatif çıkmaz.
+
+**Uyarılar.** Belirsizliğin yayılımı yasası burada birinci mertebedendir; JCGM 102 yüksek mertebe terim vermez. Yasanın
+göremediği durumlar her çıktı için tek çıktılı modelin uyarılarıyla bildirilir (3.9); her ileti çıktının adıyla
+başlar: `zero_sensitivity`, `nonlinear_estimate`, `unseen_dependence`, `beyond_second_order` ve `cancellation`.
+Örtük bir modelde Y_j için iki kez türevi alınabilecek bir ifade yoktur. Bunun yerine model, tahmin
+değerlerinden bir standart belirsizlik uzakta, aynı yönlerde (her girdi, girdi çiftleri, hepsi birlikte) çözülür
+ve her çıktı, duyarlılık katsayılarının verdiği değerle karşılaştırılır; u(y_j)'nin onda birini aşan bir fark
+ya da u(y_j) = 0 iken herhangi bir fark `not_linear` olarak bildirilir. Makinece okunabilir sonuçlarda uyarılar,
+her biri `output`, `code` ve `message` ile `multivariate.gum.warnings` alanındadır; iletiler çıktının standart
+belirsizliğini, u(Y_j)'yi adlandırır. Çare Monte Carlo yöntemidir; korelasyon katsayılarının veya modelin
+biçiminin gözden geçirilmesini isteyen `cancellation` (3.9) bunun dışındadır. JCGM 102 9.3'teki koordinat
+dönüşümü bunları gösterir: u = 0,01 ile (0,001; 0) noktasında genlik `nonlinear_estimate` ve
+`beyond_second_order`, faz `zero_sensitivity` ve `unseen_dependence` uyarılarını taşır ve Monte Carlo yöntemi
+iki kapsam bölgesini de doğrulamaz.
+
 ## 13.3 Monte Carlo yöntemi (Madde 7)
 
 Girdilerin aynı çekilişleri tüm çıktılar için hesaplanır; böylece çıktılar arasındaki korelasyonlar doğrudan
@@ -57,26 +76,48 @@ Girdilerin aynı çekilişleri tüm çıktılar için hesaplanır; böylece çı
   hesaplanır.
 - **GUM bölgelerinin kapsaması**: Monte Carlo çekilişlerinin bu bölgelerin içine düşen oranı.
 
-Uyarlamalı yöntem (7.8.3) her biri max(10⁴, 100/(1 − p)) denemelik en az on bir grup çalıştırır. Grup
-ortalamalarının standart sapmasının iki katı her sonuç için sayısal tolerans içinde kaldığında durur:
-tahminler, standart belirsizlikler, korelasyon matrisinin en büyük özdeğeri, k_p ve k_q.
+Uyarlamalı yöntem (7.8.3) her biri max(10⁴, 100/(1 − p)) denemelik en az on bir parti çalıştırır. Parti
+sonuçlarının ortalamasının standart sapmasının iki katı her sonuç için sayısal tolerans içinde kaldığında
+durur: tahminler, standart belirsizlikler, korelasyon matrisinin en büyük özdeğeri, k_p ve k_q. On bir partiye
+izin vermeyen bir `max_trials` hatadır; bir parti daha `max_trials` sınırını aşacağı için sonuçlar kararlı
+hâle gelmeden duran yöntem `not_converged` uyarısını verir (4.6).
 
 ## 13.4 Doğrulama (Madde 8)
 
 Her iki yöntem aynı kapsam olasılığıyla çalıştırıldığında GUM sonuçları Monte Carlo sonuçlarıyla
-karşılaştırılır. Karşılaştırılan büyüklükler y_j, u(y_j), korelasyon matrisinin λ_maks değeri, k_p ve
+karşılaştırılır (8.3). Karşılaştırılan büyüklükler y_j, u(y_j), korelasyon matrisinin λ_maks değeri, k_p ve
 k_q'dur. Toleranslar Monte Carlo değerlerinden `validation_ndig` anlamlı basamakla (varsayılan 2) oluşturulur.
-Rapor hiper-elipsoidin ve hiper-dikdörtgenin doğrulanıp doğrulanmadığını ayrı ayrı belirtir. Örneğin
-dikdörtgen ortak etkili toplamalı modelde (9.2.3) tahminler, belirsizlikler ve korelasyon uyuşur, ancak
-kapsam bölgelerinin hiçbiri uyuşmaz: GUM'un k_p değeri 2,45, Monte Carlo yöntemininki 2,38'dir.
 
-GUM hiper-elipsoidi doğrulanmadıkça raporlanan sonuç Monte Carlo sonucudur.
+Tek çıktılı modelde olduğu gibi (4.4) bir fark, denemelerin Monte Carlo sonucunda bıraktığı standart hata göz
+önüne alınarak toleransıyla karşılaştırılır; JCGM 102 8.3 not 3, Monte Carlo sonuçlarını toleransların beşte
+biriyle ister. Standart hatalar çekilişlerin bloklarından bulunur: her blok, çalıştırmanın tümü gibi özetlenir
+ve blok sonuçlarının standart sapmasının blok sayısının kareköküne bölümü standart hatadır (en az
+100/(1 − p) çekilişlik en çok 64 blok; böyle sekizden az blok varsa standart hata yoktur ve hiçbir şey karara
+bağlanmaz). Rapordaki tablo her karşılaştırmanın farkını, toleransını, standart hatasını ve sonucunu —
+tolerans içinde, tolerans dışında veya karar verilemedi — verir; rapor hiper-elipsoit ve hiper-dikdörtgen için
+kararı belirtir: doğrulandı, doğrulanmadı veya karar verilemedi. Bir bölgenin kararı, kapsam faktörünün
+yanında tahminleri, standart belirsizlikleri ve λ_maks değerini de kapsar. Örneğin dikdörtgen ortak etkili
+toplamalı modelde (9.2.3) tahminler, belirsizlikler ve korelasyon uyuşur, ancak kapsam bölgelerinin hiçbiri
+uyuşmaz: GUM'un k_p değeri 2,45, Monte Carlo yöntemininki 2,38'dir.
+
+Sonuçlar tek çıktılı modeldeki gibi verilir: GUM belirsizlik yaklaşımının sonuçları ve, Monte Carlo yöntemi
+bunları doğrulamıyorsa, yanlarında o yöntemin sonuçları; ayrıca farklı olan büyüklükleri adlandıran ve JCGM 102
+8.1'in Monte Carlo sonuçlarının kullanılmasının değerlendirilmesi önerisine atıf yapan `not_validated` uyarısı
+(`multivariate.gum.warnings` içinde, `"output": null` ile). Karar verilemeyen bir karşılaştırma GUM belirsizlik
+yaklaşımının sonuçlarını olduğu gibi bırakır ve `validation_inconclusive` uyarısını verir; bu uyarı karara
+bağlanmayan büyüklükleri adlandırır ve kararın beklendiği deneme sayısını tahmin eder (bu standart hatalar
+M^(−1/2) ile azalır); bu sayının sabit deneme sayısı olarak verilmesini veya anlamlı basamak sayısının
+azaltılmasını önerir. `kapsam run --strict`, başka her uyarıda olduğu gibi bu ikisinde de 1 çıkış koduyla
+biter.
 
 ## 13.5 Dikkat edilecek noktalar
 
 - Bir çıktı diğerlerine tam olarak bağlıysa U_y tekildir ve hiper-elipsoit tanımlı değildir. Örneğin
-  empedans için Z² = R² + X²'dir (9.4.2.3 not 2). Program bu durumda bir kapsam faktörü yerine tekilliği
-  bildirir.
+  empedans için Z² = R² + X²'dir (9.4.2.3 not 2). Belirsizliğin yayılımı yasası bir çıktıya sıfır standart
+  belirsizlik verdiğinde de durum aynıdır. Program bu durumda bir kapsam faktörü yerine tekilliği bildirir
+  (`k_ellipsoid` `null` olur), k_p'yi karşılaştırmanın dışında bırakır ve hiper-dikdörtgeni verir. Yalnız GUM
+  belirsizlik yaklaşımı için tekil olan bir kovaryans matrisi, Monte Carlo yönteminin hiper-elipsoidini
+  yerinde bırakır.
 - Gösterge değerleri azsa çok değişkenli t dağılımının kuyrukları kalındır. ν < 4 için Monte Carlo standart
   sapmaları ve korelasyonları M^(−1/2) yerine M^(−(1 − 2/ν)) hızıyla yakınsar: 9.4'te (ν = 3) 10⁶ denemeyle
   1–6 tohumları u(R) için 0,128 Ω ile 0,136 Ω arasında değerler verir, tek tek tohumlar çok daha büyük

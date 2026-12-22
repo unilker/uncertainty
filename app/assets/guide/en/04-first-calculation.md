@@ -75,7 +75,7 @@ Press the red **Calculate** button. The **Results** tab opens.
 L = (1502.2 ± 1.1) mm
 ```
 
-with the explanation that the expanded uncertainty uses k = 2 and corresponds to about 95 %.
+with the explanation that the expanded uncertainty uses k = 2 and corresponds to about 95 %. For this example the sentence goes on: the Monte Carlo method does not validate the interval, and its result is given beside it. Do not worry about it now: chapter [7](07-monte-carlo#table) explains why, using this very example.
 
 **The GUM table.**
 
@@ -97,7 +97,7 @@ with the explanation that the expanded uncertainty uses k = 2 and corresponds to
 
 All sensitivity coefficients are 1, because the model only adds. Notice how the three contributions combine: 0.374 + 0.300 + 0.289 = 0.963, but √(0.374² + 0.300² + 0.289²) = 0.560. Uncertainties do not add up directly; their squares do.
 
-**The Monte Carlo section** gives a slightly larger standard uncertainty (about 0.67 mm). Do not worry about it now: chapter [7](07-monte-carlo#table) explains why, using this very example.
+**The Monte Carlo section** gives a slightly larger standard uncertainty (about 0.67 mm) and the verdict *not validated*, which is what the sentence at the top reports. Chapter [7](07-monte-carlo#table) explains both.
 
 ## Step 7: improve the measurement {#step-improve}
 

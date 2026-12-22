@@ -149,7 +149,7 @@
         "tolerance": 0.0005
       },
       "standard_uncertainty": {
-        "value": 0.909,
+        "value": 0.91,
         "tolerance": 0.005
       }
     },
@@ -157,7 +157,7 @@
       "results": {
         "dp": {
           "conformance_probability": {
-            "value": 0.745,
+            "value": 0.75,
             "tolerance": 0.005
           },
           "accepted": true

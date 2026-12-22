@@ -2,9 +2,10 @@
 seed-dependent check is run with ten seeds other than its own (101-110), with twenty seeds that were not used to set
 any tolerance (201-210, 301-310) and with three further blocks of twenty seeds (4001-4020, 54001-54020, 91001-91020;
 D143), and every seed-dependent result is compared with its reference value and tolerance. Two sets are counted
-separately: the Monte Carlo values that were given the tolerance rule of D113 (`is_mc`), and the other seed-dependent
-values (consensus intervals, Bayesian consensus values, degrees of equivalence, a multicomponent risk), whose
-tolerances were not set by that rule. Writes docs/research/mc-seeds.md.
+separately: the Monte Carlo values by name (`is_mc`), which were given the tolerance rule of D113 from the start, and
+the other seed-dependent values (intervals of the consensus bootstrap, expanded uncertainties of degrees of
+equivalence, multicomponent risks), which kept the tolerances stated in their projects until the rule was applied to them as well (D157).
+Writes docs/research/mc-seeds.md.
 
     cargo build --release -p uncertainty-cli
     python3 tools/research/mc_seeds.py [--exe target/release/kapsam] [--out docs/research/mc-seeds.md]
@@ -75,6 +76,8 @@ files = sorted({f for f, _ in RULE | OTHER})
 N_ALL = len(_seen)
 
 RAW = {}  # (file, what) -> {seed: computed}
+YESNO = set()  # (file, what) of the yes/no outcomes of the comparison of the two methods
+INCONCLUSIVE = {}  # (file, what) -> seeds with which the comparison showed neither outcome
 
 
 def evaluate(seeds, keys):
@@ -96,8 +99,14 @@ def evaluate(seeds, keys):
                 RAW.setdefault((f, c["what"]), {})[seed] = c["computed"]
                 if c["tolerance"] > 0:
                     q = abs(c["computed"] - c["expected"]) / c["tolerance"]
-                else:  # a yes/no outcome (the GUM validation): must not change with the seed
-                    q = 0.0 if c["computed"] == c["expected"] else float("inf")
+                else:  # a yes/no outcome (the GUM validation): no seed may give the opposite outcome
+                    YESNO.add((f, c["what"]))
+                    if c["computed"] is None:
+                        # The trials of this seed do not decide the comparison: neither outcome, counted apart.
+                        INCONCLUSIVE.setdefault((f, c["what"]), set()).add(seed)
+                        q = 0.0
+                    else:
+                        q = 0.0 if c["computed"] == c["expected"] else float("inf")
                 ratios.append(q)
                 key = (Path(f).stem, c["what"])
                 by_value[key] = max(by_value.get(key, 0.0), q)
@@ -185,16 +194,20 @@ for label, seeds in blocks:
     all_fails += [(x, "rule") for x in f1] + [(x, "other") for x in f2]
 other_files = sorted({f for f, _ in OTHER})
 both = sorted({f for f, _ in OTHER} & {f for f, _ in RULE})
-lines += ["", "## Further seeds, and the seed-dependent values outside the rule", "",
+lines += ["", "## Further seeds, and the other seed-dependent values", "",
           f"Besides the {len(RULE)} Monte Carlo values above, {len(OTHER)} recorded values of {len(other_files)} projects "
-          "depend on the seed: intervals of the consensus bootstrap, Bayesian consensus values, degrees of equivalence "
-          "and a multicomponent risk. Their tolerances were not set by the rule above (they were set in the project "
-          "from the sampling error of the reference and of the program, D89 to D93). "
-          f"{len(both)} of these projects also hold values under the rule, so that {len(files)} projects have a "
+          "depend on the seed: intervals of the consensus bootstrap, expanded uncertainties of degrees of equivalence "
+          "(leave-one-out, bilateral, and those of the Bayesian model) and multicomponent risks. Until D157 their tolerances were those set in the projects from the sampling "
+          "error of the reference and of the program (D89 to D93), and 14 of their 3360 comparisons with the eighty "
+          "seeds below lay outside (largest ∣Δ∣/tolerance 1.27, D143). In D157 the rule above was applied to them as "
+          "well: `mc_tolerances.py` takes every recorded value whose result changes with the seed, and the rule set "
+          "12 of these 42 tolerances larger than the one stated in the project (the others were already the larger "
+          "term). None of the eighty seeds enters a tolerance. "
+          f"{len(both)} of these projects also hold Monte Carlo values, so that {len(files)} projects have a "
           "seed-dependent value. The table counts the comparisons outside the tolerance in the twenty seeds above and "
           "in three further blocks of twenty seeds, for the two sets separately. A seed gives the same random stream "
           "in every project, so the comparisons of one seed are not independent trials.", "",
-          "| Seeds | Values under the rule: outside / comparisons | largest ∣Δ∣/tol | Other seed-dependent values: outside / comparisons | largest ∣Δ∣/tol |",
+          "| Seeds | Monte Carlo values: outside / comparisons | largest ∣Δ∣/tol | Other seed-dependent values: outside / comparisons | largest ∣Δ∣/tol |",
           "|---|---:|---:|---:|---:|"]
 lines += rows
 lines += [f"| all eighty seeds | {tot['rule'][0]} / {tot['rule'][1]} | | {tot['other'][0]} / {tot['other'][1]} | |"]
@@ -204,21 +217,39 @@ flags = 0
 for k in sorted(RULE):
     v = RAW.get(k, {})
     series = tuple(repr(v[s]) for s in sorted(v))
-    if len(set(series)) == 1:
-        flags += 1
+    if k in YESNO:
+        flags += len(set(series)) == 1
         continue
     seq.setdefault(series, []).append(k)
 dup = sum(len(v) - 1 for v in seq.values())
-lines += ["", f"Of the {len(RULE)} values under the rule, {flags} did not change with the seed in any of these runs "
-          "(the yes/no outcomes of the GUM validation), and "
-          f"{dup} carry exactly the same sequence of results as another value (the same Monte Carlo sample in a variant "
-          f"of the project): {len(seq)} sequences are distinct."]
+n_all_seeds = len(SEEDS) + sum(len(b) for _, b in blocks)
+opposite = [x for x, _ in all_fails if x[5] == 0] + [x for x in fails if x[5] == 0]
+lines += ["", f"Of the {len(RULE)} Monte Carlo values, {len(YESNO)} are yes/no outcomes of the comparison of the "
+          f"two methods (the validation of the GUM uncertainty framework), and {dup} of the others carry exactly the "
+          "same sequence of results as another value (the same Monte Carlo sample in a variant of the project): "
+          f"{len(seq)} sequences are distinct.", "",
+          f"The yes/no outcomes over all {n_all_seeds} seeds (101–110 and the eighty above). The comparison has three "
+          "outcomes: the interval is validated, it is not, or the trials do not decide (`validation-verdicts.md`); the "
+          "third matches neither recorded outcome and is counted here, not among the comparisons outside the "
+          f"tolerance. {flags} of the {len(YESNO)} outcomes were the recorded one with every seed"
+          + ("; no seed gave the opposite of a recorded outcome." if not opposite else
+             f"; {len(opposite)} comparisons gave the opposite of the recorded outcome (in the tables above).")]
+if INCONCLUSIVE:
+    lines += ["", "The outcomes for which the trials of some seeds did not decide:", "",
+              f"| Project | Value | Recorded outcome | Undecided, of {n_all_seeds} seeds | Seeds |", "|---|---|---|---:|---|"]
+    for (f, w), seeds in sorted(INCONCLUSIVE.items()):
+        e = next(c["expected"] for c in _done[(f, min(seeds))] if c["what"] == w)
+        lines.append(f"| {Path(f).stem} | {w} | {'validated' if e == 1 else 'not validated'} | {len(seeds)} | "
+                     f"{', '.join(map(str, sorted(seeds)))} |")
+    lines += ["", "With the project's own seed each of these comparisons gives the recorded outcome (`kapsam check`). "
+              "They stay reference values: a comparison that the trials do not decide does not contradict the "
+              "recorded outcome, and a recorded outcome is withdrawn where seeds give both outcomes (D112)."]
 if all_fails:
     lines += ["", "Comparisons outside the tolerance in the eighty seeds:", "",
               "| Project | Seed | Value | Set | Computed | Reference | Tolerance | ∣Δ∣/tol |", "|---|---|---|---|---|---|---|---|"]
-    lines += [f"| {Path(f).stem} | {s} | {w} | {'under the rule' if k == 'rule' else 'other'} | {c:.6g} | {e:.6g} | {t:.3g} | {q:.2f} |"
+    lines += [f"| {Path(f).stem} | {s} | {w} | {'Monte Carlo value' if k == 'rule' else 'other'} | {c:.6g} | {e:.6g} | {t:.3g} | {q:.2f} |"
               for (f, s, w, c, e, t, q), k in sorted(all_fails, key=lambda x: (x[0][1], x[0][0], x[0][2]))]
-# The values outside the rule that were outside their tolerance, by value (D143).
+# The other seed-dependent values that were outside their tolerance, by value (D143).
 by_other = {}
 for (f, s, w, c, e, t, q), k in all_fails:
     if k == "other":
@@ -226,7 +257,7 @@ for (f, s, w, c, e, t, q), k in all_fails:
         by_other[(f, w, e, t)] = (n + 1, max(m, q))
 n_seeds = sum(len(b) for _, b in blocks)
 if by_other:
-    lines += ["", "The values outside the rule with a comparison outside the tolerance; the mean and the standard "
+    lines += ["", "The other seed-dependent values with a comparison outside the tolerance; the mean and the standard "
               f"deviation are those of the program's result over the {n_seeds} seeds:", "",
               f"| Project | Value | Reference ± tolerance | Outside, of {n_seeds} seeds | largest ∣Δ∣/tol | "
               "(mean − reference)/tol | s.d./tol |", "|---|---|---|---:|---:|---:|---:|"]
@@ -240,9 +271,9 @@ if by_other:
               "printed interval, which has fewer digits, separately; the two half-life projects record none). Such a "
               "reference is one sample estimate, rounded to its last digit; "
               "the last two columns give the distance of the program's mean from it and the program's seed-to-seed "
-              "standard deviation in units of the tolerance. The references and the tolerances were not changed after "
-              "these runs (D142)."]
-lines += ["", "The seed-dependent values outside the rule:", "", "| Project | Values |", "|---|---|"]
+              "standard deviation in units of the tolerance. The references were not changed after these runs "
+              "(D142); the tolerances are those of the rule (D157), which no seed of these runs enters."]
+lines += ["", "The other seed-dependent values:", "", "| Project | Values |", "|---|---|"]
 for f in other_files:
     lines.append(f"| {Path(f).stem} | {', '.join(sorted(w for g, w in OTHER if g == f))} |")
 Path(_args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -79,6 +79,24 @@ PDF suits properties that cannot be negative, such as the radial error motion of
 (Annex B). A lognormal PDF suits environmental concentrations (JCGM GUM-5 Example 10). A required R_C needs a
 fixed `u`.
 
+**Limits far from zero.** The risks depend only on the differences between the limits, the mean of the process
+PDF and the measured values. For a normal process PDF the program forms these differences first and integrates
+about the mean, so that the results do not change when all of them are shifted by the same amount: a
+1 kg weight with limits of ±0.5 mg gives the same risks stated in kilograms as stated as deviations from the
+nominal value. The numbers of a project file are read with about sixteen significant digits, however. A
+limit, a measured value or the mean of the process PDF that lies more than about 7 × 10¹⁰ u from zero no longer
+carries the measurement uncertainty: it would be rounded on reading by an amount that counts, and nothing would
+show it. The program then ends with an error that names the number and asks for the limits, the process PDF and
+the measured values to be stated relative to a value near them. The guard band for a required R_C is searched
+about the mean in the same way. The acceptance limits that are reported are the floating-point numbers nearest
+to the tolerance limits less the guard band, and the risks are reported at these limits: far from zero R_C
+then differs slightly from the requirement (by 5 × 10⁻⁶ of its value in an example with limits at
+4 × 10¹⁰ u). A gamma or lognormal PDF is tied to zero and
+cannot be restated; for it the error says that the risks cannot be evaluated, for a lognormal PDF, which is
+integrated on a logarithmic axis, already from about 10⁹ u from zero for numbers far from 1. In a
+`multicomponent_conformity` project (11.5) the option `--trials N` of `kapsam run` replaces `global_trials`
+where the project gives it.
+
 **Specific risks with a prior.** In a project of its own with a `process`, `"posterior": true` computes the
 conformance probability of each result from the posterior PDF g(η | η_m) ∝ g₀(η)·h(η_m | η). The prior g₀ is
 the process PDF; the likelihood is normal with the u of the result (u_rel·η_m with `u_relative`; JCGM 106 6.2,

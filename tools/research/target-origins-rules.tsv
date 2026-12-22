@@ -14,6 +14,44 @@ gum5-e4-gravimetric-gas-mixture	.*	program-script	tools/research/gum5/ex4_compos
 # --- values of another program
 tur-guard-band-*	.*	external	Suncal 1.7.1	guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example
 
+# --- values that a source prints with fewer digits, differently or not at all, recomputed from its data
+emue-e3.4-soil-lead-iso21748	gum\.(standard|expanded)_uncertainty	script	tools/research/derived_values.py	w·√(Σ relative variances) and 2u; the example prints u′² = 0.002 526, u′ ≈ 5 % and (27.8 ± 2.8) mg/kg
+emue-e6.5-ephedrine-wada-decision-limit	conformity\.acceptance_upper	script	tools/research/derived_values.py	T + z₀.₉₅·u; the example sets the decision limit at 11 µg/mL
+eurachem-compliance-b1-nickel-steel	conformity\.(acceptance_(lower|upper)|results\[batch\]\.conformance_probability)	script	tools/research/derived_values.py	limits and conformance probability of the normal distribution; the example prints the acceptance zone 16.2 % to 17.8 % Ni
+eurachem-compliance-b2-upper-limit-t	conformity\.(acceptance_upper|results\[batch\]\.conformance_probability)	script	tools/research/derived_values.py	limit and probability of the t distribution with ν = 8; the example prints k = 1.86, g = 4.1 ng/g and the limit 204.1 ng/g
+eurachem-compliance-b3-banned-substance-*	conformity\.(acceptance_upper|results\[sample\]\.conformance_probability)	script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)
+gum5-e10-tspm-global-risks-*	conformity\.(conforming|consumer_risk|producer_risk)	script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)
+gum5-e10-tspm-specific-risks	conformity\.results\[.*\]\.conformance_probability	script	tools/research/derived_values.py	posterior conformance probability by quadrature; the guide prints about 11 % for 0.225 mg/m³
+gum5-e9-torque-slope-ols	gum\.effective_dof	script	tools/research/derived_values.py	Welch–Satterthwaite formula for the slope; 9.5.1.4 prints 2.7
+gum5-e9-torque-slope-ols	gum\.expanded_uncertainty	script	tools/research/derived_values.py	half the width of the interval of Table 9.3, which prints no U
+gum5-e9-torque-slope-wls	gum\.expanded_uncertainty	script	tools/research/derived_values.py	half the width of the interval of Table 9.3, which prints no U
+gum5-e2-benzo-a-pyrene	gum\.standard_uncertainty	script	tools/research/derived_values.py	square root of the variance of 2.4.1.2 (4.1 × 10⁻⁶ ng²); the text prints u = 0.002 ng
+mupr-b1-nitrate	topdown\.recovery\.statistic	script	tools/research/derived_values.py	|1 − R̄|/u(R̄) with R̄ = 0.389/0.4; Eq. (B1.3) prints 0.982, with R̄ rounded to 0.972
+ilac-p14-cmc-floor-weight-10kg	gum\.reported_expanded_uncertainty	script	tools/research/derived_values.py	the larger of U and the CMC of the project (ILAC P14, 5.5); the CMC is an illustrative number, not one of a source
+iupac2024-3a-argentometric-titration-ksp	multivariate\.gum\.(estimate|u)\[c_NaCl\]	script	tools/research/derived_values.py	mass balance at the endpoint in closed form and its law of propagation; the example prints the relative difference from the conventional estimate, 0.24 %, and u = 0.026 mmol/L
+iupac2024-4a-water-hardness	gum\.estimate	script	tools/research/derived_values.py	the measurement model with the printed inputs; the example prints u(H) ≈ 3 mg/L
+iupac2024-4b-silicon-isotopic-abundances	multivariate\.gum\.r\(x28, x(29|30)\)	script	tools/research/derived_values.py	law of propagation with the analytic Jacobian; the example prints the abundances and their standard uncertainties
+mupr-b1-nitrate	topdown\.recovery\.mean_percent	script	tools/research/derived_values.py	0.389/0.4; the guide prints fewer digits
+nordtest-8-bod-pt	topdown\.(bias\[u\(bias\)\]\.rms|level\[relative\]\.relative_expanded_percent)	script	tools/research/derived_values.py	root mean square of the biases of Table 6 (the handbook prints 3.76) and U = 2u_c (the handbook prints 9.7 → 10 %)
+tr569-ex8-copper-r-review	control_chart\.review\.f	script	tools/research/derived_values.py	0.0975²/0.0957² = 1.0380; the example prints 1.037
+nist-tn1900-e13-thermal-expansion-gaussian-9?	gum\.estimate	script	tools/research/derived_values.py	the measurement model with the printed inputs; TN 1900 prints 1.73 × 10⁻⁵ K⁻¹
+jcgm101-9.2.4-additive-dominant-rectangular	mcm\.standard_uncertainty	script	tools/research/derived_values.py	√103, the standard deviation of the output distribution; Table 4 prints 10.1
+iupac2024-4i-argentometric-titration	mcm\.standard_uncertainty	script	tools/research/derived_values.py	NumPy Monte Carlo, 10⁷ draws; the example prints u = 0.026 mmol/L
+quam-a1-cadmium-standard	gum\.(standard|kragten)_uncertainty	script	tools/research/derived_values.py	law of propagation and Kragten's spreadsheet method; A1 prints 0.9 mg/L
+quam-a3-hcl-titration	gum\.(standard|kragten)_uncertainty	script	tools/research/derived_values.py	law of propagation and Kragten's spreadsheet method; Table A3.3 prints u(y)² = 3.34 × 10⁻⁸ and u_c = 0.00018 mol/L
+ufs-a4-vitamin-a-porridge-4g	sampling\.mean	script	tools/research/derived_values.py	mean of the forty values of Table A4.3; the guide prints 341 µg/100 g
+gum5-e5-ghg-inventory-agriculture*	mcm\.(estimate|standard_uncertainty)	script	tools/research/derived_values.py	exact expectation and standard deviation of the sum of products; the guide evaluates the law of propagation only (4282.04 kt, 835.16 kt)
+gum5-e12-between-bottle-homogeneity-bayes	proficiency\.homogeneity\.(tau_hpd_upper|sigma_hpd_(lower|upper))	script	tools/research/derived_values.py	limits of Table 12.3, printed relative to µ, times the mean of the data
+cg18-h4-400g-error-function	error_function\.u_coefficients\[0\]	script	tools/research/derived_values.py	square root of the printed variance of a₁, 5.109 × 10⁻⁸ (mg/g)²; the guide prints u(a₁) = 0.000 23 mg/g
+
+# --- values printed in another form or in another place of the document
+tr569-ex11-micropipette-tolerance	.*	printed		Example 11 prints the action limits as 1.00 ± 0.01 mL
+jcgm102-9.4-resistance-reactance*	multivariate\.gum\.r\(X, Z\)	printed		Table 11 prints 1 − r(X, Z) = 0.749 × 10⁻²
+jcgm106-9.5-ball-bearings	conformity\.conforming	printed		the example of 9.5.4 prints the non-conformance probability 0.042 (about 4.2 %)
+iso5725-2-c3-creosote-oil	precision_experiment\.relationships\[.*	printed		Tables 1–4 of 8.5, which fit the relationships to the data of C.3
+ea402-s12-water-meter-mean-error	gum\.coverage_factor	printed		S12.15 refers to Table E.1, which prints k = 2,28 for ν_eff = 10
+cg18-h1-220g-zero	gum\.effective_dof	printed		H1.3/A prints ν_eff = 4, the truncated value (unrounded 4.53)
+
 # --- projects whose reference statement names a recomputation: every value
 bettencourt2026-fluoranthene-*	.*	script	tools/generators/bettencourt2026.py	recomputed in the generator from the data of Supplementary Material 06; χ², s(R) and the weighted mean agree with the workbook
 bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od	gum\.estimate	script	tools/research/qnmr/isrd_budgets.py	recomputed from the printed inputs; the printed integral ratio has two digits
@@ -44,6 +82,7 @@ iupac2024-4h-cadmium-standard-beta-mcm	mcm\.interval_(low|high)	script	tools/res
 iupac2024-4h-cadmium-standard-beta-mcm	.*	printed		Example 4H
 iupac2024-5c-benzoic-acid-purity-beta	mcm\.interval_(low|high)	script	tools/research/derived_values.py	quantiles of the beta distribution (SciPy)
 iupac2024-5c-benzoic-acid-purity-beta	.*	printed		Example 5C
+mupr-b6-sediment-22-pt	topdown\.recovery\.(mean|sd)_percent	script	tools/research/derived_values.py	mean and standard deviation of the fifteen recoveries of Table B6.3; the guide prints the mean as 0.9174
 mupr-b6-sediment-22-pt	topdown\.recovery\.chi_squared	script	tools/research/derived_values.py	χ² about the weighted mean of Eq. (16); Eq. (B6.7) prints 8.80
 mupr-b6-sediment-22-pt	topdown\.level\[20\]\.value	script	tools/generators/gen_topdown.py	20 mg/kg divided by the printed mean recovery
 mupr-b6-sediment-22-pt	.*	printed		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)
@@ -72,6 +111,9 @@ cg18-h1-b-weighing-result	error_function\.in_use\.(slope\[0\]|global_slope\[0\]|
 cg18-h2-a-weighing-result	error_function\.in_use\.expanded_at_lower\[[12]\]	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)
 cg18-h3-a-weighing-result	error_function\.u_coefficients\[0\]	script	tools/generators/cg18inuse.py	weighted fit of C2.2-18b; the printed value differs (F98)
 cg18-h3-b-weighing-result	error_function\.(u_coefficients\[0\]|in_use\.(slope\[0\]|beta_squared))	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)
+cg18-h[13]-?-weighing-result	error_function\.coefficients\[0\]	script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)
+cg18-h2-a-weighing-result	error_function\.coefficients\[0\]	script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits without the sign
+cg18-h3-a-weighing-result	error_function\.in_use\.(expanded|global)_at_lower\[0\]	script	tools/research/derived_values.py	U(W) at zero load, 2√α_W² (7.4.1-6); the guide prints α_W² = 62.133 kg²
 cg18-h?-?-weighing-result	.*	printed		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)
 jcgm101-9.3-mass-calibration*	mcm\.(estimate|standard_uncertainty|interval_low|interval_high)	script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64)
 jcgm101-9.3-mass-calibration*	.*	printed		Table 6
@@ -92,9 +134,9 @@ emue-e2.2-vacuum-gauge-sum-model-*	gum\.estimate	script	tools/generators/emue.py
 nist-tn1900-e4-pitot-tube	(gum|mcm)\.(estimate|standard_uncertainty|interval_low|interval_high)	script	tools/generators/tn1900.py	printed values × √2 (the factor 2 missing in the example, see the project note)
 nist-tn1900-e3-falling-ball-viscometer	gum\.standard_uncertainty	script	tools/research/derived_values.py	first-order law of propagation; TN 1900 gives the Monte Carlo value 1.11 mPa s
 tr569-table1-zinc	.*	script	tools/research/derived_values.py	mean, s, limits and counts from the values of Table 1; TR 569 prints the chart without the numbers
+tr569-ex12-pooling-sr-srw	control_chart\.precision\.(s_r|s_between)	script	tools/research/derived_values.py	one-way analysis of variance of the eight runs; footnote 24 prints both ten times too small (F53)
 tr569-ex12-pooling-sr-srw	control_chart\.precision\.s_rw	script	tools/research/derived_values.py	√(s_r² + s_between²); footnote 24 prints 0.0272 (F53)
 jcgm101-9.2.4-additive-dominant-rectangular	gum\.standard_uncertainty	script	tools/research/derived_values.py	√103; Table 4 prints 10.1
-jcgm101-9.2.3-additive-rectangular	mcm\.interval_(low|high)	open		stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance. Without a shown origin the two values serve as regression values: they detect a change of the program's result beyond the tolerance, and the analytic value lies inside that tolerance
 jcgm106-7.4-motor-oil-viscosity	conformity\.capability_index	script	tools/research/derived_values.py	C_m from Formula (12); the example prints p_c
 jcgm101-9.4-comparison-loss-x0?0-correlated-higher-order	gum\.(estimate|standard_uncertainty)	script	tools/research/derived_values.py	closed form for bivariate normal inputs: E = x₁² + 2u², V = 4x₁²u² + 4u⁴(1 + r²); GUM-5 Table 16.2 prints two digits
 jcgm101-9.4-comparison-loss-x0?0-correlated-higher-order	mcm\..*	script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64), as in the first-order project

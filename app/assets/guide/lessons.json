@@ -227,7 +227,7 @@
    "tr": "Yeterlilik testinin atanan değeri"
   },
   "en": "The same results evaluated with two robust estimators: Algorithm A and the median. Robust statistics keep a few outlying laboratories from moving the assigned value.",
-  "tr": "Aynı sonuçlar iki dayanıklı kestiriciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler."
+  "tr": "Aynı sonuçlar iki dayanıklı tahmin ediciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler."
  },
  {
   "prefix": "iso13528-e4",
@@ -897,7 +897,7 @@
    "tr": "Numune alma: lapada A vitamini"
   },
   "en": "Small test portions make the sampling variance large; with 4 g portions the estimated analytical variance becomes negative, which shows the limits of the method. A control chart of duplicates is included.",
-  "tr": "Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda kestirilen analitik varyans negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır."
+  "tr": "Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda tahmin edilen analitik varyans negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır."
  },
  {
   "prefix": "ufs-a6",
@@ -1207,6 +1207,6 @@
    "tr": "Gy'nin numune alma teorisi"
   },
   "en": "The fundamental sampling error of an enzyme in chicken feed, estimated from particle size and properties.",
-  "tr": "Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden kestirilir."
+  "tr": "Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden tahmin edilir."
  }
 ]

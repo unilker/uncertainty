@@ -596,7 +596,7 @@ pub(super) fn workbook(p: &Project, a: &ProficiencyAnalysis, lang: Lang) -> Resu
           "Algoritma A: her yineleme kendi sütununda; sonuç, C.3.1'in durdurma kuralını sağlayan ilk yinelemedir."),
         t(lang,
           "Homogeneity: one-way analysis of the replicate results (B.3) and the criteria of B.2. The Bayesian between-unit estimate is not recomputed here.",
-          "Homojenlik: tekrar sonuçlarının tek yönlü analizi (B.3) ve B.2'nin ölçütleri. Bayesçi numuneler arası kestirim burada yeniden hesaplanmaz."),
+          "Homojenlik: tekrar sonuçlarının tek yönlü analizi (B.3) ve B.2'nin ölçütleri. Bayesçi numuneler arası tahmin burada yeniden hesaplanmaz."),
     ]);
     let mut all = vec![info, sc];
     all.extend(sheets);

@@ -30,7 +30,8 @@ jobs:
       - run: flutter test
         working-directory: app
   standalone:
-    # The settled c1 findings recomputed from the documents' own data with NumPy only, without KAPSAM.
+    # The settled c1 findings recomputed from the documents' own data with NumPy only, without KAPSAM, and the
+    # slope of the error function of EURAMET cg-18 H3.4 with the range that the rounding of its inputs allows.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,10 +40,12 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy
       - run: python3 -W error tools/research/c1_standalone.py
+      - run: python3 -W error tools/research/cg18/h34_error_function.py --check
   records:
     # The records of the reference values against the library: no Monte Carlo dispersion statistic is a reference
     # value where an input has no fourth moment; every reference value has one row of origin and is compared by the
-    # program; the values that no source prints are recomputed without the program (NumPy, SciPy).
+    # program; the values that no source prints are recomputed without the program (NumPy, SciPy); the verdicts of
+    # the validation by the Monte Carlo method, as recorded and with five other seeds, are those of the record.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +58,7 @@ jobs:
       - run: python3 -W error tools/research/heavy_tail_targets.py --check --no-seeds
       - run: python3 -W error tools/research/target_origins.py --check
       - run: python3 -W error tools/research/derived_values.py --check
+      - run: python3 -W error tools/research/validation_verdicts.py --check
   coverage:
     # Share of the Rust code that the tests execute; the numerical engine (core/) must stay above 90 % of lines.
     runs-on: ubuntu-latest

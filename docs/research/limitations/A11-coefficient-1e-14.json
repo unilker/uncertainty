@@ -1,0 +1,63 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Three quantities, one correlation coefficient 1e-14 from 1; the matrix is positive definite"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "1e7 * (X2 - X1) + X3"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.0,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X3",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.0,
+          "sd": 1
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 0.99999999999999
+      },
+      {
+        "a": "X1",
+        "b": "X3",
+        "r": 0.5
+      },
+      {
+        "a": "X2",
+        "b": "X3",
+        "r": 0.50000005
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

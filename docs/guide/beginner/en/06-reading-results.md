@@ -71,7 +71,7 @@ If the Monte Carlo method is switched on (**Settings**), a second block follows:
 - **Coverage interval**: the interval that contains 95 % (or the probability you chose) of the simulated results. *Shortest* is the narrowest such interval, *probabilistically symmetric* leaves 2.5 % on each side. For an asymmetric result the two differ, and the estimate is not in the middle.
 - A **histogram** of the simulated results, with the GUM interval for comparison.
 
-**Validation of the GUM result.** The program compares the ends of the GUM interval with the Monte Carlo interval. *Validated* means that the simpler GUM result is good enough at the requested number of digits. *Not validated* means that the two differ: then prefer the Monte Carlo result, or find out why (chapter [7](07-monte-carlo.md#disagree)).
+**Validation of the GUM result.** The program compares the ends of the GUM interval with the Monte Carlo interval. There are three verdicts. *Validated* means that the simpler GUM result is good enough at the requested number of digits. *Not validated* means that the two differ by more than the tolerance: the sentence of the reported result then says so and gives the Monte Carlo result beside the GUM result; consider using the Monte Carlo result, or find out why (chapter [7](07-monte-carlo.md#disagree)). *Inconclusive* means that the Monte Carlo trials do not decide the comparison. It is no evidence against the GUM result, which stands; a warning says about how many trials would decide.
 
 <a id="checks"></a>
 
@@ -83,7 +83,7 @@ For library examples (and for your own projects if you entered expected values),
 
 ## Warnings
 
-Warnings point to things you should check: a zero sensitivity coefficient, a result outside a physical limit, a validation that failed, too few Monte Carlo trials. A warning is not an error, but never ignore one without understanding it.
+Warnings point to things you should check: a zero sensitivity coefficient, a result outside a physical limit, a GUM interval that the Monte Carlo method does not validate, a comparison that the Monte Carlo trials do not decide. A warning is not an error, but never ignore one without understanding it.
 
 <a id="questions"></a>
 

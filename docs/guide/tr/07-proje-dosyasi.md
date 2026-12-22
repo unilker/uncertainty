@@ -48,6 +48,9 @@ kalmaz. Metin alanları (başlıklar, tanımlar, açıklamalar, notlar, referans
 Beklenen değerler bu durumda ayrıca: `gum.bounded_low`, `gum.bounded_high` (kesilmiş aralık) ve `mcm.bounded_fraction`,
 `mcm.bounded_estimate`, `mcm.bounded_standard_uncertainty`, `mcm.bounded_low`, `mcm.bounded_high`.
 
+Bir girdi çifti `correlations` içinde bir kez yer alabilir; aynı çiftin farklı değerlerle iki kez verilmesi
+hatadır (aynı değerle iki kez verilirse kabul edilir).
+
 Bir girdinin `dof` alanı GUM yaklaşımındaki serbestlik derecesidir (varsayılan ∞; A tipi dağılımlar bunu
 kendileri belirler).
 
@@ -84,12 +87,17 @@ grubun üyelerinin `dof` değeri aynı ve sonlu olmalıdır. Her grup Welch–Sa
 
 Yazılmayan alanlar gösterilen varsayılanları alır. `coverage_factor`, `coverage_probability`'yi geçersiz kılar; `"dominant_rectangular": true`, k'yı en büyük dikdörtgen katkının normal dağılımla konvolüsyonundan alır (UKAS M3003 Ek C, bölüm 3.7) ve `coverage_factor` ile birlikte kullanılamaz; `adaptive`,
 `trials`'ı geçersiz kılar; Monte Carlo kapsam olasılığı varsayılan olarak GUM sonucununkidir. Yöntemlerden
-birini atlamak için `"gum": null` veya `"mcm": null` yazınız.
+birini atlamak için `"gum": null` veya `"mcm": null` yazınız. Uyarlamalı yöntemin `max_trials` değeri,
+max(100/(1 − p), 10⁴) denemelik partilerinden ikisine izin vermelidir (çok çıktılı modelde on birine, 13.3).
+
+Makinece okunabilir sonuçlar (`--format json`) uyarıları `{ "code", "message" }` listeleri olarak taşır:
+`gum.warnings` (3.9), `mcm.warnings` (4.6) ve çok çıktılı modelde ilgili çıktıyı (`output`) da veren
+`multivariate.gum.warnings` (13.2) ile `multivariate.mcm.warnings`.
 
 ## 7.5 `reporting`
 
 `significant_digits` (varsayılan 2), `decimal_places` (anlamlı basamak yerine), `rounding` (`ea4_02` varsayılan, `half_even`,
-`half_up`, `up`), `cmc` (`expanded` veya `relative_percent`: raporlanabilecek en küçük U, ILAC P14 5.5), `uncorrected_bias` (model projeleri: `bias`, `u_bias`, `strategy` `ue` | `rssu` | `rssu_k` |
+`half_up`, `up`; 6.1), `cmc` (`expanded` veya `relative_percent`: raporlanabilecek en küçük U, ILAC P14 5.5), `uncorrected_bias` (model projeleri: `bias`, `u_bias`, `strategy` `ue` | `rssu` | `rssu_k` |
 `sumu` | `sumu_max`; bölüm 6.3).
 
 ## 7.6 `topdown`
@@ -420,7 +428,11 @@ dağılımı verir (NIST Decision Tree).
 Program, alanı adıyla belirten bir iletiyle şunları reddeder: bilinmeyen alanlar; `model`, `topdown`,
 `proficiency`, `calibration`, `precision_experiment`, `multivariate`, `control_chart`, `sampling`, `error_function`, `multicomponent_conformity` ve `consensus` bölümlerinden birden fazlasını içeren veya hiçbirini içermeyen proje; tutarsız seçenekler (örneğin `sd` ile birlikte `expanded`); `levels`
 verilmemiş mutlak top-down bileşenleri; hiçbir bileşenin geçerli olmadığı bir düzey; Monte Carlo yönteminde
-korelasyonlu normal olmayan girdiler; sonlu olmayan veriler.
+korelasyonlu normal olmayan girdiler; bir korelasyon matrisi oluşturmayan korelasyon katsayıları veya farklı
+değerlerle iki kez verilen bir çift; `max_trials` değeri iki partiye izin vermeyen uyarlamalı Monte Carlo
+yöntemi; kayan noktalı sayıların ölçüm belirsizliğini taşıyamayacağı kadar sıfırdan uzak tolerans sınırları,
+ölçülen değerler veya süreç olasılık yoğunluğu ortalaması ya da süreç olasılık yoğunluğundan o kadar uzak
+sınırlar (11.3); sonlu olmayan veriler.
 
 ## 7.16 `expected`
 
@@ -434,9 +446,17 @@ değerlendirmesi olmadan `conformity`) atlanmaz: `kapsam check` projeyi başarı
 satır kayıtlı referans değerlerin ve yapılan karşılaştırmaların sayısını verir; `--no-mcm` ile dışarıda
 bırakılan Monte Carlo değerlerinin sayısı da yazılır.
 
+Kayıtlı bir karar (`gum_validated`, `ellipsoid_validated`, `rectangle_validated`), çalıştırmanın kararıyla
+karşılaştırılır; bu kararın üçüncü bir değeri vardır: denemelerin karara bağlamadığı bir karşılaştırma
+(`inconclusive`, 4.4) ne `true` ne de `false` ile eşleşir ve denetim başarısız olur. `kapsam check` ve
+rapordaki tablo iki kararı sözcüklerle yazar; makinece okunabilir sonuçlar bunları `computed` (1, 0 veya
+`null`) ve `expected` alanlarının yanında `computed_verdict` ve `expected_verdict` olarak verir. Bir karar,
+yalnız tohuma bağlı olmadığı yerde kaydedilmeye değerdir (`docs/research/mc-seeds.md`).
+
 * `gum`: `estimate`, `standard_uncertainty`, `expanded_uncertainty`, `coverage_factor`, `effective_dof`,
   `kragten_uncertainty`
-* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false)
+* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false:
+  4.4'teki karşılaştırmanın kararı, doğrulandı veya doğrulanmadı)
 * `topdown`:
   * `components`: `{ "<ad>": değer }` — bir bileşenin standart belirsizliği (bağılsa yüzde)
   * `bias`: `{ "<ad>": { "mean", "rms", "mean_u_reference" } }`

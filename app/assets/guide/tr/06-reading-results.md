@@ -63,7 +63,7 @@ Monte Carlo yöntemi açıksa (**Ayarlar**), ikinci bir blok gelir:
 - **Kapsam aralığı**: benzetilmiş sonuçların %95'ini (ya da seçtiğiniz olasılığı) içeren aralık. *En kısa*, böyle aralıkların en darıdır; *olasılıksal simetrik*, her iki tarafta %2,5 bırakır. Asimetrik bir sonuçta ikisi farklıdır ve tahmin ortada değildir.
 - Karşılaştırma için GUM aralığıyla birlikte benzetilmiş sonuçların bir **histogramı**.
 
-**GUM sonucunun doğrulanması.** Program GUM aralığının uçlarını Monte Carlo aralığıyla karşılaştırır. *Doğrulandı*, daha basit olan GUM sonucunun istenen basamak sayısında yeterince iyi olduğu anlamına gelir. *Doğrulanmadı*, ikisinin farklı olduğu anlamına gelir: o zaman Monte Carlo sonucunu tercih edin ya da nedenini bulun ([7. bölüm](07-monte-carlo#disagree)).
+**GUM sonucunun doğrulanması.** Program GUM aralığının uçlarını Monte Carlo aralığıyla karşılaştırır. Üç karar vardır. *Doğrulandı*, daha basit olan GUM sonucunun istenen basamak sayısında yeterince iyi olduğu anlamına gelir. *Doğrulanmadı*, ikisinin toleranstan fazla ayrıldığı anlamına gelir: raporlanan sonucun cümlesi bunu söyler ve GUM sonucunun yanında Monte Carlo sonucunu verir; Monte Carlo sonucunu kullanmayı değerlendirin ya da nedenini bulun ([7. bölüm](07-monte-carlo#disagree)). *Karar verilemedi*, Monte Carlo denemelerinin karşılaştırmayı karara bağlamadığı anlamına gelir. Bu, GUM sonucunun aleyhine bir kanıt değildir; GUM sonucu geçerliliğini korur ve bir uyarı karar için yaklaşık kaç deneme gerektiğini söyler.
 
 ## Referans değerlerle karşılaştırma {#checks}
 
@@ -71,7 +71,7 @@ Kütüphane örnekleri için (ve beklenen değerleri girdiyseniz kendi projeleri
 
 ## Uyarılar {#warnings}
 
-Uyarılar denetlemeniz gereken şeyleri gösterir: sıfır bir duyarlılık katsayısı, fiziksel bir sınırın dışında bir sonuç, başarısız bir doğrulama, çok az Monte Carlo denemesi. Bir uyarı hata değildir, ama hiçbirini anlamadan geçmeyin.
+Uyarılar denetlemeniz gereken şeyleri gösterir: sıfır bir duyarlılık katsayısı, fiziksel bir sınırın dışında bir sonuç, Monte Carlo yönteminin doğrulamadığı bir GUM aralığı, Monte Carlo denemelerinin karara bağlamadığı bir karşılaştırma. Bir uyarı hata değildir, ama hiçbirini anlamadan geçmeyin.
 
 ## Sonuçlarla ilgili sık sorular {#questions}
 

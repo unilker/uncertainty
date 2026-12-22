@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::multivariate::MultivariateAnalysis;
+use uncertainty_core::mcm::Comparison;
 
 pub(super) struct MvLabels {
     pub implicit: &'static str,
@@ -31,8 +32,13 @@ pub(super) struct MvLabels {
     pub tolerance: &'static str,
     pub validated: &'static str,
     pub not_validated: &'static str,
+    pub inconclusive: &'static str,
+    pub standard_error: &'static str,
+    pub validation_marks: &'static str,
+    pub no_standard_errors: &'static str,
     pub singular: &'static str,
     pub rectangle_statement: &'static str,
+    pub gum_refuted: &'static str,
     pub region_statement: &'static str,
     pub seed: &'static str,
     pub chart: &'static str,
@@ -59,16 +65,21 @@ const MV_EN: MvLabels = MvLabels {
     gum_coverage: "Fraction of the Monte Carlo draws inside the GUM regions: ellipsoid {e}, rectangle {r}.",
     trials: "trials",
     adaptive: "adaptive procedure (7.8.3), {h} applications",
-    not_converged: "the adaptive procedure stopped at the maximum number of trials before the results stabilized",
+    not_converged: "the adaptive procedure stopped before the results stabilized, because a further batch would exceed the largest number of trials allowed",
     validation: "Validation of the GUM framework (JCGM 102 clause 8)",
-    validation_note: "Absolute differences between the GUM and Monte Carlo results compared with the numerical tolerances for {n} significant digits (7.8.2).",
+    validation_note: "Absolute differences between the GUM and Monte Carlo results compared with the numerical tolerances for n_dig = {n} (7.8.2), given the standard errors that the trials leave in the Monte Carlo results.",
     quantity: "Quantity",
     difference: "Difference",
     tolerance: "Tolerance",
     validated: "validated",
     not_validated: "not validated",
-    singular: "not defined: the covariance matrix of the outputs is singular (dependent outputs, JCGM 102 9.4.2.3 note 2)",
-    rectangle_statement: "{p} coverage region ({m}): hyper-rectangle y_j ± k_q u(y_j), k_q = {kq} (the outputs are dependent: no hyper-ellipsoid)",
+    inconclusive: "inconclusive",
+    standard_error: "Standard error",
+    validation_marks: "✓ within the tolerance, ✗ beyond it, ? not decided by the Monte Carlo results: the difference lies within twice the standard error of the tolerance (8.3 note 3 asks for Monte Carlo results to one fifth of the tolerances).",
+    no_standard_errors: "The trials are too few to estimate the standard errors of the Monte Carlo results: no comparison is decided.",
+    singular: "not defined: the covariance matrix of the output quantities is singular (output quantities that depend on each other, JCGM 102 9.4.2.3 note 2, or one whose standard uncertainty is zero)",
+    rectangle_statement: "{p} coverage region ({m}): hyper-rectangle y_j ± k_q u(y_j), k_q = {kq} (the covariance matrix of the output quantities is singular: no hyper-ellipsoid)",
+    gum_refuted: "GUM; not validated by the Monte Carlo method, whose results follow",
     region_statement: "{p} coverage region ({m}): {region}, k_p = {kp}; rectangle k_q = {kq}",
     seed: "seed",
     chart: "Monte Carlo draws with the coverage ellipses (GUM dotted, Monte Carlo solid) and the GUM rectangle (dashed)",
@@ -95,16 +106,21 @@ const MV_TR: MvLabels = MvLabels {
     gum_coverage: "GUM bölgelerinin içindeki Monte Carlo çekilişlerinin oranı: elipsoit {e}, dikdörtgen {r}.",
     trials: "deneme",
     adaptive: "uyarlamalı yöntem (7.8.3), {h} uygulama",
-    not_converged: "uyarlamalı yöntem sonuçlar kararlı hâle gelmeden en büyük deneme sayısında durdu",
+    not_converged: "uyarlamalı yöntem, bir parti daha izin verilen en büyük deneme sayısını aşacağı için sonuçlar kararlı hâle gelmeden durdu",
     validation: "GUM yaklaşımının doğrulanması (JCGM 102 Madde 8)",
-    validation_note: "GUM ve Monte Carlo sonuçları arasındaki mutlak farklar {n} anlamlı basamak için sayısal toleranslarla karşılaştırılmıştır (7.8.2).",
+    validation_note: "GUM ve Monte Carlo sonuçları arasındaki mutlak farklar, denemelerin Monte Carlo sonuçlarında bıraktığı standart hatalar göz önüne alınarak, n_dig = {n} için sayısal toleranslarla karşılaştırılmıştır (7.8.2).",
     quantity: "Büyüklük",
     difference: "Fark",
     tolerance: "Tolerans",
     validated: "doğrulandı",
     not_validated: "doğrulanmadı",
-    singular: "tanımsız: çıktıların kovaryans matrisi tekildir (bağımlı çıktılar, JCGM 102 9.4.2.3 not 2)",
-    rectangle_statement: "{p} kapsam bölgesi ({m}): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = {kq} (çıktılar bağımlıdır: hiper-elipsoit yok)",
+    inconclusive: "karar verilemedi",
+    standard_error: "Standart hata",
+    validation_marks: "✓ tolerans içinde, ✗ toleransın dışında, ? Monte Carlo sonuçları karar vermeye yetmiyor: fark, toleransa standart hatanın iki katından daha yakındır (8.3 not 3, Monte Carlo sonuçlarının toleransların beşte biriyle elde edilmesini ister).",
+    no_standard_errors: "Deneme sayısı, Monte Carlo sonuçlarının standart hatalarını tahmin etmeye yetmemektedir: hiçbir karşılaştırma karara bağlanamamıştır.",
+    singular: "tanımsız: çıktı büyüklüklerinin kovaryans matrisi tekildir (birbirine bağımlı çıktı büyüklükleri, JCGM 102 9.4.2.3 not 2, veya standart belirsizliği sıfır olan bir çıktı büyüklüğü)",
+    rectangle_statement: "{p} kapsam bölgesi ({m}): hiper-dikdörtgen y_j ± k_q u(y_j), k_q = {kq} (çıktı büyüklüklerinin kovaryans matrisi tekildir: hiper-elipsoit yoktur)",
+    gum_refuted: "GUM; Monte Carlo yöntemiyle doğrulanmamıştır, o yöntemin sonuçları aşağıdadır",
     region_statement: "{p} kapsam bölgesi ({m}): {region}, k_p = {kp}; dikdörtgen k_q = {kq}",
     seed: "tohum",
     chart: "Kapsam elipsleri (GUM noktalı, Monte Carlo düz) ve GUM dikdörtgeni (kesikli) ile Monte Carlo çekilişleri",
@@ -136,89 +152,155 @@ fn fixed(x: f64, k: usize, lang: Lang) -> String {
     }
 }
 
-/// The results to report: Monte Carlo unless the GUM ellipsoid is validated.
-fn preferred(a: &MultivariateAnalysis) -> (&'static str, Vec<f64>, Vec<f64>, f64, f64, f64) {
-    let gum_ok = a.validation.as_ref().map_or(a.mcm.is_none(), |v| v.ellipsoid_validated);
-    match (&a.gum, &a.mcm) {
-        (Some(g), _) if gum_ok => (
-            "GUM",
-            g.estimate.clone(),
-            g.standard_uncertainties.clone(),
-            g.k_ellipsoid,
-            g.k_rectangle,
-            g.coverage_probability,
+/// The warnings of the law of propagation in the language of the report, each with the output quantity that it
+/// concerns.
+pub fn gum_warning_texts(a: &MultivariateAnalysis, lang: Lang) -> Vec<String> {
+    a.gum
+        .iter()
+        .flat_map(|g| g.warnings.iter())
+        .map(|(output, w)| crate::for_several_outputs(output, warning_text(w, lang)))
+        .collect()
+}
+
+fn output_names(a: &MultivariateAnalysis) -> Vec<String> {
+    a.model.outputs.iter().map(|o| o.name.clone()).collect()
+}
+
+/// The outcome of the comparison with the Monte Carlo method where it is not
+/// a validation, with its code: the results of the GUM uncertainty framework
+/// are not validated (JCGM 102:2011, 8.3), or the comparison shows nothing
+/// because the Monte Carlo run does not determine its results well enough
+/// (8.3 note 3).
+pub fn validation_texts(a: &MultivariateAnalysis, lang: Lang) -> Vec<(&'static str, String)> {
+    let Some(v) = &a.validation else {
+        return Vec::new();
+    };
+    let verdict = v.verdict();
+    if verdict == Verdict::Validated {
+        return Vec::new();
+    }
+    let rows = v.rows(&output_names(a));
+    let named = |outcome: Comparison| {
+        rows.iter().filter(|r| r.outcome == outcome).map(|r| r.what.clone()).collect::<Vec<_>>().join(", ")
+    };
+    let trials = a.mcm.as_ref().map_or(0, |m| m.trials);
+    // The results compared here are moments and quantiles: their standard errors fall as M^(−1/2).
+    let needed = rows
+        .iter()
+        .filter_map(|r| uncertainty_core::mcm::trials_factor(r.difference, r.tolerance, r.standard_error, 2.0))
+        .fold(None, |a: Option<f64>, f| Some(a.map_or(f, |a| a.max(f))))
+        .map(|f| trials as f64 * f);
+    let advice = super::more_trials_advice(needed, false, false, v.ndig, lang);
+    let more = super::more_trials_advice(None, false, false, 1, lang);
+    let text = match (verdict, lang) {
+        (Verdict::NotValidated, Lang::En) => format!(
+            "the Monte Carlo method does not validate the results of the GUM uncertainty framework: the differences \
+             from the Monte Carlo results exceed the numerical tolerances for n_dig = {} in {} (JCGM 102:2011, 8.3) — \
+             consider using the Monte Carlo results instead (8.1)",
+            v.ndig,
+            named(Comparison::Beyond)
         ),
-        (_, Some(m)) => (
-            "MCM",
-            m.estimate.clone(),
-            m.standard_uncertainties.clone(),
-            m.k_ellipsoid,
-            m.k_rectangle,
-            m.coverage_probability,
+        (Verdict::NotValidated, Lang::Tr) => format!(
+            "Monte Carlo yöntemi GUM belirsizlik yaklaşımının sonuçlarını doğrulamamaktadır: Monte Carlo \
+             sonuçlarından farklar şu büyüklüklerde n_dig = {} için sayısal toleransları aşmaktadır: {} (JCGM \
+             102:2011, 8.3) — bunun yerine Monte Carlo sonuçlarının kullanılmasını değerlendiriniz (8.1)",
+            v.ndig,
+            named(Comparison::Beyond)
         ),
-        (Some(g), None) => (
-            "GUM",
-            g.estimate.clone(),
-            g.standard_uncertainties.clone(),
-            g.k_ellipsoid,
-            g.k_rectangle,
-            g.coverage_probability,
+        (_, Lang::En) if v.standard_errors.is_none() => format!(
+            "the comparison with the Monte Carlo method does not show whether the results of the GUM uncertainty \
+             framework are valid: {trials} trials are too few to estimate the standard errors of the Monte Carlo \
+             results (JCGM 102:2011, 8.3 note 3, asks for Monte Carlo results to one fifth of the numerical \
+             tolerances) — {more}"
         ),
-        (None, None) => ("", Vec::new(), Vec::new(), f64::NAN, f64::NAN, f64::NAN),
+        (_, Lang::Tr) if v.standard_errors.is_none() => format!(
+            "Monte Carlo yöntemiyle karşılaştırma, GUM belirsizlik yaklaşımının sonuçlarının geçerli olup olmadığını \
+             göstermemektedir: {trials} deneme Monte Carlo sonuçlarının standart hatalarını tahmin etmeye \
+             yetmemektedir (JCGM 102:2011, 8.3 not 3, Monte Carlo sonuçlarının sayısal toleransların beşte biriyle \
+             elde edilmesini ister) — {more}"
+        ),
+        (_, Lang::En) => format!(
+            "the comparison with the Monte Carlo method does not show whether the results of the GUM uncertainty \
+             framework are valid: in {} the difference from the Monte Carlo result lies within twice the standard \
+             error, which the {trials} trials leave in that result, of the numerical tolerance for n_dig = {} (JCGM \
+             102:2011, 8.3 note 3, asks for Monte Carlo results to one fifth of the numerical tolerances) — {advice}",
+            named(Comparison::Unclear),
+            v.ndig
+        ),
+        (_, Lang::Tr) => format!(
+            "Monte Carlo yöntemiyle karşılaştırma, GUM belirsizlik yaklaşımının sonuçlarının geçerli olup olmadığını \
+             göstermemektedir: şu büyüklüklerde Monte Carlo sonucundan fark, n_dig = {} için sayısal toleransa, \
+             {trials} denemenin o sonuçta bıraktığı standart hatanın iki katından daha yakındır: {} (JCGM 102:2011, \
+             8.3 not 3, Monte Carlo sonuçlarının sayısal toleransların beşte biriyle elde edilmesini ister) — {advice}",
+            v.ndig,
+            named(Comparison::Unclear)
+        ),
+    };
+    let code = if verdict == Verdict::NotValidated { "not_validated" } else { "validation_inconclusive" };
+    vec![(code, text)]
+}
+
+/// One set of results: the method, the estimates, the standard uncertainties, the coverage factors of the
+/// hyper-ellipsoid (NaN where the covariance matrix has no inverse) and of the hyper-rectangle, and the coverage
+/// probability.
+type Stated = (String, Vec<f64>, Vec<f64>, f64, f64, f64);
+
+/// The results to state, as for one output quantity (JCGM 102 8.1): those of the GUM uncertainty framework
+/// where it was applied — the program does not choose for the user — and beside them those of the Monte Carlo
+/// method where it does not validate them. A comparison that shows nothing leaves the results of the GUM
+/// uncertainty framework standing, with the warning.
+fn stated(a: &MultivariateAnalysis, lang: Lang) -> Vec<Stated> {
+    let d = mv_labels(lang);
+    let refuted = a.validation.as_ref().is_some_and(|v| v.verdict() == Verdict::NotValidated);
+    let gum = a.gum.as_ref().map(|g| {
+        let kp = if uncertainty_core::multivariate::is_singular(&g.covariance) { f64::NAN } else { g.k_ellipsoid };
+        let method = if refuted { d.gum_refuted } else { "GUM" };
+        let (y, u) = (g.estimate.clone(), g.standard_uncertainties.clone());
+        (method.to_string(), y, u, kp, g.k_rectangle, g.coverage_probability)
+    });
+    let mcm = a.mcm.as_ref().map(|m| {
+        let (y, u) = (m.estimate.clone(), m.standard_uncertainties.clone());
+        ("MCM".to_string(), y, u, m.k_ellipsoid, m.k_rectangle, m.coverage_probability)
+    });
+    match (gum, mcm) {
+        (Some(g), Some(m)) if refuted => vec![g, m],
+        (Some(g), _) => vec![g],
+        (None, Some(m)) => vec![m],
+        (None, None) => Vec::new(),
     }
 }
 
 /// One statement per output (estimate and standard uncertainty) and one for
-/// the coverage region.
+/// the coverage region, for each set of results that is stated.
 pub(super) fn statements(a: &MultivariateAnalysis, lang: Lang) -> Vec<String> {
     let d = mv_labels(lang);
-    let (method, y, u, kp, kq, p) = preferred(a);
-    if method.is_empty() {
-        return Vec::new();
-    }
-    let mut out: Vec<String> = a
-        .model
-        .outputs
-        .iter()
-        .enumerate()
-        .map(|(j, o)| {
+    let mut out = Vec::new();
+    for (method, y, u, kp, kq, p) in stated(a, lang) {
+        for (j, o) in a.model.outputs.iter().enumerate() {
             let unit = o.unit.clone().map(|x| format!(" {x}")).unwrap_or_default();
-            format!(
+            out.push(format!(
                 "{} = {}{unit}, u({}) = {}{unit} ({method})",
                 o.name,
                 at_u(y[j], u[j], lang),
                 o.name,
                 fmt_num(u[j], 2, lang)
-            )
-        })
-        .collect();
-    let dependent = a.mcm.as_ref().is_some_and(|m| m.k_ellipsoid.is_nan())
-        || a.gum.as_ref().is_some_and(|g| is_singular(&g.covariance));
-    if a.model.n_outputs() > 1 && dependent {
+            ));
+        }
+        if a.model.n_outputs() < 2 {
+            continue;
+        }
+        // No hyper-ellipsoid where the covariance matrix of the method has no inverse.
+        let region = if kp.is_nan() { d.rectangle_statement } else { d.region_statement };
         out.push(
-            d.rectangle_statement
+            region
                 .replace("{p}", &fmt_pct(p, 3, lang, true))
-                .replace("{m}", method)
-                .replace("{kq}", &fmt_num(kq, 3, lang)),
-        );
-    } else if a.model.n_outputs() > 1 {
-        out.push(
-            d.region_statement
-                .replace("{p}", &fmt_pct(p, 3, lang, true))
-                .replace("{m}", method)
+                .replace("{m}", &method)
                 .replace("{region}", d.ellipsoid)
                 .replace("{kp}", &fmt_num(kp, 3, lang))
                 .replace("{kq}", &fmt_num(kq, 3, lang)),
         );
     }
     out
-}
-
-/// True when the covariance matrix has no Cholesky factor with pivots above
-/// 10⁻⁷ of the standard deviations (dependent outputs).
-fn is_singular(cov: &[Vec<f64>]) -> bool {
-    let m = cov.len();
-    !uncertainty_core::mcm::cholesky(cov).is_some_and(|l| (0..m).all(|j| l[j][j] > 1e-7 * cov[j][j].sqrt()))
 }
 
 fn matrix_table(s: &mut String, names: &[String], m: &[Vec<f64>], lang: Lang) {
@@ -265,7 +347,7 @@ fn results_block(
         let _ = writeln!(s, "{}:\n", d.correlation);
         matrix_table(s, &names, r, lang);
         let _ = writeln!(s, "{} ({}):\n", d.regions, fmt_pct(p, 3, lang, true));
-        let singular = kp.is_nan() || is_singular(cov);
+        let singular = kp.is_nan() || uncertainty_core::multivariate::is_singular(cov);
         let mut e = if singular {
             format!("- {}: {}", d.ellipsoid, d.singular)
         } else {
@@ -447,71 +529,51 @@ pub(super) fn markdown(
             );
         }
     }
-    if let Some(m) = a.mcm.as_ref().filter(|m| !m.warnings.is_empty()) {
+    // Warnings of the law of propagation, each with its output quantity, the outcome of the comparison where
+    // it is not a validation, then the warnings of the Monte Carlo method.
+    let mut listed = gum_warning_texts(a, lang);
+    listed.extend(validation_texts(a, lang).into_iter().map(|(_, text)| text));
+    listed.extend(a.mcm.iter().flat_map(|m| m.warnings.iter()).map(|w| mcm_warning_text(w, lang)));
+    if !listed.is_empty() {
         let _ = writeln!(s, "## {}\n", l.warnings);
-        for w in &m.warnings {
-            let _ = writeln!(s, "- {}", mcm_warning_text(w, lang));
+        for w in listed {
+            let _ = writeln!(s, "- {w}");
         }
         let _ = writeln!(s);
     }
     if let Some(v) = &a.validation {
         let _ = writeln!(s, "## {}\n", d.validation);
         let _ = writeln!(s, "{}\n", d.validation_note.replace("{n}", &v.ndig.to_string()));
-        let _ = writeln!(s, "| {} | {} | {} | |\n|---|---:|---:|---|", d.quantity, d.difference, d.tolerance);
-        let ok = |x: bool| if x { "✓" } else { "✗" };
-        for (j, o) in a.model.outputs.iter().enumerate() {
+        let _ = writeln!(
+            s,
+            "| {} | {} | {} | {} | |\n|---|---:|---:|---:|---|",
+            d.quantity, d.difference, d.tolerance, d.standard_error
+        );
+        for row in v.rows(&output_names(a)) {
             let _ = writeln!(
                 s,
-                "| {} | {} | {} | {} |",
-                o.name,
-                fmt_num(v.d_estimate[j], 2, lang),
-                fmt_num(v.delta[j], 1, lang),
-                ok(v.d_estimate[j] <= v.delta[j])
-            );
-            let _ = writeln!(
-                s,
-                "| u({}) | {} | {} | {} |",
-                o.name,
-                fmt_num(v.d_uncertainty[j], 2, lang),
-                fmt_num(v.delta[j], 1, lang),
-                ok(v.d_uncertainty[j] <= v.delta[j])
-            );
-        }
-        if a.model.n_outputs() > 1 {
-            let _ = writeln!(
-                s,
-                "| λ_max | {} | {} | {} |",
-                fmt_num(v.d_lambda, 2, lang),
-                fmt_num(v.rho, 1, lang),
-                ok(v.d_lambda <= v.rho)
-            );
-            if v.d_kp.is_nan() {
-                let _ = writeln!(s, "| k_p | — | — | — |");
-            } else {
-                let _ = writeln!(
-                    s,
-                    "| k_p | {} | {} | {} |",
-                    fmt_num(v.d_kp, 2, lang),
-                    fmt_num(v.kappa_p, 1, lang),
-                    ok(v.d_kp <= v.kappa_p)
-                );
-            }
-            let _ = writeln!(
-                s,
-                "| k_q | {} | {} | {} |",
-                fmt_num(v.d_kq, 2, lang),
-                fmt_num(v.kappa_q, 1, lang),
-                ok(v.d_kq <= v.kappa_q)
+                "| {} | {} | {} | {} | {} |",
+                row.what,
+                fmt_num(row.difference, 2, lang),
+                fmt_num(row.tolerance, 1, lang),
+                row.standard_error.map_or("—".to_string(), |x| fmt_num(x, 2, lang)),
+                match row.outcome {
+                    Comparison::Within => "✓",
+                    Comparison::Beyond => "✗",
+                    Comparison::Unclear => "?",
+                }
             );
         }
         let _ = writeln!(s);
-        let word = |x: bool| if x { d.validated } else { d.not_validated };
-        if v.kappa_p.is_nan() || v.d_kp.is_nan() {
-            let _ = writeln!(s, "- {}: {}", d.ellipsoid, d.singular);
-        } else {
-            let _ = writeln!(s, "- {}: {}", d.ellipsoid, word(v.ellipsoid_validated));
-        }
-        let _ = writeln!(s, "- {}: {}\n", d.rectangle, word(v.rectangle_validated));
+        let _ =
+            writeln!(s, "{}\n", if v.standard_errors.is_some() { d.validation_marks } else { d.no_standard_errors });
+        let word = |x: Verdict| match x {
+            Verdict::Validated => d.validated,
+            Verdict::NotValidated => d.not_validated,
+            Verdict::Inconclusive => d.inconclusive,
+        };
+        let _ = writeln!(s, "- {}: {}", d.ellipsoid, v.ellipsoid.map_or(d.singular, word));
+        let _ = writeln!(s, "- {}: {}\n", d.rectangle, word(v.rectangle));
     }
     for st in statements(a, lang) {
         let _ = writeln!(s, "**{}:** {st}\n", l.reported);

@@ -363,7 +363,12 @@ fn evaluate(text: Result<String, String>, opts: Result<String, String>) -> Value
             .model()
             .and_then(|a| a.gum.as_ref())
             .map(|g| g.warnings.iter().map(|w| report::warning_text(w, lang)).collect::<Vec<_>>())
-            .unwrap_or_default(),
+            .unwrap_or_default()
+            .into_iter()
+            .chain(e.model().into_iter().flat_map(|a| project::model_signals(a, lang)).map(|(_, text)| text))
+            .chain(report::multivariate_gum_warning_texts(&e, lang))
+            .chain(report::multivariate_validation_warning_texts(&e, lang))
+            .collect::<Vec<_>>(),
         "mcm_warnings": report::mcm_warning_texts(&e, lang),
     });
     if opts.get("markdown").and_then(Value::as_bool).unwrap_or(false) {

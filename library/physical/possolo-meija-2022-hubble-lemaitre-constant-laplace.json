@@ -6,28 +6,28 @@
     "field": "physical",
     "title": {
       "en": "Hubble–Lemaître constant from 22 mutually inconsistent estimates: Bayesian consensus with Laplace effects (Possolo & Meija 2022)",
-      "tr": "Birbiriyle tutarsız 22 kestirimden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)"
+      "tr": "Birbiriyle tutarsız 22 tahminden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)"
     },
     "description": {
       "en": "Recent estimates of H₀ (Planck's excluded) are more dispersed than their uncertainties suggest. The model H₀,j = H₀ + λ_j + ε_j with Laplace experiment effects λ_j (standard deviation τ), as the NIST Decision Tree recommends, and Gaussian errors with the reported u_j blends them into a consensus value.",
-      "tr": "H₀'ın son kestirimleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir."
+      "tr": "H₀'ın son tahminleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir."
     },
     "explanation": [
       {
         "en": "The standard deviation of the 22 estimates is 2.76 and the median of their uncertainties 1.95 (km/s)/Mpc, so a preliminary τ is √(2.76² − 1.95²) = 1.95 (km/s)/Mpc.",
-        "tr": "22 kestirimin standart sapması 2,76, belirsizliklerinin ortancası 1,95 (km/s)/Mpc'dir; ön kestirim τ = √(2,76² − 1,95²) = 1,95 (km/s)/Mpc."
+        "tr": "22 tahminin standart sapması 2,76, belirsizliklerinin medyanı 1,95 (km/s)/Mpc'dir; ön tahmin τ = √(2,76² − 1,95²) = 1,95 (km/s)/Mpc."
       },
       {
         "en": "Priors as in the Stan code of the book: H₀ ~ N(67.4, 100²); τ half-Cauchy with median mad(x) = 1.4826 × median|x − median(x)| = 2.89107 (km/s)/Mpc. The Laplace effects have scale τ/√2, so that τ is their standard deviation.",
-        "tr": "Önseller kitabın Stan kodundaki gibidir: H₀ ~ N(67,4, 100²); τ ortancası mad(x) = 1,4826 × ortanca|x − ortanca(x)| = 2,89107 (km/s)/Mpc olan yarım Cauchy. Laplace etkilerinin ölçeği τ/√2'dir, böylece τ bunların standart sapmasıdır."
+        "tr": "Önseller kitabın Stan kodundaki gibidir: H₀ ~ N(67,4, 100²); τ medyanı mad(x) = 1,4826 × medyan|x − medyan(x)| = 2,89107 (km/s)/Mpc olan yarım Cauchy. Laplace etkilerinin ölçeği τ/√2'dir, böylece τ bunların standart sapmasıdır."
       },
       {
         "en": "The likelihood of each estimate is the convolution of a Laplace and a Gaussian density, which has a closed form in erfc; the posterior of (H₀, τ) is evaluated on a two-dimensional grid instead of by MCMC (the book: Stan, 4 chains of 10⁶ iterations).",
-        "tr": "Her kestirimin olabilirliği bir Laplace ve bir normal yoğunluğun evrişimidir ve erfc ile kapalı bir biçimi vardır; (H₀, τ) sonsalı MCMC yerine iki boyutlu bir ızgarada hesaplanır (kitap: Stan, 10⁶ yinelemeli 4 zincir)."
+        "tr": "Her tahminin olabilirliği bir Laplace ve bir normal yoğunluğun evrişimidir ve erfc ile kapalı bir biçimi vardır; (H₀, τ) sonsalı MCMC yerine iki boyutlu bir ızgarada hesaplanır (kitap: Stan, 10⁶ yinelemeli 4 zincir)."
       },
       {
         "en": "Posterior: H₀ = 71.69 (km/s)/Mpc, u = 0.66 (km/s)/Mpc, median τ = 2.03 (km/s)/Mpc, as printed. Compared with Planck's 67.36(54), z = (71.69 − 67.36)/√(0.66² + 0.54²) = 5.1: the Hubble tension.",
-        "tr": "Sonsal: basılı değerlerle aynı, H₀ = 71,69 (km/s)/Mpc, u = 0,66 (km/s)/Mpc, τ ortancası 2,03 (km/s)/Mpc. Planck'ın 67,36(54) değeriyle karşılaştırma: z = (71,69 − 67,36)/√(0,66² + 0,54²) = 5,1; Hubble gerilimi."
+        "tr": "Sonsal: basılı değerlerle aynı, H₀ = 71,69 (km/s)/Mpc, u = 0,66 (km/s)/Mpc, τ medyanı 2,03 (km/s)/Mpc. Planck'ın 67,36(54) değeriyle karşılaştırma: z = (71,69 − 67,36)/√(0,66² + 0,54²) = 5,1; Hubble gerilimi."
       }
     ],
     "tags": [
@@ -46,7 +46,7 @@
       },
       {
         "en": "The DerSimonian–Laird estimate (Gaussian effects) is shown for comparison.",
-        "tr": "Karşılaştırma için DerSimonian–Laird kestirimi (normal etkiler) de gösterilmiştir."
+        "tr": "Karşılaştırma için DerSimonian–Laird tahmini (normal etkiler) de gösterilmiştir."
       }
     ],
     "sources": [
@@ -198,7 +198,7 @@
     },
     "reference": {
       "en": "Possolo & Meija (2022), p. 150: posterior mean 71.69 (km/s)/Mpc, standard deviation 0.66 (km/s)/Mpc, median of τ 2.03 (km/s)/Mpc (Stan). numpy grid (2000 × 1500): 71.6915, 0.6603, 2.0336.",
-      "tr": "Possolo & Meija (2022), s. 150: sonsal ortalama 71,69 (km/s)/Mpc, standart sapma 0,66 (km/s)/Mpc, τ ortancası 2,03 (km/s)/Mpc (Stan). numpy ızgara (2000 × 1500): 71,6915, 0,6603, 2,0336."
+      "tr": "Possolo & Meija (2022), s. 150: sonsal ortalama 71,69 (km/s)/Mpc, standart sapma 0,66 (km/s)/Mpc, τ medyanı 2,03 (km/s)/Mpc (Stan). numpy ızgara (2000 × 1500): 71,6915, 0,6603, 2,0336."
     }
   }
 }

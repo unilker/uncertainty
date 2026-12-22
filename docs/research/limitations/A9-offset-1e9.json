@@ -1,0 +1,27 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "A quantity of 0.001 with u = 1e-7, carried through an offset of 1e9"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "(X1 + 1e9) - 1e9"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.001,
+          "sd": 1e-07
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

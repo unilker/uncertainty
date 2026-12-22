@@ -1,0 +1,46 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "A result of the GUM uncertainty framework that the Monte Carlo method does not validate"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "a * b / c"
+    },
+    "inputs": [
+      {
+        "name": "a",
+        "distribution": {
+          "type": "normal",
+          "mean": 32,
+          "sd": 0.5
+        }
+      },
+      {
+        "name": "b",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.9,
+          "sd": 0.025
+        }
+      },
+      {
+        "name": "c",
+        "distribution": {
+          "type": "triangular",
+          "lower": 0.265,
+          "upper": 1.735
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

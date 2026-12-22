@@ -32,8 +32,9 @@ Options of `run`:
 | `--format md`, `html`, `json`, `pdf` | Markdown, self-contained HTML with charts, machine-readable results, or a PDF document (A4, without the charts); by default taken from the extension of `--output`, otherwise Markdown |
 | `--output FILE` (`-o`) | write the report to a file |
 | `--no-mcm` | skip the Monte Carlo evaluation |
-| `--trials N` | fixed number of Monte Carlo trials (overrides the project) |
+| `--trials N` | fixed number of Monte Carlo trials (overrides the project; in a conformity project that gives `global_trials`, that number as well, 11) |
 | `--seed S` | random-number seed (overrides the project) |
+| `--strict` | exit status 1 if the result carries a warning of the GUM uncertainty framework or of the Monte Carlo method, if the estimate lies outside the physical bounds of the measurand, or if the comparison with the Monte Carlo method does not validate the result — whether it refutes it (`not_validated`) or leaves it undecided (`validation_inconclusive`, 4.4). The report is written all the same; the warnings are repeated on standard error with their codes, in English whatever the language of the report (for scripts that must not pass such a result on unseen). The option concerns projects with a measurement model, with one or several output quantities; the results of the other project types carry no such warnings, and the option changes nothing for them |
 
 Options of `check`:
 
@@ -50,7 +51,7 @@ intended use (ISO/IEC 17025:2017 7.11.2), which also covers the laboratory's own
 The report identifies the software by version, git commit and commit date ("-modified" if the build
 had uncommitted changes), compiler and platform, gives the date and options and the SHA-256 digest of the whole set of
 checked files; summarizes the outcome by method; lists every project with its source, the number of values compared,
-the largest ratio of difference to tolerance and the SHA-256 of the file (which holds its inputs, reference values and
+the largest ratio of difference to tolerance and the first twelve hexadecimal digits of the SHA-256 of the file (which holds its inputs, reference values and
 settings such as seeds, numbers of trials and rounding); and lists any value outside its tolerance. The laboratory's
 own projects, given with `--lab`, are listed in a section of their own. It ends with a line for the signature of
 the person who checked it. A laboratory would typically run

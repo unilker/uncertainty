@@ -1,0 +1,27 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Square root of a normal quantity at 1 with u = 1.01"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "sqrt(X1)"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 1,
+          "sd": 1.01
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

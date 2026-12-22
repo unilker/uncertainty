@@ -7,6 +7,10 @@ reproduces the areas of Table 11.1 to +-0.1. Also: RMSR and AIC/AICc/BIC with th
 (chi^2 = sum of squared residuals / u0^2, 2m data, 4n+2 parameters), and the MCM of 11.5.4 for n = 5, 6, 7
 (1e5 trials). Output: MCM n=6 65.45 +- 1.55 (printed 65.4 +- 1.6); n=5 65.93 +- 1.51 (65.3 +- 1.5);
 n=7 65.40 +- 1.57 (65.0 +- 1.5); minima AIC n=6, AICc n=4, BIC n=4 (printed: n=2 for all three).
+The 38 pixels are those that the compendium of the EMUE project lists in its Example E5.1.5 (shifted by
+(-1, -1); research log, addendum to F85), so that the data are not in question. GUM-5 prints the Monte Carlo
+result for n = 6 twice: 65.4 in 11.5.5 and 65.0 in 11.6.1. The last line gives the result for n = 6 when the
+curve parameter is normalised without the closing chord ('text'): 65.47 +- 1.55, against 65.45 +- 1.55 with it.
 Run: python3 -I tools/research/gum5/ex11_fourier_area.py (numpy).
 """
 import numpy as np
@@ -54,3 +58,6 @@ rng=np.random.default_rng(11)
 for n in (5,6,7):
     A=np.array([fit(P+rng.uniform(-0.5,0.5,P.shape),n,'close')[1] for _ in range(100000)])
     print('MCM n',n,round(A.mean(),2),round(A.std(ddof=1),2), np.round(np.quantile(A,[0.025,0.975]),2))
+rng=np.random.default_rng(11)
+A=np.array([fit(P+rng.uniform(-0.5,0.5,P.shape),6,'text')[1] for _ in range(100000)])
+print('MCM n 6, parameter normalised without the closing chord',round(A.mean(),2),round(A.std(ddof=1),2))

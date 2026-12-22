@@ -34,8 +34,13 @@ probability and the kind of interval (shortest or probabilistically symmetric).
 - U has at most two significant digits (5.3). The program warns in the statement when
   `reporting.significant_digits` is larger.
 - An accredited laboratory shall not report an uncertainty smaller than its CMC (5.5). With
-  `"reporting": { "cmc": { "expanded": … } }` (or `"relative_percent"`) the program reports max(U, CMC) and says
-  so in the statement. The library project `ilac-p14-cmc-floor-weight-10kg` shows this.
+  `"reporting": { "cmc": { "expanded": … } }` (or `"relative_percent"`) the program reports max(U, CMC). Where
+  the CMC is reported, the statement says that the reported expanded uncertainty is the CMC and gives the
+  evaluated expanded uncertainty with its coverage factor and coverage probability; the comparison with the
+  Monte Carlo method (4.4) is that of the evaluated interval, and its sentence names that interval. The library
+  project `ilac-p14-cmc-floor-weight-10kg` shows this. The rule holds for the
+  number that is printed: where rounding to two significant digits would take U below the CMC (a CMC of 1.04
+  to 1.0), U is rounded upwards instead (1.1), and the statement says so.
 
 ## 6.3 Results not corrected for a known bias
 
@@ -80,8 +85,12 @@ A mass fraction cannot exceed 1 g/g, a concentration cannot be negative. When y 
   coverage interval; the estimate moves away from the bound and the interval is usually narrower than the
   truncated GUM interval.
 
-If the estimate itself lies outside the bounds, the statement says so and the restricted Monte Carlo result
-should be reported. Library project: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (999.8 +0.2/−1.5 mg/g, as printed).
+If the estimate itself lies outside the bounds, the statement says so, the result carries the warning
+`estimate_outside_bounds` (3.9) and the restricted Monte Carlo result should be reported. When even y ± U lies wholly outside the bounds, no part of the GUM interval is possible for
+the measurand: the program then gives no truncated interval (`bounded.gum_interval` is `null` and
+`bounded.gum_outside` is `true` in the machine-readable results) and the statement says that the GUM
+uncertainty framework gives no interval here. Library project: `bipm-isrd-06-qnmr-ba-btmsb-d4-cd3od` (999.8 +0.2/−1.5 mg/g,
+as printed).
 
 ## 6.4 Contents of a report
 
@@ -100,3 +109,28 @@ Reports are available as Markdown, self-contained HTML (charts as SVG; light and
 bytes, so the SHA-256 of a filed PDF can be checked) and JSON (all values in full precision, for further
 processing). Turkish reports use the decimal comma and the
 prefixed per-cent sign (%95).
+
+## 6.5 Results that need a second look
+
+The program checks the arithmetic of an evaluation. It does not see whether the model describes the measurement,
+whether an input is missing, whether the distributions, the correlations and the degrees of freedom are those of
+the measurement, or whether the values are entered in the units that the model assumes. A result should not go
+into a certificate, a test report or a statement of conformity as it stands where one of the following holds:
+the cause is found first, and the evaluation is repeated.
+
+| Sign | What it can mean | See |
+|---|---|---|
+| the result carries a warning (`kapsam run --strict` then ends with exit status 1) | the result is incomplete in the way that the warning names | 3.9, 4.6 |
+| the Monte Carlo method does not validate the GUM result, or the comparison is inconclusive | the law of propagation does not describe the model at these uncertainties, or the trials are too few to decide | 4.4 |
+| a standard uncertainty of zero, or one far below what the inputs allow | contributions cancel, or the terms that the law of propagation uses vanish at the estimates | 3.9 |
+| a Monte Carlo estimate or standard deviation marked as not existing or as not determined by the trials | the output quantity has heavy tails: the coverage interval, and the median where the report gives it, describe it; the marked number does not | 4.6 |
+| the estimate lies outside a bound of the measurand, or the coverage interval is empty there | the model or an input does not fit the measurand | 6.3b |
+| the expanded uncertainty is reported as the CMC | the evaluation gives less than the laboratory may claim: a contribution may be missing | 6.2 |
+| a decision of conformity with the measured value close to an acceptance limit | the decision turns on the last digits of the uncertainty and of the process distribution | chapter 11 |
+
+A number that enters a calibration certificate or a statement of conformity should be computed in a second,
+independent way — a spreadsheet, another program, a calculation by hand — at least once for each kind of model,
+and the laboratory validates the program for its own use with cases whose expected results and tolerances are
+written down beforehand (2.2). The cases known in which a release of the program gave a wrong or an incomplete
+result without saying so, and the one that remains, are listed with their input files in
+`docs/research/known-limitations.md`; the list is what is known, not a proof that there is no other case.

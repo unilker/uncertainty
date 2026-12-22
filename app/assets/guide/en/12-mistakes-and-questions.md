@@ -16,7 +16,7 @@
 ## Questions {#questions}
 
 **Do I need the Monte Carlo method?**
-Not always. Keep it switched on: if the program says the GUM result is *validated*, the GUM result is fine. If not, look at chapter [7](07-monte-carlo#disagree).
+Not always. Keep it switched on: if the program says the GUM result is *validated*, the GUM result is fine. If it says *not validated*, look at chapter [7](07-monte-carlo#disagree). *Inconclusive* means that the trials do not decide the comparison: the GUM result stands, and the warning says about how many trials would decide.
 
 **What coverage probability should I use?**
 About 95 % (k = 2) is the international convention for calibration and testing. Some fields use 99 % (k ≈ 2.6) or require a stated probability; the program accepts any.

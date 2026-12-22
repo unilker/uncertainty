@@ -32,8 +32,9 @@ cargo build --release
 | `--format md`, `html`, `json`, `pdf` | Markdown, grafikli bağımsız HTML, makinece okunabilir sonuçlar veya PDF belgesi (A4, grafiksiz); varsayılan olarak `--output` dosyasının uzantısından, aksi halde Markdown |
 | `--output DOSYA` (`-o`) | raporu dosyaya yazar |
 | `--no-mcm` | Monte Carlo hesabını atlar |
-| `--trials N` | sabit Monte Carlo deneme sayısı (projedekini geçersiz kılar) |
+| `--trials N` | sabit Monte Carlo deneme sayısı (projedekini geçersiz kılar; `global_trials` veren bir uygunluk projesinde o sayıyı da, 11) |
 | `--seed S` | rastgele sayı tohumu (projedekini geçersiz kılar) |
+| `--strict` | sonuç GUM belirsizlik yaklaşımının veya Monte Carlo yönteminin bir uyarısını taşıyorsa, tahmin ölçülen büyüklüğün fiziksel sınırlarının dışındaysa ya da Monte Carlo yöntemiyle karşılaştırma sonucu doğrulamıyorsa — ister çürütsün (`not_validated`) ister kararsız bıraksın (`validation_inconclusive`, 4.4) — çıkış kodu 1. Rapor yine yazılır; uyarılar kodlarıyla birlikte, raporun dili ne olursa olsun İngilizce olarak standart hata akışında yinelenir (böyle bir sonucu görülmeden ileriye aktarmaması gereken betikler için). Seçenek, bir veya birden çok çıktı büyüklüğü olan ölçüm modeli projeleriyle ilgilidir; diğer proje türlerinin sonuçları böyle uyarılar taşımaz ve seçenek onlarda hiçbir şeyi değiştirmez |
 
 `check` seçenekleri:
 
@@ -50,7 +51,7 @@ doğrulanmasının kaydıdır. Laboratuvarın yazılımı amaçlanan kullanım i
 de kapsar. Rapor yazılımı sürüm, git commit'i ve tarihi (derleme kaydedilmemiş değişiklik
 içeriyorsa "-modified"), derleyici ve platformla tanımlar; tarih, seçenekler ve denetlenen dosya kümesinin SHA-256
 özeti de yer alır. Sonuçlar yönteme göre özetlenir. Her proje kaynağı, karşılaştırılan değer sayısı, farkın
-toleransa en büyük oranı ve dosyanın SHA-256 özetiyle listelenir (dosya girdileri, referans değerleri ve tohum,
+toleransa en büyük oranı ve dosyanın SHA-256 özetinin ilk on iki onaltılık basamağıyla listelenir (dosya girdileri, referans değerleri ve tohum,
 deneme sayısı, yuvarlama gibi ayarları içerir). Laboratuvarın `--lab` ile verilen kendi projeleri ayrı bir bölümdedir. Toleransı dışında kalan değerler ayrıca sıralanır. Rapor, kontrol eden kişinin imzası için bir
 satırla biter. Bir laboratuvar genellikle yeni bir sürümü kurduktan sonra
 

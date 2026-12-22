@@ -145,7 +145,7 @@ lesson("jcgm106-7", 1, "Probability that an item conforms", "Bir ürünün uygun
 lesson("iso13528-e3", 1, "The assigned value of a proficiency test", "Yeterlilik testinin atanan değeri",
        "The same results evaluated with two robust estimators: Algorithm A and the median. Robust statistics keep a "
        "few outlying laboratories from moving the assigned value.",
-       "Aynı sonuçlar iki dayanıklı kestiriciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, "
+       "Aynı sonuçlar iki dayanıklı tahmin ediciyle değerlendirilir: Algoritma A ve medyan. Dayanıklı istatistikler, "
        "birkaç aykırı laboratuvarın atanan değeri kaydırmasını önler.")
 lesson("iso13528-e4", 1, "Scoring laboratories: z, ζ and E_n", "Laboratuvarları puanlamak: z, ζ ve E_n",
        "Every participant gets a z-score (is the result close enough to the assigned value?) and ζ and E_n scores "
@@ -461,7 +461,7 @@ lesson("ufs-a3", 2, "Sampling: iron in groundwater", "Numune alma: yeraltı suyu
 lesson("ufs-a4", 2, "Sampling: vitamin A in porridge", "Numune alma: lapada A vitamini",
        "Small test portions make the sampling variance large; with 4 g portions the estimated analytical variance "
        "becomes negative, which shows the limits of the method. A control chart of duplicates is included.",
-       "Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda kestirilen analitik varyans "
+       "Küçük test porsiyonları numune alma varyansını büyütür; 4 g'lık porsiyonlarda tahmin edilen analitik varyans "
        "negatif çıkar, bu da yöntemin sınırlarını gösterir. Çift numunelerin bir kontrol grafiği de vardır.")
 lesson("ufs-a6", 2, "Sampling uncertainty by modelling", "Modelleme ile numune alma belirsizliği",
        "Instead of duplicates, the sampling steps are modelled one by one, as in a GUM budget.",
@@ -615,7 +615,7 @@ lesson("quam-a7", 3, "Isotope dilution (IDMS)", "İzotop seyreltme (IDMS)",
        "model. Küçük belirsizlikli bir referans yöntem.")
 lesson("ufs-a5", 3, "Gy's sampling theory", "Gy'nin numune alma teorisi",
        "The fundamental sampling error of an enzyme in chicken feed, estimated from particle size and properties.",
-       "Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden kestirilir.")
+       "Tavuk yemindeki bir enzimin temel numune alma hatası, parçacık boyutu ve özelliklerinden tahmin edilir.")
 
 if __name__ == "__main__":
     out = Path("app/assets/guide/lessons.json")

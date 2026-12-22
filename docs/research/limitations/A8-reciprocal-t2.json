@@ -1,0 +1,32 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Reciprocal of 1 + X, X with a t-distribution of two degrees of freedom"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "1/(1 + X1)"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "t",
+          "mean": 0,
+          "scale": 0.1,
+          "dof": 2
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 1000000,
+      "seed": 1,
+      "interval": "symmetric"
+    }
+  }
+}

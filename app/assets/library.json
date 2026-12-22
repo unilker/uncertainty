@@ -2402,8 +2402,8 @@
     ],
     "notes": [
      {
-      "en": "The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws, standard error about 10⁻⁶) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value.",
-      "tr": "Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş, standart hata yaklaşık 10⁻⁶) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar."
+      "en": "The program integrates the 4-dimensional posterior over the tolerance box by the method of Genz (separation of variables, 200 000 antithetic draws) instead of R's pmvnorm, and the global risk by Monte Carlo with u_i proportional to the true value. Over eleven seeds the standard deviation of the three specific risks is 3 × 10⁻⁷ to 1.3 × 10⁻⁵ (about a thousandth of each risk) and that of the global risk 2.9 × 10⁻⁵; the tolerances contain five times these.",
+      "tr": "Program 4 boyutlu sonsal dağılımı tolerans kutusu üzerinde R'nin pmvnorm işlevi yerine Genz yöntemiyle (değişkenlere ayırma, 200 000 karşıt çekiliş) integre eder; küresel riski u_i gerçek değerle orantılı alınarak Monte Carlo ile hesaplar. On bir tohum üzerinde üç özgül riskin standart sapması 3 × 10⁻⁷ ile 1,3 × 10⁻⁵ arasında (her riskin yaklaşık binde biri), küresel riskinki 2,9 × 10⁻⁵'tir; toleranslar bunların beş katını içerir."
      }
     ]
    },
@@ -2505,28 +2505,28 @@
       "c_m = m": {
        "risk": {
         "value": 0.0029,
-        "tolerance": 0.00005
+        "tolerance": 0.000065
        },
        "accepted": true
       },
       "c_m = T_L": {
        "risk": {
         "value": 0.0117,
-        "tolerance": 0.00005
+        "tolerance": 0.00012
        },
        "accepted": true
       },
       "c_m = T_U": {
        "risk": {
         "value": 0.0002,
-        "tolerance": 0.00005
+        "tolerance": 0.000052
        },
        "accepted": true
       }
      },
      "global_consumer_risk": {
       "value": 0.0018,
-      "tolerance": 0.0001
+      "tolerance": 0.0002
      }
     },
     "reference": {
@@ -2835,7 +2835,7 @@
     "explanation": [
      {
       "en": "ISO 21748 model y = µ + δ + B + Σc_i x′_i + e (E3.4.2): an 11 × 2 nested design on four materials gives the intermediate precision; its median RSD is 3.2 % and the more conservative root-mean-square RSD 3.6 % (zinc in C279a excluded).",
-      "tr": "ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; ortanca RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç)."
+      "tr": "ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; medyan RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç)."
      },
      {
       "en": "Bias against two CRMs and two PT materials, u²(δ̂) = s²_δ̂ + u²_ref with s²_δ̂ = (s_I² − (1 − 1/n)s_r²)/p (E3.4.4–5). The procedure shows a consistent low bias near 10 %, within the permitted limits, so it is not corrected.",
@@ -3017,7 +3017,7 @@
     "explanation": [
      {
       "en": "ISO 21748 model y = µ + δ + B + Σc_i x′_i + e (E3.4.2): an 11 × 2 nested design on four materials gives the intermediate precision; its median RSD is 3.2 % and the more conservative root-mean-square RSD 3.6 % (zinc in C279a excluded).",
-      "tr": "ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; ortanca RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç)."
+      "tr": "ISO 21748 modeli y = µ + δ + B + Σc_i x′_i + e (E3.4.2): dört malzemede 11 × 2 iç içe tasarım ara kesinliği verir; medyan RSD %3,2, daha temkinli kareler ortalamasının kökü RSD %3,6'dır (C279a'daki çinko hariç)."
      },
      {
       "en": "Bias against two CRMs and two PT materials, u²(δ̂) = s²_δ̂ + u²_ref with s²_δ̂ = (s_I² − (1 − 1/n)s_r²)/p (E3.4.4–5). The procedure shows a consistent low bias near 10 %, within the permitted limits, so it is not corrected.",
@@ -11389,7 +11389,7 @@
     "notes": [
      {
       "en": "Table J.2 of ISO 5725-3:2023 differs from Table D.2 of ISO 5725-3:1994 in 15 entries (12 at level 3, where the second day-1 result of laboratories 7–20 repeats the first, one at level 4 and two at level 5); level 1, used here, is the same in both. The 1994 data reproduce Table J.5 exactly at levels 1–5 (core test staggered_nested_iso_5725_3_1994_levels_3_to_6). At level 6, s₍₁₎² is negative: s_I(T) = s_r is printed, but the printed s_R = 15.962 × 10⁻³ % keeps the negative s₍₁₎²; with s₍₁₎² = 0 throughout, s_R = 16.331 × 10⁻³ % (research log F40); the printed value equals the REML estimate (D108). Laboratory 2 is a Cochran outlier at level 6 (C = 0.585 against 0.496 at 1 %) and is retained without a stated reason; without it s_R = 14.7 × 10⁻³ % (D109). The column 'Average (%)' of Table J.5 carries a spurious factor 10⁻³.",
-      "tr": "ISO 5725-3:2023 Tablo J.2, ISO 5725-3:1994 Tablo D.2'den 15 girişte farklıdır (12'si 3. düzeyde: 7–20. laboratuvarların 1. gündeki ikinci sonucu birincisinin tekrarıdır; biri 4., ikisi 5. düzeyde); burada kullanılan 1. düzey her iki baskıda aynıdır. 1994 verileri Tablo J.5'i 1–5. düzeylerde tam olarak yeniden üretir (çekirdek testi staggered_nested_iso_5725_3_1994_levels_3_to_6). 6. düzeyde s₍₁₎² negatiftir: s_I(T) = s_r basılmıştır; ancak basılı s_R = 15,962 × 10⁻³ % negatif s₍₁₎²'yi tutar; her yerde s₍₁₎² = 0 alınırsa s_R = 16,331 × 10⁻³ % olur (araştırma günlüğü F40); basılı değer REML kestirimine eşittir (D108). 2. laboratuvar 6. düzeyde Cochran aykırısıdır (C = 0,585; %1 kritik değeri 0,496) ve gerekçe belirtilmeden tutulmuştur; çıkarılırsa s_R = 14,7 × 10⁻³ % olur (D109). Tablo J.5'teki 'Average (%)' sütunu fazladan bir 10⁻³ çarpanı taşır."
+      "tr": "ISO 5725-3:2023 Tablo J.2, ISO 5725-3:1994 Tablo D.2'den 15 girişte farklıdır (12'si 3. düzeyde: 7–20. laboratuvarların 1. gündeki ikinci sonucu birincisinin tekrarıdır; biri 4., ikisi 5. düzeyde); burada kullanılan 1. düzey her iki baskıda aynıdır. 1994 verileri Tablo J.5'i 1–5. düzeylerde tam olarak yeniden üretir (çekirdek testi staggered_nested_iso_5725_3_1994_levels_3_to_6). 6. düzeyde s₍₁₎² negatiftir: s_I(T) = s_r basılmıştır; ancak basılı s_R = 15,962 × 10⁻³ % negatif s₍₁₎²'yi tutar; her yerde s₍₁₎² = 0 alınırsa s_R = 16,331 × 10⁻³ % olur (araştırma günlüğü F40); basılı değer REML tahminine eşittir (D108). 2. laboratuvar 6. düzeyde Cochran aykırısıdır (C = 0,585; %1 kritik değeri 0,496) ve gerekçe belirtilmeden tutulmuştur; çıkarılırsa s_R = 14,7 × 10⁻³ % olur (D109). Tablo J.5'teki 'Average (%)' sütunu fazladan bir 10⁻³ çarpanı taşır."
      }
     ]
    },
@@ -12974,15 +12974,15 @@
      },
      {
       "en": "4M: the prior for M is Gaussian with the 1993 standard atomic weight, 192.217 ± 0.0015 g/mol; the prior for τ is half-Cauchy with median 0.000 42 g/mol (the naive value of 3E). The posterior is q(M, τ) ∝ p_M(M) p_τ(τ) L(M, τ).",
-      "tr": "4M: M'nin önseli 1993 standart atom ağırlığıyla normaldir, 192,217 ± 0,0015 g/mol; τ'nun önseli ortancası 0,000 42 g/mol (3E'deki saf değer) olan yarım Cauchy'dir. Sonsal q(M, τ) ∝ p_M(M) p_τ(τ) L(M, τ)."
+      "tr": "4M: M'nin önseli 1993 standart atom ağırlığıyla normaldir, 192,217 ± 0,0015 g/mol; τ'nun önseli medyanı 0,000 42 g/mol (3E'deki saf değer) olan yarım Cauchy'dir. Sonsal q(M, τ) ∝ p_M(M) p_τ(τ) L(M, τ)."
      },
      {
       "en": "4N samples the posterior by random-walk Metropolis (10⁴ draws after burn-in and thinning). The program integrates M out analytically (for fixed τ the posterior of M is Gaussian) and evaluates the posterior of τ on a grid, which gives the same answer without Monte Carlo error: M = 192.2171(4) g/mol and a posterior median of τ of 0.0005 g/mol, as printed.",
-      "tr": "4N sonsalı rastgele yürüyüşlü Metropolis ile örnekler (ısınma ve seyreltmeden sonra 10⁴ çekiliş). Program M'yi analitik olarak integre eder (sabit τ için M'nin sonsalı normaldir) ve τ'nun sonsalını bir ızgarada hesaplar; bu, Monte Carlo hatası olmadan aynı sonucu verir: basılı değerlerle aynı, M = 192,2171(4) g/mol ve τ'nun sonsal ortancası 0,0005 g/mol."
+      "tr": "4N sonsalı rastgele yürüyüşlü Metropolis ile örnekler (ısınma ve seyreltmeden sonra 10⁴ çekiliş). Program M'yi analitik olarak integre eder (sabit τ için M'nin sonsalı normaldir) ve τ'nun sonsalını bir ızgarada hesaplar; bu, Monte Carlo hatası olmadan aynı sonucu verir: basılı değerlerle aynı, M = 192,2171(4) g/mol ve τ'nun sonsal medyanı 0,0005 g/mol."
      },
      {
       "en": "The posterior of τ is markedly skewed to the right, so its median, not its mean, is reported. The DerSimonian–Laird estimate and the degrees of equivalence are shown for comparison.",
-      "tr": "τ'nun sonsalı belirgin biçimde sağa çarpıktır; bu nedenle ortalaması değil ortancası verilir. Karşılaştırma için DerSimonian–Laird kestirimi ve eşdeğerlik dereceleri de gösterilmiştir."
+      "tr": "τ'nun sonsalı belirgin biçimde sağa çarpıktır; bu nedenle ortalaması değil medyanı verilir. Karşılaştırma için DerSimonian–Laird tahmini ve eşdeğerlik dereceleri de gösterilmiştir."
      }
     ],
     "tags": [
@@ -13060,7 +13060,7 @@
     },
     "reference": {
      "en": "IUPAC 2024, Example 3E: p = 0.0082; Example 4N: M = 192.2171(4) g/mol, median of τ 0.0005 g/mol (MCMC). Grid in numpy: 192.217 119, 0.000 440, τ median 0.000 506.",
-     "tr": "IUPAC 2024, Örnek 3E: p = 0,0082; Örnek 4N: M = 192,2171(4) g/mol, τ ortancası 0,0005 g/mol (MCMC). numpy ızgara: 192,217 119, 0,000 440, τ ortancası 0,000 506."
+     "tr": "IUPAC 2024, Örnek 3E: p = 0,0082; Örnek 4N: M = 192,2171(4) g/mol, τ medyanı 0,0005 g/mol (MCMC). numpy ızgara: 192,217 119, 0,000 440, τ medyanı 0,000 506."
     }
    }
   }
@@ -13370,7 +13370,7 @@
      },
      {
       "en": "The guide warns that maximum likelihood tends to bias the estimates and that the Hessian underestimates the variance with fewer than about 15 results; restricted maximum likelihood, the NIST Consensus Builder or Bayesian procedures are preferable. The DerSimonian–Laird estimate with the parametric bootstrap and the degrees of equivalence are shown for comparison.",
-      "tr": "Rehber, en çok olabilirliğin kestirimleri yanlılaştırma eğiliminde olduğunu ve yaklaşık 15'ten az sonuçta Hessian'ın varyansı küçük kestirdiğini belirtir; kısıtlı en çok olabilirlik, NIST Consensus Builder ya da Bayesçi yöntemler tercih edilir. Karşılaştırma için DerSimonian–Laird kestirimi, parametrik bootstrap ve eşdeğerlik dereceleri de verilmiştir."
+      "tr": "Rehber, en çok olabilirliğin tahminleri yanlılaştırma eğiliminde olduğunu ve yaklaşık 15'ten az sonuçta Hessian'ın varyansı küçük tahmin ettiğini belirtir; kısıtlı en çok olabilirlik, NIST Consensus Builder ya da Bayesçi yöntemler tercih edilir. Karşılaştırma için DerSimonian–Laird tahmini, parametrik bootstrap ve eşdeğerlik dereceleri de verilmiştir."
      }
     ],
     "tags": [
@@ -15940,7 +15940,7 @@
      },
      "interval_lower": {
       "value": 32.0,
-      "tolerance": 0.1
+      "tolerance": 0.14
      },
      "interval_upper": {
       "value": 35.2,
@@ -15996,7 +15996,7 @@
        },
        "expanded": {
         "value": 4.61989,
-        "tolerance": 0.138597
+        "tolerance": 0.21
        }
       },
       "Lab 5": {
@@ -16110,8 +16110,8 @@
      }
     },
     "reference": {
-     "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 %.",
-     "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü."
+     "en": "NICOB manual Exhibit 7: DerSimonian–Laird 33.6 ng/g, u 0.77, (32.0, 35.2); Linear Pool 33.6, (31.4, 36.3) ng/g; its printed standard deviation, 1.55 ng/g, is not compared (ν = 2, see the notes) (tolerances: printed digit and Monte Carlo dispersion, see the notes). Degrees of equivalence: numpy port of the NICOB source, 10⁶ draws; tolerance 3 % of U95 % (for laboratory 4, which has ν = 2, five standard deviations of the program's result over eleven seeds, which is more).",
+     "tr": "NICOB kılavuzu Örnek 7: DerSimonian–Laird 33,6 ng/g, u 0,77, (32,0, 35,2); Linear Pool 33,6, (31,4, 36,3) ng/g; basılı standart sapması, 1,55 ng/g, karşılaştırılmaz (ν = 2, notlara bakınız) (toleranslar: basılı basamak ve Monte Carlo saçılımı, notlara bakınız). Eşdeğerlik dereceleri: NICOB kaynağının numpy aktarımı, 10⁶ çekiliş; tolerans U95 %'in %3'ü (ν = 2 olan 4. laboratuvar için, programın sonucunun on bir tohum üzerindeki standart sapmasının bundan büyük olan beş katı)."
     }
    }
   }
@@ -19590,7 +19590,7 @@
     },
     "description": {
      "en": "w_ij = ω + β_j + ε_ij with bottle effects β_j ~ N(0, τ²) and errors ε_ij ~ N(0, σ²). The value assigned to the material is the estimate of ω; its uncertainty includes the between-bottle and the within-bottle variability.",
-     "tr": "w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın kestirimidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir."
+     "tr": "w_ij = ω + β_j + ε_ij; şişe etkileri β_j ~ N(0, τ²), hatalar ε_ij ~ N(0, σ²). Malzemeye atanan değer ω'nın tahminidir; belirsizliği şişeler arası ve şişe içi değişkenliği içerir."
     },
     "explanation": [
      {
@@ -19599,7 +19599,7 @@
      },
      {
       "en": "Bayesian model as in the paper: ω flat (N(0, 10⁵)); τ half-Cauchy with median the standard deviation of the bottle averages, 4.2656 mg/kg; σ half-Cauchy with median the median of the within-bottle standard deviations, 2.4389 mg/kg.",
-      "tr": "Makaledeki Bayes modeli: ω düz (N(0, 10⁵)); τ ortancası şişe ortalamalarının standart sapması olan yarım Cauchy, 4,2656 mg/kg; σ ortancası şişe içi standart sapmaların ortancası olan yarım Cauchy, 2,4389 mg/kg."
+      "tr": "Makaledeki Bayes modeli: ω düz (N(0, 10⁵)); τ medyanı şişe ortalamalarının standart sapması olan yarım Cauchy, 4,2656 mg/kg; σ medyanı şişe içi standart sapmaların medyanı olan yarım Cauchy, 2,4389 mg/kg."
      },
      {
       "en": "The paper samples the posterior by MCMC (R2jags): ω = 121.62 mg/kg, u = 1 mg/kg; its Laplace approximation gives 0.98 mg/kg. The program integrates ω and the bottle effects out exactly and evaluates (τ, σ) on a grid.",
@@ -20402,16 +20402,16 @@
     ],
     "notes": [
      {
-      "en": "The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8638 mg/L only by the finite-difference approximation; the reported result is unchanged.",
-      "tr": "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8638 mg/L arasındaki fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez."
+      "en": "The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8637 mg/L only by the finite-difference approximation; the reported result is unchanged.",
+      "tr": "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8637 mg/L arasındaki fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez."
      },
      {
       "en": "Doubling the rounded u_c (0.9 → U = 1.8 mg/L) is more conservative than 2 × 0.86 = 1.7 mg/L; the program rounds U itself to two significant digits.",
       "tr": "Yuvarlanmış u_c'nin iki katını almak (0,9 → U = 1,8 mg/L) 2 × 0,86 = 1,7 mg/L'den daha temkinlidir; program U'nun kendisini iki anlamlı basamağa yuvarlar."
      },
      {
-      "en": "The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, reproduces the guide's printed spreadsheet value 0.8633 mg/L to all printed digits; the exact first-order value differs only through the finite-difference approximation.",
-      "tr": "Bu projede etkin olan Kragten tablolama görünümü (QUAM Ek E.2), rehberin basılı tablolama değerini (0,8633 mg/L) basılı tüm basamaklarda yeniden üretir; kesin birinci mertebe değer yalnızca sonlu fark yaklaşımı nedeniyle farklıdır."
+      "en": "The Kragten spreadsheet view (QUAM Appendix E.2), enabled in this project, gives 0.8633 mg/L, which agrees to four digits with the square root of the sum of squares that the guide's spreadsheet prints (0.74529); the exact first-order value differs only through the finite-difference approximation.",
+      "tr": "Bu projede etkin olan Kragten tablolama görünümü (QUAM Ek E.2) 0,8633 mg/L verir; bu değer, rehberin tablolamasında basılı kareler toplamının (0,74529) kareköküyle dört basamakta uyuşur; kesin birinci mertebe değer yalnızca sonlu fark yaklaşımı nedeniyle farklıdır."
      }
     ]
    },
@@ -20493,8 +20493,8 @@
      }
     },
     "reference": {
-     "en": "QUAM:2012 Table A1.3 (spreadsheet value u = 0.8633 mg/L).",
-     "tr": "QUAM:2012 Tablo A1.3 (tablolama değeri u = 0,8633 mg/L)."
+     "en": "QUAM:2012 Table A1.3 (the sum of squares of the spreadsheet, 0.74529, gives u = 0.8633 mg/L; the table prints 0.9).",
+     "tr": "QUAM:2012 Tablo A1.3 (tablolamadaki kareler toplamı 0,74529, u = 0,8633 mg/L verir; tablo 0,9 basar)."
     }
    }
   }
@@ -27287,7 +27287,7 @@
      },
      {
       "en": "The estimate with the second-order term of JCGM 100:2008/Amd.1:2026 is x₁² + 2u² = 50·10⁻⁶. Both agree with the analytic column A of GUM-5 Table 16.2 and with the Monte Carlo result.",
-      "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 50·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
+      "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 50·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
      }
     ],
     "field": "electrical",
@@ -27438,7 +27438,7 @@
      },
      {
       "en": "With r(X₁, X₂) = 0.9 the inputs are drawn from a bivariate Gaussian (Cholesky factor). The first-order GUM result is unaffected by the correlation because c₂ = 0; the GUM 5.1.2 note gives second-order terms for independent inputs only. Of the GUM-framework results, only the higher-order terms for correlated inputs (project …-correlated-higher-order, D57) capture it; the MCM does.",
-      "tr": "r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM çerçevesi sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar."
+      "tr": "r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM yaklaşımı sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar."
      }
     ],
     "field": "electrical",
@@ -27580,7 +27580,7 @@
      },
      {
       "en": "With the second-order term of the estimate, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; note 1 to 4.1.4 added by JCGM 100:2008/Amd.1:2026), the GUM estimate becomes 50·10⁻⁶, the analytic value. Table 8 of JCGM 101:2008 prints 0·10⁻⁶ for the GUM framework, which 9.4.2.2.8 calls invalid.",
-      "tr": "Kestirimin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM kestirimi analitik değer olan 50·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM çerçevesi için 0·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar."
+      "tr": "Tahminin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM tahmini analitik değer olan 50·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM yaklaşımı için 0·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar."
      }
     ],
     "field": "electrical",
@@ -27681,7 +27681,7 @@
     },
     "reference": {
      "en": "JCGM 101:2008 Table 8 and the analytic non-central χ² solution (Annex F); tolerances ≈ 5 × engine dispersion at M = 2 × 10⁶. The GUM estimate is the analytic one, which the second-order term of JCGM 100:2008/Amd.1:2026 reproduces.",
-     "tr": "JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM kestirimi analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir."
+     "tr": "JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM tahmini analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir."
     }
    }
   }
@@ -27720,7 +27720,7 @@
      },
      {
       "en": "The estimate with the second-order term of JCGM 100:2008/Amd.1:2026 is x₁² + 2u² = 150·10⁻⁶. Both agree with the analytic column A of GUM-5 Table 16.2 and with the Monte Carlo result.",
-      "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 150·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
+      "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 150·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
      }
     ],
     "field": "electrical",
@@ -27871,7 +27871,7 @@
      },
      {
       "en": "With r(X₁, X₂) = 0.9 the inputs are drawn from a bivariate Gaussian (Cholesky factor). The first-order GUM result is unaffected by the correlation because c₂ = 0; the GUM 5.1.2 note gives second-order terms for independent inputs only. Of the GUM-framework results, only the higher-order terms for correlated inputs (project …-correlated-higher-order, D57) capture it; the MCM does.",
-      "tr": "r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM çerçevesi sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar."
+      "tr": "r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM yaklaşımı sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar."
      }
     ],
     "field": "electrical",
@@ -28013,7 +28013,7 @@
      },
      {
       "en": "With the second-order term of the estimate, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; note 1 to 4.1.4 added by JCGM 100:2008/Amd.1:2026), the GUM estimate becomes 150·10⁻⁶, the analytic value. Table 8 of JCGM 101:2008 prints 100·10⁻⁶ for the GUM framework, which 9.4.2.2.8 calls invalid.",
-      "tr": "Kestirimin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM kestirimi analitik değer olan 150·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM çerçevesi için 100·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar."
+      "tr": "Tahminin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM tahmini analitik değer olan 150·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM yaklaşımı için 100·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar."
      }
     ],
     "field": "electrical",
@@ -28114,7 +28114,7 @@
     },
     "reference": {
      "en": "JCGM 101:2008 Table 8 and the analytic non-central χ² solution (Annex F); tolerances ≈ 5 × engine dispersion at M = 2 × 10⁶. The GUM estimate is the analytic one, which the second-order term of JCGM 100:2008/Amd.1:2026 reproduces.",
-     "tr": "JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM kestirimi analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir."
+     "tr": "JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM tahmini analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir."
     }
    }
   }
@@ -28153,7 +28153,7 @@
      },
      {
       "en": "The estimate with the second-order term of JCGM 100:2008/Amd.1:2026 is x₁² + 2u² = 2550·10⁻⁶. Both agree with the analytic column A of GUM-5 Table 16.2 and with the Monte Carlo result.",
-      "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle kestirim x₁² + 2u² = 2550·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
+      "tr": "JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimiyle tahmin x₁² + 2u² = 2550·10⁻⁶ olur. İkisi de GUM-5 Tablo 16.2'nin analitik A sütunuyla ve Monte Carlo sonucuyla uyuşur."
      }
     ],
     "field": "electrical",
@@ -28304,7 +28304,7 @@
      },
      {
       "en": "With r(X₁, X₂) = 0.9 the inputs are drawn from a bivariate Gaussian (Cholesky factor). The first-order GUM result is unaffected by the correlation because c₂ = 0; the GUM 5.1.2 note gives second-order terms for independent inputs only. Of the GUM-framework results, only the higher-order terms for correlated inputs (project …-correlated-higher-order, D57) capture it; the MCM does.",
-      "tr": "r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM çerçevesi sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar."
+      "tr": "r(X₁, X₂) = 0,9 iken girdiler iki değişkenli normal dağılımdan (Cholesky çarpanı) üretilir. c₂ = 0 olduğundan birinci mertebe GUM sonucu korelasyondan etkilenmez; GUM 5.1.2 notu ikinci mertebe terimleri yalnızca bağımsız girdiler için verir. GUM yaklaşımı sonuçlarından etkiyi yalnızca ilişkili girdiler için yüksek mertebe terimleri yakalar (…-correlated-higher-order projesi, D57); MCM de yakalar."
      }
     ],
     "field": "electrical",
@@ -28446,7 +28446,7 @@
      },
      {
       "en": "With the second-order term of the estimate, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; note 1 to 4.1.4 added by JCGM 100:2008/Amd.1:2026), the GUM estimate becomes 2550·10⁻⁶, the analytic value. Table 8 of JCGM 101:2008 prints 2500·10⁻⁶ for the GUM framework, which 9.4.2.2.8 calls invalid.",
-      "tr": "Kestirimin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM kestirimi analitik değer olan 2550·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM çerçevesi için 2500·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar."
+      "tr": "Tahminin ikinci mertebe terimiyle, ½ΣΣ ∂²f/∂xᵢ∂xⱼ u(xᵢ, xⱼ) = u²(x₁) + u²(x₂) = 50·10⁻⁶ (GUM H.10; JCGM 100:2008/Amd.1:2026 ile 4.1.4'e eklenen not 1), GUM tahmini analitik değer olan 2550·10⁻⁶ olur. JCGM 101:2008 Tablo 8 GUM yaklaşımı için 2500·10⁻⁶ basar; 9.4.2.2.8 bunu geçersiz sayar."
      }
     ],
     "field": "electrical",
@@ -28547,7 +28547,7 @@
     },
     "reference": {
      "en": "JCGM 101:2008 Table 8 and the analytic non-central χ² solution (Annex F); tolerances ≈ 5 × engine dispersion at M = 2 × 10⁶. The GUM estimate is the analytic one, which the second-order term of JCGM 100:2008/Amd.1:2026 reproduces.",
-     "tr": "JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM kestirimi analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir."
+     "tr": "JCGM 101:2008 Tablo 8 ve analitik merkezî olmayan χ² çözümü (Ek F); toleranslar M = 2 × 10⁶'da motor saçılımının ≈ 5 katı. GUM tahmini analitik değerdir; JCGM 100:2008/Amd.1:2026'nın ikinci mertebe terimi bunu verir."
     }
    }
   }
@@ -33603,7 +33603,7 @@
     },
     "description": {
      "en": "Slope β of Y = βX from eight torque levels; the OLS estimator (9.4) is linear in the means Y_i, so the LPU and Welch–Satterthwaite apply directly.",
-     "tr": "Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır."
+     "tr": "Sekiz tork seviyesinden Y = βX'in eğimi β; SEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır."
     },
     "explanation": [
      {
@@ -33811,7 +33811,7 @@
     },
     "description": {
      "en": "Slope β of Y = βX from eight torque levels; the WLS estimator (9.4) is linear in the means Y_i, so the LPU and Welch–Satterthwaite apply directly.",
-     "tr": "Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK kestiricisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır."
+     "tr": "Sekiz tork seviyesinden Y = βX'in eğimi β; AEKK tahmin edicisi (9.4) Y_i ortalamalarında doğrusaldır, bu nedenle LPU ve Welch–Satterthwaite doğrudan uygulanır."
     },
     "explanation": [
      {
@@ -34550,8 +34550,8 @@
       "tr": "Çıktı olasılık yoğunluk fonksiyonu dört dikdörtgen dağılımın konvolüsyonudur: %95 uç noktaları ±2√3[2 − (3/5)^{1/4}] = ±3,88'dir (JCGM 101 Ek E), GUM aralığı ±3,92'nin biraz içindedir."
      },
      {
-      "en": "With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.881 = 0.039 is below δ, so the GUM interval is validated — but only just.",
-      "tr": "u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark 3,920 − 3,881 = 0,039, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır."
+      "en": "With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint difference 3.920 − 3.879 = 0.041 is below δ, so the GUM interval is validated — but only just.",
+      "tr": "u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark 3,920 − 3,879 = 0,041, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır."
      }
     ],
     "field": "general",
@@ -34574,8 +34574,8 @@
     ],
     "notes": [
      {
-      "en": "JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.039 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.",
-      "tr": "JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,039 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir."
+      "en": "JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other (9.2.3.4): with d ≈ 0.041 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.",
+      "tr": "JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,041 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir."
      }
     ]
    },
@@ -34645,18 +34645,18 @@
       "tolerance": 0.009600000000000001
      },
      "interval_low": {
-      "value": -3.8812,
-      "tolerance": 0.016
+      "value": -3.88,
+      "tolerance": 0.021
      },
      "interval_high": {
-      "value": 3.8812,
-      "tolerance": 0.018000000000000002
+      "value": 3.88,
+      "tolerance": 0.023
      },
      "gum_validated": true
     },
     "reference": {
-     "en": "JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±3.8812).",
-     "tr": "JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±3,8812)."
+     "en": "JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±2√3[2 − (3/5)^{1/4}] ≈ ±3.88, formula (E.1)).",
+     "tr": "JCGM 101:2008 Tablo 3 ve Ek E (analitik uç noktalar ±2√3[2 − (3/5)^{1/4}] ≈ ±3,88, formül (E.1))."
     }
    }
   }
@@ -39945,7 +39945,7 @@
       "tolerance": 5e-7
      },
      "effective_dof": {
-      "value": 4.5,
+      "value": 4,
       "tolerance": 0.6
      },
      "coverage_factor": {
@@ -46952,7 +46952,7 @@
      },
      {
       "en": "The Linear Pool gives 29.94 a with standard uncertainty 0.93 a: the mixture of the discrepant results is much wider than the random-effects estimate, which down-weights the results with large stated uncertainties less than the plain weighted mean would.",
-      "tr": "Doğrusal havuz 29,94 a ve 0,93 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler kestiriminden çok daha geniştir."
+      "tr": "Doğrusal havuz 29,94 a ve 0,93 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler tahmininden çok daha geniştir."
      },
      {
       "en": "The degrees of equivalence D_j = x_j − μ̂ with U95 %(D_j) from the bootstrap show which results lie beyond the range allowed by the model (NICOB §A.5.1; Koepke et al., Figure 4).",
@@ -47178,7 +47178,7 @@
      },
      {
       "en": "The Linear Pool gives 28.68 a with standard uncertainty 0.77 a: the mixture of the discrepant results is much wider than the random-effects estimate, which down-weights the results with large stated uncertainties less than the plain weighted mean would.",
-      "tr": "Doğrusal havuz 28,68 a ve 0,77 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler kestiriminden çok daha geniştir."
+      "tr": "Doğrusal havuz 28,68 a ve 0,77 a standart belirsizlik verir: tutarsız sonuçların karışımı rastgele etkiler tahmininden çok daha geniştir."
      },
      {
       "en": "The degrees of equivalence D_j = x_j − μ̂ with U95 %(D_j) from the bootstrap show which results lie beyond the range allowed by the model (NICOB §A.5.1; Koepke et al., Figure 4).",
@@ -47303,11 +47303,11 @@
      },
      "interval_lower": {
       "value": 10410.0,
-      "tolerance": 1.5
+      "tolerance": 2.2
      },
      "interval_upper": {
       "value": 10577.4,
-      "tolerance": 1.5
+      "tolerance": 2.7
      },
      "linear_pool_mean": {
       "value": 10475.37,
@@ -47360,7 +47360,7 @@
     "explanation": [
      {
       "en": "Cochran's Q about the weighted mean with weights 1/u_j² is 319.1; τ̂² = (Q − 13)/(Σu⁻² − Σu⁻⁴/Σu⁻²) gives τ̂ = 9.45841 × 10⁻¹⁵ m³ kg⁻¹ s⁻², more than three times the median stated uncertainty 0.00027.",
-      "tr": "Ağırlıkları 1/u_j² olan ağırlıklı ortalama etrafında Cochran Q = 319,1; τ̂² = (Q − 13)/(Σu⁻² − Σu⁻⁴/Σu⁻²) bağıntısı τ̂ = 9,45841 × 10⁻¹⁵ m³ kg⁻¹ s⁻² verir; bu, beyan edilen belirsizliklerin ortancası 0,00027'nin üç katından fazladır."
+      "tr": "Ağırlıkları 1/u_j² olan ağırlıklı ortalama etrafında Cochran Q = 319,1; τ̂² = (Q − 13)/(Σu⁻² − Σu⁻⁴/Σu⁻²) bağıntısı τ̂ = 9,45841 × 10⁻¹⁵ m³ kg⁻¹ s⁻² verir; bu, beyan edilen belirsizliklerin medyanı 0,00027'nin üç katından fazladır."
      },
      {
       "en": "With weights 1/(τ̂² + u_j²) the consensus value is 6.673790 and u_DL = 1/√Σw = 0.000279 (× 10⁻¹¹ m³ kg⁻¹ s⁻²). The weights are far more even than those of the conventional weighted mean, where UWash-00 alone would carry most of the weight.",
@@ -47368,7 +47368,7 @@
      },
      {
       "en": "The parametric bootstrap (NICOB §A.2) recognises that τ̂ rests on few degrees of freedom: τ is drawn from the gamma approximation of the distribution of Q, new values are drawn from N(μ̂, τ² + u_j²), and the DerSimonian–Laird estimate is recomputed; the standard deviation and the 2.5 % and 97.5 % percentiles of the replicates give u and the 95 % coverage interval.",
-      "tr": "Parametrik bootstrap (NICOB §A.2), τ̂'nun az serbestlik derecesine dayandığını hesaba katar: τ, Q'nun dağılımının gama yaklaşımından çekilir, yeni değerler N(μ̂, τ² + u_j²) dağılımından çekilir ve DerSimonian–Laird kestirimi yeniden hesaplanır; tekrarların standart sapması ile %2,5 ve %97,5 yüzdelikleri u'yu ve %95 kapsam aralığını verir."
+      "tr": "Parametrik bootstrap (NICOB §A.2), τ̂'nun az serbestlik derecesine dayandığını hesaba katar: τ, Q'nun dağılımının gama yaklaşımından çekilir, yeni değerler N(μ̂, τ² + u_j²) dağılımından çekilir ve DerSimonian–Laird tahmini yeniden hesaplanır; tekrarların standart sapması ile %2,5 ve %97,5 yüzdelikleri u'yu ve %95 kapsam aralığını verir."
      },
      {
       "en": "The Linear Pool mixes the 14 Gaussian distributions with equal weights: its mean is the arithmetic mean 6.67367 and its standard deviation √(mean u² + mean (x − x̄)²) = 0.00124, more than four times u_DL; the mixture is multimodal (Koepke et al., Figure 2).",
@@ -47516,11 +47516,11 @@
      },
      "interval_lower": {
       "value": 6.67322,
-      "tolerance": 0.00001
+      "tolerance": 0.00002
      },
      "interval_upper": {
       "value": 6.67435,
-      "tolerance": 0.00001
+      "tolerance": 0.000023
      },
      "linear_pool_mean": {
       "value": 6.67367,
@@ -47607,11 +47607,11 @@
      },
      {
       "en": "ML: Gaussian maximum likelihood, 6.673 90, u 0.000 25, τ 0.000 91; the moment estimate of DL gives a markedly smaller τ.",
-      "tr": "ML: normal en çok olabilirlik, 6,673 90, u 0,000 25, τ 0,000 91; DL'nin moment kestirimi belirgin biçimde daha küçük bir τ verir."
+      "tr": "ML: normal en çok olabilirlik, 6,673 90, u 0,000 25, τ 0,000 91; DL'nin moment tahmini belirgin biçimde daha küçük bir τ verir."
      },
      {
       "en": "BG: the NICOB hierarchical model (MCMC in the paper, exact grid here): 6.673 89, u 0.000 27, (6.673 33, 6.674 42), posterior median of τ 0.000 95.",
-      "tr": "BG: NICOB hiyerarşik modeli (makalede MCMC, burada kesin ızgara): 6,673 89, u 0,000 27, (6,673 33, 6,674 42), τ'nun sonsal ortancası 0,000 95."
+      "tr": "BG: NICOB hiyerarşik modeli (makalede MCMC, burada kesin ızgara): 6,673 89, u 0,000 27, (6,673 33, 6,674 42), τ'nun sonsal medyanı 0,000 95."
      },
      {
       "en": "LOP: Linear Pool, 6.673 77, u 0.001 17, (6.671 27, 6.675 77). The spread of the four consensus values (0.000 22) is comparable to their standard uncertainties: the choice of procedure is itself a source of uncertainty.",
@@ -47796,7 +47796,7 @@
     },
     "reference": {
      "en": "Merkatas et al. (2019), Table 4, rows DL, ML, BG and LOP. ML u from the paper's table; BG and LOP from MCMC and Monte Carlo (tolerances: half a unit plus the sampling error of MCMC, about 3 × 10⁻⁶ for the mean and 10⁻⁵ for the limits; exact grid 6.673 896, 0.000 271, (6.673 342, 6.674 415), median τ 0.000 936).",
-     "tr": "Merkatas vd. (2019), Tablo 4, DL, ML, BG ve LOP satırları. BG ve LOP MCMC ve Monte Carlo'dan (toleranslar: yarım birim artı MCMC örnekleme hatası, ortalama için yaklaşık 3 × 10⁻⁶, sınırlar için 10⁻⁵; kesin ızgara 6,673 896, 0,000 271, (6,673 342, 6,674 415), τ ortancası 0,000 936)."
+     "tr": "Merkatas vd. (2019), Tablo 4, DL, ML, BG ve LOP satırları. BG ve LOP MCMC ve Monte Carlo'dan (toleranslar: yarım birim artı MCMC örnekleme hatası, ortalama için yaklaşık 3 × 10⁻⁶, sınırlar için 10⁻⁵; kesin ızgara 6,673 896, 0,000 271, (6,673 342, 6,674 415), τ medyanı 0,000 936)."
     }
    }
   }
@@ -47973,11 +47973,11 @@
      },
      "interval_lower": {
       "value": 7053,
-      "tolerance": 0.6
+      "tolerance": 0.81
      },
      "interval_upper": {
       "value": 7071,
-      "tolerance": 0.6
+      "tolerance": 0.8
      },
      "linear_pool_mean": {
       "value": 7064,
@@ -49326,28 +49326,28 @@
     "field": "physical",
     "title": {
      "en": "Hubble–Lemaître constant from 22 mutually inconsistent estimates: Bayesian consensus with Laplace effects (Possolo & Meija 2022)",
-     "tr": "Birbiriyle tutarsız 22 kestirimden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)"
+     "tr": "Birbiriyle tutarsız 22 tahminden Hubble–Lemaître sabiti: Laplace etkili Bayesçi uzlaşı (Possolo & Meija 2022)"
     },
     "description": {
      "en": "Recent estimates of H₀ (Planck's excluded) are more dispersed than their uncertainties suggest. The model H₀,j = H₀ + λ_j + ε_j with Laplace experiment effects λ_j (standard deviation τ), as the NIST Decision Tree recommends, and Gaussian errors with the reported u_j blends them into a consensus value.",
-     "tr": "H₀'ın son kestirimleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir."
+     "tr": "H₀'ın son tahminleri (Planck hariç) belirsizliklerinin öngördüğünden daha fazla dağılır. NIST Decision Tree'nin önerdiği gibi Laplace deney etkileri λ_j (standart sapma τ) ve bildirilen u_j'li normal hatalarla H₀,j = H₀ + λ_j + ε_j modeli bunları bir uzlaşı değerinde birleştirir."
     },
     "explanation": [
      {
       "en": "The standard deviation of the 22 estimates is 2.76 and the median of their uncertainties 1.95 (km/s)/Mpc, so a preliminary τ is √(2.76² − 1.95²) = 1.95 (km/s)/Mpc.",
-      "tr": "22 kestirimin standart sapması 2,76, belirsizliklerinin ortancası 1,95 (km/s)/Mpc'dir; ön kestirim τ = √(2,76² − 1,95²) = 1,95 (km/s)/Mpc."
+      "tr": "22 tahminin standart sapması 2,76, belirsizliklerinin medyanı 1,95 (km/s)/Mpc'dir; ön tahmin τ = √(2,76² − 1,95²) = 1,95 (km/s)/Mpc."
      },
      {
       "en": "Priors as in the Stan code of the book: H₀ ~ N(67.4, 100²); τ half-Cauchy with median mad(x) = 1.4826 × median|x − median(x)| = 2.89107 (km/s)/Mpc. The Laplace effects have scale τ/√2, so that τ is their standard deviation.",
-      "tr": "Önseller kitabın Stan kodundaki gibidir: H₀ ~ N(67,4, 100²); τ ortancası mad(x) = 1,4826 × ortanca|x − ortanca(x)| = 2,89107 (km/s)/Mpc olan yarım Cauchy. Laplace etkilerinin ölçeği τ/√2'dir, böylece τ bunların standart sapmasıdır."
+      "tr": "Önseller kitabın Stan kodundaki gibidir: H₀ ~ N(67,4, 100²); τ medyanı mad(x) = 1,4826 × medyan|x − medyan(x)| = 2,89107 (km/s)/Mpc olan yarım Cauchy. Laplace etkilerinin ölçeği τ/√2'dir, böylece τ bunların standart sapmasıdır."
      },
      {
       "en": "The likelihood of each estimate is the convolution of a Laplace and a Gaussian density, which has a closed form in erfc; the posterior of (H₀, τ) is evaluated on a two-dimensional grid instead of by MCMC (the book: Stan, 4 chains of 10⁶ iterations).",
-      "tr": "Her kestirimin olabilirliği bir Laplace ve bir normal yoğunluğun evrişimidir ve erfc ile kapalı bir biçimi vardır; (H₀, τ) sonsalı MCMC yerine iki boyutlu bir ızgarada hesaplanır (kitap: Stan, 10⁶ yinelemeli 4 zincir)."
+      "tr": "Her tahminin olabilirliği bir Laplace ve bir normal yoğunluğun evrişimidir ve erfc ile kapalı bir biçimi vardır; (H₀, τ) sonsalı MCMC yerine iki boyutlu bir ızgarada hesaplanır (kitap: Stan, 10⁶ yinelemeli 4 zincir)."
      },
      {
       "en": "Posterior: H₀ = 71.69 (km/s)/Mpc, u = 0.66 (km/s)/Mpc, median τ = 2.03 (km/s)/Mpc, as printed. Compared with Planck's 67.36(54), z = (71.69 − 67.36)/√(0.66² + 0.54²) = 5.1: the Hubble tension.",
-      "tr": "Sonsal: basılı değerlerle aynı, H₀ = 71,69 (km/s)/Mpc, u = 0,66 (km/s)/Mpc, τ ortancası 2,03 (km/s)/Mpc. Planck'ın 67,36(54) değeriyle karşılaştırma: z = (71,69 − 67,36)/√(0,66² + 0,54²) = 5,1; Hubble gerilimi."
+      "tr": "Sonsal: basılı değerlerle aynı, H₀ = 71,69 (km/s)/Mpc, u = 0,66 (km/s)/Mpc, τ medyanı 2,03 (km/s)/Mpc. Planck'ın 67,36(54) değeriyle karşılaştırma: z = (71,69 − 67,36)/√(0,66² + 0,54²) = 5,1; Hubble gerilimi."
      }
     ],
     "tags": [
@@ -49366,7 +49366,7 @@
      },
      {
       "en": "The DerSimonian–Laird estimate (Gaussian effects) is shown for comparison.",
-      "tr": "Karşılaştırma için DerSimonian–Laird kestirimi (normal etkiler) de gösterilmiştir."
+      "tr": "Karşılaştırma için DerSimonian–Laird tahmini (normal etkiler) de gösterilmiştir."
      }
     ],
     "sources": [
@@ -49518,7 +49518,7 @@
     },
     "reference": {
      "en": "Possolo & Meija (2022), p. 150: posterior mean 71.69 (km/s)/Mpc, standard deviation 0.66 (km/s)/Mpc, median of τ 2.03 (km/s)/Mpc (Stan). numpy grid (2000 × 1500): 71.6915, 0.6603, 2.0336.",
-     "tr": "Possolo & Meija (2022), s. 150: sonsal ortalama 71,69 (km/s)/Mpc, standart sapma 0,66 (km/s)/Mpc, τ ortancası 2,03 (km/s)/Mpc (Stan). numpy ızgara (2000 × 1500): 71,6915, 0,6603, 2,0336."
+     "tr": "Possolo & Meija (2022), s. 150: sonsal ortalama 71,69 (km/s)/Mpc, standart sapma 0,66 (km/s)/Mpc, τ medyanı 2,03 (km/s)/Mpc (Stan). numpy ızgara (2000 × 1500): 71,6915, 0,6603, 2,0336."
     }
    }
   }
@@ -50073,7 +50073,7 @@
       "tolerance": 0.0005
      },
      "standard_uncertainty": {
-      "value": 0.909,
+      "value": 0.91,
       "tolerance": 0.005
      }
     },
@@ -50081,7 +50081,7 @@
      "results": {
       "dp": {
        "conformance_probability": {
-        "value": 0.745,
+        "value": 0.75,
         "tolerance": 0.005
        },
        "accepted": true
@@ -50269,7 +50269,7 @@
      "results": {
       "dp": {
        "conformance_probability": {
-        "value": 0.669,
+        "value": 0.67,
         "tolerance": 0.005
        },
        "accepted": true

@@ -1,0 +1,56 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Several output quantities: correlation 1 with contributions that cancel"
+  },
+  "multivariate": {
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.7
+        }
+      },
+      {
+        "name": "X3",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1e-09
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 1.0
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Y1",
+        "expression": "7 * X1 - X2 + X3"
+      },
+      {
+        "name": "Y2",
+        "expression": "X1 + X2"
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

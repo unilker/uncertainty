@@ -1,0 +1,50 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Correlation 1 with contributions that cancel but are not the same number"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "7 * X1 - X2 + X3"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 0.7
+        }
+      },
+      {
+        "name": "X3",
+        "distribution": {
+          "type": "normal",
+          "mean": 0,
+          "sd": 1e-09
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": 1.0
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

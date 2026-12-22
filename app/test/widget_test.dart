@@ -18,6 +18,7 @@ import 'package:uncertainty_app/src/format.dart';
 import 'package:uncertainty_app/src/learn/explain.dart';
 import 'package:uncertainty_app/src/learn/guide.dart';
 import 'package:uncertainty_app/src/learn/markdown_view.dart';
+import 'package:uncertainty_app/src/strings.dart';
 import 'package:uncertainty_app/src/widgets/charts.dart';
 import 'package:uncertainty_app/src/widgets/calibration_editor.dart';
 import 'package:uncertainty_app/src/widgets/conformity_editor.dart';
@@ -27,7 +28,10 @@ import 'package:uncertainty_app/src/widgets/error_function_editor.dart';
 import 'package:uncertainty_app/src/widgets/fields.dart';
 import 'package:uncertainty_app/src/widgets/precision_editor.dart';
 import 'package:uncertainty_app/src/widgets/proficiency_editor.dart';
+import 'package:uncertainty_app/src/widgets/results_view.dart';
 import 'package:uncertainty_app/src/widgets/sampling_editor.dart';
+
+import '../tool/write_learning_docs.dart' show learningDocs, readText;
 
 /// Pumps until [finder] matches, letting real asynchronous work (asset
 /// loading, the engine isolate) progress in between.
@@ -272,6 +276,92 @@ void main() {
     await tester.tap(find.text('TR'));
     await tester.pumpAndSettle();
     expect(find.text('Sonuçlar'), findsOneWidget);
+  });
+
+  testWidgets('Monte Carlo numbers that do not exist for the output quantity are marked', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 2400));
+    const e = Engine();
+    Map<String, dynamic> project(double dof) => {
+          'format': 'uncertainty-calculations/project',
+          'version': 1,
+          'metadata': {
+            'id': 't',
+            'title': {'en': 't', 'tr': 't'},
+          },
+          'model': {
+            'output': {'name': 'Y', 'expression': 'X'},
+            'inputs': [
+              {
+                'name': 'X',
+                'distribution': {'type': 't', 'mean': 10.0, 'scale': 1.0, 'dof': dof},
+              },
+            ],
+            'correlations': [],
+          },
+          'analysis': {
+            'gum': <String, dynamic>{},
+            'mcm': {'trials': 20000, 'seed': 1},
+          },
+        };
+    Future<void> show(Map<String, dynamic> r) async {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: ResultsView(response: r, stale: false, strings: const S('en')))));
+      await tester.pumpAndSettle();
+    }
+
+    const mark = 'does not converge and is not to be reported';
+    // Neither an expectation nor a finite variance (ν = 0.5): the estimate, the standard uncertainty and the
+    // half-width about the estimate are marked, and the median is given.
+    final none = e.evaluateSync(project(0.5), const EvaluateOptions());
+    expect(none['results']['mcm']['estimate_exists'], isFalse);
+    expect(none['results']['mcm']['standard_uncertainty_exists'], isFalse);
+    await show(none);
+    expect(find.textContaining(mark, skipOffstage: false), findsNWidgets(3));
+    expect(find.text('Median', skipOffstage: false), findsOneWidget);
+    // The tolerance of the comparison is then formed from u_c(y), and the row says so.
+    expect(none['results']['validation']['tolerance_from'], 'gum');
+    expect(find.textContaining('(formed from u_c(y))', skipOffstage: false), findsOneWidget);
+
+    // An expectation without a finite variance (ν = 1.5): only the standard uncertainty is marked.
+    final mean = e.evaluateSync(project(1.5), const EvaluateOptions());
+    expect(mean['results']['mcm']['estimate_exists'], isTrue);
+    expect(mean['results']['mcm']['standard_uncertainty_exists'], isFalse);
+    await show(mean);
+    expect(find.textContaining(mark, skipOffstage: false), findsOneWidget);
+    expect(find.text('Median', skipOffstage: false), findsNothing);
+
+    // Both exist (ν = 5): nothing is marked, and the tolerance is formed from the Monte Carlo standard uncertainty.
+    final both = e.evaluateSync(project(5), const EvaluateOptions());
+    expect(both['results']['mcm']['estimate_exists'], isTrue);
+    expect(both['results']['mcm']['standard_uncertainty_exists'], isTrue);
+    expect(both['results']['validation']['tolerance_from'], 'mcm');
+    await show(both);
+    expect(find.textContaining(mark, skipOffstage: false), findsNothing);
+    expect(find.textContaining('(formed from u_c(y))', skipOffstage: false), findsNothing);
+
+    // A standard deviation that exists but that the trials do not determine (1/X with a denominator whose
+    // distribution reaches zero): its row says so, and the tolerance is formed from u_c(y).
+    final reciprocal = project(5);
+    reciprocal['model'] = {
+      'output': {'name': 'Y', 'expression': '1/X'},
+      'inputs': [
+        {
+          'name': 'X',
+          'distribution': {'type': 'normal', 'mean': 0.3, 'sd': 0.1},
+        },
+      ],
+      'correlations': [],
+    };
+    (reciprocal['analysis'] as Map)['mcm'] = {'trials': 1000000, 'seed': 1};
+    final imprecise = e.evaluateSync(reciprocal, const EvaluateOptions());
+    expect([for (final w in imprecise['results']['mcm']['warnings'] as List) w['code']], ['imprecise_standard_uncertainty']);
+    expect(imprecise['results']['mcm']['standard_uncertainty_exists'], isTrue);
+    // Several warnings of one method are shown together (the result of the GUM uncertainty framework carries three).
+    expect((imprecise['warnings'] as List).length, 3);
+    await show(imprecise);
+    expect(find.textContaining('• ', skipOffstage: false), findsNWidgets(4));
+    expect(find.textContaining('not determined by the trials', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining(mark, skipOffstage: false), findsNothing);
+    expect(find.textContaining('(formed from u_c(y))', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a Monte-Carlo-only project keeps the GUM switched off', (tester) async {
@@ -558,6 +648,15 @@ void main() {
       }
     });
 
+    test("the beginner's guide under docs/ is what the tool writes", () {
+      // docs/guide/beginner/ is written from the library and the guide of the application; after a change of
+      // either: dart run tool/write_learning_docs.dart (from the app directory).
+      for (final e in learningDocs().entries) {
+        final file = File('../docs/guide/beginner/${e.key}');
+        expect(file.existsSync() ? readText(file.path) : null, e.value, reason: e.key);
+      }
+    });
+
     test('links of the guide point to existing chapters, anchors and examples', () {
       final ids = {for (final p in library()) idOf(p)};
       Set<String> anchors(String text) => {for (final m in RegExp(r'\{#([\w-]+)\}').allMatches(text)) m.group(1)!};
@@ -677,6 +776,11 @@ void main() {
       // A table of two columns is a list of names and values; the budget, too wide for the screen, one card per
       // input quantity. Nothing is scrolled sideways.
       final list = find.descendant(of: find.byKey(const Key('results-list')), matching: find.byType(Scrollable)).first;
+      // After the reported result comes the warning that the Monte Carlo method does not validate the GUM interval
+      // of this example at two digits, then the table of the result.
+      await tester.scrollUntilVisible(find.byKey(const Key('warning')), 100, scrollable: list);
+      expect(find.textContaining('does not validate the coverage interval'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Expanded uncertainty'), 100, scrollable: list);
       expect(find.text('Expanded uncertainty'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Uncertainty budget'), 300, scrollable: list);
       await tester.drag(list, const Offset(0, -500));

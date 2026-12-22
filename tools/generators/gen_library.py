@@ -159,17 +159,17 @@ for (sid, title, desc, dists, interval, expl, exp, notes, ndig, seed) in [
        "Çıktı olasılık yoğunluk fonksiyonu dört dikdörtgen dağılımın konvolüsyonudur: %95 uç noktaları "
        "±2√3[2 − (3/5)^{1/4}] = ±3,88'dir (JCGM 101 Ek E), GUM aralığı ±3,92'nin biraz içindedir."),
       ("With two significant digits of u(y) = 2.0 the numerical tolerance is δ = 0.05; the exact endpoint "
-       "difference 3.920 − 3.881 = 0.039 is below δ, so the GUM interval is validated — but only just.",
+       "difference 3.920 − 3.879 = 0.041 is below δ, so the GUM interval is validated — but only just.",
        "u(y) = 2,0 için iki anlamlı basamakta sayısal tolerans δ = 0,05'tir; uç noktalar arasındaki kesin fark "
-       "3,920 − 3,881 = 0,039, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır.")],
+       "3,920 − 3,879 = 0,041, δ'dan küçük olduğundan GUM aralığı doğrulanır, ancak sınıra çok yakındır.")],
      {"gum": {"estimate": chk(0.0, 1e-12), "standard_uncertainty": chk(2.0, 1e-12)},
-      "mcm": {"standard_uncertainty": chk(2.0, 0.005), "interval_low": chk(-3.8812, 0.01),
-              "interval_high": chk(3.8812, 0.01), "gum_validated": True},
-      "reference": "JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±3.8812)."},
+      "mcm": {"standard_uncertainty": chk(2.0, 0.005), "interval_low": chk(-3.88, 0.01),
+              "interval_high": chk(3.88, 0.01), "gum_validated": True},
+      "reference": "JCGM 101:2008 Table 3 and Annex E (analytic endpoints ±2√3[2 − (3/5)^{1/4}] ≈ ±3.88, formula (E.1))."},
      [("JCGM 101 Table 3 reports the GUM interval validated in one of its two adaptive runs and not in the other "
-       "(9.2.3.4): with d ≈ 0.039 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.",
+       "(9.2.3.4): with d ≈ 0.041 against δ = 0.05, Monte Carlo noise in the endpoints can decide the outcome.",
        "JCGM 101 Tablo 3, iki uyarlamalı çalışmasından birinde GUM aralığını doğrulanmış, diğerinde doğrulanmamış "
-       "olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,039 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir.")], 2, 2),
+       "olarak verir (9.2.3.4): δ = 0,05'e karşı d ≈ 0,041 olduğunda sonucu uç noktalardaki Monte Carlo gürültüsü belirleyebilir.")], 2, 2),
     ("jcgm101-9.2.4-additive-dominant-rectangular",
      ("Additive model with a dominant rectangular input", "Baskın dikdörtgen girdili toplamsal model"),
      ("JCGM 101 9.2.4: as 9.2.3 but X4 has standard deviation 10.",
@@ -441,10 +441,10 @@ project("quam-a1-cadmium-standard", "chemistry",
         A1_INPUTS + [inp("V", N(100.0, 0.07), "mL", ("Volume of the flask", "Balonun hacmi"))],
         gum=K2, mcm={"trials": 1000000, "seed": 1},
         expected={"gum": {"estimate": chk(1002.7, 0.05), "standard_uncertainty": chk(0.8633, 0.001)},
-                  "reference": "QUAM:2012 Table A1.3 (spreadsheet value u = 0.8633 mg/L)."},
-        notes=[("The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8638 "
+                  "reference": "QUAM:2012 Table A1.3 (the sum of squares of the spreadsheet, 0.74529, gives u = 0.8633 mg/L; the table prints 0.9)."},
+        notes=[("The guide's spreadsheet (Kragten) value 0.8633 mg/L differs from the exact first-order value 0.8637 "
                 "mg/L only by the finite-difference approximation; the reported result is unchanged.",
-                "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8638 mg/L arasındaki "
+                "Rehberin tablolama (Kragten) değeri 0,8633 mg/L ile kesin birinci mertebe değeri 0,8637 mg/L arasındaki "
                 "fark yalnızca sonlu fark yaklaşımından kaynaklanır; raporlanan sonuç değişmez."),
                ("Doubling the rounded u_c (0.9 → U = 1.8 mg/L) is more conservative than 2 × 0.86 = 1.7 mg/L; "
                 "the program rounds U itself to two significant digits.",

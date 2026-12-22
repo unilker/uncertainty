@@ -19,16 +19,22 @@ The reference values are computed here and never with the program:
 * the total global consumer's risk of the note at the end by a NumPy Monte Carlo run with a fixed seed;
 * for the items found after the release (section "Found after the release" of the record, not counted in its
   table): the variances of products of powers of independent normal quantities from their raw moments in rational
-  arithmetic (item A1), and the global risks for a limit at the mean of a normal process, arctan(u/s)/(2π), checked
-  with an mpmath quadrature (item A2).
+  arithmetic (item A1), the global risks for a limit at the mean of a normal process, arctan(u/s)/(2π), checked
+  with an mpmath quadrature (item A2), the endpoints of the shortest coverage interval of samples drawn with
+  NumPy (item A7), the quantiles of the reciprocal of a normal and of a t-distributed quantity from those of the
+  quantity itself (item A8), the values of small models in rational arithmetic (item A9), the probability
+  that a normal quantity lies where a model has no value (item A10) and the leading principal minors of a
+  correlation matrix in rational arithmetic (item A11).
 
-The predicates and the expected results were written down before the program was run on the inputs.  Controls are
-inputs just outside the range of an item; the reference and the program must agree there in every build.
+For the numbered items the predicates and the expected results were written down before the program was run on the
+inputs.  The items found after the release were found by running the program; their predicates compare what it
+returns with the reference values above and do not look at the build.  Controls are inputs just outside the range
+of an item; the reference and the program must agree there in every build.
 
 Usage: known_limitations.py [--bin PATH] [--out FILE] [--quick]
   --bin PATH   the program (default target/release/kapsam)
   --out FILE   the record to write (default docs/research/known-limitations.md); the record of a release is kept
-               beside it, for example docs/research/known-limitations-0.1.5.md, written with the binary of that
+               beside it, for example docs/research/known-limitations-0.1.6.md, written with the binary of that
                release
   --quick      leave out the count over 60 seeds of the note at the end; the record then says that the count was
                not made.  The full run needs about 3.5 minutes of processor time (1.5 to 2 minutes on four cores,
@@ -1132,10 +1138,13 @@ def item_10(prog):
         returns, bad = failed(js), False
     else:
         b, g = js.data.get("bounded") or {}, js.data["gum"]
-        interval = [num(v) for v in (b.get("gum_interval") or [math.nan, math.nan])]
+        given = b.get("gum_interval")
+        interval = [num(v) for v in (given or [math.nan, math.nan])]
         bad = interval[0] > interval[1]
         m = REPORTED.search(md.out)
-        returns = (f"exit status 0; `bounded.gum_interval` = [{fmt(interval[0], 7)}, {fmt(interval[1], 7)}]; "
+        shown = (f"[{fmt(interval[0], 7)}, {fmt(interval[1], 7)}]" if given else
+                 "null" + ("; `bounded.gum_outside` = true" if b.get("gum_outside") else ""))
+        returns = (f"exit status 0; `bounded.gum_interval` = {shown}; "
                    f"y ± U = [{fmt(num(g['interval'][0]), 7)}, {fmt(num(g['interval'][1]), 7)}]; the Markdown "
                    f"report gives \"{m.group(1) if m else '?'}\"")
     it.cases.append(Case("10.3", f"Y = X1, normal with mean {val(out['inputs'][0]['distribution']['mean'])} and "
@@ -1154,8 +1163,8 @@ def item_11(prog):
         "appears for every t-distributed input with ν ≤ 2, also when the output is bounded and its standard "
         "deviation is finite. (b) A model that divides by a quantity whose density is not zero at zero has no "
         "variance, but a warning appears only when the sample shows it (a large kurtosis), that is, when trials "
-        "come near zero. (c) In the adaptive procedure the trials are run in blocks of 10 000; a `max_trials` "
-        "below that is exceeded by the first block. (d) Row 11.4 checks whether a run of the adaptive procedure "
+        "come near zero. (c) In the adaptive procedure the trials are run in batches of 10 000; a `max_trials` "
+        "below that is exceeded by the first batch. (d) Row 11.4 checks whether a run of the adaptive procedure "
         "that did not converge says so anywhere but in the field `converged` of the JSON output.",
         "(a) bounded functions (atan, a saturating response) of heavy-tailed inputs; (b) denominators many standard "
         "deviations away from zero; (c) `adaptive` with `max_trials` below 10 000.",
@@ -1201,16 +1210,28 @@ def item_11(prog):
     name = "11-adaptive-max-trials-1000.json"
     limit = spec(name)["analysis"]["mcm"]["adaptive"]["max_trials"]
     r, cmd = model_run(prog, name)
-    md = prog.call("run", path(name))
+    what = f"Y = X, X normal; adaptive procedure, `ndig` 2, `max_trials` {limit}"
+    correct = f"at most {limit} trials, or an error that `max_trials` is smaller than one block"
     if r.exit != 0:
-        it.cases.append(Case("11.3", f"Y = X, adaptive procedure with `max_trials` {limit}", path(name), cmd,
-                             failed(r), f"at most {limit} trials, or an error", False))
+        it.cases.append(Case("11.3", what, path(name), cmd, failed(r), correct, False))
+    else:
+        m = r.data["mcm"]
+        it.cases.append(Case("11.3", what, path(name), cmd,
+                             f"exit status 0; trials = {m['trials']}; `converged` = {str(m['converged']).lower()}",
+                             correct, m["trials"] > limit))
+
+    # A limit of two batches, which every build accepts and which is too small for two significant digits.
+    name = "11-adaptive-max-trials-20000.json"
+    limit = spec(name)["analysis"]["mcm"]["adaptive"]["max_trials"]
+    r, cmd = model_run(prog, name)
+    md = prog.call("run", path(name))
+    what = (f"Y = X, X normal; adaptive procedure, `ndig` 2, `max_trials` {limit}: where the program says that the "
+            "procedure did not converge")
+    correct = "the report says that the procedure did not converge"
+    if r.exit != 0:
+        it.cases.append(Case("11.4", what, path(name), cmd, failed(r), correct, False))
         return it
     m = r.data["mcm"]
-    it.cases.append(Case("11.3", f"Y = X, X normal; adaptive procedure, `ndig` 2, `max_trials` {limit}", path(name),
-                         cmd, f"exit status 0; trials = {m['trials']}; `converged` = {str(m['converged']).lower()}",
-                         f"at most {limit} trials, or an error that `max_trials` is smaller than one block",
-                         m["trials"] > limit))
     flag = [ln.strip() for ln in md.out.splitlines()
             if "⚠" in ln or re.search(r"did not reach|not converge|maximum number of trials", ln)]
     if m["converged"]:
@@ -1220,13 +1241,13 @@ def item_11(prog):
                   "`warnings` of the JSON output has no entry for it, so that a program that reads the JSON output "
                   "must look at the field `converged`.")
     else:
-        remark = "Not reproduced with the input above: the program says it where the row quotes it."
-    it.cases.append(Case("11.4", "the same file: where the program says that the procedure did not converge",
-                         path(name), cmd + [command("run", path(name))],
-                         f"JSON: `converged` = {str(m['converged']).lower()}, {warn_text(m['warnings'])}; Markdown "
-                         "report: " + (f"\"{flag[0]}\"" if flag else "no line about it"),
-                         "the report says that the procedure did not converge",
-                         (not m["converged"]) and not m["warnings"] and not flag, remark=remark))
+        remark = ("Not reproduced with the input above: the program says it where the row quotes it, in the "
+                  "Markdown report and in the list `warnings` of the JSON output.")
+    it.cases.append(Case("11.4", what, path(name), cmd + [command("run", path(name))],
+                         f"JSON: trials = {m['trials']}; `converged` = {str(m['converged']).lower()}, "
+                         f"{warn_text(m['warnings'])}; Markdown report: "
+                         + (f"\"{flag[0]}\"" if flag else "no line about it"),
+                         correct, (not m["converged"]) and not m["warnings"] and not flag, remark=remark))
     return it
 
 
@@ -1281,7 +1302,7 @@ def item_12(prog):
 # ---------------------------------------------------------------------------------------------------------------
 # Note: one reference value of the library
 # ---------------------------------------------------------------------------------------------------------------
-NOTE_TITLE = "## Note. One Monte Carlo reference value of the library is not safe for every seed"
+NOTE_TITLE = "## Note. One Monte Carlo reference value of the library and other seeds"
 SEED_BLOCKS = ((4001, 4020), (54001, 54020), (91001, 91020))
 NUMPY_TRIALS = 40_000_000
 
@@ -1436,17 +1457,26 @@ def e21_numpy(trials=NUMPY_TRIALS, seed=20261220):
 
 def note_e21(prog, quick, trials_fixed):
     """The reference value of one library project against other seeds.  Returns the lines of the note and whether
-    the comparison fails for the seed 54004."""
+    the comparison fails for the seed 54004.  The tolerance is that of the library as it is; where the project
+    stated a smaller one before the rule for the seed-dependent values was applied to it
+    (mc-documented-tolerances.tsv), the note gives the figures for that tolerance as well."""
     seed = 54004
     exp = json.loads((ROOT / E21).read_text(encoding="utf-8"))["expected"]["multicomponent_conformity"]
     ref, tol = exp["global_consumer_risk"]["value"], exp["global_consumer_risk"]["tolerance"]
     p, se, trials, own_seed = e21_numpy()
     se_run = math.sqrt(p * (1 - p) / trials)
     end = ref + tol if p > ref else ref - tol
+    before = None
+    listed = ROOT / "tools" / "research" / "mc-documented-tolerances.tsv"
+    for line in listed.read_text(encoding="utf-8").splitlines():
+        cells = line.split("\t")
+        if cells[:2] == [Path(E21).stem, "multicomponent_conformity.global_consumer_risk"]:
+            before = float(cells[2])
 
-    def outside(q):
+    def outside(q, t=None):
+        t = tol if t is None else t
         s_q = math.sqrt(q * (1 - q) / trials)
-        return float(stats.norm.sf((ref + tol - q) / s_q) + stats.norm.cdf((ref - tol - q) / s_q))
+        return float(stats.norm.sf((ref + t - q) / s_q) + stats.norm.cdf((ref - t - q) / s_q))
 
     lines = [NOTE_TITLE, ""]
     lines.append(
@@ -1462,6 +1492,16 @@ def note_e21(prog, quick, trials_fixed):
         f"{100 * outside(p):.1f} % ({100 * outside(p - 2 * se):.1f} % to {100 * outside(p + 2 * se):.1f} % when the "
         "NumPy value is moved by two of its standard errors).")
     lines.append("")
+    if before is not None and before < tol:
+        end_b = ref + before if p > ref else ref - before
+        lines.append(
+            f"The tolerance ± {val(tol)} is that of the rule for the values whose result depends on the seed, which "
+            "was applied to this value with research log D157 (`tools/research/mc_tolerances.py`). Before, the "
+            f"project stated ± {val(before)}: the end of that interval, {val(end_b)}, is "
+            f"{abs(end_b - p) / se_run:.1f} standard errors away, a run with another seed fell outside it with a "
+            f"probability of {100 * outside(p, before):.1f} %, and the seed {seed} did (the record of release "
+            "0.1.5). The runs below are compared with the tolerance of the library as it is.")
+        lines.append("")
 
     def one(s):
         r = prog.json(E21, "--seed", str(s))
@@ -1493,7 +1533,12 @@ def note_e21(prog, quick, trials_fixed):
             runs = {x[0]: x for x in pool.map(one, seeds)}
     bullet(*runs[seed])
     reproduced = runs[seed][2] is False
-    lines.append(f"- Status: {'reproduced' if reproduced else 'not reproduced in this build'}")
+    if reproduced:
+        lines.append("- Status: reproduced")
+    elif before is not None and before < tol:
+        lines.append(f"- Status: the comparison passes with the tolerance of the library as it is (± {val(tol)})")
+    else:
+        lines.append("- Status: not reproduced in this build")
     lines.append("")
     blocks = ", ".join(f"{a}–{b}" for a, b in SEED_BLOCKS)
     if quick:
@@ -1519,12 +1564,23 @@ def note_e21(prog, quick, trials_fixed):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Found after the release: A1, A2
+# Found after the release: A1 to A11
 # ---------------------------------------------------------------------------------------------------------------
 AFTER_TITLE = "## Found after the release"
-AFTER_DATE = "21 December 2026"
+AFTER_DATE = "21 and 22 December 2026"
+AFTER_RELEASE = "0.1.6"
 TITLES["A1"] = "Models whose first- and second-order terms are all zero at the estimates"
 TITLES["A2"] = "Global risks for tolerance limits far from zero"
+TITLES["A3"] = "Contributions that cancel through a correlation coefficient of ±1"
+TITLES["A4"] = "The reported result of an evaluation that the Monte Carlo method does not validate"
+TITLES["A5"] = "Several output quantities: no warnings of the law of propagation"
+TITLES["A6"] = "Coverage factor for a very large number of effective degrees of freedom"
+TITLES["A7"] = "Verdict of the validation when the trials do not establish the Monte Carlo endpoints"
+TITLES["A8"] = ("Numerical tolerance of the validation formed from a Monte Carlo standard deviation that does not "
+                "measure the output quantity")
+TITLES["A9"] = "Model values rounded by an amount comparable to the standard uncertainty"
+TITLES["A10"] = "Models that have no finite value within one standard uncertainty of the estimates"
+TITLES["A11"] = "Correlation matrices that a joint distribution has, refused for a coefficient next to ±1"
 
 
 def normal_moment(k, mu, sd):
@@ -1629,20 +1685,40 @@ def item_a2(prog):
         "measurement uncertainty, the points of the quadrature lose digits in double precision: the global "
         "consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the "
         "measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program "
-        "stops with an error that names the cause (row A2.1).",
+        "stops with an error that names the cause (row A2.1). A build in which this item is not present evaluates "
+        "a normal process distribution about its mean and refuses, with an error by name, a limit or a mean that "
+        "lies more than about 7 × 10¹⁰ measurement uncertainties from zero: there the distance between "
+        "neighbouring floating-point numbers exceeds 1/65536 of the measurement uncertainty, and a number of the "
+        "project file is rounded, when it is read, by an amount that nothing shows. Rows A2.5 and A2.6 lie "
+        "beyond that distance and below the one at which the risks lose accuracy; the controls A2.7 and A2.8 lie "
+        "below both. The search for the guard band of a required consumer's risk (item 2) fails much nearer to "
+        "zero: the acceptance limit T − w is formed from the limit as it is given and moves in steps of the "
+        "distance between neighbouring floating-point numbers at T, the risk at the limit that the search returns "
+        "then misses the requirement by more than the 10⁻⁸ that the program asks for, and the program stops with "
+        "an error although the problem has a solution (row A2.9, at 10¹⁰ u). A build in which this is not present "
+        "searches about the mean of the process distribution as well, and finds the guard band of the same "
+        "problem about zero (row A2.10). The acceptance limits that it prints are the floating-point numbers "
+        "nearest to T ∓ w, and the risk that it prints is the risk at these limits.",
         "Projects in which the tolerance limits and the process distribution are given in a unit in which they "
-        "are about 10¹⁴ times the measurement uncertainty or more. The rows have u = 0.1, a normal process "
+        "are about 10¹⁴ times the measurement uncertainty or more (a wrong number), or about 7 × 10¹⁰ times or "
+        "more (an error by name in a build that refuses them). The rows have u = 0.1, a normal process "
         "distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.",
         "Give the limits and the process distribution relative to a reference value near them, for example as "
         "deviations from a nominal value (row A2.4).",
         f"With the limit at the process mean, R_C = R_P = arctan(u/s)/(2π) = {fmt(ref, 12)} for every b "
-        "(closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²).")
+        "(closed form, and the integral ∫₀^∞ φ(x) Φ(−x/u) dx with mpmath; they agree within 10⁻¹²). For rows A2.9 "
+        "and A2.10: the guard band w at which the consumer's risk of the acceptance interval [T_L + w, T_U − w] "
+        "equals the requirement, with the risk as an integral in mpmath (30 digits) and the root by brentq, on the "
+        "numbers of the file less b in rational arithmetic. Row A2.9 counts as present when the program does not "
+        "return this guard band, be it another number or an error.")
 
     def row(label, name, what, kind="case"):
         r = prog.json(path(name))
         correct = f"R_C = R_P = {fmt(ref, 9)}"
+        remark = ""
         if r.exit != 0:
             returns, wrong, ok = failed(r), r.crashed, False
+            remark = "The program refuses the input with an error by name instead of a number."
         else:
             g = r.data["conformity"]["global"]
             rc, rp = num(g["consumer_risk"]), num(g["producer_risk"])
@@ -1653,8 +1729,7 @@ def item_a2(prog):
             wrong = not ok and not w
         cmds = [command("run", path(name), "--format", "json")]
         if kind == "case":
-            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong,
-                                 remark="The program refuses the input with an error by name instead of a number."))
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong, remark=remark))
         else:
             it.cases.append(Case(label, what, path(name), cmds, returns, correct, None, kind, ok))
 
@@ -1662,8 +1737,250 @@ def item_a2(prog):
     row("A2.2", "A2-limit-1e14.json", "b = 10¹⁴")
     row("A2.3", "A2-limit-1e15.json", "b = 10¹⁵")
     row("A2.4", "A2-limit-0.json", "b = 0: the same project relative to b", kind="workaround")
-    row("A2.5", "A2-limit-1e11.json", "b = 10¹¹", kind="control")
-    row("A2.6", "A2-limit-1e12.json", "b = 10¹²", kind="control")
+    row("A2.5", "A2-limit-1e11.json", "b = 10¹¹, that is 10¹² u")
+    row("A2.6", "A2-limit-1e12.json", "b = 10¹²")
+    row("A2.7", "A2-limit-1e9.json", "b = 10⁹, that is 10¹⁰ u", kind="control")
+    row("A2.8", "A2-limit-6e9.json", "b = 6 × 10⁹, that is 6 × 10¹⁰ u", kind="control")
+
+    def guard_band(name, b):
+        """The guard band of the file's problem, with its numbers less b."""
+        c = spec(name)["conformity"]
+        lo, hi, m = (float(Fraction(x) - b) for x in (c["lower"], c["upper"], c["process"]["mean"]))
+        s_, um, target = mp.mpf(c["process"]["sd"]), mp.mpf(c["u"]), c["target_consumer_risk"]
+
+        def rc(w):
+            al, au = lo + w, hi - w
+            f = lambda x: mp.npdf(x, m, s_) * (mp.ncdf((au - x) / um) - mp.ncdf((al - x) / um))  # noqa: E731
+            return float(mp.quad(f, [hi, hi + 2 * um, hi + 10 * um, hi + 40 * um])
+                         + mp.quad(f, [lo - 40 * um, lo - 10 * um, lo - 2 * um, lo]))
+
+        w = optimize.brentq(lambda w: rc(w) - target, 0.0, 10 * float(um), xtol=1e-15, rtol=1e-15, maxiter=300)
+        if abs(rc(w) - target) > 1e-9 * target:
+            raise SystemExit(f"reference A2: R_C at the root is {rc(w)!r}, not {target!r}")
+        return w, target
+
+    def target_row(label, name, b, what, kind="case"):
+        w_ref, target = guard_band(name, b)
+        r = prog.json(path(name))
+        cmds = [command("run", path(name), "--format", "json")]
+        correct = f"guard band w = {fmt(w_ref, 10)}, at which R_C = {fmt(target)}"
+        if r.exit != 0:
+            returns, ok = failed(r), False
+        else:
+            c = r.data["conformity"]
+            w, rc = num(c["guard_band"]), num(c["global"]["consumer_risk"])
+            a = c["acceptance"]
+            ok = agrees(w, w_ref, rel=1e-8)
+            returns = (f"exit status 0; guard band w = {fmt(w, 10)}; acceptance limits {a['lower']!r} and "
+                       f"{a['upper']!r}, at which R_C = {fmt(rc, 10)}; {warn_text(warnings_in(c))}")
+        if kind == "case":
+            remark = ("" if r.exit == 0 else "The program stops with an error that states what the search found; "
+                      "the problem has the solution of the same problem about zero.")
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, not ok, remark=remark))
+        else:
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, None, kind, ok))
+
+    target_row("A2.9", "A2-target-1e9.json", Fraction(10 ** 9),
+               "guard band for R_C = 0.001; limits b − 2 and b + 2, process mean b + 0.5, b = 10⁹, that is 10¹⁰ u")
+    target_row("A2.10", "A2-target-0.json", Fraction(0), "the project of row A2.9 relative to b", kind="workaround")
+    return it
+
+
+def contributions(name, coefficients):
+    """c_i·s_i as rational numbers, from the numbers of the file as the program reads them (doubles)."""
+    m = spec(name)
+    inputs = (m.get("model") or m["multivariate"])["inputs"]
+    return [Fraction(c) * Fraction(q["distribution"]["sd"]) for c, q in zip(coefficients, inputs)]
+
+
+def item_a3(prog):
+    eps = float(np.finfo(float).eps)
+    it = Item(
+        "A3", TITLES["A3"],
+        "With r(X1, X2) = ±1 and sensitivity coefficients for which the two contributions cancel, the combined "
+        "variance (c1 u1 ∓ c2 u2)² was formed as the sum c1²u1² + c2²u2² ∓ 2 c1 u1 c2 u2 of rounded products. "
+        "(a) When the two contributions are not the same floating-point number (7 × 0.1 and 0.7), the rounding of "
+        "the products is of the size of a third, small contribution: it is lost or replaced by rounding error, "
+        "without a warning (row 7.3 has the case in which the two are the same number). (b) The sum can come out "
+        "negative by a few units in the last place; the program then stops with the error that the combined "
+        "variance is negative and refuses a valid input. In a search over 400 models of this kind with random "
+        "numbers this happened for 19. (c) The covariance matrix of several output quantities (JCGM 102) is "
+        "formed by matrix products in the same way: its diagonal can carry the rounding error instead of the small "
+        "contribution, and the matrix is not exactly symmetric.",
+        "Models with a correlation coefficient of exactly ±1 between inputs whose contributions cancel "
+        "(differences of fully correlated quantities).",
+        "State the model in the quantity that does not cancel (the difference itself as one input), or run the "
+        "Monte Carlo method, whose standard uncertainty is right; the validation of the GUM result then fails.",
+        "The contributions c_i s_i in rational arithmetic on the numbers of the file as double-precision numbers: "
+        "u² = (c1 s1 − c2 s2)² + s3². A standard uncertainty that should be zero is taken as right when it is below "
+        f"4ε = {fmt(4 * eps, 2)} of one of the contributions that cancel.")
+
+    name = "A3-rounded-contributions.json"
+    a = contributions(name, (7, -1, 1))
+    u_ref = exact_sqrt((a[0] + a[1]) ** 2 + a[2] ** 2)
+    r, cmd = model_run(prog, name)
+    if r.exit != 0:
+        returns, wrong = failed(r), True
+    else:
+        g = r.data["gum"]
+        u, w = num(g["standard_uncertainty"]), g["warnings"]
+        wrong = not agrees(u, u_ref) and not w
+        returns = f"exit status 0; u = {fmt(u)}; {warn_text(w)}"
+    it.cases.append(Case("A3.1", "Y = 7 X1 − X2 + X3, s.d. 0.1, 0.7 and 10⁻⁹, r(X1, X2) = 1", path(name), cmd, returns,
+                         f"u = {fmt(u_ref)}", wrong))
+
+    name = "A3-full-correlation-valid.json"
+    m = spec(name)["model"]
+    c = [float(x) for x in re.findall(r"\d+\.\d+", m["output"]["expression"])]
+    a = contributions(name, (c[0], -c[1]))
+    u_ref = float(abs(a[0] + a[1]))
+    bound = 4 * eps * float(a[0])
+    r, cmd = model_run(prog, name)
+    if r.exit != 0:
+        returns, wrong = failed(r), True
+    else:
+        g = r.data["gum"]
+        u, w = num(g["standard_uncertainty"]), g["warnings"]
+        wrong = not (0 <= u <= bound)
+        returns = f"exit status 0; u = {fmt(u)}; {warn_text(w)}"
+    it.cases.append(Case("A3.2", f"Y = {c[0]!r} X1 − {c[1]!r} X2, s.d. "
+                         + " and ".join(repr(q["distribution"]["sd"]) for q in m["inputs"])
+                         + ", r = 1: c1 s1 = c2 s2 within rounding", path(name), cmd, returns,
+                         f"a result, not an error: u = {fmt(u_ref)} in exact arithmetic on these numbers, zero within "
+                         f"their rounding (below {fmt(bound, 2)})", wrong))
+
+    name = "A3-several-outputs.json"
+    a = contributions(name, (7, -1, 1))
+    u_ref = exact_sqrt((a[0] + a[1]) ** 2 + a[2] ** 2)
+    r, cmd = model_run(prog, name)
+    if r.exit != 0:
+        returns, wrong = failed(r), True
+    else:
+        g = r.data["multivariate"]["gum"]
+        u = num(g["standard_uncertainties"][0])
+        cov = g["covariance"]
+        wrong = not agrees(u, u_ref)
+        returns = (f"exit status 0; u(Y1) = {fmt(u)}; covariance matrix "
+                   + ("symmetric" if num(cov[0][1]) == num(cov[1][0]) else
+                      f"not symmetric ({fmt(num(cov[0][1]), 3)} and {fmt(num(cov[1][0]), 3)})"))
+    it.cases.append(Case("A3.3", "the inputs of A3.1 with two output quantities, Y1 = 7 X1 − X2 + X3 and "
+                         "Y2 = X1 + X2", path(name), cmd, returns, f"u(Y1) = {fmt(u_ref)}", wrong))
+    return it
+
+
+def item_a4(prog):
+    name = "A4-not-validated.json"
+    m = spec(name)
+    d = {q["name"]: q["distribution"] for q in m["model"]["inputs"]}
+    trials = 1_000_000
+    rng = np.random.default_rng(20261221)
+    y = (rng.normal(d["a"]["mean"], d["a"]["sd"], trials) * rng.normal(d["b"]["mean"], d["b"]["sd"], trials)
+         / rng.triangular(d["c"]["lower"], 0.5 * (d["c"]["lower"] + d["c"]["upper"]), d["c"]["upper"], trials))
+    lo, hi = (float(v) for v in np.quantile(y, [0.025, 0.975]))
+    u_mc = float(y.std(ddof=1))
+    y0 = d["a"]["mean"] * d["b"]["mean"] / (0.5 * (d["c"]["lower"] + d["c"]["upper"]))
+    sd_c = (d["c"]["upper"] - d["c"]["lower"]) / (2 * math.sqrt(6))
+    u_gum = y0 * math.sqrt((d["a"]["sd"] / d["a"]["mean"]) ** 2 + (d["b"]["sd"] / d["b"]["mean"]) ** 2
+                           + (sd_c / (0.5 * (d["c"]["lower"] + d["c"]["upper"]))) ** 2)
+    it = Item(
+        "A4", TITLES["A4"],
+        "When the Monte Carlo method does not validate the result of the GUM uncertainty framework (JCGM 101:2008, "
+        "clause 8), the report says so in its section on the validation, and the JSON output in the field "
+        "`validation.validated`. The statement of the reported result, which is what a certificate takes over, "
+        "gives y ± U of the GUM uncertainty framework without a word about it, and the list `gum.warnings` of the "
+        "JSON output has no entry.",
+        "Every project that runs both methods and whose GUM result is not validated; in the library these are the "
+        "projects that show this on purpose.",
+        "Read the validation section of the report, or the field `validation.validated`, before the statement is "
+        "used (row A4.2).",
+        f"The law of propagation in closed form for Y = a b / c: y = {fmt(y0, 4)}, u = {fmt(u_gum, 4)}, interval "
+        f"[{fmt(y0 - Z95 * u_gum, 4)}, {fmt(y0 + Z95 * u_gum, 4)}]; a NumPy Monte Carlo run of {count(trials)} "
+        f"draws with a fixed seed gives u = {fmt(u_mc, 4)} and the 95 % interval [{fmt(lo, 4)}, {fmt(hi, 4)}]. The "
+        "endpoints differ by far more than the numerical tolerance 0.5 (two significant digits of u), so that the "
+        "result is not validated.")
+    if not (abs(lo - (y0 - Z95 * u_gum)) > 0.5 and abs(hi - (y0 + Z95 * u_gum)) > 0.5):
+        raise SystemExit("reference A4: the two intervals agree, the input does not show the item")
+    js = prog.json(path(name))
+    md = prog.call("run", path(name))
+    cmds = [command("run", path(name)), command("run", path(name), "--format", "json")]
+    if js.exit != 0 or md.exit != 0:
+        returns, wrong, ok, shown = failed(js if js.exit else md), False, False, ""
+    else:
+        v = (js.data.get("validation") or {}).get("validated")
+        line = next((ln for ln in md.out.splitlines() if ln.startswith("**Reported result:**")), "")
+        says = bool(re.search(r"validat", line))
+        coded = "not_validated" in codes(js.data["gum"]["warnings"])
+        wrong = v is False and not says and not coded
+        ok = v is False
+        reported = REPORTED.search(md.out)
+        shown = (f"exit status 0; `validation.validated` = {str(v).lower()}; the statement of the reported result "
+                 f"gives \"{reported.group(1) if reported else '?'}\" and "
+                 + ("says that the Monte Carlo method does not validate it" if says else
+                    "does not mention the validation")
+                 + "; `gum.warnings` "
+                 + ("has the entry `not_validated`" if coded else "has no entry for it"))
+        returns = shown
+    it.cases.append(Case("A4.1", f"Y = a b / c, a and b normal, c triangular on [{val(d['c']['lower'])}, "
+                         f"{val(d['c']['upper'])}]; {count(trials_of(name))} trials, fixed seed", path(name), cmds,
+                         returns, "the statement of the reported result says that the result of the GUM uncertainty "
+                         "framework is not validated and gives the Monte Carlo result (JCGM 101:2008, 8.1.3)", wrong))
+    it.cases.append(Case("A4.2", "the same run: the field `validation.validated` of the JSON output", path(name),
+                         cmds[1:], f"`validation.validated` = {str(ok and False).lower() if ok else 'not false'}"
+                         if js.exit == 0 else returns, "`validation.validated` = false", None, "workaround", ok))
+    return it
+
+
+def item_a5(prog):
+    u_ref = math.sqrt(2.0)
+    it = Item(
+        "A5", TITLES["A5"],
+        "For a model with one output quantity the law of propagation warns when it cannot see the uncertainty: a "
+        "sensitivity coefficient of zero at the estimates of a model that is curved there, a dependence that the "
+        "derivatives do not show, terms beyond the second order, and contributions that cancel. A model with "
+        "several output quantities (JCGM 102:2011) is evaluated by the first-order law of propagation without "
+        "these checks: a standard uncertainty of zero for an output such as Y1 = X1² at x1 = 0 is returned without "
+        "a warning, for an explicit model (row A5.1) and for an implicit one (row A5.2).",
+        "Projects with several output quantities (`multivariate`) that are evaluated without the Monte Carlo "
+        "method and whose outputs are not close to linear over the uncertainties of the inputs.",
+        "Run the Monte Carlo method (row A5.3): its results do not depend on the linearisation, and the comparison "
+        "of JCGM 102:2011, 8.3, then fails, which the report shows (`kapsam run --strict` exits with status 1 "
+        "where the program has that option); JCGM 102:2011, 8.1, then advises that the use of the Monte Carlo "
+        "results be considered. Or evaluate the output in question as a model with one output quantity, where "
+        "the warnings are given.",
+        "Y1 = X1² with X1 standard normal has the standard deviation √2.")
+    for number, name, what in (
+            ("A5.1", "A5-several-outputs.json", "Y1 = X1², Y2 = X1 + X2"),
+            ("A5.2", "A5-several-outputs-implicit.json",
+             "the same as an implicit model, Y1 − X1² = 0 and Y2 − X1 − X2 = 0")):
+        r, cmd = model_run(prog, name)
+        if r.exit != 0:
+            returns, wrong = failed(r), False
+        else:
+            g = r.data["multivariate"]["gum"]
+            u = num(g["standard_uncertainties"][0])
+            w = warnings_in(r.data)
+            wrong = not agrees(u, u_ref) and not w
+            returns = f"exit status 0; u(Y1) = {fmt(u)}; {warn_text(w)}"
+        it.cases.append(Case(number, f"{what}, X1 and X2 normal with mean 0 and s.d. 1; without the Monte Carlo "
+                             "method", path(name), cmd, returns,
+                             f"u(Y1) = {fmt(u_ref)}, or a warning that the law of propagation gives zero for it",
+                             wrong))
+    name = "A5-several-outputs-mcm.json"
+    r, cmd = model_run(prog, name)
+    if r.exit != 0:
+        returns, ok = failed(r), False
+    else:
+        mv = r.data["multivariate"]
+        um = num(mv["mcm"]["standard_uncertainties"][0])
+        v = (mv.get("validation") or {}).get("moments_validated")
+        ok = abs(um / u_ref - 1) <= 0.02 and v is False
+        returns = (f"law of propagation u(Y1) = {fmt(num(mv['gum']['standard_uncertainties'][0]))}; Monte Carlo "
+                   f"u(Y1) = {fmt(um)}; comparison of the two: "
+                   + ("passed" if v else "failed" if v is False else "not made"))
+    it.cases.append(Case("A5.3", f"the explicit model with the Monte Carlo method ({count(trials_of(name))} trials, "
+                         "fixed seed)", path(name), cmd, returns,
+                         f"Monte Carlo u(Y1) within 2 % of {fmt(u_ref)}; the comparison fails", None, "workaround",
+                         ok))
     return it
 
 
@@ -1671,6 +1988,494 @@ def item_a2(prog):
 # Writing the record
 # ---------------------------------------------------------------------------------------------------------------
 UNREADABLE = (KeyError, IndexError, TypeError, ValueError, AttributeError, ArithmeticError, Warning)
+
+
+def item_a6(prog):
+    it = Item(
+        "A6", TITLES["A6"],
+        "The coverage factor is the quantile of the t-distribution with the effective degrees of freedom. For a "
+        "very large finite number of degrees of freedom the quantile loses accuracy and then fails: from about "
+        "ν_eff = 10¹¹ the coverage factor differs from its value in the fifth digit, near 10¹³ in the third, and "
+        "from about 10¹⁵ it is another number (1.75 or 2.83 instead of 1.96 at 95 %), with exit status 0 and without "
+        "a warning. An infinite number of degrees of freedom, for which the normal quantile is used, is not "
+        "concerned.",
+        "Models in which u_c(y) comes from inputs without degrees of freedom and the only inputs with finite ν "
+        "contribute very little: ν_eff = ν_i (u_c/u_i)⁴ exceeds 10¹¹ when u_c/u_i exceeds about 330 for ν_i = 9, "
+        "and 10¹⁵ when it exceeds about 3300 — a Type A evaluation of ten readings whose standard uncertainty is "
+        "three thousand times smaller than the combined one. The rows are Y = X1 + X2 with X1 normal, s.d. 1, and "
+        "X2 t-distributed with 9 degrees of freedom and the scale given, which the GUM uncertainty framework takes "
+        "as its standard uncertainty.",
+        "State the coverage factor (`coverage_factor`, row A6.8), or give the negligible input without degrees of "
+        "freedom, as a normal distribution with the same standard uncertainty (row A6.7).",
+        "ν_eff from the Welch–Satterthwaite formula in rational arithmetic on the numbers of the file; "
+        "k = t₀.₉₇₅(ν_eff) from SciPy, checked with the regularized incomplete beta function of mpmath (30 digits).")
+
+    def reference(name):
+        variances, dofs = [], []
+        for q in spec(name)["model"]["inputs"]:
+            d = q["distribution"]
+            if d["type"] == "t":  # the GUM uncertainty framework takes the scale as the standard uncertainty
+                variances.append(Fraction(d["scale"]) ** 2)
+                dofs.append(Fraction(d["dof"]))
+            else:
+                variances.append(Fraction(d["sd"]) ** 2)
+                dofs.append(None)
+        u = math.sqrt(float(sum(variances)))
+        finite = [(v, n) for v, n in zip(variances, dofs) if n is not None]
+        if not finite:
+            return u, math.inf, Z95
+        nu_ref = float(sum(variances) ** 2 / sum(v * v / n for v, n in finite))
+        return u, nu_ref, t_quantile(nu_ref)
+
+    def row(label, name, kind="case"):
+        scale = spec(name)["model"]["inputs"][1]["distribution"].get("scale")
+        u_ref, nu_ref, k_ref = reference(name)
+        r = prog.json(path(name))
+        cmds = [command("run", path(name), "--format", "json")]
+        what = f"scale {val(scale)}: u_c/u(x₂) = {fmt(u_ref / scale, 3)}, ν_eff = {fmt(nu_ref, 3)}"
+        correct = f"k = {fmt(k_ref, 10)}; U = {fmt(k_ref * u_ref, 10)}"
+        if r.exit != 0:
+            returns, wrong, ok = failed(r), False, False
+        else:
+            g = r.data["gum"]
+            k = num(g["coverage_factor"])
+            ok = agrees(k, k_ref) and agrees(num(g["expanded_uncertainty"]), k_ref * u_ref)
+            wrong = not ok
+            returns = (f"exit status 0; ν_eff = {fmt(num(g['effective_dof']), 3)}; k = {fmt(k, 10)} "
+                       f"({100 * (k / k_ref - 1):+.2g} % of the reference); U = "
+                       f"{fmt(num(g['expanded_uncertainty']), 10)}; {warn_text(warnings_in(r.data))}")
+        if kind == "case":
+            it.cases.append(Case(label, what, path(name), cmds, returns, correct, wrong))
+        else:
+            it.cases.append(control(label, what, path(name), cmds, returns, correct, ok))
+
+    row("A6.1", "A6-large-dof-scale-0.003.json")
+    row("A6.2", "A6-large-dof-scale-0.001.json")
+    row("A6.3", "A6-large-dof-scale-0.0003.json")
+    row("A6.4", "A6-large-dof-scale-0.0001.json")
+    row("A6.5", "A6-large-dof-scale-0.03.json", kind="control")
+    row("A6.6", "A6-large-dof-scale-0.01.json", kind="control")
+    # the workarounds for the inputs of A6.3
+    u_ref = reference("A6-large-dof-scale-0.0003.json")[0]
+    for label, name, what, k_ref in (
+            ("A6.7", "A6-large-dof-normal.json",
+             "the inputs of A6.3 with X2 as a normal distribution of the same standard uncertainty", Z95),
+            ("A6.8", "A6-large-dof-k2.json", "the inputs of A6.3 with `coverage_factor` 2", 2.0)):
+        r = prog.json(path(name))
+        if r.exit != 0:
+            returns, ok = failed(r), False
+        else:
+            g = r.data["gum"]
+            k, big_u = num(g["coverage_factor"]), num(g["expanded_uncertainty"])
+            ok = agrees(k, k_ref) and agrees(big_u, k_ref * u_ref)
+            returns = f"exit status 0; k = {fmt(k, 10)}; U = {fmt(big_u, 10)}"
+        it.cases.append(Case(label, what, path(name), [command("run", path(name), "--format", "json")], returns,
+                             f"k = {fmt(k_ref, 10)}; U = {fmt(k_ref * u_ref, 10)}", None, "workaround", ok))
+    return it
+
+
+def item_a7(prog):
+    name, easier = "A7-linear-normal.json", "A7-linear-normal-ndig1.json"
+    m = spec(name)
+    sds = [q["distribution"]["sd"] for q in m["model"]["inputs"]]
+    y, u = sum(q["distribution"]["mean"] for q in m["model"]["inputs"]), math.hypot(*sds)
+    trials = trials_of(name)
+    seeds = list(range(1, 21))
+    # numerical tolerance of JCGM 101:2008, 7.9.2: u = c × 10^l with c an integer of n_dig digits, δ = ½ × 10^l
+    exponent = math.floor(math.log10(u)) - 1
+    if round(u / 10 ** exponent) >= 100:
+        exponent += 1
+    delta = 0.5 * 10 ** exponent
+    lo_exact, hi_exact = y - Z95 * u, y + Z95 * u
+    # standard error of an endpoint of the probabilistically symmetric interval: √(a(1 − a)/M) / density
+    s_symmetric = math.sqrt(0.025 * 0.975 / trials) / (float(stats.norm.pdf(Z95)) / u)
+    # the rule of 8.1.3 alone, on samples drawn here: the shortest 95 % interval of each sample against the exact one
+    rng = np.random.default_rng(20261222)
+    samples, errors = 100, []
+    width = int(round(0.95 * trials))
+    for _ in range(samples):
+        x = np.sort(rng.normal(y, u, trials))
+        i = int(np.argmin(x[width:] - x[:trials - width]))
+        errors.append((abs(float(x[i]) - lo_exact), abs(float(x[i + width]) - hi_exact)))
+    s_shortest = math.sqrt(float(np.mean(np.square(errors))))
+    beyond = sum(max(d) > delta for d in errors)
+    far_beyond = sum(max(d) > delta + 2 * s_shortest for d in errors)
+    it = Item(
+        "A7", TITLES["A7"],
+        "The validation compares the endpoints of the coverage intervals of the two methods with the numerical "
+        "tolerance δ (JCGM 101:2008, 8.1.3) and reports the result as validated or not validated "
+        "(`validation.validated`), whatever the number of trials. The rule supposes Monte Carlo results that are "
+        "themselves established to δ/5 (8.2). With fewer trials the endpoints of the Monte Carlo interval scatter "
+        "by more than δ, and a GUM result that is exact is reported as not validated for most seeds: the verdict "
+        "is that of the random numbers (JCGM 101, 9.2.3.4, shows such a case).",
+        "Projects that run both methods with a fixed number of trials. With the default 10⁶ trials and the "
+        "shortest coverage interval the standard error of an endpoint is about 0.012 u(y), while δ for two "
+        "significant digits lies between 0.005 u(y) and 0.05 u(y), according to the leading digits of u(y). The "
+        "row has a sum of two normal quantities with u(y) = 9.7, for which δ = 0.05 is 0.005 u(y); its output "
+        "quantity is normal, so that the result of the GUM uncertainty framework is exact.",
+        "Compare to one significant digit (`validation_ndig: 1`, row A7.2), for which δ is ten times larger; or "
+        "let the adaptive procedure run until the results are established (`adaptive` with `tolerance_divisor: 5`), "
+        "which for this row needs far more than 10⁶ trials.",
+        f"The exact 95 % interval is y ± {fmt(Z95, 7)} u = [{fmt(lo_exact, 7)}, {fmt(hi_exact, 7)}], that of the GUM "
+        f"uncertainty framework; δ = {fmt(delta)} from u = {fmt(u, 5)}. With {count(trials)} trials the standard "
+        f"error of an endpoint of the probabilistically symmetric interval is √(a(1 − a)/M) divided by the density, "
+        f"{fmt(s_symmetric, 3)}, so that even there twice the standard error exceeds δ. A NumPy simulation of "
+        f"{samples} samples of {count(trials)} normal draws (fixed seed) gives for the endpoints of the shortest "
+        f"interval a root-mean-square error of {fmt(s_shortest, 3)} ({fmt(s_shortest / u, 3)} u), an endpoint "
+        f"beyond δ in {beyond} of the {samples} samples, and an endpoint beyond δ by more than twice that error in "
+        f"{far_beyond}. A verdict that allows for the dispersion of the Monte Carlo endpoints therefore reports "
+        f"this exact result as not validated for a few seeds in a hundred at most; the row counts as present when "
+        f"more than 2 of the 20 seeds are reported as not validated.")
+    if not (beyond > samples // 2 and far_beyond <= 5):
+        raise SystemExit("reference A7: the simulation does not support the predicate of the row")
+    if not 2 * s_symmetric > delta:
+        raise SystemExit("reference A7: the input does not show the item")
+
+    def over_seeds(file):
+        runs = [prog.json(path(file), "--seed", str(seed)) for seed in seeds]
+        bad = next((r for r in runs if r.exit != 0), None)
+        return runs, bad
+
+    cmds = [command("run", path(name), "--seed", "N", "--format", "json") + " for N = 1 to 20"]
+    runs, bad = over_seeds(name)
+    if bad is not None:
+        returns, wrong = failed(bad), False
+    else:
+        vs = [r.data["validation"] for r in runs]
+        verdicts = [v.get("verdict") for v in vs]
+        refuted = sum(v.get("validated") is False and verdict in (None, "not_validated")
+                      for v, verdict in zip(vs, verdicts))
+        by_rule = sum(max(num(v["d_low"]), num(v["d_high"])) > num(v["tolerance"]) for v in vs)
+        if any(verdicts):
+            detail = "; ".join(f"`{name_}` for {verdicts.count(name_)}"
+                               for name_ in ("validated", "inconclusive", "not_validated") if name_ in verdicts)
+            detail = f"verdicts over the 20 seeds: {detail}"
+        else:
+            detail = "`validation.validated` = false there; the output has no field `verdict`"
+        returns = (f"exit status 0 for the 20 seeds; the result is reported as not validated for {refuted} of them "
+                   f"({detail}); an endpoint differs by more than δ = {fmt(num(vs[0]['tolerance']))} for {by_rule}")
+        wrong = refuted > 2
+    it.cases.append(Case("A7.1", f"Y = X1 + X2, normal with s.d. {val(sds[0])} and {val(sds[1])}; {count(trials)} "
+                         "trials, seeds 1 to 20", path(name), cmds, returns,
+                         "reported as not validated for at most 2 of the 20 seeds: the result of the GUM uncertainty "
+                         "framework is exact for this model", wrong))
+    runs, bad = over_seeds(easier)
+    if bad is not None:
+        returns, ok = failed(bad), False
+    else:
+        n = sum(r.data["validation"].get("validated") is True for r in runs)
+        returns, ok = f"exit status 0 for the 20 seeds; `validation.validated` = true for {n} of them", n == len(seeds)
+    it.cases.append(Case("A7.2", "the same project with `validation_ndig` 1 (δ = 0.5), seeds 1 to 20", path(easier),
+                         [command("run", path(easier), "--seed", "N", "--format", "json") + " for N = 1 to 20"],
+                         returns, "`validation.validated` = true for the 20 seeds", None, "workaround", ok))
+    return it
+
+
+def numerical_tolerance(u, ndig=2):
+    """δ of JCGM 101:2008, 7.9.2: u = c × 10^l with c an integer of n_dig digits, δ = ½ × 10^l."""
+    exponent = math.floor(math.log10(u)) - (ndig - 1)
+    if round(u / 10 ** exponent) >= 10 ** ndig:
+        exponent += 1
+    return 0.5 * 10 ** exponent
+
+
+def item_a8(prog):
+    name_n, name_t, name_0 = "A8-reciprocal-normal.json", "A8-reciprocal-t2.json", "A8-constant-sum.json"
+    # Y = 1/X, X normal: for y > 0, P(Y ≤ y) = P(X < 0) + P(X ≥ 1/y)
+    d = spec(name_n)["model"]["inputs"][0]["distribution"]
+    p0_n = float(stats.norm.cdf(0, d["mean"], d["sd"]))
+    exact_n = (1 / float(stats.norm.ppf(1 - (0.025 - p0_n), d["mean"], d["sd"])),
+               1 / float(stats.norm.ppf(0.025 + p0_n, d["mean"], d["sd"])))
+    density_n = float(stats.norm.pdf(0, d["mean"], d["sd"]))
+    # Y = 1/(1 + X), X = s T with T a t-distribution: for y > 0, P(Y ≤ y) = P(X < −1) + P(X ≥ 1/y − 1)
+    t = spec(name_t)["model"]["inputs"][0]["distribution"]
+    p0_t = float(stats.t.cdf(-1 / t["scale"], t["dof"]))
+    exact_t = (1 / (1 + t["scale"] * float(stats.t.ppf(0.975 + p0_t, t["dof"]))),
+               1 / (1 + t["scale"] * float(stats.t.ppf(0.025 + p0_t, t["dof"]))))
+    density_t = float(stats.t.pdf(-1 / t["scale"], t["dof"])) / t["scale"]
+    if not (0 < p0_n < 0.025 and 0 < p0_t < 0.025 and 0 < exact_n[0] < exact_n[1] and 0 < exact_t[0] < exact_t[1]):
+        raise SystemExit("reference A8: the quantiles of the reciprocal are not those of the closed form used")
+    u_0 = linear_u(name_0, (1, 1, 1))
+    sds_0 = [q["distribution"]["sd"] for q in spec(name_0)["model"]["inputs"]]
+    rounding = 64 * float(np.finfo(float).eps) * sum(sds_0)
+    if u_0 != 0:
+        raise SystemExit("reference A8: the sum of the third input file is not a constant")
+    it = Item(
+        "A8", TITLES["A8"],
+        "The numerical tolerance δ of the validation (JCGM 101:2008, 7.9.2 and 8.1.3) is formed from the standard "
+        "deviation of the Monte Carlo values, whatever that number is. (a) An output quantity without a variance "
+        "has no standard deviation: the number from the sample is carried by a few trials and is far larger than "
+        "u_c(y), the tolerance formed from it is correspondingly wide, and a result of the GUM uncertainty "
+        "framework whose interval differs from the Monte Carlo interval by a large fraction of its length is "
+        "reported as validated. The warning `imprecise_standard_uncertainty` is given, but the verdict does not "
+        "take it into account. (b) An output quantity that is constant has a Monte Carlo standard deviation of a "
+        "few units in the last place of its value, the rounding of the arithmetic; the tolerance formed from it "
+        "is smaller still, and two results that are both zero within that rounding are reported as not validated.",
+        "(a) models with a denominator whose distribution includes zero, with both methods run; (b) models whose "
+        "contributions cancel exactly through their correlations.",
+        "(a) do not use the verdict where the warning `imprecise_standard_uncertainty` is given (row A8.4), and "
+        "compare the endpoints of the two intervals directly; (b) none is needed for the result, which is right: "
+        "u_c(y) = 0.",
+        f"(a) The quantiles of a reciprocal from those of the quantity (SciPy). For Y = 1/X with X normal, mean "
+        f"{val(d['mean'])} and s.d. {val(d['sd'])}: P(X < 0) = {fmt(p0_n, 3)}, and for y > 0, P(Y ≤ y) = P(X < 0) + "
+        f"P(X ≥ 1/y), so that the probabilistically symmetric 95 % interval of Y is [{fmt(exact_n[0])}, "
+        f"{fmt(exact_n[1])}]; the density of X at zero is {fmt(density_n, 3)}, not zero, so that Y has no variance. "
+        f"For Y = 1/(1 + X) with X a t-distribution of ν = {val(t['dof'])} and scale {val(t['scale'])}: "
+        f"P(X < −1) = {fmt(p0_t, 3)}, the interval is [{fmt(exact_t[0])}, {fmt(exact_t[1])}], and the density of X at "
+        f"−1 is {fmt(density_t, 3)}. The tolerance of the reference is formed from u_c(y), which exists: for two "
+        "significant digits δ = ½ × 10^l with u_c(y) = c × 10^l and c an integer of two digits. The rule of 8.1.3 "
+        "validates when both endpoints differ by δ at most. (b) The variance of the sum in rational arithmetic on "
+        f"the numbers of the file is {fmt(u_0)}; a sum of three terms of magnitude {val(sds_0[0])} is rounded by "
+        f"less than 64 ε Σ|c_i u(x_i)| = {fmt(rounding, 2)} (ε the spacing of double-precision numbers at 1), "
+        "and endpoints that differ by less than this agree.")
+
+    def reciprocal(label, name, what, exact):
+        r, cmd = model_run(prog, name)
+        if r.exit != 0:
+            it.cases.append(Case(label, what, path(name), cmd, failed(r), "the result is not validated", False))
+            return None
+        g, m, v = r.data["gum"], r.data["mcm"], r.data["validation"]
+        y, u, big = num(g["estimate"]), num(g["standard_uncertainty"]), num(g["expanded_uncertainty"])
+        delta = numerical_tolerance(u)
+        d_low, d_high = abs(exact[0] - (y - big)), abs(exact[1] - (y + big))
+        said = v.get("validated")
+        returns = (f"exit status 0; `validation.validated` = {str(said).lower()} with the tolerance "
+                   f"{fmt(num(v['tolerance']))}; GUM y = {fmt(y)}, u_c(y) = {fmt(u)}, interval [{fmt(y - big)}, "
+                   f"{fmt(y + big)}]; Monte Carlo standard deviation {fmt(num(m['standard_uncertainty']), 4)}, "
+                   f"interval [{fmt(num(m['symmetric_interval'][0]))}, {fmt(num(m['symmetric_interval'][1]))}]; "
+                   f"{warn_text(m['warnings'])}")
+        correct = (f"not validated: the endpoints of y ± U differ from those of the exact interval "
+                   f"[{fmt(exact[0])}, {fmt(exact[1])}] by {fmt(d_low, 3)} and {fmt(d_high, 3)}, which is "
+                   f"{fmt(d_low / delta, 2)} and {fmt(d_high / delta, 2)} times the tolerance δ = {fmt(delta)} "
+                   f"formed from u_c(y)")
+        it.cases.append(Case(label, what, path(name), cmd, returns, correct,
+                             said is True and max(d_low, d_high) > delta))
+        return r
+
+    r_n = reciprocal("A8.1", name_n, f"Y = 1/X1, X1 normal with mean {val(d['mean'])} and s.d. {val(d['sd'])}; "
+                     f"{count(trials_of(name_n))} trials, probabilistically symmetric interval", exact_n)
+    r_t = reciprocal("A8.2", name_t, f"Y = 1/(1 + X1), X1 a t-distribution with ν = {val(t['dof'])} and scale "
+                     f"{val(t['scale'])}; {count(trials_of(name_t))} trials, probabilistically symmetric interval",
+                     exact_t)
+
+    r, cmd = model_run(prog, name_0)
+    what = (f"Y = X1 + X2 + X3, s.d. {val(sds_0[0])} each, correlation coefficients −1/2; "
+            f"{count(trials_of(name_0))} trials")
+    correct = ("validated: u_c(y) = 0, and the endpoints of the two intervals agree within the rounding of the sum")
+    if r.exit != 0:
+        it.cases.append(Case("A8.3", what, path(name_0), cmd, failed(r), correct, False))
+    else:
+        g, m, v = r.data["gum"], r.data["mcm"], r.data["validation"]
+        worst = max(num(v["d_low"]), num(v["d_high"]))
+        said = v.get("validated")
+        it.cases.append(Case(
+            "A8.3", what, path(name_0), cmd,
+            f"exit status 0; `validation.validated` = {str(said).lower()} with the tolerance "
+            f"{fmt(num(v['tolerance']), 2)}; GUM u_c(y) = {fmt(num(g['standard_uncertainty']), 2)}; Monte Carlo "
+            f"standard deviation {fmt(num(m['standard_uncertainty']), 2)}; the endpoints differ by "
+            f"{fmt(num(v['d_low']), 2)} and {fmt(num(v['d_high']), 2)}", correct,
+            said is False and num(g["standard_uncertainty"]) <= rounding and worst <= rounding))
+
+    both = [x for x in (r_n, r_t) if x is not None]
+    warned = [x for x in both if "imprecise_standard_uncertainty" in codes(x.data["mcm"]["warnings"])]
+    it.cases.append(Case("A8.4", "the runs of rows A8.1 and A8.2: the warning on the Monte Carlo standard deviation",
+                         f"{path(name_n)}, {path(name_t)}",
+                         [command("run", path(n), "--format", "json") for n in (name_n, name_t)],
+                         f"`imprecise_standard_uncertainty` in `mcm.warnings` of {len(warned)} of the {len(both)} "
+                         "runs",
+                         "the warning in both runs", None, "workaround", len(both) == 2 and len(warned) == 2))
+    return it
+
+
+def item_a9(prog):
+    def exact(name, terms):
+        """Σ sign × value in rational arithmetic on the decimal numbers of the file."""
+        dist = {q["name"]: q["distribution"] for q in spec(name)["model"]["inputs"]}
+        return sum(sign * (Fraction(repr(float(dist[q]["mean"]))) if isinstance(q, str) else Fraction(q))
+                   for sign, q in terms)
+
+    offset, resolved, rewritten, constants = ("A9-offset-1e9.json", "A9-offset-1e9-u1e-3.json",
+                                              "A9-offset-rewritten.json", "A9-constants-4e14.json")
+    shift = [(1, "X1"), (1, 10 ** 9), (-1, 10 ** 9)]
+    it = Item(
+        "A9", TITLES["A9"],
+        "A model is evaluated in double-precision arithmetic, which carries about 16 significant digits. Where "
+        "large terms cancel in the model, the value that is left has the rounding error of the large terms; if "
+        "that error is comparable to the standard uncertainty, the estimate is off by a fraction of u_c(y), and the "
+        "Monte Carlo values lie on a grid of that spacing. The program gives the estimate as it comes out, without "
+        "a warning.",
+        "Models in which a small quantity is added to a number about 10⁹ times larger than its standard "
+        "uncertainty or more and the large number is taken off again: offsets (a temperature in kelvin of which a "
+        "reference is subtracted, a frequency near a carrier), constants entered as quantities without "
+        "uncertainty.",
+        "Write the model so that the large terms cancel first, or in differences from a reference value (row "
+        "A9.4).",
+        "The value of the model in rational arithmetic on the numbers of the file, which has no rounding; the "
+        "standard uncertainty is that of the one input with an uncertainty, since its sensitivity coefficient is "
+        "1. The spacing of double-precision numbers at the large term is given with each row (NumPy). A row "
+        "counts as present when the estimate differs from the exact value by more than 0.05 u_c(y), half a unit "
+        "of the second significant digit of the uncertainty, and no warning says that the model value is rounded.")
+
+    def row(label, name, what, terms, large, kind="case"):
+        y_ref = exact(name, terms)
+        u_ref = next(q["distribution"]["sd"] for q in spec(name)["model"]["inputs"] if q["distribution"]["sd"] > 0)
+        r, cmd = model_run(prog, name)
+        correct = f"y = {fmt(float(y_ref), 12)}, u_c(y) = {fmt(u_ref)}"
+        if r.exit != 0:
+            it.cases.append(Case(label, what, path(name), cmd, failed(r), correct, False, kind, False))
+            return
+        g = r.data["gum"]
+        y, u = num(g["estimate"]), num(g["standard_uncertainty"])
+        off = float((Fraction(repr(y)) - y_ref) / Fraction(repr(float(u_ref))))
+        named = any("rounding" in w.get("message", "") for w in g["warnings"])
+        returns = (f"exit status 0; y = {fmt(y, 12)}, which differs from the exact value by {fmt(off, 3)} u_c(y); "
+                   f"u_c(y) = {fmt(u)}; {warn_text(g['warnings'])}")
+        if large:
+            returns += (f"; the spacing of double-precision numbers at {fmt(float(large), 3)} is "
+                        f"{fmt(float(np.spacing(float(large))), 3)}")
+        wrong = abs(off) > 0.05 and not named
+        if kind == "case":
+            it.cases.append(Case(label, what, path(name), cmd, returns, correct, wrong))
+        else:
+            it.cases.append(Case(label, what, path(name), cmd, returns, correct, None, kind,
+                                 abs(off) <= 0.05 and agrees(u, u_ref)))
+
+    row("A9.1", offset, "Y = (X1 + 10⁹) − 10⁹, X1 normal with mean 0.001 and s.d. 10⁻⁷", shift, 10 ** 9)
+    row("A9.2", constants, "Y = X3 + K1 − K2, X3 normal with mean 0.3 and s.d. 0.07, K1 = K2 = 4 × 10¹⁴ without "
+        "uncertainty", [(1, "X3"), (1, "K1"), (-1, "K2")], 4 * 10 ** 14)
+    row("A9.3", resolved, "the model of row A9.1 with s.d. 10⁻³, which the arithmetic resolves", shift, 10 ** 9,
+        "control")
+    row("A9.4", rewritten, "the quantities of row A9.1 with the model Y = X1 + (10⁹ − 10⁹)", shift, None,
+        "workaround")
+    return it
+
+
+def item_a10(prog):
+    rows = (("A10.1", "A10-ln.json", "ln(X1)", "the logarithm has no value for X1 ≤ 0"),
+            ("A10.2", "A10-sqrt.json", "sqrt(X1)", "the square root has no value for X1 < 0"),
+            ("A10.3", "A10-reciprocal.json", "1/X1", "the reciprocal has a pole at X1 = 0, where the density of X1 "
+             "is not zero, so that Y has neither an expectation nor a variance"))
+    it = Item(
+        "A10", TITLES["A10"],
+        "The law of propagation uses the model at the estimates only (JCGM 100:2008, 5.1.2). A model that has no "
+        "finite value for values of the input quantities within one standard uncertainty of their estimates — the "
+        "logarithm or the square root of a quantity that can be negative, a denominator that can be zero — "
+        "defines no output quantity for a substantial part of the distribution assigned to the inputs. Without "
+        "the Monte Carlo method the program returns y ± U for it; the warning `nonlinear_estimate`, which it "
+        "gives, speaks of the curvature of the model and not of this.",
+        "Projects evaluated with the GUM uncertainty framework alone (`\"mcm\": null` or `--no-mcm`) whose model "
+        "has a boundary of its domain, or a pole, within one standard uncertainty of the estimates.",
+        "Run the Monte Carlo method, which stops with a named error at a trial without a finite model value (row "
+        "A10.5); then revise the model or the distributions of the inputs.",
+        "The probability that the input lies where the model has no value, from the normal distribution "
+        "(SciPy), and the density of the input at a pole. A row counts as present when the program returns a "
+        "result and none of its warnings says that the model has no finite value there.")
+    says = re.compile(r"no finite value|not defined|undefined")
+
+    def run_row(label, name, expression, why, kind="case"):
+        d = spec(name)["model"]["inputs"][0]["distribution"]
+        p0 = float(stats.norm.cdf(0, d["mean"], d["sd"]))
+        what = (f"Y = {expression}, X1 normal with mean {val(d['mean'])} and s.d. {val(d['sd'])}; GUM uncertainty "
+                "framework alone")
+        r, cmd = model_run(prog, name)
+        if kind == "case":
+            correct = (f"a warning or an error: {why}; P(X1 ≤ 0) = {fmt(p0, 3)}, and the density of X1 at 0 is "
+                       f"{fmt(float(stats.norm.pdf(0, d['mean'], d['sd'])), 3)}")
+        else:
+            correct = (f"y = 0, u_c(y) = {fmt(d['sd'] / d['mean'])} without such a warning: P(X1 ≤ 0) = "
+                       f"{fmt(p0, 3)}")
+        if r.exit != 0:
+            it.cases.append(Case(label, what, path(name), cmd, failed(r), correct, False, kind, False))
+            return
+        g = r.data["gum"]
+        named = any(says.search(w.get("message", "")) for w in warnings_in(r.data))
+        returns = (f"exit status 0; y = {fmt(num(g['estimate']))}, u_c(y) = {fmt(num(g['standard_uncertainty']))}, "
+                   f"U = {fmt(num(g['expanded_uncertainty']))}; {warn_text(g['warnings'])}"
+                   + ("; one of them says that the model has no finite value near the estimates" if named else
+                      "; none of them says that the model has no finite value near the estimates"
+                      if g["warnings"] else ""))
+        if kind == "case":
+            it.cases.append(Case(label, what, path(name), cmd, returns, correct, p0 > 0.01 and not named))
+        else:
+            it.cases.append(Case(label, what, path(name), cmd, returns, correct, None, kind,
+                                 not named and agrees(num(g["standard_uncertainty"]), d["sd"] / d["mean"])))
+
+    for label, name, expression, why in rows:
+        run_row(label, name, expression, why)
+    run_row("A10.4", "A10-ln-defined.json", "ln(X1)", "", "control")
+    name = "A10-ln-mcm.json"
+    r = prog.json(path(name))
+    stopped = r.exit not in (0, 101) and not r.crashed and bool(re.search(r"non-finite|not defined", r.error()))
+    it.cases.append(Case("A10.5", f"the project of row A10.1 with the Monte Carlo method, {count(trials_of(name))} "
+                         "trials", path(name), [command("run", path(name), "--format", "json")],
+                         failed(r) if r.exit != 0 else "exit status 0",
+                         "an error that says that the model is not defined over the support of the inputs", None,
+                         "workaround", stopped))
+    return it
+
+
+def item_a11(prog):
+    it = Item(
+        "A11", TITLES["A11"],
+        "The check that a correlation matrix is positive semi-definite factors the matrix and takes a pivot below "
+        "10⁻¹² as zero (item 7 (d)): two quantities with a correlation coefficient closer to ±1 than about "
+        "5 × 10⁻¹³ are then taken as fully correlated, and the coefficients of a third quantity with the two have "
+        "to be equal. A matrix in which they differ by the small amount that the coefficient allows is positive "
+        "definite, and the program stops with the error that it is not.",
+        "Three or more correlated quantities of which two have a coefficient closer to ±1 than about 5 × 10⁻¹³, "
+        "where the coefficients of another quantity with the two differ by more than 10⁻¹². With r(X1, X2) = 1 − d "
+        "the coefficients of X3 may differ by up to √(2d (1 − r²(X1, X3))): 3.9 × 10⁻⁷ for d = 10⁻¹³ and "
+        "r(X1, X3) = 0.5.",
+        "None within the program. The standard uncertainty of a linear model follows from "
+        "u² = Σ c_i c_j r_ij u_i u_j outside it. Stating the coefficient further from ±1 is another problem.",
+        "A symmetric matrix is positive definite if and only if its leading principal minors are positive "
+        "(Sylvester's criterion); the minors, and the variance u² = Σ c_i c_j r_ij u_i u_j of the linear model, are "
+        "computed in rational arithmetic on the numbers of the file. A row counts as present when the matrix is "
+        "positive definite and the program stops with an error, or returns a standard uncertainty that differs "
+        "from the reference (5 % are allowed for the Monte Carlo value).")
+
+    def exact(name):
+        m = spec(name)["model"]
+        idx = {q["name"]: i for i, q in enumerate(m["inputs"])}
+        n = len(idx)
+        R = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+        for c in m["correlations"]:
+            R[idx[c["a"]]][idx[c["b"]]] = R[idx[c["b"]]][idx[c["a"]]] = Fraction(c["r"])
+        det2 = R[0][0] * R[1][1] - R[0][1] * R[1][0]
+        det3 = (R[0][0] * (R[1][1] * R[2][2] - R[1][2] * R[2][1]) - R[0][1] * (R[1][0] * R[2][2] - R[1][2] * R[2][0])
+                + R[0][2] * (R[1][0] * R[2][1] - R[1][1] * R[2][0]))
+        # Y = k (X2 − X1) + X3 with unit standard deviations
+        k = Fraction(re.match(r"(\S+) \* \(X2 - X1\) \+ X3$", m["output"]["expression"]).group(1))
+        sens = [-k, k, Fraction(1)]
+        var = sum(sens[i] * sens[j] * R[i][j] for i in range(n) for j in range(n))
+        return R, det2, det3, k, var
+
+    rows = (("A11.1", "A11-coefficient-1e-13.json", "case"), ("A11.2", "A11-coefficient-1e-14.json", "case"),
+            ("A11.3", "A11-not-a-correlation-matrix.json", "control"))
+    for label, name, kind in rows:
+        R, det2, det3, k, var = exact(name)
+        definite = det2 > 0 and det3 > 0
+        power = {10 ** 6: "10⁶", 10 ** 7: "10⁷"}[int(k)]
+        what = (f"Y = {power} (X2 − X1) + X3, s.d. 1 each, r(X1, X2) = {float(R[0][1])!r}, "
+                f"r(X1, X3) = {float(R[0][2])!r}, r(X2, X3) = {float(R[1][2])!r}; {count(trials_of(name))} trials")
+        minors = f"the leading principal minors are 1, {fmt(float(det2), 3)} and {fmt(float(det3), 3)}"
+        r, cmd = model_run(prog, name)
+        if r.exit != 0:
+            returns, right = failed(r), False
+        else:
+            u, um = num(r.data["gum"]["standard_uncertainty"]), num(r.data["mcm"]["standard_uncertainty"])
+            right = definite and agrees(u, exact_sqrt(var)) and agrees(um, exact_sqrt(var), rel=0.05)
+            returns = f"exit status 0; GUM u = {fmt(u)}; Monte Carlo u = {fmt(um)}; {warn_text(warnings_in(r.data))}"
+        if kind == "case":
+            assert definite, name
+            it.cases.append(Case(label, what, path(name), cmd, returns,
+                                 f"u = {fmt(exact_sqrt(var))}: the matrix is positive definite ({minors})", not right))
+        else:
+            assert det3 < 0, name
+            refused = r.exit not in (0, 101) and not r.crashed and "positive definite" in r.error()
+            it.cases.append(control(label, what, path(name), cmd, returns,
+                                    f"an error: no joint distribution has this matrix ({minors})", refused))
+    return it
 
 
 def build(function, prog, numbers):
@@ -1728,7 +2533,12 @@ def render(version, items, note, out_option="", after=()):
     out.append("")
     if after:
         out.append(f"Found after the release ({AFTER_DATE}; section \"Found after the release\", not counted in the "
-                   "table): " + "; ".join(f"{it.number} {it.title.lower()}: {it.status()}" for it in after) + ".")
+                   "table): " + "; ".join(f"{it.number} {it.title[0].lower() + it.title[1:]}: {it.status()}" for it in after) + ".")
+        others = [c for it in after for c in it.cases if c.kind != "case"]
+        bad = [c.label for c in others if not c.ok]
+        out.append("Their controls and workarounds: " + (
+            "none evaluated." if not others else f"all {len(others)} agree." if not bad else
+            "rows " + ", ".join(bad) + " DO NOT AGREE."))
         out.append("")
     unread = [it.number for it in items if it.unreadable]
     if unread:
@@ -1743,10 +2553,11 @@ def render(version, items, note, out_option="", after=()):
             out.append(AFTER_TITLE)
             out.append("")
             out.append(
-                f"The items below were found by a further search after the release of the version above ({AFTER_DATE}). "
-                "They are recorded in the same way as the items above but are not counted in the table at the top, "
-                "which is the record of the search made for the release; they are to be corrected in the next "
-                "release. No reference value of the library is concerned.")
+                f"The items below were found by further searches after the release of version {AFTER_RELEASE} "
+                f"({AFTER_DATE}). They are recorded in the same way as the items above but are not counted in the "
+                "table at the top, which is the record of the search made for that release; the status of each "
+                "says whether the build named at the top still has it. No reference value of the library is "
+                "concerned.")
             out.append("")
             continue
         heading = "###" if it.number.startswith("A") else "##"
@@ -1803,7 +2614,9 @@ def main():
                               (item_11, ["11"]), (item_12, ["12"]), (item_13, ["13"]), (item_14, ["14"])):
         items.extend(build(function, prog, list(numbers)))
     after = []
-    for function, number in ((item_a1, "A1"), (item_a2, "A2")):
+    for function, number in ((item_a1, "A1"), (item_a2, "A2"), (item_a3, "A3"), (item_a4, "A4"), (item_a5, "A5"),
+                             (item_a6, "A6"), (item_a7, "A7"), (item_a8, "A8"), (item_a9, "A9"),
+                             (item_a10, "A10"), (item_a11, "A11")):
         after.extend(build(function, prog, [number]))
     trials_row = [c for it in items for c in it.cases if c.label == "12.4"]
     try:
@@ -1823,6 +2636,10 @@ def main():
                 print(f"       {c.label}: {c.status()}")
     print("note  " + ("not determined" if reproduced is None else "reproduced" if reproduced else "not reproduced"))
     print(f"{prog.runs} runs of the program, {time.monotonic() - start:.0f} s; wrote {args.out}")
+    disagree = [c.label for it in items + after for c in it.cases if c.kind != "case" and not c.ok]
+    if disagree:
+        return "controls or workarounds that do not agree: " + ", ".join(disagree)
+    return 0
 
 
 if __name__ == "__main__":

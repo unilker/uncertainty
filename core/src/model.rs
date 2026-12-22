@@ -107,6 +107,13 @@ impl Model {
     pub fn evaluate(&self, x: &[f64]) -> f64 {
         self.expr.eval(x)
     }
+
+    /// A bound on the rounding error with which the model function is
+    /// evaluated at the given input values (see
+    /// [`crate::expr::Expr::eval_with_rounding`]).
+    pub fn rounding_error(&self, x: &[f64]) -> f64 {
+        self.expr.eval_with_rounding(x).1
+    }
 }
 
 /// Builder for [`Model`].
@@ -213,6 +220,7 @@ impl ModelBuilder {
         for (i, row) in correlation.iter_mut().enumerate() {
             row[i] = 1.0;
         }
+        let mut stated: Vec<(usize, usize)> = Vec::new();
         for c in &self.correlations {
             let i = *index.get(&c.a).ok_or_else(|| UncError::UnknownSymbol(c.a.clone()))?;
             let j = *index.get(&c.b).ok_or_else(|| UncError::UnknownSymbol(c.b.clone()))?;
@@ -222,6 +230,15 @@ impl ModelBuilder {
             if !(c.r >= -1.0 && c.r <= 1.0) {
                 return Err(UncError::InvalidCorrelation(format!("r({}, {}) must lie in [−1, 1]", c.a, c.b)));
             }
+            // A pair may be stated once, in either order. A second statement with another value is a
+            // contradiction, not a correction: which of the two is meant cannot be told from the file.
+            if stated.contains(&(i.min(j), i.max(j))) && correlation[i][j] != c.r {
+                return Err(UncError::InvalidCorrelation(format!(
+                    "r({}, {}) is given twice, as {} and as {}",
+                    c.a, c.b, correlation[i][j], c.r
+                )));
+            }
+            stated.push((i.min(j), i.max(j)));
             correlation[i][j] = c.r;
             correlation[j][i] = c.r;
         }
@@ -272,7 +289,10 @@ impl ModelBuilder {
 /// Checks that a correlation matrix is one that a joint distribution can have: positive semi-definite, within
 /// rounding [JCGM 101 C.5.2 note 2]. Each group of inputs connected by non-zero correlation coefficients is
 /// checked on its own and named in the error; a singular matrix (|r| = 1, or an input determined by others) is
-/// valid.
+/// valid. The matrix is factored as the Monte Carlo method factors it for sampling
+/// ([`crate::mcm::cholesky_of_correlations`]), so that the two never differ on what a coefficient next to ±1
+/// is: with r(a, b) = 1 − 10⁻¹⁴ the coefficients of a third quantity with a and with b may differ by up to
+/// about 10⁻⁷, and such a matrix is accepted.
 pub(crate) fn check_correlation_matrix(correlation: &[Vec<f64>], names: &[&str]) -> Result<(), UncError> {
     let n = correlation.len();
     let mut seen = vec![false; n];
@@ -297,7 +317,7 @@ pub(crate) fn check_correlation_matrix(correlation: &[Vec<f64>], names: &[&str])
         members.sort_unstable();
         let block: Vec<Vec<f64>> =
             members.iter().map(|&i| members.iter().map(|&j| correlation[i][j]).collect()).collect();
-        if crate::mcm::cholesky(&block).is_none() {
+        if crate::mcm::cholesky_of_correlations(&block).is_none() {
             let names: Vec<&str> = members.iter().map(|&i| names[i]).collect();
             return Err(UncError::InvalidCorrelation(format!(
                 "the covariance matrix of {} is not positive definite [JCGM 101 C.5.2 note 2]",
@@ -372,15 +392,39 @@ mod tests {
         assert!(three(1.0, 0.5, 0.5).is_ok());
         assert!(three(-1.0, 0.5, -0.5).is_ok());
         assert!(three(1.0, 1.0, 1.0).is_ok());
-        // A later statement of the same pair replaces the earlier one.
-        let twice = Model::builder()
-            .quantity("a", Distribution::Normal { mean: 0.0, sd: 1.0 })
-            .quantity("b", Distribution::Normal { mean: 0.0, sd: 1.0 })
-            .correlation("a", "b", 0.3)
-            .correlation("b", "a", 0.7)
-            .output("y", "a + b")
-            .build()
-            .unwrap();
-        assert_eq!(twice.correlation[0][1], 0.7);
+        // A coefficient next to 1 is taken as given: with r(a, b) = 1 − 10⁻¹⁴ the two coefficients of c may
+        // differ by up to √(2 × 10⁻¹⁴ (1 − 0.5²)) = 1.2 × 10⁻⁷. The determinant of the first two is
+        // 1.25 × 10⁻¹⁴ and 5 × 10⁻¹⁵ in rational arithmetic, of the third −2.5 × 10⁻¹⁴.
+        let d = 1e-14;
+        assert!(three(1.0 - d, 0.5, 0.5 + 5e-8).is_ok());
+        assert!(three(1.0 - d, 0.5, 0.5 - 1e-7).is_ok());
+        assert!(matches!(three(1.0 - d, 0.5, 0.5 + 2e-7), Err(UncError::InvalidCorrelation(_))));
+        assert!(three(-1.0 + d, 0.5, -0.5 - 5e-8).is_ok());
+        // With a coefficient of exactly 1 the other two have to be the same.
+        assert!(matches!(three(1.0, 0.5, 0.5 + 1e-9), Err(UncError::InvalidCorrelation(_))));
+        assert!(three(1.0 - d, 1.0, 1.0 - d).is_ok());
+        // A pair stated twice with different values is a contradiction, in either order of the names;
+        // the same value twice is the same statement.
+        let twice = |first: f64, second: f64, swap: bool| {
+            let (c, d) = if swap { ("b", "a") } else { ("a", "b") };
+            Model::builder()
+                .quantity("a", Distribution::Normal { mean: 0.0, sd: 1.0 })
+                .quantity("b", Distribution::Normal { mean: 0.0, sd: 1.0 })
+                .correlation("a", "b", first)
+                .correlation(c, d, second)
+                .output("y", "a + b")
+                .build()
+        };
+        for swap in [false, true] {
+            match twice(0.3, 0.7, swap) {
+                Err(UncError::InvalidCorrelation(m)) => {
+                    assert!(m.contains("given twice") && m.contains("0.3") && m.contains("0.7"), "{m}")
+                }
+                other => panic!("expected an invalid correlation, got {:?}", other.map(|m| m.correlation)),
+            }
+            assert!(matches!(twice(0.7, 0.3, swap), Err(UncError::InvalidCorrelation(_))));
+            assert!(matches!(twice(0.5, 0.0, swap), Err(UncError::InvalidCorrelation(_))));
+            assert_eq!(twice(0.7, 0.7, swap).unwrap().correlation[0][1], 0.7);
+        }
     }
 }

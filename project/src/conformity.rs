@@ -592,7 +592,9 @@ pub fn evaluate(spec: &ConformitySpec, subject: Option<Subject>) -> Result<Confo
                 (None, Some(ur)) => cf::global_risks_relative(p, ur, &tolerance, &acceptance),
                 _ => cf::global_risks(p, band_u("process")?, &tolerance, &acceptance),
             };
-            Some(g.map_err(|e| err("process", e.to_string()))?)
+            // An error of the evaluation, which may lie with the limits or the uncertainty as much as with the
+            // process PDF: the section is named, and the message says which number it is.
+            Some(g.map_err(|e| ProjectError::Input { name: "conformity".into(), message: e.to_string() })?)
         }
     };
     if spec.results.is_empty()
