@@ -72,35 +72,35 @@ emue-e3.4-soil-lead-iso21748-rms-bias	gum.estimate	27.8	1e-09	printed in the sou
 emue-e3.4-soil-lead-iso21748-rms-bias	gum.standard_uncertainty	1.4344	0.0002	independent script	tools/generators/emue.py	variant with the root mean square of the bias uncertainties (F87), computed in the generator	recomputation named
 emue-e3.4-soil-lead-iso21748-rms-bias	gum.expanded_uncertainty	2.869	0.001	independent script	tools/generators/emue.py	variant with the root mean square of the bias uncertainties (F87), computed in the generator	recomputation named
 emue-e3.4-soil-lead-iso21748	gum.estimate	27.8	1e-09	printed in the source		reference statement of the project	printed
-emue-e3.4-soil-lead-iso21748	gum.standard_uncertainty	1.3972	0.0002	printed in the source		reference statement of the project	printed
-emue-e3.4-soil-lead-iso21748	gum.expanded_uncertainty	2.794	0.001	printed in the source		reference statement of the project	printed
+emue-e3.4-soil-lead-iso21748	gum.standard_uncertainty	1.3972	0.0002	independent script	tools/research/derived_values.py	w·√(Σ relative variances) and 2u; the example prints u′² = 0.002 526, u′ ≈ 5 % and (27.8 ± 2.8) mg/kg	printed
+emue-e3.4-soil-lead-iso21748	gum.expanded_uncertainty	2.794	0.001	independent script	tools/research/derived_values.py	w·√(Σ relative variances) and 2u; the example prints u′² = 0.002 526, u′ ≈ 5 % and (27.8 ± 2.8) mg/kg	printed
 emue-e3.8-ammonia-permeation	gum.estimate	70.796	0.001	independent script	tools/research/emue/e38_permeation.py	unrounded estimate; E3.8.6 prints 7.08 × 10⁻⁵ mol/mol	printed
 emue-e3.8-ammonia-permeation	gum.standard_uncertainty	0.599	0.0015	printed in the source		reference statement of the project	printed
 emue-e3.8-ammonia-permeation	gum.expanded_uncertainty	1.2	0.05	printed in the source		reference statement of the project	printed
 emue-e3.8-ammonia-permeation	mcm.estimate	70.796	0.0035	independent script	tools/research/emue/e38_permeation.py	unrounded estimate; E3.8.6 prints 7.08 × 10⁻⁵ mol/mol	printed
 emue-e3.8-ammonia-permeation	mcm.standard_uncertainty	0.599	0.003	printed in the source		reference statement of the project	printed
-emue-e6.5-ephedrine-wada-decision-limit	conformity.acceptance_upper	10.8224	0.0001	printed in the source		reference statement of the project	printed
+emue-e6.5-ephedrine-wada-decision-limit	conformity.acceptance_upper	10.8224	0.0001	independent script	tools/research/derived_values.py	T + z₀.₉₅·u; the example sets the decision limit at 11 µg/mL	printed
 emue-e6.5-ephedrine-wada-decision-limit	conformity.results[EQAS 1].accepted	0	0	printed in the source		reference statement of the project	printed
 emue-e6.5-ephedrine-wada-decision-limit	conformity.results[EQAS 2].accepted	0	0	printed in the source		reference statement of the project	printed
 emue-e6.5-ephedrine-wada-decision-limit	conformity.results[EQAS 3].accepted	0	0	printed in the source		reference statement of the project	printed
 emue-e6.5-ephedrine-wada-topdown	topdown.component[u(Rw), mean of 3]	2.425	0.001	independent script	tools/generators/emue.py	unrounded values computed in the generator; the table prints 2.4 %, 3.0 % and 3.8 % (F91)	recomputation named
 emue-e6.5-ephedrine-wada-topdown	topdown.component[u(bias)]	3.036	0.002	independent script	tools/generators/emue.py	unrounded values computed in the generator; the table prints 2.4 %, 3.0 % and 3.8 % (F91)	recomputation named
 emue-e6.5-ephedrine-wada-topdown	topdown.level[10].relative_standard_percent	3.89	0.01	independent script	tools/generators/emue.py	unrounded values computed in the generator; the table prints 2.4 %, 3.0 % and 3.8 % (F91)	recomputation named
-eurachem-compliance-b1-nickel-steel	conformity.acceptance_lower	16.1645	0.0001	printed in the source		reference statement of the project	printed
-eurachem-compliance-b1-nickel-steel	conformity.acceptance_upper	17.8355	0.0001	printed in the source		reference statement of the project	printed
-eurachem-compliance-b1-nickel-steel	conformity.results[batch].conformance_probability	0.8413	0.0001	printed in the source		reference statement of the project	printed
+eurachem-compliance-b1-nickel-steel	conformity.acceptance_lower	16.1645	0.0001	independent script	tools/research/derived_values.py	limits and conformance probability of the normal distribution; the example prints the acceptance zone 16.2 % to 17.8 % Ni	printed
+eurachem-compliance-b1-nickel-steel	conformity.acceptance_upper	17.8355	0.0001	independent script	tools/research/derived_values.py	limits and conformance probability of the normal distribution; the example prints the acceptance zone 16.2 % to 17.8 % Ni	printed
+eurachem-compliance-b1-nickel-steel	conformity.results[batch].conformance_probability	0.8413	0.0001	independent script	tools/research/derived_values.py	limits and conformance probability of the normal distribution; the example prints the acceptance zone 16.2 % to 17.8 % Ni	printed
 eurachem-compliance-b1-nickel-steel	conformity.results[batch].accepted	0	0	printed in the source		reference statement of the project	printed
-eurachem-compliance-b2-upper-limit-t	conformity.acceptance_upper	204.09	0.005	printed in the source		reference statement of the project	printed
-eurachem-compliance-b2-upper-limit-t	conformity.results[batch].conformance_probability	0.06555	5e-05	printed in the source		reference statement of the project	printed
+eurachem-compliance-b2-upper-limit-t	conformity.acceptance_upper	204.09	0.005	independent script	tools/research/derived_values.py	limit and probability of the t distribution with ν = 8; the example prints k = 1.86, g = 4.1 ng/g and the limit 204.1 ng/g	printed
+eurachem-compliance-b2-upper-limit-t	conformity.results[batch].conformance_probability	0.06555	5e-05	independent script	tools/research/derived_values.py	limit and probability of the t distribution with ν = 8; the example prints k = 1.86, g = 4.1 ng/g and the limit 204.1 ng/g	printed
 eurachem-compliance-b2-upper-limit-t	conformity.results[batch].accepted	1	0	printed in the source		reference statement of the project	printed
-eurachem-compliance-b3-banned-substance-lognormal-exact	conformity.acceptance_upper	3.4984	0.0001	printed in the source		reference statement of the project	printed
-eurachem-compliance-b3-banned-substance-lognormal-exact	conformity.results[sample].conformance_probability	0.0704	0.0001	printed in the source		reference statement of the project	printed
+eurachem-compliance-b3-banned-substance-lognormal-exact	conformity.acceptance_upper	3.4984	0.0001	independent script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)	printed
+eurachem-compliance-b3-banned-substance-lognormal-exact	conformity.results[sample].conformance_probability	0.0704	0.0001	independent script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)	printed
 eurachem-compliance-b3-banned-substance-lognormal-exact	conformity.results[sample].accepted	1	0	printed in the source		reference statement of the project	printed
-eurachem-compliance-b3-banned-substance-lognormal	conformity.acceptance_upper	3.5567	0.0001	printed in the source		reference statement of the project	printed
-eurachem-compliance-b3-banned-substance-lognormal	conformity.results[sample].conformance_probability	0.0762	0.0001	printed in the source		reference statement of the project	printed
+eurachem-compliance-b3-banned-substance-lognormal	conformity.acceptance_upper	3.5567	0.0001	independent script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)	printed
+eurachem-compliance-b3-banned-substance-lognormal	conformity.results[sample].conformance_probability	0.0762	0.0001	independent script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)	printed
 eurachem-compliance-b3-banned-substance-lognormal	conformity.results[sample].accepted	1	0	printed in the source		reference statement of the project	printed
-eurachem-compliance-b3-banned-substance-normal	conformity.acceptance_upper	3.1514	0.0001	printed in the source		reference statement of the project	printed
-eurachem-compliance-b3-banned-substance-normal	conformity.results[sample].conformance_probability	0.0316	0.0001	printed in the source		reference statement of the project	printed
+eurachem-compliance-b3-banned-substance-normal	conformity.acceptance_upper	3.1514	0.0001	independent script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)	printed
+eurachem-compliance-b3-banned-substance-normal	conformity.results[sample].conformance_probability	0.0316	0.0001	independent script	tools/research/derived_values.py	limit and probability of the lognormal or normal distribution; the example prints the limits 3.6 ng/g (lognormal) and 3.2 ng/g (normal)	printed
 eurachem-compliance-b3-banned-substance-normal	conformity.results[sample].accepted	0	0	printed in the source		reference statement of the project	printed
 gum5-e1-ph-temperature-interpolation-correlated	gum.estimate	7.0043	5e-05	printed in the source		reference statement of the project	printed
 gum5-e1-ph-temperature-interpolation-correlated	gum.standard_uncertainty	0.0041	5e-05	printed in the source		reference statement of the project	printed
@@ -116,17 +116,17 @@ gum5-e1-ph-two-point-25c	gum.estimate	7.0002	5e-05	printed in the source		refere
 gum5-e1-ph-two-point-25c	gum.standard_uncertainty	0.0041	5e-05	printed in the source		reference statement of the project	printed
 gum5-e1-ph-two-point-25c	mcm.estimate	7.0002	0.0001	printed in the source		reference statement of the project	printed
 gum5-e1-ph-two-point-25c	mcm.standard_uncertainty	0.0041	0.0001	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-acceptance-0.17	conformity.conforming	0.9504	0.0001	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-acceptance-0.17	conformity.consumer_risk	0.000103	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-acceptance-0.17	conformity.producer_risk	0.053702	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-acceptance-0.22	conformity.conforming	0.9504	0.0001	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-acceptance-0.22	conformity.consumer_risk	0.01801	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-acceptance-0.22	conformity.producer_risk	0.000554	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-shared-risk	conformity.conforming	0.9504	0.0001	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-shared-risk	conformity.consumer_risk	0.00579	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-global-risks-shared-risk	conformity.producer_risk	0.007392	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-specific-risks	conformity.results[ρ̂ = 0.190].conformance_probability	0.857384	2e-06	printed in the source		reference statement of the project	printed
-gum5-e10-tspm-specific-risks	conformity.results[ρ̂ = 0.225].conformance_probability	0.11334	2e-06	printed in the source		reference statement of the project	printed
+gum5-e10-tspm-global-risks-acceptance-0.17	conformity.conforming	0.9504	0.0001	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-acceptance-0.17	conformity.consumer_risk	0.000103	2e-06	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-acceptance-0.17	conformity.producer_risk	0.053702	2e-06	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-acceptance-0.22	conformity.conforming	0.9504	0.0001	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-acceptance-0.22	conformity.consumer_risk	0.01801	2e-06	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-acceptance-0.22	conformity.producer_risk	0.000554	2e-06	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-shared-risk	conformity.conforming	0.9504	0.0001	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-shared-risk	conformity.consumer_risk	0.00579	2e-06	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-global-risks-shared-risk	conformity.producer_risk	0.007392	2e-06	independent script	tools/research/derived_values.py	conforming fraction and global risks by quadrature for the measuring-system distribution conditional on the true value; the guide prints 95 % and the risks of another reading (F80)	printed
+gum5-e10-tspm-specific-risks	conformity.results[ρ̂ = 0.190].conformance_probability	0.857384	2e-06	independent script	tools/research/derived_values.py	posterior conformance probability by quadrature; the guide prints about 11 % for 0.225 mg/m³	printed
+gum5-e10-tspm-specific-risks	conformity.results[ρ̂ = 0.225].conformance_probability	0.11334	2e-06	independent script	tools/research/derived_values.py	posterior conformance probability by quadrature; the guide prints about 11 % for 0.225 mg/m³	printed
 gum5-e10-tspm-specific-risks	conformity.results[ρ̂ = 0.190].accepted	1	0	printed in the source		reference statement of the project	printed
 gum5-e10-tspm-specific-risks	conformity.results[ρ̂ = 0.225].accepted	0	0	printed in the source		reference statement of the project	printed
 gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.s_s	0	1e-12	independent script	tools/generators/gum5.py	analysis of variance of the printed data, computed in the generator	recomputation named
@@ -138,16 +138,16 @@ gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.tau_sd	0.00011
 gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.tau_median	0.000113	1e-06	independent script	tools/research/gum5/ex12_posterior.py	grid posterior in NumPy; the guide prints the median with two digits	recomputation named
 gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.tau_mode	0	1e-12	independent script	tools/research/gum5/ex12_posterior.py	grid posterior in NumPy; the guide prints the median with two digits	recomputation named
 gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.tau_q975	0.0004	5e-06	printed in the source		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)	recomputation named
-gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.tau_hpd_upper	0.0003401	2.1257e-05	printed in the source		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)	recomputation named
+gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.tau_hpd_upper	0.0003401	2.1257e-05	independent script	tools/research/derived_values.py	limits of Table 12.3, printed relative to µ, times the mean of the data	recomputation named
 gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.sigma_mean	0.00069	5e-06	printed in the source		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)	recomputation named
-gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.sigma_hpd_lower	0.0005527	2.1257e-05	printed in the source		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)	recomputation named
-gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.sigma_hpd_upper	0.0008503	2.1257e-05	printed in the source		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)	recomputation named
+gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.sigma_hpd_lower	0.0005527	2.1257e-05	independent script	tools/research/derived_values.py	limits of Table 12.3, printed relative to µ, times the mean of the data	recomputation named
+gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.sigma_hpd_upper	0.0008503	2.1257e-05	independent script	tools/research/derived_values.py	limits of Table 12.3, printed relative to µ, times the mean of the data	recomputation named
 gum5-e12-between-bottle-homogeneity-bayes	proficiency.homogeneity.mu_mean	0.42514	5e-06	printed in the source		Table 12.2, 12.4.5 and Table 12.3 (relative limits of Table 12.3 × µ)	recomputation named
 gum5-e2-benzo-a-pyrene-ensemble	gum.estimate	0.014	5e-05	printed in the source		budget of Example 2	recomputation named
 gum5-e2-benzo-a-pyrene-ensemble	gum.standard_uncertainty	0.00202	1.5e-05	independent script	tools/generators/gum5.py	unrounded u and the ensemble degrees of freedom (Willink 2007), computed in the generator	recomputation named
 gum5-e2-benzo-a-pyrene-ensemble	gum.effective_dof	2.11	0.01	independent script	tools/generators/gum5.py	unrounded u and the ensemble degrees of freedom (Willink 2007), computed in the generator	recomputation named
 gum5-e2-benzo-a-pyrene	gum.estimate	0.014	5e-05	printed in the source		reference statement of the project	printed
-gum5-e2-benzo-a-pyrene	gum.standard_uncertainty	0.00202	1.5e-05	printed in the source		reference statement of the project	printed
+gum5-e2-benzo-a-pyrene	gum.standard_uncertainty	0.00202	1.5e-05	independent script	tools/research/derived_values.py	square root of the variance of 2.4.1.2 (4.1 × 10⁻⁶ ng²); the text prints u = 0.002 ng	printed
 gum5-e2-benzo-a-pyrene	gum.coverage_factor	2.5	0.05	printed in the source		reference statement of the project	printed
 gum5-e2-benzo-a-pyrene	gum.effective_dof	5.2	0.05	printed in the source		reference statement of the project	printed
 gum5-e3-molar-mass-glucose	gum.estimate	180.1557	5e-05	printed in the source		reference statement of the project	printed
@@ -173,12 +173,12 @@ gum5-e4-gravimetric-gas-mixture	multivariate.gum.r(y_Ar, y_N2)	-0.55	0.005	progr
 gum5-e4-gravimetric-gas-mixture	multivariate.gum.r(y_Ar, y_CO2)	0.05	0.005	program first, then script	tools/research/gum5/ex4_composition.py	recorded from the program (analytic derivatives); the NumPy computation with central differences agrees to the digits it prints	recomputation named
 gum5-e5-ghg-inventory-agriculture-shared-activity	gum.estimate	4282.04	0.11	printed in the source		reference statement of the project	printed
 gum5-e5-ghg-inventory-agriculture-shared-activity	gum.standard_uncertainty	835.16	0.005	printed in the source		reference statement of the project	printed
-gum5-e5-ghg-inventory-agriculture-shared-activity	mcm.estimate	4282.1	5	printed in the source		reference statement of the project	printed
-gum5-e5-ghg-inventory-agriculture-shared-activity	mcm.standard_uncertainty	835.2	2	printed in the source		reference statement of the project	printed
+gum5-e5-ghg-inventory-agriculture-shared-activity	mcm.estimate	4282.1	5	independent script	tools/research/derived_values.py	exact expectation and standard deviation of the sum of products; the guide evaluates the law of propagation only (4282.04 kt, 835.16 kt)	printed
+gum5-e5-ghg-inventory-agriculture-shared-activity	mcm.standard_uncertainty	835.2	2	independent script	tools/research/derived_values.py	exact expectation and standard deviation of the sum of products; the guide evaluates the law of propagation only (4282.04 kt, 835.16 kt)	printed
 gum5-e5-ghg-inventory-agriculture	gum.estimate	4282.04	0.11	printed in the source		reference statement of the project	printed
 gum5-e5-ghg-inventory-agriculture	gum.standard_uncertainty	835.16	0.005	printed in the source		reference statement of the project	printed
-gum5-e5-ghg-inventory-agriculture	mcm.estimate	4282.1	3	printed in the source		reference statement of the project	printed
-gum5-e5-ghg-inventory-agriculture	mcm.standard_uncertainty	835.2	2	printed in the source		reference statement of the project	printed
+gum5-e5-ghg-inventory-agriculture	mcm.estimate	4282.1	3	independent script	tools/research/derived_values.py	exact expectation and standard deviation of the sum of products; the guide evaluates the law of propagation only (4282.04 kt, 835.16 kt)	printed
+gum5-e5-ghg-inventory-agriculture	mcm.standard_uncertainty	835.2	2	independent script	tools/research/derived_values.py	exact expectation and standard deviation of the sum of products; the guide evaluates the law of propagation only (4282.04 kt, 835.16 kt)	printed
 iso13528-e1-censored-deleted	proficiency.robust_mean	26.81	0.005	printed in the source		reference statement of the project	printed
 iso13528-e1-censored-deleted	proficiency.robust_sd	5.29	0.005	printed in the source		reference statement of the project	printed
 iso13528-e1-censored-half	proficiency.robust_mean	23.95	0.01	printed in the source		reference statement of the project	printed
@@ -464,12 +464,12 @@ iso5725-2-c3-creosote-oil	precision_experiment.levels[5].grubbs_low	1.7	0.005	pr
 iso5725-2-c3-creosote-oil	precision_experiment.levels[5].grubbs_high	2.1	0.005	printed in the source		reference statement of the project	printed
 iso5725-2-c3-creosote-oil	precision_experiment.levels[5].grubbs_double_low	0.501	0.0005	printed in the source		reference statement of the project	printed
 iso5725-2-c3-creosote-oil	precision_experiment.levels[5].grubbs_double_high	0.318	0.0005	printed in the source		reference statement of the project	printed
-iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r I].0	0.019	0.0005	printed in the source		reference statement of the project	printed
-iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r II].0	0.03	0.001	printed in the source		reference statement of the project	printed
-iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r II].1	0.0154	0.0002	printed in the source		reference statement of the project	printed
-iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r III].0	0.0612	0.001	printed in the source		reference statement of the project	printed
-iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r III].1	0.0178	0.0001	printed in the source		reference statement of the project	printed
-iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r IV].0	-1.5065	0.001	printed in the source		reference statement of the project	printed
+iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r I].0	0.019	0.0005	printed in the source		Tables 1–4 of 8.5, which fit the relationships to the data of C.3	printed
+iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r II].0	0.03	0.001	printed in the source		Tables 1–4 of 8.5, which fit the relationships to the data of C.3	printed
+iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r II].1	0.0154	0.0002	printed in the source		Tables 1–4 of 8.5, which fit the relationships to the data of C.3	printed
+iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r III].0	0.0612	0.001	printed in the source		Tables 1–4 of 8.5, which fit the relationships to the data of C.3	printed
+iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r III].1	0.0178	0.0001	printed in the source		Tables 1–4 of 8.5, which fit the relationships to the data of C.3	printed
+iso5725-2-c3-creosote-oil	precision_experiment.relationships[s_r IV].0	-1.5065	0.001	printed in the source		Tables 1–4 of 8.5, which fit the relationships to the data of C.3	printed
 iso5725-3-j1-carbon-steel	topdown.component[s_I(TO)]	0.00287	5e-06	printed in the source		reference statement of the project	printed
 iso5725-3-j2-vanadium-steel	topdown.component[s_I(T)]	0.000603	5e-07	printed in the source		reference statement of the project	printed
 iso6143-b1-no-uv-linear	calibration.b0	-0.35747	7.1494e-05	printed in the source		reference statement of the project	printed
@@ -548,13 +548,13 @@ iso6143-b3-no-ndir-power	calibration.gamma	1.1594	0.0011594	printed in the sourc
 iso6143-b3-no-ndir-power	calibration.samples[S1].x	5.3456	0.00053456	printed in the source		reference statement of the project	printed
 iso6143-b3-no-ndir-power	calibration.samples[S1].u	0.014169	2.8338e-05	printed in the source		reference statement of the project	printed
 iso6143-b3-no-ndir-power	calibration.admissible	1	0	printed in the source		reference statement of the project	printed
-iupac2024-3a-argentometric-titration-ksp	multivariate.gum.estimate[c_NaCl]	9.976	0.0002	printed in the source		reference statement of the project	printed
-iupac2024-3a-argentometric-titration-ksp	multivariate.gum.u[c_NaCl]	0.0255	0.0003	printed in the source		reference statement of the project	printed
+iupac2024-3a-argentometric-titration-ksp	multivariate.gum.estimate[c_NaCl]	9.976	0.0002	independent script	tools/research/derived_values.py	mass balance at the endpoint in closed form and its law of propagation; the example prints the relative difference from the conventional estimate, 0.24 %, and u = 0.026 mmol/L	printed
+iupac2024-3a-argentometric-titration-ksp	multivariate.gum.u[c_NaCl]	0.0255	0.0003	independent script	tools/research/derived_values.py	mass balance at the endpoint in closed form and its law of propagation; the example prints the relative difference from the conventional estimate, 0.24 %, and u = 0.026 mmol/L	printed
 iupac2024-3e-4m-iridium-molar-mass-bayes	consensus.q_p_value	0.0082	0.0003	printed in the source		Examples 3E and 4N (MCMC); the NumPy grid of tools/research/consensus/bayes_grid.py agrees	recomputation named
 iupac2024-3e-4m-iridium-molar-mass-bayes	consensus.bayes_mean	192.2171	5e-05	printed in the source		Examples 3E and 4N (MCMC); the NumPy grid of tools/research/consensus/bayes_grid.py agrees	recomputation named
 iupac2024-3e-4m-iridium-molar-mass-bayes	consensus.bayes_u	0.0004	5e-05	printed in the source		Examples 3E and 4N (MCMC); the NumPy grid of tools/research/consensus/bayes_grid.py agrees	recomputation named
 iupac2024-3e-4m-iridium-molar-mass-bayes	consensus.bayes_tau_median	0.0005	5e-05	printed in the source		Examples 3E and 4N (MCMC); the NumPy grid of tools/research/consensus/bayes_grid.py agrees	recomputation named
-iupac2024-4a-water-hardness	gum.estimate	96.65	0.01	printed in the source		reference statement of the project	printed
+iupac2024-4a-water-hardness	gum.estimate	96.65	0.01	independent script	tools/research/derived_values.py	the measurement model with the printed inputs; the example prints u(H) ≈ 3 mg/L	printed
 iupac2024-4a-water-hardness	gum.standard_uncertainty	3	0.2	printed in the source		reference statement of the project	printed
 iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.estimate[x28]	0.9233873	5e-08	printed in the source		reference statement of the project	printed
 iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.estimate[x29]	0.04623	5e-08	printed in the source		reference statement of the project	printed
@@ -562,8 +562,8 @@ iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.estimate[x30]	0.030382
 iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.u[x28]	3.6e-06	5e-08	printed in the source		reference statement of the project	printed
 iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.u[x29]	2.2e-06	5e-08	printed in the source		reference statement of the project	printed
 iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.u[x30]	3e-06	5e-08	printed in the source		reference statement of the project	printed
-iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.r(x28, x29)	-0.538	0.001	printed in the source		reference statement of the project	printed
-iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.r(x28, x30)	-0.792	0.001	printed in the source		reference statement of the project	printed
+iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.r(x28, x29)	-0.538	0.001	independent script	tools/research/derived_values.py	law of propagation with the analytic Jacobian; the example prints the abundances and their standard uncertainties	printed
+iupac2024-4b-silicon-isotopic-abundances	multivariate.gum.r(x28, x30)	-0.792	0.001	independent script	tools/research/derived_values.py	law of propagation with the analytic Jacobian; the example prints the abundances and their standard uncertainties	printed
 iupac2024-4f-ccqm-k145-nickel-bovine-liver	consensus.ml_mean	2.043	0.0005	printed in the source		Example 4F; SciPy agrees	recomputation named
 iupac2024-4f-ccqm-k145-nickel-bovine-liver	consensus.ml_u	0.015	0.0005	printed in the source		Example 4F; SciPy agrees	recomputation named
 iupac2024-4f-ccqm-k145-nickel-bovine-liver	consensus.ml_tau	0.044	0.0005	printed in the source		Example 4F; SciPy agrees	recomputation named
@@ -577,14 +577,14 @@ iupac2024-4h-cadmium-standard-beta-mcm	mcm.interval_high	1.00437	2e-05	independe
 iupac2024-4i-argentometric-titration	gum.estimate	10	1e-09	printed in the source		reference statement of the project	printed
 iupac2024-4i-argentometric-titration	gum.standard_uncertainty	0.026	0.0006	printed in the source		reference statement of the project	printed
 iupac2024-4i-argentometric-titration	mcm.estimate	10	0.0003	printed in the source		reference statement of the project	printed
-iupac2024-4i-argentometric-titration	mcm.standard_uncertainty	0.0255	0.0002	printed in the source		reference statement of the project	printed
+iupac2024-4i-argentometric-titration	mcm.standard_uncertainty	0.0255	0.0002	independent script	tools/research/derived_values.py	NumPy Monte Carlo, 10⁷ draws; the example prints u = 0.026 mmol/L	printed
 iupac2024-5c-benzoic-acid-purity-beta	gum.estimate	0.99992	5e-06	printed in the source		Example 5C	recomputation named
 iupac2024-5c-benzoic-acid-purity-beta	gum.standard_uncertainty	3e-05	5e-07	printed in the source		Example 5C	recomputation named
 iupac2024-5c-benzoic-acid-purity-beta	mcm.interval_low	0.999851	2e-06	independent script	tools/research/derived_values.py	quantiles of the beta distribution (SciPy)	recomputation named
 iupac2024-5c-benzoic-acid-purity-beta	mcm.interval_high	0.999968	1e-06	independent script	tools/research/derived_values.py	quantiles of the beta distribution (SciPy)	recomputation named
-mupr-b1-nitrate	topdown.recovery.mean_percent	97.25	0.005	printed in the source		reference statement of the project	printed
+mupr-b1-nitrate	topdown.recovery.mean_percent	97.25	0.005	independent script	tools/research/derived_values.py	0.389/0.4; the guide prints fewer digits	printed
 mupr-b1-nitrate	topdown.recovery.standard_uncertainty_percent	2.85	0.005	printed in the source		reference statement of the project	printed
-mupr-b1-nitrate	topdown.recovery.statistic	0.963	0.0005	printed in the source		reference statement of the project	printed
+mupr-b1-nitrate	topdown.recovery.statistic	0.963	0.0005	independent script	tools/research/derived_values.py	|1 − R̄|/u(R̄) with R̄ = 0.389/0.4; Eq. (B1.3) prints 0.982, with R̄ rounded to 0.972	printed
 mupr-b1-nitrate	topdown.recovery.critical	2.093	0.0005	printed in the source		reference statement of the project	printed
 mupr-b1-nitrate	topdown.level[0.261].expanded_uncertainty	0.0676	5e-05	printed in the source		reference statement of the project	printed
 mupr-b1-nitrate	topdown.level[50].expanded_uncertainty	9.26	0.01	printed in the source		reference statement of the project	printed
@@ -616,9 +616,9 @@ mupr-b5-crm-and-spiked-samples	topdown.recovery.significant	0	0	printed in the s
 mupr-b6-sediment-22-pt	topdown.component[s_r(h)⟨I⟩]	0.1912	5e-05	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
 mupr-b6-sediment-22-pt	topdown.component[s′_I(DS)⟨II⟩]	7.34	0.005	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
 mupr-b6-sediment-22-pt	topdown.component[s′_r(h)⟨II⟩]	2.66	0.005	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
-mupr-b6-sediment-22-pt	topdown.recovery.mean_percent	91.735	0.0005	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
+mupr-b6-sediment-22-pt	topdown.recovery.mean_percent	91.735	0.0005	independent script	tools/research/derived_values.py	mean and standard deviation of the fifteen recoveries of Table B6.3; the guide prints the mean as 0.9174	recomputation named
 mupr-b6-sediment-22-pt	topdown.recovery.standard_uncertainty_percent	1.585	0.001	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
-mupr-b6-sediment-22-pt	topdown.recovery.sd_percent	4.607	0.0005	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
+mupr-b6-sediment-22-pt	topdown.recovery.sd_percent	4.607	0.0005	independent script	tools/research/derived_values.py	mean and standard deviation of the fifteen recoveries of Table B6.3; the guide prints the mean as 0.9174	recomputation named
 mupr-b6-sediment-22-pt	topdown.recovery.statistic	5.21	0.01	printed in the source		Tables B6.1–B6.3 and Eq. (B6.1)–(B6.9)	recomputation named
 mupr-b6-sediment-22-pt	topdown.recovery.chi_squared	8.7	0.005	independent script	tools/research/derived_values.py	χ² about the weighted mean of Eq. (16); Eq. (B6.7) prints 8.80	recomputation named
 mupr-b6-sediment-22-pt	topdown.level[20].value	21.8019294708	0.001	independent script	tools/generators/gen_topdown.py	20 mg/kg divided by the printed mean recovery	recomputation named
@@ -704,10 +704,10 @@ nordtest-8-bod-crm	topdown.component[u(bias)]	4.5	0.05	printed in the source		re
 nordtest-8-bod-crm	topdown.level[relative].relative_standard_percent	5.2	0.05	printed in the source		reference statement of the project	printed
 nordtest-8-bod-crm	topdown.level[relative].relative_expanded_percent	10.4	0.1	printed in the source		reference statement of the project	printed
 nordtest-8-bod-pt	topdown.component[u(bias)]	4.12	0.015	printed in the source		reference statement of the project	printed
-nordtest-8-bod-pt	topdown.bias[u(bias)].rms	3.77	0.005	printed in the source		reference statement of the project	printed
+nordtest-8-bod-pt	topdown.bias[u(bias)].rms	3.77	0.005	independent script	tools/research/derived_values.py	root mean square of the biases of Table 6 (the handbook prints 3.76) and U = 2u_c (the handbook prints 9.7 → 10 %)	printed
 nordtest-8-bod-pt	topdown.bias[u(bias)].mean_u_reference	1.69	0.005	printed in the source		reference statement of the project	printed
 nordtest-8-bod-pt	topdown.level[relative].relative_standard_percent	4.87	0.015	printed in the source		reference statement of the project	printed
-nordtest-8-bod-pt	topdown.level[relative].relative_expanded_percent	9.74	0.03	printed in the source		reference statement of the project	printed
+nordtest-8-bod-pt	topdown.level[relative].relative_expanded_percent	9.74	0.03	independent script	tools/research/derived_values.py	root mean square of the biases of Table 6 (the handbook prints 3.76) and U = 2u_c (the handbook prints 9.7 → 10 %)	printed
 nordtest-8-pcb-crm	topdown.component[u(bias)]	7.22	0.03	printed in the source		reference statement of the project	printed
 nordtest-8-pcb-crm	topdown.level[relative].relative_standard_percent	10.8	0.05	printed in the source		reference statement of the project	printed
 nordtest-8-pcb-crm	topdown.level[relative].relative_expanded_percent	21.6	0.15	printed in the source		reference statement of the project	printed
@@ -752,17 +752,17 @@ possolo-meija-2022-plasma-anion-gap	gum.standard_uncertainty	1.85	0.005	printed 
 quam-a1-cadmium-standard-volume	gum.estimate	1002.7	0.05	printed in the source		reference statement of the project	printed
 quam-a1-cadmium-standard-volume	gum.expanded_uncertainty	1.7	0.05	printed in the source		reference statement of the project	printed
 quam-a1-cadmium-standard	gum.estimate	1002.7	0.05	printed in the source		reference statement of the project	printed
-quam-a1-cadmium-standard	gum.standard_uncertainty	0.8633	0.001	printed in the source		reference statement of the project	printed
-quam-a1-cadmium-standard	gum.kragten_uncertainty	0.8633	5e-05	printed in the source		reference statement of the project	printed
+quam-a1-cadmium-standard	gum.standard_uncertainty	0.8633	0.001	independent script	tools/research/derived_values.py	law of propagation and Kragten's spreadsheet method; A1 prints 0.9 mg/L	printed
+quam-a1-cadmium-standard	gum.kragten_uncertainty	0.8633	5e-05	independent script	tools/research/derived_values.py	law of propagation and Kragten's spreadsheet method; A1 prints 0.9 mg/L	printed
 quam-a2-naoh-standardisation-submodels	gum.estimate	0.102136	5e-07	printed in the source		reference statement of the project	printed
 quam-a2-naoh-standardisation-submodels	gum.expanded_uncertainty	0.0002	5e-05	printed in the source		reference statement of the project	printed
 quam-a2-naoh-standardisation	gum.estimate	0.102136	5e-07	printed in the source		reference statement of the project	printed
 quam-a2-naoh-standardisation	gum.standard_uncertainty	9.9e-05	5e-07	printed in the source		reference statement of the project	printed
 quam-a2-naoh-standardisation	gum.kragten_uncertainty	9.9e-05	5e-07	printed in the source		reference statement of the project	printed
 quam-a3-hcl-titration	gum.estimate	0.101387	5e-07	printed in the source		reference statement of the project	printed
-quam-a3-hcl-titration	gum.standard_uncertainty	0.00018276	5e-07	printed in the source		reference statement of the project	printed
+quam-a3-hcl-titration	gum.standard_uncertainty	0.00018276	5e-07	independent script	tools/research/derived_values.py	law of propagation and Kragten's spreadsheet method; Table A3.3 prints u(y)² = 3.34 × 10⁻⁸ and u_c = 0.00018 mol/L	printed
 quam-a3-hcl-titration	gum.expanded_uncertainty	0.0004	5e-05	printed in the source		reference statement of the project	printed
-quam-a3-hcl-titration	gum.kragten_uncertainty	0.00018276	1e-07	printed in the source		reference statement of the project	printed
+quam-a3-hcl-titration	gum.kragten_uncertainty	0.00018276	1e-07	independent script	tools/research/derived_values.py	law of propagation and Kragten's spreadsheet method; Table A3.3 prints u(y)² = 3.34 × 10⁻⁸ and u_c = 0.00018 mol/L	printed
 quam-a4-pesticides-combination	gum.estimate	1.1111	5e-05	printed in the source		reference statement of the project	printed
 quam-a4-pesticides-combination	gum.standard_uncertainty	0.377	0.0005	printed in the source		reference statement of the project	printed
 quam-a4-pesticides-combination	gum.kragten_uncertainty	0.377	0.0005	printed in the source		reference statement of the project	printed
@@ -815,8 +815,8 @@ tr569-ex10-boron-toys-target	control_chart.lower_action	3.5	1e-09	printed in the
 tr569-ex10-boron-toys-target	control_chart.upper_action	6.5	1e-09	printed in the source		reference statement of the project	printed
 tr569-ex12-pooling-sr-srw	control_chart.precision.s_r_pooled	0.15	0.005	printed in the source		reference statement of the project	printed
 tr569-ex12-pooling-sr-srw	control_chart.precision.s_rw_simplified	0.27	0.0005	printed in the source		reference statement of the project	printed
-tr569-ex12-pooling-sr-srw	control_chart.precision.s_r	0.1541	5e-05	printed in the source		reference statement of the project	printed
-tr569-ex12-pooling-sr-srw	control_chart.precision.s_between	0.2246	0.0001	printed in the source		reference statement of the project	printed
+tr569-ex12-pooling-sr-srw	control_chart.precision.s_r	0.1541	5e-05	independent script	tools/research/derived_values.py	one-way analysis of variance of the eight runs; footnote 24 prints both ten times too small (F53)	printed
+tr569-ex12-pooling-sr-srw	control_chart.precision.s_between	0.2246	0.0001	independent script	tools/research/derived_values.py	one-way analysis of variance of the eight runs; footnote 24 prints both ten times too small (F53)	printed
 tr569-ex12-pooling-sr-srw	control_chart.precision.s_rw	0.272	0.0005	independent script	tools/research/derived_values.py	√(s_r² + s_between²); footnote 24 prints 0.0272 (F53)	printed
 tr569-ex2-cobalt-steel-xrf	control_chart.lower_warning	0.0748	5e-06	printed in the source		reference statement of the project	printed
 tr569-ex2-cobalt-steel-xrf	control_chart.upper_warning	0.0788	5e-06	printed in the source		reference statement of the project	printed
@@ -847,7 +847,7 @@ tr569-ex7-beta-hch-crm-target	control_chart.upper_action	23.2	1e-09	printed in t
 tr569-ex8-copper-r-review	control_chart.sd	0.0975	5e-05	printed in the source		reference statement of the project	printed
 tr569-ex8-copper-r-review	control_chart.upper_warning	0.28	0.005	printed in the source		reference statement of the project	printed
 tr569-ex8-copper-r-review	control_chart.upper_action	0.36	0.005	printed in the source		reference statement of the project	printed
-tr569-ex8-copper-r-review	control_chart.review.f	1.038	0.0005	printed in the source		reference statement of the project	printed
+tr569-ex8-copper-r-review	control_chart.review.f	1.038	0.0005	independent script	tools/research/derived_values.py	0.0975²/0.0957² = 1.0380; the example prints 1.037	printed
 tr569-ex8-copper-r-review	control_chart.review.f_critical	1.67	0.005	printed in the source		reference statement of the project	printed
 tr569-ex8-copper-r-review	control_chart.review.sd_significant	0	0	printed in the source		reference statement of the project	printed
 tr569-ex8-copper-x-new-limits	control_chart.lower_warning	0.88	0.005	printed in the source		reference statement of the project	printed
@@ -926,7 +926,7 @@ ufs-a4-vitamin-a-porridge-40g	sampling.expanded_relative_sampling	9.9	0.05	print
 ufs-a4-vitamin-a-porridge-40g	sampling.expanded_relative_analysis	16.6	0.05	printed in the source		reference statement of the project	printed
 ufs-a4-vitamin-a-porridge-40g	sampling.expanded_relative_measurement	19.4	0.15	printed in the source		reference statement of the project	printed
 ufs-a4-vitamin-a-porridge-40g	sampling.expanded_relative_between_target	12.2	0.05	printed in the source		reference statement of the project	printed
-ufs-a4-vitamin-a-porridge-4g	sampling.mean	340.625	0.0005	printed in the source		reference statement of the project	printed
+ufs-a4-vitamin-a-porridge-4g	sampling.mean	340.625	0.0005	independent script	tools/research/derived_values.py	mean of the forty values of Table A4.3; the guide prints 341 µg/100 g	printed
 ufs-a4-vitamin-a-porridge-4g	sampling.s_sampling	0	0	printed in the source		reference statement of the project	printed
 ufs-a4-vitamin-a-porridge-4g	sampling.s_analysis	124.9413	0.0005	printed in the source		reference statement of the project	printed
 ufs-a4-vitamin-a-porridge-4g	sampling.expanded_relative_analysis	73.4	0.05	printed in the source		reference statement of the project	printed
@@ -1085,7 +1085,7 @@ jcgm102-9.4-resistance-reactance-alternative	multivariate.gum.u[X]	0.54	0.0005	p
 jcgm102-9.4-resistance-reactance-alternative	multivariate.gum.u[Z]	0.431	0.0005	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance-alternative	multivariate.gum.r(R, X)	-0.588	0.0005	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance-alternative	multivariate.gum.r(R, Z)	-0.485	0.0005	printed in the source		reference statement of the project	printed
-jcgm102-9.4-resistance-reactance-alternative	multivariate.gum.r(X, Z)	0.99251	5e-06	printed in the source		reference statement of the project	printed
+jcgm102-9.4-resistance-reactance-alternative	multivariate.gum.r(X, Z)	0.99251	5e-06	printed in the source		Table 11 prints 1 − r(X, Z) = 0.749 × 10⁻²	printed
 jcgm102-9.4-resistance-reactance-alternative	multivariate.mcm.estimate[R]	127.732	0.002	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance-alternative	multivariate.mcm.estimate[X]	219.847	0.004	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance-alternative	multivariate.mcm.estimate[Z]	254.26	0.0059	printed in the source		reference statement of the project	printed
@@ -1097,7 +1097,7 @@ jcgm102-9.4-resistance-reactance	multivariate.gum.u[X]	0.241	0.0005	printed in t
 jcgm102-9.4-resistance-reactance	multivariate.gum.u[Z]	0.193	0.0005	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance	multivariate.gum.r(R, X)	-0.588	0.0005	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance	multivariate.gum.r(R, Z)	-0.485	0.0005	printed in the source		reference statement of the project	printed
-jcgm102-9.4-resistance-reactance	multivariate.gum.r(X, Z)	0.99251	5e-06	printed in the source		reference statement of the project	printed
+jcgm102-9.4-resistance-reactance	multivariate.gum.r(X, Z)	0.99251	5e-06	printed in the source		Table 11 prints 1 − r(X, Z) = 0.749 × 10⁻²	printed
 jcgm102-9.4-resistance-reactance	multivariate.mcm.estimate[R]	127.732	0.002	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance	multivariate.mcm.estimate[X]	219.847	0.004	printed in the source		reference statement of the project	printed
 jcgm102-9.4-resistance-reactance	multivariate.mcm.estimate[Z]	254.26	0.0059	printed in the source		reference statement of the project	printed
@@ -1149,7 +1149,7 @@ ea402-s12-water-meter-error	gum.estimate	0.0003	6e-05	printed in the source		ref
 ea402-s12-water-meter-error	gum.standard_uncertainty	0.00068	5e-06	printed in the source		reference statement of the project	printed
 ea402-s12-water-meter-mean-error	gum.standard_uncertainty	0.00091	1e-05	printed in the source		reference statement of the project	printed
 ea402-s12-water-meter-mean-error	gum.expanded_uncertainty	0.002	0.0002	printed in the source		reference statement of the project	printed
-ea402-s12-water-meter-mean-error	gum.coverage_factor	2.28	0.005	printed in the source		reference statement of the project	printed
+ea402-s12-water-meter-mean-error	gum.coverage_factor	2.28	0.005	printed in the source		S12.15 refers to Table E.1, which prints k = 2,28 for ν_eff = 10	printed
 ea402-s12-water-meter-volume	gum.estimate	199.93	0.005	printed in the source		reference statement of the project	printed
 ea402-s12-water-meter-volume	gum.standard_uncertainty	0.109	0.0005	printed in the source		reference statement of the project	printed
 m3003-k9-flowrate-standard-conditions	gum.estimate	12.53	0.005	printed in the source		reference statement of the project	printed
@@ -1163,11 +1163,11 @@ nist-tn1900-e4-pitot-tube	mcm.interval_high	58.1666038204	0.01	independent scrip
 nist-tn1900-e4-pitot-tube	mcm.gum_validated	0	0	origin open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome	printed, some MC
 gum5-e9-torque-slope-ols	gum.estimate	1.0107	5e-05	printed in the source		reference statement of the project	printed
 gum5-e9-torque-slope-ols	gum.standard_uncertainty	0.0015	5e-05	printed in the source		reference statement of the project	printed
-gum5-e9-torque-slope-ols	gum.expanded_uncertainty	0.00515	6e-05	printed in the source		reference statement of the project	printed
-gum5-e9-torque-slope-ols	gum.effective_dof	2.72	0.01	printed in the source		reference statement of the project	printed
+gum5-e9-torque-slope-ols	gum.expanded_uncertainty	0.00515	6e-05	independent script	tools/research/derived_values.py	half the width of the interval of Table 9.3, which prints no U	printed
+gum5-e9-torque-slope-ols	gum.effective_dof	2.72	0.01	independent script	tools/research/derived_values.py	Welch–Satterthwaite formula for the slope; 9.5.1.4 prints 2.7	printed
 gum5-e9-torque-slope-wls	gum.estimate	1.0085	5e-05	printed in the source		Table 9.3	recomputation named
 gum5-e9-torque-slope-wls	gum.standard_uncertainty	0.0008	5e-05	printed in the source		Table 9.3	recomputation named
-gum5-e9-torque-slope-wls	gum.expanded_uncertainty	0.0016	6e-05	printed in the source		Table 9.3	recomputation named
+gum5-e9-torque-slope-wls	gum.expanded_uncertainty	0.0016	6e-05	independent script	tools/research/derived_values.py	half the width of the interval of Table 9.3, which prints no U	recomputation named
 gum5-e9-torque-slope-wls	gum.effective_dof	13.31	0.01	independent script	tools/generators/gum5.py	Welch–Satterthwaite formula computed in the generator; the guide prints 14 (F83)	recomputation named
 iso21748-c1-co-emissions	topdown.component[s_R]	0.28	0.0005	printed in the source		reference statement of the project	printed
 iso21748-c1-co-emissions	topdown.level[2.2].standard_uncertainty	0.28	0.0005	printed in the source		reference statement of the project	printed
@@ -1195,7 +1195,7 @@ jcgm101-9.2.3-additive-rectangular	mcm.interval_low	-3.8812	0.016	origin open		s
 jcgm101-9.2.3-additive-rectangular	mcm.interval_high	3.8812	0.018	origin open		stated as the analytic end points ±3.8812; the formula quoted in the project note, 2√3(2 − (3/5)^(1/4)), gives 3.8794 and Table 3 prints 3.88; the difference of 0.0018 is inside the tolerance. Without a shown origin the two values serve as regression values: they detect a change of the program's result beyond the tolerance, and the analytic value lies inside that tolerance	printed
 jcgm101-9.2.3-additive-rectangular	mcm.gum_validated	1	0	printed in the source		reference statement of the project	printed
 jcgm101-9.2.4-additive-dominant-rectangular	gum.standard_uncertainty	10.149	0.0005	independent script	tools/research/derived_values.py	√103; Table 4 prints 10.1	printed
-jcgm101-9.2.4-additive-dominant-rectangular	mcm.standard_uncertainty	10.15	0.06	printed in the source		reference statement of the project	printed
+jcgm101-9.2.4-additive-dominant-rectangular	mcm.standard_uncertainty	10.15	0.06	independent script	tools/research/derived_values.py	√103, the standard deviation of the output distribution; Table 4 prints 10.1	printed
 jcgm101-9.2.4-additive-dominant-rectangular	mcm.interval_low	-17	0.099	printed in the source		reference statement of the project	printed
 jcgm101-9.2.4-additive-dominant-rectangular	mcm.interval_high	17	0.092	printed in the source		reference statement of the project	printed
 jcgm101-9.2.4-additive-dominant-rectangular	mcm.gum_validated	0	0	printed in the source		reference statement of the project	printed
@@ -1260,7 +1260,7 @@ jcgm106-8.3-speed-limit	conformity.results[car A].accepted	1	0	printed in the so
 jcgm106-8.3-speed-limit	conformity.results[car B].accepted	0	0	printed in the source		reference statement of the project	printed
 jcgm106-9.5-ball-bearings	conformity.acceptance_upper	1.7	0.05	printed in the source		reference statement of the project	printed
 jcgm106-9.5-ball-bearings	conformity.r	0.65	0.01	printed in the source		reference statement of the project	printed
-jcgm106-9.5-ball-bearings	conformity.conforming	0.958	0.0005	printed in the source		reference statement of the project	printed
+jcgm106-9.5-ball-bearings	conformity.conforming	0.958	0.0005	printed in the source		the example of 9.5.4 prints the non-conformance probability 0.042 (about 4.2 %)	printed
 jcgm106-9.5-ball-bearings	conformity.consumer_risk	0.001	1e-05	printed in the source		reference statement of the project	printed
 jcgm106-9.5-ball-bearings	conformity.producer_risk	0.075	0.001	printed in the source		reference statement of the project	printed
 jcgm106-9.5-precision-resistors	conformity.conforming	0.9	0.005	printed in the source		reference statement of the project	printed
@@ -1273,8 +1273,8 @@ num-3-ratio-abc	mcm.standard_uncertainty	13	0.56	printed in the source		referenc
 num-3-ratio-abc	mcm.interval_low	18.2	0.07	printed in the source		reference statement of the project	printed, some MC
 num-3-ratio-abc	mcm.interval_high	67	0.86	printed in the source		reference statement of the project	printed, some MC
 num-3-ratio-abc	mcm.gum_validated	0	0	origin open		yes/no outcome of the comparison of JCGM 101 clause 8; not printed in the source, no script: the recorded value is the program's outcome	printed, some MC
-tr569-ex11-micropipette-tolerance	control_chart.lower_action	0.99	1e-12	printed in the source		reference statement of the project	printed
-tr569-ex11-micropipette-tolerance	control_chart.upper_action	1.01	1e-12	printed in the source		reference statement of the project	printed
+tr569-ex11-micropipette-tolerance	control_chart.lower_action	0.99	1e-12	printed in the source		Example 11 prints the action limits as 1.00 ± 0.01 mL	printed
+tr569-ex11-micropipette-tolerance	control_chart.upper_action	1.01	1e-12	printed in the source		Example 11 prints the action limits as 1.00 ± 0.01 mL	printed
 tur-guard-band-dobbert-tur2-5	conformity.acceptance_lower	-0.914185634544	1e-09	external program	Suncal 1.7.1	guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example	recomputation named
 tur-guard-band-dobbert-tur2-5	conformity.acceptance_upper	0.914185634544	1e-09	external program	Suncal 1.7.1	guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example	recomputation named
 tur-guard-band-dobbert-tur2-5	conformity.tur	2.5	1e-12	external program	Suncal 1.7.1	guard-band factor and PFA_norm/PFR_norm of Suncal 1.7.1 (17 digits, tools/generators/tur_guard_bands.py); the SciPy integration of tools/research/conformity/tur_risks.py reproduces them to ten digits; no printed worked example	recomputation named
@@ -1364,8 +1364,8 @@ cg18-h1-220g-zero	gum.estimate	0	1e-12	printed in the source		reference statemen
 cg18-h1-220g-zero	gum.standard_uncertainty	0.000118	5e-07	printed in the source		reference statement of the project	printed
 cg18-h1-220g-zero	gum.expanded_uncertainty	0.00034	5e-06	printed in the source		reference statement of the project	printed
 cg18-h1-220g-zero	gum.coverage_factor	2.87	0.005	printed in the source		reference statement of the project	printed
-cg18-h1-220g-zero	gum.effective_dof	4.5	0.6	printed in the source		reference statement of the project	printed
-cg18-h1-a-weighing-result	error_function.coefficients[0]	6.70960878086e-06	1.00635e-08	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
+cg18-h1-220g-zero	gum.effective_dof	4	0.6	printed in the source		H1.3/A prints ν_eff = 4, the truncated value (unrounded 4.53)	printed
+cg18-h1-a-weighing-result	error_function.coefficients[0]	6.70960878086e-06	1.00635e-08	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	printed
 cg18-h1-a-weighing-result	error_function.u_coefficients[0]	1.242e-06	1.5e-09	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.alpha_squared[0]	1.467e-08	2.934e-11	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.expanded_at_lower[0]	0.0002422	4.844e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
@@ -1373,7 +1373,7 @@ cg18-h1-a-weighing-result	error_function.in_use.slope[0]	4.796e-06	9.592e-09	pri
 cg18-h1-a-weighing-result	error_function.in_use.global_slope[0]	1.15e-05	2.3e-08	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.beta_squared	8.39e-12	1.678e-14	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.minimum_weight	0.0729	0.0001229	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
-cg18-h1-b-weighing-result	error_function.coefficients[0]	-3.89800638441e-07	5.8425e-10	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
+cg18-h1-b-weighing-result	error_function.coefficients[0]	-3.89800638441e-07	5.8425e-10	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
 cg18-h1-b-weighing-result	error_function.u_coefficients[0]	6.337e-07	6.337e-10	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h1-b-weighing-result	error_function.in_use.alpha_squared[0]	1.466e-08	2.932e-11	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h1-b-weighing-result	error_function.in_use.expanded_at_lower[0]	0.0002422	4.844e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
@@ -1408,7 +1408,7 @@ cg18-h2-60kg-zero	gum.estimate	0	1e-12	printed in the source		reference statemen
 cg18-h2-60kg-zero	gum.standard_uncertainty	1.238	0.0005	printed in the source		reference statement of the project	printed
 cg18-h2-60kg-zero	gum.expanded_uncertainty	3.12	0.005	printed in the source		reference statement of the project	printed
 cg18-h2-60kg-zero	gum.coverage_factor	2.52	0.005	printed in the source		reference statement of the project	printed
-cg18-h2-a-weighing-result	error_function.coefficients[0]	-0.000171735933724	2.5755e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
+cg18-h2-a-weighing-result	error_function.coefficients[0]	-0.000171735933724	2.5755e-07	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits without the sign	recomputation named
 cg18-h2-a-weighing-result	error_function.u_coefficients[0]	6.459e-05	6.459e-08	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.alpha_squared[0]	1.867	0.003734	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.alpha_squared[1]	9.917	0.019834	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
@@ -1461,16 +1461,16 @@ cg18-h3-30t-zero	gum.estimate	0	1e-12	printed in the source		reference statement
 cg18-h3-30t-zero	gum.standard_uncertainty	6.75	0.005	printed in the source		reference statement of the project	printed
 cg18-h3-30t-zero	gum.expanded_uncertainty	18	0.5	printed in the source		reference statement of the project	printed
 cg18-h3-30t-zero	gum.coverage_factor	2.65	0.005	printed in the source		reference statement of the project	printed
-cg18-h3-a-weighing-result	error_function.coefficients[0]	0.000937723215412	1.40685e-06	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
+cg18-h3-a-weighing-result	error_function.coefficients[0]	0.000937723215412	1.40685e-06	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
 cg18-h3-a-weighing-result	error_function.u_coefficients[0]	0.000363655273309	3.63655273309e-08	independent script	tools/generators/cg18inuse.py	weighted fit of C2.2-18b; the printed value differs (F98)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.alpha_squared[0]	62.133	0.124266	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h3-a-weighing-result	error_function.in_use.expanded_at_lower[0]	15.7648977161	0.0315297954323	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
+cg18-h3-a-weighing-result	error_function.in_use.expanded_at_lower[0]	15.7648977161	0.0315297954323	independent script	tools/research/derived_values.py	U(W) at zero load, 2√α_W² (7.4.1-6); the guide prints α_W² = 62.133 kg²	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.slope[0]	0.00179	5e-06	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h3-a-weighing-result	error_function.in_use.global_at_lower[0]	15.7648977161	0.0315297954323	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
+cg18-h3-a-weighing-result	error_function.in_use.global_at_lower[0]	15.7648977161	0.0315297954323	independent script	tools/research/derived_values.py	U(W) at zero load, 2√α_W² (7.4.1-6); the guide prints α_W² = 62.133 kg²	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.global_slope[0]	0.00273	5.46e-06	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.beta_squared	1.276e-06	2.552e-09	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.minimum_weight	2169	2.669	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h3-b-weighing-result	error_function.coefficients[0]	0.000428628617322	6.42e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
+cg18-h3-b-weighing-result	error_function.coefficients[0]	0.000428628617322	6.42e-07	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
 cg18-h3-b-weighing-result	error_function.u_coefficients[0]	0.00015081644313	1.5081644313e-08	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.alpha_squared[0]	25.333	0.050666	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.expanded_at_lower[0]	10.067	0.020134	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
@@ -1507,7 +1507,7 @@ cg18-h4-400g-error-function-sm-0.25	error_function.u_approximated[6]	0.125	0.000
 cg18-h4-400g-error-function-sm-0.25	error_function.u_approximated[7]	0.146	0.0005	printed in the source		reference statement of the project	printed
 cg18-h4-400g-error-function-sm-0.25	error_function.u_approximated[8]	0.167	0.0005	printed in the source		reference statement of the project	printed
 cg18-h4-400g-error-function	error_function.coefficients[0]	0.00083	5e-06	printed in the source		reference statement of the project	printed
-cg18-h4-400g-error-function	error_function.u_coefficients[0]	0.000226	5e-07	printed in the source		reference statement of the project	printed
+cg18-h4-400g-error-function	error_function.u_coefficients[0]	0.000226	5e-07	independent script	tools/research/derived_values.py	square root of the printed variance of a₁, 5.109 × 10⁻⁸ (mg/g)²; the guide prints u(a₁) = 0.000 23 mg/g	printed
 cg18-h4-400g-error-function	error_function.chi_squared	12.5	0.05	printed in the source		reference statement of the project	printed
 cg18-h4-400g-error-function	error_function.chi_squared_passed	0	0	printed in the source		reference statement of the project	printed
 ea402-s2-weight-10kg	gum.estimate	25	1e-09	printed in the source		reference statement of the project	printed
@@ -1516,7 +1516,7 @@ ea402-s2-weight-10kg	gum.expanded_uncertainty	58	0.6	printed in the source		refe
 ilac-p14-cmc-floor-weight-10kg	gum.estimate	25	1e-09	printed in the source		reference statement of the project	printed
 ilac-p14-cmc-floor-weight-10kg	gum.standard_uncertainty	29.2	0.1	printed in the source		reference statement of the project	printed
 ilac-p14-cmc-floor-weight-10kg	gum.expanded_uncertainty	58	0.6	printed in the source		reference statement of the project	printed
-ilac-p14-cmc-floor-weight-10kg	gum.reported_expanded_uncertainty	80	1e-09	printed in the source		reference statement of the project	printed
+ilac-p14-cmc-floor-weight-10kg	gum.reported_expanded_uncertainty	80	1e-09	independent script	tools/research/derived_values.py	the larger of U and the CMC of the project (ILAC P14, 5.5); the CMC is an illustrative number, not one of a source	printed
 jcgm101-9.3-mass-calibration-higher-order	gum.estimate	1.234	5e-05	printed in the source		Table 6	recomputation named
 jcgm101-9.3-mass-calibration-higher-order	gum.standard_uncertainty	0.075	5e-05	printed in the source		Table 6	recomputation named
 jcgm101-9.3-mass-calibration-higher-order	mcm.standard_uncertainty	0.075484	0.0002	independent script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64)	recomputation named
@@ -1724,13 +1724,13 @@ nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[
 nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 1|Lab 9].expanded	86.039937	2.581198	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 7|Lab 9].d	55.889768813	0.7	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
 nicob-co60-activity-leave-one-out-bilateral	consensus.doe.linear_pool.bilateral[Lab 7|Lab 9].expanded	87.085217	2.612556	independent script	tools/research/consensus/nicob_doe.py	NumPy port of the NICOB source, 10⁶ draws; the manual prints the degrees of equivalence as a figure	recomputation named
-nist-tn1900-e13-thermal-expansion-gaussian-95	gum.estimate	17.27	0.005	printed in the source		reference statement of the project	printed, some MC
+nist-tn1900-e13-thermal-expansion-gaussian-95	gum.estimate	17.27	0.005	independent script	tools/research/derived_values.py	the measurement model with the printed inputs; TN 1900 prints 1.73 × 10⁻⁵ K⁻¹	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-95	gum.standard_uncertainty	1.8	0.05	printed in the source		reference statement of the project	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.estimate	17.3	0.055	printed in the source		reference statement of the project	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.standard_uncertainty	1.8	0.052	printed in the source		reference statement of the project	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.interval_low	13.8	0.061	printed in the source		reference statement of the project	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-95	mcm.interval_high	20.7	0.062	printed in the source		reference statement of the project	printed, some MC
-nist-tn1900-e13-thermal-expansion-gaussian-99	gum.estimate	17.27	0.005	printed in the source		reference statement of the project	printed, some MC
+nist-tn1900-e13-thermal-expansion-gaussian-99	gum.estimate	17.27	0.005	independent script	tools/research/derived_values.py	the measurement model with the printed inputs; TN 1900 prints 1.73 × 10⁻⁵ K⁻¹	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-99	gum.standard_uncertainty	1.8	0.05	printed in the source		reference statement of the project	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-99	mcm.estimate	17.3	0.055	printed in the source		reference statement of the project	printed, some MC
 nist-tn1900-e13-thermal-expansion-gaussian-99	mcm.standard_uncertainty	1.8	0.052	printed in the source		reference statement of the project	printed, some MC
@@ -1771,12 +1771,12 @@ emue-e2.2-vacuum-gauge-correction-in-uncertainty	gum.expanded_uncertainty	0.0071
 emue-e2.2-vacuum-gauge-correction-in-uncertainty	conformity.results[f].conformance_probability	0.778	0.0005	printed in the source		reference statement of the project	printed
 emue-e2.2-vacuum-gauge-correction-in-uncertainty	conformity.results[f].accepted	1	0	printed in the source		reference statement of the project	printed
 emue-e2.2-vacuum-gauge-sum-model-correlated	gum.estimate	-0.6282	0.0005	independent script	tools/generators/emue.py	Δp from the printed readings, computed in the generator	printed
-emue-e2.2-vacuum-gauge-sum-model-correlated	gum.standard_uncertainty	0.909	0.005	printed in the source		reference statement of the project	printed
-emue-e2.2-vacuum-gauge-sum-model-correlated	conformity.results[dp].conformance_probability	0.745	0.005	printed in the source		reference statement of the project	printed
+emue-e2.2-vacuum-gauge-sum-model-correlated	gum.standard_uncertainty	0.91	0.005	printed in the source		reference statement of the project	printed
+emue-e2.2-vacuum-gauge-sum-model-correlated	conformity.results[dp].conformance_probability	0.75	0.005	printed in the source		reference statement of the project	printed
 emue-e2.2-vacuum-gauge-sum-model-correlated	conformity.results[dp].accepted	1	0	printed in the source		reference statement of the project	printed
 emue-e2.2-vacuum-gauge-sum-model-correlation-ignored	gum.estimate	-0.6282	0.0005	independent script	tools/generators/emue.py	Δp from the printed readings, computed in the generator	printed
 emue-e2.2-vacuum-gauge-sum-model-correlation-ignored	gum.standard_uncertainty	1.14	0.005	printed in the source		reference statement of the project	printed
-emue-e2.2-vacuum-gauge-sum-model-correlation-ignored	conformity.results[dp].conformance_probability	0.669	0.005	printed in the source		reference statement of the project	printed
+emue-e2.2-vacuum-gauge-sum-model-correlation-ignored	conformity.results[dp].conformance_probability	0.67	0.005	printed in the source		reference statement of the project	printed
 emue-e2.2-vacuum-gauge-sum-model-correlation-ignored	conformity.results[dp].accepted	1	0	printed in the source		reference statement of the project	printed
 m3003-k8-pressure-indicator-2mpa	gum.estimate	17	0.5	printed in the source		reference statement of the project	printed
 m3003-k8-pressure-indicator-2mpa	gum.standard_uncertainty	43	0.05	printed in the source		reference statement of the project	printed

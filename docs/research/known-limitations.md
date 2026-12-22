@@ -2,7 +2,7 @@
 
 Written by `tools/research/known_limitations.py`; nothing below is typed by hand except the descriptions. Each item is a property of the program that a user should know, with the smallest project files that show it (`docs/research/limitations/`), the command, what the program returns, what a correct evaluation gives, and a workaround where there is one.
 
-Program: `KAPSAM 0.1.6 (commit dcb7351ace24, 2026-12-20)`.
+Program: `KAPSAM 0.1.6 (commit e586f0c7b1d5-modified, 2026-12-21)`.
 
 *How the status is decided.* For every row the script evaluates a predicate on what the program does: the exit status, a named error, a warning, or a number compared with a reference value that the script computes itself with NumPy, SciPy and mpmath (never with the program). The version of the program is not used. A deterministic number agrees with its reference within 10⁻⁶ relative (probabilities: or within 10⁻¹² absolute); Monte Carlo numbers within the fraction stated in the item. A row is `present` when the program returns the wrong result without an error or a warning that says so; when the program stops with a named error instead, the row is `not present in this build` and the error is shown. An item is `present` when one of its rows is. Controls are inputs just outside the range of an item; there the program and the reference must agree in every build.
 
@@ -13,23 +13,23 @@ Program: `KAPSAM 0.1.6 (commit dcb7351ace24, 2026-12-20)`.
 | 1 | Global consumer's risk when the measurement uncertainty is very small | 0 of 9 | not present in this build |
 | 2 | The result of the search for a required consumer's risk is not verified | 0 of 4 | not present in this build |
 | 3 | Probability of acceptance and producer's risk with a lognormal prior of large sdlog | 0 of 3 | not present in this build |
-| 4 | Coverage factor when every first-order sensitivity coefficient is zero | 1 of 4 | present |
-| 5 | Truncation of the effective degrees of freedom to an integer | 2 of 2 | present |
-| 6 | t-distributed input with fewer than one degree of freedom | 1 of 1 | present |
-| 7 | Correlations between input quantities | 3 of 4 | present |
-| 8 | Very small and very large standard deviations | 1 of 3 | present |
+| 4 | Coverage factor when every first-order sensitivity coefficient is zero | 0 of 4 | not present in this build |
+| 5 | Truncation of the effective degrees of freedom to an integer | 0 of 2 | not present in this build |
+| 6 | t-distributed input with fewer than one degree of freedom | 0 of 1 | not present in this build |
+| 7 | Correlations between input quantities | 0 of 4 | not present in this build |
+| 8 | Very small and very large standard deviations | 0 of 3 | not present in this build |
 | 9 | Beta distribution with a negative standard deviation | 0 of 1 | not present in this build |
-| 10 | Reported result: calibration and measurement capability, and an estimate outside a bound | 2 of 2 | present |
-| 11 | What the Monte Carlo warnings cover | 3 of 4 | present |
-| 12 | `kapsam check` compares only the reference values of the project's own type | 1 of 4 | present |
+| 10 | Reported result: calibration and measurement capability, and an estimate outside a bound | 0 of 2 | not present in this build |
+| 11 | What the Monte Carlo warnings cover | 1 of 4 | present |
+| 12 | `kapsam check` compares only the reference values of the project's own type | 0 of 4 | not present in this build |
 | 13 | Values out of range that stop the program instead of an error | 0 of 4 | not present in this build |
 | 14 | Posterior conformance probability when the measured value lies far from the process distribution | 0 of 3 | not present in this build |
 
-Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.13, 1.14, 2.2, 2.3, 2.4, 2.5, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 7.1, 8.2, 8.6, 9.1, 11.4, 12.1, 12.2, 12.3, 13.2, 13.3, 13.4, 13.5, 14.2, 14.3, 14.4.
+Rows that are not present in this build: 1.2, 1.4, 1.6, 1.8, 1.9, 1.11, 1.12, 1.13, 1.14, 2.2, 2.3, 2.4, 2.5, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 6.1, 7.1, 7.2, 7.3, 7.5, 8.2, 8.4, 8.6, 9.1, 10.1, 10.3, 11.1, 11.3, 11.4, 12.1, 12.2, 12.3, 12.4, 13.2, 13.3, 13.4, 13.5, 14.2, 14.3, 14.4.
 
 Controls and workarounds: all 16 agree.
 
-Found after the release (21 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: present; A2 global risks for tolerance limits far from zero: present.
+Found after the release (21 December 2026; section "Found after the release", not counted in the table): A1 models whose first- and second-order terms are all zero at the estimates: not present in this build; A2 global risks for tolerance limits far from zero: not present in this build; A3 contributions that cancel through a correlation coefficient of ±1: not present in this build; A4 the reported result of an evaluation that the Monte Carlo method does not validate: not present in this build; A5 several output quantities: no warnings of the law of propagation: not present in this build.
 
 ## 1. Global consumer's risk when the measurement uncertainty is very small
 
@@ -262,7 +262,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 ## 4. Coverage factor when every first-order sensitivity coefficient is zero
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* When all first-order sensitivity coefficients are zero at the estimates and the standard uncertainty comes from the higher-order terms (`higher_order: true`), the effective degrees of freedom come out as −0.0 instead of infinite. The coverage factor for 95 % is then that of one degree of freedom, 12.71 instead of 1.96, so that the expanded uncertainty and the coverage interval of the GUM uncertainty framework are 6.48 times too wide, without a warning; the estimate and the standard uncertainty are right. With `dof_rounding: exact` the program crashes instead of returning a result. A related case: when an input with zero sensitivity contributes only through the higher-order terms, ν_eff is limited to the sum of the degrees of freedom of the other components, and the expanded uncertainty is too large.
 
@@ -300,9 +300,9 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/04-zero-sensitivity-mixed.json`
 - Command: `kapsam run docs/research/limitations/04-zero-sensitivity-mixed.json --format json`
-- The program returns: exit status 0; y = 1; u = 1.73205; ν_eff = 4; k = 2.77645; U = 4.80894; interval [−3.80894, 5.80894]; warnings: none; U 1.369 times the reference
+- The program returns: exit status 0; y = 1; u = 1.73205; ν_eff = 35.999999999999993; k = 2.02809; U = 3.51276; interval [−2.51276, 4.51276]; warnings: none; U 1 times the reference
 - A correct evaluation gives: u = 1.73205; ν_eff = 36; k = 2.02809; U = 3.51276
-- Status: present
+- Status: not present in this build
 
 **4.5** — as 4.1 with `coverage_factor: 2`
 
@@ -314,7 +314,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 ## 5. Truncation of the effective degrees of freedom to an integer
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* By default the effective degrees of freedom are truncated to the next lower integer before the coverage factor is taken from the t-distribution. When the Welch–Satterthwaite formula gives an integer in exact arithmetic, rounding in floating point can leave the computed value one unit in the last place below that integer, and the coverage factor is then that of ν − 1.
 
@@ -328,21 +328,21 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/05-two-equal-components.json`
 - Command: `kapsam run docs/research/limitations/05-two-equal-components.json --format json`
-- The program returns: exit status 0; ν_eff = 1.9999999999999993; k = 12.7062, 2.953 times the reference; warnings: none
+- The program returns: exit status 0; ν_eff = 1.9999999999999993; k = 4.30265, 1 times the reference; warnings: none
 - A correct evaluation gives: ν_eff = 2; k = 4.30265
-- Status: present
+- Status: not present in this build
 
 **5.2** — Y = X1, a t-distribution with 7 degrees of freedom and scale 0.45
 
 - Input: `docs/research/limitations/05-single-t-dof7.json`
 - Command: `kapsam run docs/research/limitations/05-single-t-dof7.json --format json`
-- The program returns: exit status 0; ν_eff = 6.9999999999999991; k = 2.44691, 1.035 times the reference; warnings: none
+- The program returns: exit status 0; ν_eff = 6.9999999999999991; k = 2.36462, 1 times the reference; warnings: none
 - A correct evaluation gives: ν_eff = 7; k = 2.36462
-- Status: present
+- Status: not present in this build
 
 ## 6. t-distributed input with fewer than one degree of freedom
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* A t-distribution with ν < 1 is accepted, but the Monte Carlo sampler and the coverage factor of the GUM uncertainty framework treat it as ν = 1: the Monte Carlo coverage interval and k are those of one degree of freedom. The warning that the program gives (no finite variance) says that the coverage interval remains valid, which is not the case here.
 
@@ -356,13 +356,13 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/06-t-dof0.5.json`
 - Command: `kapsam run docs/research/limitations/06-t-dof0.5.json --format json`
-- The program returns: exit status 0; Monte Carlo 95 % interval [−13.0023, 12.9952], which holds 82.2 % of the distribution; k = 12.7062; warnings: `infinite_variance_input`, `imprecise_standard_uncertainty`
+- The program returns: exit status 0; Monte Carlo 95 % interval [−164.338, 163.878], which holds 95.0 % of the distribution; k = 164.558; warnings: `validation_inconclusive`, `infinite_variance_input`
 - A correct evaluation gives: interval ±164.558; k = 164.558 (for comparison, one degree of freedom: 12.7062)
-- Status: present
+- Status: not present in this build
 
 ## 7. Correlations between input quantities
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* (a) Whether the correlation matrix is positive semi-definite is checked only when the Monte Carlo method runs; without it the GUM uncertainty framework accepts a matrix that is no correlation matrix. (b) When the same pair of quantities is given twice, the last value is used without a message. (c) With a correlation coefficient of exactly ±1 and a model in which the two contributions cancel, the combined variance is the sum of the squared contributions plus a correlation term that removes it again; a third contribution that is small against the two is rounded away in the sum, and the GUM standard uncertainty can be 0. (d) In the Monte Carlo method the factorisation of the covariance matrix treats a pivot below 10⁻¹² (relative) as zero: a correlation with 1 − r² ≤ 10⁻¹² is sampled as exactly ±1, so that the standard uncertainty of a difference of the two quantities is wrong.
 
@@ -385,23 +385,23 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/07-pair-given-twice.json`
 - Command: `kapsam run docs/research/limitations/07-pair-given-twice.json --format json`
-- The program returns: exit status 0; u = 0.447214; warnings: none
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/07-pair-given-twice.json: invalid correlation: r(X2, X1) is given twice, as 0.9 and as -0.9`
 - A correct evaluation gives: an error: the two values contradict each other (u = 1.94936 with the first, 0.447214 with the second)
-- Status: present
+- Status: not present in this build
 
 **7.3** — Y = X1 − X2 + X3, s.d. 1, 1 and 10⁻⁹, r(X1, X2) = 1
 
 - Input: `docs/research/limitations/07-full-correlation-cancellation.json`
 - Command: `kapsam run docs/research/limitations/07-full-correlation-cancellation.json --format json`
-- The program returns: exit status 0; GUM u = 0; Monte Carlo u = 1.00079e−9; warnings: none
+- The program returns: exit status 0; GUM u = 1e−9; Monte Carlo u = 1.00079e−9; warnings: `validation_inconclusive`
 - A correct evaluation gives: u = 1e−9
-- Status: present
+- Status: not present in this build
 
 **7.4** — Y = X1 − X2, s.d. 1 each, r = 0.999999999999 (1 − r² = 2e−12)
 
 - Input: `docs/research/limitations/07-correlation-1-1e-12.json`
 - Command: `kapsam run docs/research/limitations/07-correlation-1-1e-12.json --format json`
-- The program returns: exit status 0; GUM u = 1.4142e−6; Monte Carlo u = 1.41346e−6; warnings: none
+- The program returns: exit status 0; GUM u = 1.4142e−6; Monte Carlo u = 1.41346e−6; warnings: `cancellation`, `validation_inconclusive`
 - A correct evaluation gives: u = 1.4142e−6
 - Status: control: agrees
 
@@ -409,13 +409,13 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/07-correlation-1-1e-13.json`
 - Command: `kapsam run docs/research/limitations/07-correlation-1-1e-13.json --format json`
-- The program returns: exit status 0; GUM u = 4.47283e−7; Monte Carlo u = 9.98121e−14; warnings: none
+- The program returns: exit status 0; GUM u = 4.47283e−7; Monte Carlo u = 4.4705e−7; warnings: `cancellation`, `validation_inconclusive`
 - A correct evaluation gives: u = 4.47283e−7
-- Status: present
+- Status: not present in this build
 
 ## 8. Very small and very large standard deviations
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* (a) The standard uncertainty of an input is taken from the variance of its distribution. When the square of the standard deviation is below the range of normal double-precision numbers it loses digits and then becomes zero; the input is then treated as exactly known and the GUM standard uncertainty is 0, without a warning, also when the sensitivity coefficient is so large that the contribution is of ordinary size. (b) The Monte Carlo sampling of correlated inputs multiplies two variances; when that product overflows, the samples have no spread and the Monte Carlo standard uncertainty is 0. (c) The Welch–Satterthwaite formula has the fourth powers of the standard uncertainties; when they overflow or underflow, the effective degrees of freedom are returned as the sum of the degrees of freedom of the inputs, without a warning, and the coverage factor is too small.
 
@@ -429,7 +429,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/08-sd-1e-150.json`
 - Command: `kapsam run docs/research/limitations/08-sd-1e-150.json --format json`
-- The program returns: exit status 0; GUM u = 1; Monte Carlo u = 0.999264; warnings: none
+- The program returns: exit status 0; GUM u = 1; Monte Carlo u = 0.999264; warnings: `validation_inconclusive`
 - A correct evaluation gives: u = 1
 - Status: control: agrees
 
@@ -437,7 +437,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/08-sd-1e-170.json`
 - Command: `kapsam run docs/research/limitations/08-sd-1e-170.json --format json`
-- The program returns: exit status 0; GUM u = 1; Monte Carlo u = 0.999264; warnings: none
+- The program returns: exit status 0; GUM u = 1; Monte Carlo u = 0.999264; warnings: `validation_inconclusive`
 - A correct evaluation gives: u = 1
 - Status: not present in this build
 
@@ -445,7 +445,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/08-sd-1e77-correlated.json`
 - Command: `kapsam run docs/research/limitations/08-sd-1e77-correlated.json --format json`
-- The program returns: exit status 0; GUM u = 1.73205; Monte Carlo u = 1.72853; warnings: none
+- The program returns: exit status 0; GUM u = 1.73205; Monte Carlo u = 1.72853; warnings: `validation_inconclusive`
 - A correct evaluation gives: u = 1.73205
 - Status: control: agrees
 
@@ -453,9 +453,9 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/08-sd-1e78-correlated.json`
 - Command: `kapsam run docs/research/limitations/08-sd-1e78-correlated.json --format json`
-- The program returns: exit status 0; GUM u = 1.73205; Monte Carlo u = 0; warnings: none
+- The program returns: exit status 0; GUM u = 1.73205; Monte Carlo u = 1.72853; warnings: `validation_inconclusive`
 - A correct evaluation gives: u = 1.73205
-- Status: present
+- Status: not present in this build
 
 **8.5** — Y = X1 + X2, normal with s.d. 3e70 and 1e70, 2 and 100 degrees of freedom
 
@@ -503,7 +503,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 ## 10. Reported result: calibration and measurement capability, and an estimate outside a bound
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* (a) When the evaluated expanded uncertainty is smaller than the laboratory's calibration and measurement capability (CMC), the CMC is reported instead. It is then rounded to two significant digits by the rule for expanded uncertainties (ordinary rounding unless that lowers the value by more than 5 %), so that a CMC given with more digits can be reported up to 5 % below its own value. (b) When the estimate lies outside a physical bound of the measurand (`lower_bound`, `upper_bound`), the interval y ± U truncated at the bound is written with its lower end above its upper end. The report says in the same sentence that the estimate lies outside the bounds and that the Monte Carlo result restricted to the bounds should be reported.
 
@@ -518,9 +518,9 @@ Found after the release (21 December 2026; section "Found after the release", no
 - Input: `docs/research/limitations/10-cmc-1.04.json`
 - Command: `kapsam run docs/research/limitations/10-cmc-1.04.json`
 - Command: `kapsam run docs/research/limitations/10-cmc-1.04.json --format json`
-- The program returns: exit status 0; evaluated U = 0.0196; the Markdown report gives "Y = (1.0 ± 1.0)"
+- The program returns: exit status 0; evaluated U = 0.0196; the Markdown report gives "Y = (1.0 ± 1.1)"
 - A correct evaluation gives: a reported U not below the CMC 1.04: 1.1 with two significant digits
-- Status: present
+- Status: not present in this build
 
 **10.2** — Y = X1, normal with mean 1 and s.d. 0.01; CMC 1.06 as an expanded uncertainty
 
@@ -536,15 +536,15 @@ Found after the release (21 December 2026; section "Found after the release", no
 - Input: `docs/research/limitations/10-estimate-outside-bound.json`
 - Command: `kapsam run docs/research/limitations/10-estimate-outside-bound.json --format json`
 - Command: `kapsam run docs/research/limitations/10-estimate-outside-bound.json`
-- The program returns: exit status 0; `bounded.gum_interval` = [1.1804, 1]; y ± U = [1.1804, 1.2196]; the Markdown report gives "Y = (1.200 +0.000/−0.020)"
+- The program returns: exit status 0; `bounded.gum_interval` = null; `bounded.gum_outside` = true; y ± U = [1.1804, 1.2196]; the Markdown report gives "Y = (1.200 ± 0.020)"
 - A correct evaluation gives: no interval whose lower end is above its upper end: the whole of y ± U lies beyond the bound
-- Status: present
+- Status: not present in this build
 
 ## 11. What the Monte Carlo warnings cover
 
 **Status: present.**
 
-*Limitation.* (a) The warning that the Monte Carlo standard uncertainty does not converge is given from the inputs: it appears for every t-distributed input with ν ≤ 2, also when the output is bounded and its standard deviation is finite. (b) A model that divides by a quantity whose density is not zero at zero has no variance, but a warning appears only when the sample shows it (a large kurtosis), that is, when trials come near zero. (c) In the adaptive procedure the trials are run in blocks of 10 000; a `max_trials` below that is exceeded by the first block. (d) Row 11.4 checks whether a run of the adaptive procedure that did not converge says so anywhere but in the field `converged` of the JSON output.
+*Limitation.* (a) The warning that the Monte Carlo standard uncertainty does not converge is given from the inputs: it appears for every t-distributed input with ν ≤ 2, also when the output is bounded and its standard deviation is finite. (b) A model that divides by a quantity whose density is not zero at zero has no variance, but a warning appears only when the sample shows it (a large kurtosis), that is, when trials come near zero. (c) In the adaptive procedure the trials are run in batches of 10 000; a `max_trials` below that is exceeded by the first batch. (d) Row 11.4 checks whether a run of the adaptive procedure that did not converge says so anywhere but in the field `converged` of the JSON output.
 
 *Inputs concerned.* (a) bounded functions (atan, a saturating response) of heavy-tailed inputs; (b) denominators many standard deviations away from zero; (c) `adaptive` with `max_trials` below 10 000.
 
@@ -556,9 +556,9 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/11-atan-t1.json`
 - Command: `kapsam run docs/research/limitations/11-atan-t1.json --format json`
-- The program returns: exit status 0; Monte Carlo u = 0.907714; warnings: `infinite_variance_input`: "X: t-distribution with 1 degrees of freedom, which has no finite variance (JCGM 101 6.4.9.4): the Monte Carlo standard uncertainty does not converge and must not be reported; the coverage interval remains valid"
+- The program returns: exit status 0; Monte Carlo u = 0.907714; warnings: none
 - A correct evaluation gives: u = π/√12 = 0.9069, a finite standard deviation that the sample estimates; no warning that it must not be reported
-- Status: present
+- Status: not present in this build
 
 **11.2** — Y = 1/X, X normal with mean 1 and s.d. 0.1; 200 000 trials
 
@@ -572,23 +572,23 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/11-adaptive-max-trials-1000.json`
 - Command: `kapsam run docs/research/limitations/11-adaptive-max-trials-1000.json --format json`
-- The program returns: exit status 0; trials = 10000; `converged` = false
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/11-adaptive-max-trials-1000.json: invalid option: the adaptive procedure runs batches of 10000 trials and needs at least two of them (JCGM 101 7.9.4): max_trials = 1000 is too small — allow at least 20000 trials or give a fixed number`
 - A correct evaluation gives: at most 1000 trials, or an error that `max_trials` is smaller than one block
-- Status: present
+- Status: not present in this build
 
-**11.4** — the same file: where the program says that the procedure did not converge
+**11.4** — Y = X, X normal; adaptive procedure, `ndig` 2, `max_trials` 20000: where the program says that the procedure did not converge
 
-- Input: `docs/research/limitations/11-adaptive-max-trials-1000.json`
-- Command: `kapsam run docs/research/limitations/11-adaptive-max-trials-1000.json --format json`
-- Command: `kapsam run docs/research/limitations/11-adaptive-max-trials-1000.json`
-- The program returns: JSON: `converged` = false, warnings: none; Markdown report: "- ⚠ the adaptive procedure did not reach the requested tolerance"
+- Input: `docs/research/limitations/11-adaptive-max-trials-20000.json`
+- Command: `kapsam run docs/research/limitations/11-adaptive-max-trials-20000.json --format json`
+- Command: `kapsam run docs/research/limitations/11-adaptive-max-trials-20000.json`
+- The program returns: JSON: trials = 20000; `converged` = false, warnings: `not_converged`; Markdown report: "- ⚠ the adaptive procedure did not reach the requested tolerance"
 - A correct evaluation gives: the report says that the procedure did not converge
 - Status: not present in this build
-- Remark: Not reproduced with the input above: the Markdown report has the line quoted in the row. The list `warnings` of the JSON output has no entry for it, so that a program that reads the JSON output must look at the field `converged`.
+- Remark: Not reproduced with the input above: the program says it where the row quotes it, in the Markdown report and in the list `warnings` of the JSON output.
 
 ## 12. `kapsam check` compares only the reference values of the project's own type
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* `kapsam check` compares the results with the section of `expected` that belongs to the type of the project (`gum` and `mcm` for a measurement model, `topdown` for a top-down evaluation, and so on). Reference values in another section, and Monte Carlo reference values of a project whose Monte Carlo evaluation does not run, are skipped without a message: the project counts as passed, or as having no reference values. Separately, `--trials` of `kapsam run` is not applied to the total global risks of a multicomponent conformity project (`--seed` is).
 
@@ -626,9 +626,9 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/12-multicomponent-trials.json`
 - Command: `kapsam run docs/research/limitations/12-multicomponent-trials.json --trials 1000 --format json`
-- The program returns: exit status 0; trials = 20000
+- The program returns: exit status 0; trials = 1000
 - A correct evaluation gives: trials = 1000
-- Status: present
+- Status: not present in this build
 
 ## 13. Values out of range that stop the program instead of an error
 
@@ -698,7 +698,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/14-posterior-normal-5sd.json`
 - Command: `kapsam run docs/research/limitations/14-posterior-normal-5sd.json --format json`
-- The program returns: exit status 0; conformance probability 0.218338317, relative difference from the reference 2.4e-15; warnings: none
+- The program returns: exit status 0; conformance probability 0.218338317, relative difference from the reference 2.5e-15; warnings: none
 - A correct evaluation gives: conformance probability 0.218338317
 - Status: control: agrees
 
@@ -706,7 +706,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/14-posterior-normal-8sd.json`
 - Command: `kapsam run docs/research/limitations/14-posterior-normal-8sd.json --format json`
-- The program returns: exit status 0; conformance probability 0.278149231, relative difference from the reference 1.4e-14; warnings: none
+- The program returns: exit status 0; conformance probability 0.278149231, relative difference from the reference 1.3e-14; warnings: none
 - A correct evaluation gives: conformance probability 0.278149231
 - Status: not present in this build
 
@@ -714,7 +714,7 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 - Input: `docs/research/limitations/14-posterior-two-sided.json`
 - Command: `kapsam run docs/research/limitations/14-posterior-two-sided.json --format json`
-- The program returns: exit status 0; conformance probability 0.123996034, relative difference from the reference 1.7e-14; warnings: none
+- The program returns: exit status 0; conformance probability 0.123996034, relative difference from the reference 1.5e-14; warnings: none
 - A correct evaluation gives: conformance probability 0.123996034
 - Status: not present in this build
 
@@ -728,11 +728,11 @@ Found after the release (21 December 2026; section "Found after the release", no
 
 ## Found after the release
 
-The items below were found by a further search after the release of the version above (21 December 2026). They are recorded in the same way as the items above but are not counted in the table at the top, which is the record of the search made for the release; they are to be corrected in the next release. No reference value of the library is concerned.
+The items below were found by further searches after the release of version 0.1.6 (21 December 2026). They are recorded in the same way as the items above but are not counted in the table at the top, which is the record of the search made for that release; the status of each says whether the build named at the top still has it. No reference value of the library is concerned.
 
 ### A1. Models whose first- and second-order terms are all zero at the estimates
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* When every first- and second-order partial derivative of the model is zero at the estimates, the law of propagation, also with the higher-order terms (`higher_order: true`), returns a standard uncertainty of zero, or only the contribution of the other inputs, with exit status 0 and without a warning. The higher-order terms of the program are those of GUM 5.1.2, note: second derivatives and the third derivatives that come with them; they are exact for a model of degree two in normal inputs, not for a model of higher degree. The warning `zero_sensitivity` is given only when the higher-order terms are not zero (control A1.5).
 
@@ -746,33 +746,33 @@ The items below were found by a further search after the release of the version 
 
 - Input: `docs/research/limitations/A1-x1sq-x2.json`
 - Command: `kapsam run docs/research/limitations/A1-x1sq-x2.json --format json`
-- The program returns: exit status 0; y = 0; u = 0; warnings: none
+- The program returns: exit status 0; y = 0; u = 0; warnings: `beyond_second_order`
 - A correct evaluation gives: u = 1.73205
-- Status: present
+- Status: not present in this build
 
 **A1.2** — Y = X1² X2², as A1.1
 
 - Input: `docs/research/limitations/A1-x1sq-x2sq.json`
 - Command: `kapsam run docs/research/limitations/A1-x1sq-x2sq.json --format json`
-- The program returns: exit status 0; y = 0; u = 0; warnings: none
+- The program returns: exit status 0; y = 0; u = 0; warnings: `beyond_second_order`
 - A correct evaluation gives: u = 2.82843
-- Status: present
+- Status: not present in this build
 
 **A1.3** — Y = X1² X2 + 0.1 X3, all normal with mean 0 and s.d. 1, first order
 
 - Input: `docs/research/limitations/A1-x1sq-x2-plus-x3.json`
 - Command: `kapsam run docs/research/limitations/A1-x1sq-x2-plus-x3.json --format json`
-- The program returns: exit status 0; y = 0; u = 0.1; warnings: none
+- The program returns: exit status 0; y = 0; u = 0.1; warnings: `beyond_second_order`
 - A correct evaluation gives: u = 1.73494
-- Status: present
+- Status: not present in this build
 
 **A1.4** — Y = X1² X2 with x1 = 0.05, higher-order terms
 
 - Input: `docs/research/limitations/A1-x1sq-x2-at-0.05.json`
 - Command: `kapsam run docs/research/limitations/A1-x1sq-x2-at-0.05.json --format json`
-- The program returns: exit status 0; y = 0; u = 0.1225; warnings: none
+- The program returns: exit status 0; y = 0; u = 0.1225; warnings: `beyond_second_order`
 - A correct evaluation gives: u = 1.73638
-- Status: present
+- Status: not present in this build
 
 **A1.5** — Y = X1 X2 at x1 = x2 = 0, higher-order terms: the second-order terms are exact
 
@@ -792,7 +792,7 @@ The items below were found by a further search after the release of the version 
 
 ### A2. Global risks for tolerance limits far from zero
 
-**Status: present.**
+**Status: not present in this build.**
 
 *Limitation.* The global risks of a conformity project are evaluated by quadrature in the variable of the measured quantity. When the tolerance limit and the process distribution lie far from zero compared with the measurement uncertainty, the points of the quadrature lose digits in double precision: the global consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program stops with an error that names the cause (row A2.1).
 
@@ -806,7 +806,7 @@ The items below were found by a further search after the release of the version 
 
 - Input: `docs/research/limitations/A2-limit-1e13.json`
 - Command: `kapsam run docs/research/limitations/A2-limit-1e13.json --format json`
-- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e13.json: input 'conformity.process': unsupported: conformity: the quadrature finds a probability of 0.49999999575708476 inside the tolerance interval, the distribution function of the process PDF gives 0.5; the global risks cannot be evaluated for this process PDF`
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e13.json: input 'conformity': unsupported: conformity: the upper tolerance limit 10000000000000 lies 1.0 × 10¹⁴ measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
 - Status: not present in this build
 - Remark: The program refuses the input with an error by name instead of a number.
@@ -815,17 +815,19 @@ The items below were found by a further search after the release of the version 
 
 - Input: `docs/research/limitations/A2-limit-1e14.json`
 - Command: `kapsam run docs/research/limitations/A2-limit-1e14.json --format json`
-- The program returns: exit status 0; R_C = 0.0159600495; R_P = 0.0159600495 (+0.61 % of the reference); warnings: none
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e14.json: input 'conformity': unsupported: conformity: the upper tolerance limit 100000000000000 lies 1.0 × 10¹⁵ measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
-- Status: present
+- Status: not present in this build
+- Remark: The program refuses the input with an error by name instead of a number.
 
 **A2.3** — b = 10¹⁵
 
 - Input: `docs/research/limitations/A2-limit-1e15.json`
 - Command: `kapsam run docs/research/limitations/A2-limit-1e15.json --format json`
-- The program returns: exit status 0; R_C = 0.0230223664; R_P = 0.0230223664 (+45 % of the reference); warnings: none
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e15.json: input 'conformity': unsupported: conformity: the upper tolerance limit 1000000000000000 lies 1.0 × 10¹⁶ measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
-- Status: present
+- Status: not present in this build
+- Remark: The program refuses the input with an error by name instead of a number.
 
 **A2.4** — b = 0: the same project relative to b
 
@@ -839,17 +841,118 @@ The items below were found by a further search after the release of the version 
 
 - Input: `docs/research/limitations/A2-limit-1e11.json`
 - Command: `kapsam run docs/research/limitations/A2-limit-1e11.json --format json`
-- The program returns: exit status 0; R_C = 0.0158627588; R_P = 0.0158627588 (+2.4e-07 % of the reference); warnings: none
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e11.json: input 'conformity': unsupported: conformity: the upper tolerance limit 100000000000 lies 1.0 × 10¹² measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
-- Status: control: agrees
+- Status: control: DOES NOT AGREE
 
 **A2.6** — b = 10¹²
 
 - Input: `docs/research/limitations/A2-limit-1e12.json`
 - Command: `kapsam run docs/research/limitations/A2-limit-1e12.json --format json`
-- The program returns: exit status 0; R_C = 0.015862762; R_P = 0.015862762 (+2.1e-05 % of the reference); warnings: none
+- The program returns: the program stopped with an error: exit status 2; standard error: `error: docs/research/limitations/A2-limit-1e12.json: input 'conformity': unsupported: conformity: the upper tolerance limit 1000000000000 lies 1.0 × 10¹³ measurement uncertainties (u = 0.1) from zero, where floating-point numbers no longer carry the uncertainty; state the limits, the process PDF and the measured values relative to a value near them (for example as deviations from the nominal value)`
 - A correct evaluation gives: R_C = R_P = 0.0158627587
-- Status: control: agrees
+- Status: control: DOES NOT AGREE
+
+### A3. Contributions that cancel through a correlation coefficient of ±1
+
+**Status: not present in this build.**
+
+*Limitation.* With r(X1, X2) = ±1 and sensitivity coefficients for which the two contributions cancel, the combined variance (c1 u1 ∓ c2 u2)² was formed as the sum c1²u1² + c2²u2² ∓ 2 c1 u1 c2 u2 of rounded products. (a) When the two contributions are not the same floating-point number (7 × 0.1 and 0.7), the rounding of the products is of the size of a third, small contribution: it is lost or replaced by rounding error, without a warning (row 7.3 has the case in which the two are the same number). (b) The sum can come out negative by a few units in the last place; the program then stops with the error that the combined variance is negative and refuses a valid input. In a search over 400 models of this kind with random numbers this happened for 19. (c) The covariance matrix of several output quantities (JCGM 102) is formed by matrix products in the same way: its diagonal can carry the rounding error instead of the small contribution, and the matrix is not exactly symmetric.
+
+*Inputs concerned.* Models with a correlation coefficient of exactly ±1 between inputs whose contributions cancel (differences of fully correlated quantities).
+
+*Workaround.* State the model in the quantity that does not cancel (the difference itself as one input), or run the Monte Carlo method, whose standard uncertainty is right; the validation of the GUM result then fails.
+
+*Reference.* The contributions c_i s_i in rational arithmetic on the numbers of the file as double-precision numbers: u² = (c1 s1 − c2 s2)² + s3². A standard uncertainty that should be zero is taken as right when it is below 4ε = 8.9e−16 of one of the contributions that cancel.
+
+**A3.1** — Y = 7 X1 − X2 + X3, s.d. 0.1, 0.7 and 10⁻⁹, r(X1, X2) = 1
+
+- Input: `docs/research/limitations/A3-rounded-contributions.json`
+- Command: `kapsam run docs/research/limitations/A3-rounded-contributions.json --format json`
+- The program returns: exit status 0; u = 1e−9; warnings: none
+- A correct evaluation gives: u = 1e−9
+- Status: not present in this build
+
+**A3.2** — Y = 7.905655167855504 X1 − 2.7264328288034214 X2, s.d. 1.8209619975119054 and 5.2801218772063265, r = 1: c1 s1 = c2 s2 within rounding
+
+- Input: `docs/research/limitations/A3-full-correlation-valid.json`
+- Command: `kapsam run docs/research/limitations/A3-full-correlation-valid.json --format json`
+- The program returns: exit status 0; u = 1.77636e−15; warnings: `cancellation`
+- A correct evaluation gives: a result, not an error: u = 5.52417e−16 in exact arithmetic on these numbers, zero within their rounding (below 1.3e−14)
+- Status: not present in this build
+
+**A3.3** — the inputs of A3.1 with two output quantities, Y1 = 7 X1 − X2 + X3 and Y2 = X1 + X2
+
+- Input: `docs/research/limitations/A3-several-outputs.json`
+- Command: `kapsam run docs/research/limitations/A3-several-outputs.json --format json`
+- The program returns: exit status 0; u(Y1) = 1e−9; covariance matrix symmetric
+- A correct evaluation gives: u(Y1) = 1e−9
+- Status: not present in this build
+
+### A4. The reported result of an evaluation that the Monte Carlo method does not validate
+
+**Status: not present in this build.**
+
+*Limitation.* When the Monte Carlo method does not validate the result of the GUM uncertainty framework (JCGM 101:2008, clause 8), the report says so in its section on the validation, and the JSON output in the field `validation.validated`. The statement of the reported result, which is what a certificate takes over, gives y ± U of the GUM uncertainty framework without a word about it, and the list `gum.warnings` of the JSON output has no entry.
+
+*Inputs concerned.* Every project that runs both methods and whose GUM result is not validated; in the library these are the projects that show this on purpose.
+
+*Workaround.* Read the validation section of the report, or the field `validation.validated`, before the statement is used (row A4.2).
+
+*Reference.* The law of propagation in closed form for Y = a b / c: y = 28.8, u = 8.69, interval [11.77, 45.83]; a NumPy Monte Carlo run of 1 000 000 draws with a fixed seed gives u = 12.53 and the 95 % interval [18.26, 67.19]. The endpoints differ by far more than the numerical tolerance 0.5 (two significant digits of u), so that the result is not validated.
+
+**A4.1** — Y = a b / c, a and b normal, c triangular on [0.265, 1.735]; 200 000 trials, fixed seed
+
+- Input: `docs/research/limitations/A4-not-validated.json`
+- Command: `kapsam run docs/research/limitations/A4-not-validated.json`
+- Command: `kapsam run docs/research/limitations/A4-not-validated.json --format json`
+- The program returns: exit status 0; `validation.validated` = false; the statement of the reported result gives "Y = (29 ± 17)" and says that the Monte Carlo method does not validate it; `gum.warnings` has the entry `not_validated`
+- A correct evaluation gives: the statement of the reported result says that the result of the GUM uncertainty framework is not validated and gives the Monte Carlo result (JCGM 101:2008, 8.1.3)
+- Status: not present in this build
+
+**A4.2** — the same run: the field `validation.validated` of the JSON output
+
+- Input: `docs/research/limitations/A4-not-validated.json`
+- Command: `kapsam run docs/research/limitations/A4-not-validated.json --format json`
+- The program returns: `validation.validated` = false
+- A correct evaluation gives: `validation.validated` = false
+- Status: the workaround works
+
+### A5. Several output quantities: no warnings of the law of propagation
+
+**Status: not present in this build.**
+
+*Limitation.* For a model with one output quantity the law of propagation warns when it cannot see the uncertainty: a sensitivity coefficient of zero at the estimates of a model that is curved there, a dependence that the derivatives do not show, terms beyond the second order, and contributions that cancel. A model with several output quantities (JCGM 102:2011) is evaluated by the first-order law of propagation without these checks: a standard uncertainty of zero for an output such as Y1 = X1² at x1 = 0 is returned without a warning, for an explicit model (row A5.1) and for an implicit one (row A5.2).
+
+*Inputs concerned.* Projects with several output quantities (`multivariate`) that are evaluated without the Monte Carlo method and whose outputs are not close to linear over the uncertainties of the inputs.
+
+*Workaround.* Run the Monte Carlo method (row A5.3): its results do not depend on the linearisation, and the comparison of JCGM 102:2011, 8.3, then fails, which the report shows (`kapsam run --strict` exits with status 1 where the program has that option); JCGM 102:2011, 8.1, then advises that the use of the Monte Carlo results be considered. Or evaluate the output in question as a model with one output quantity, where the warnings are given.
+
+*Reference.* Y1 = X1² with X1 standard normal has the standard deviation √2.
+
+**A5.1** — Y1 = X1², Y2 = X1 + X2, X1 and X2 normal with mean 0 and s.d. 1; without the Monte Carlo method
+
+- Input: `docs/research/limitations/A5-several-outputs.json`
+- Command: `kapsam run docs/research/limitations/A5-several-outputs.json --format json`
+- The program returns: exit status 0; u(Y1) = 0; warnings: `zero_sensitivity`
+- A correct evaluation gives: u(Y1) = 1.41421, or a warning that the law of propagation gives zero for it
+- Status: not present in this build
+
+**A5.2** — the same as an implicit model, Y1 − X1² = 0 and Y2 − X1 − X2 = 0, X1 and X2 normal with mean 0 and s.d. 1; without the Monte Carlo method
+
+- Input: `docs/research/limitations/A5-several-outputs-implicit.json`
+- Command: `kapsam run docs/research/limitations/A5-several-outputs-implicit.json --format json`
+- The program returns: exit status 0; u(Y1) = 0; warnings: `not_linear`
+- A correct evaluation gives: u(Y1) = 1.41421, or a warning that the law of propagation gives zero for it
+- Status: not present in this build
+
+**A5.3** — the explicit model with the Monte Carlo method (200 000 trials, fixed seed)
+
+- Input: `docs/research/limitations/A5-several-outputs-mcm.json`
+- Command: `kapsam run docs/research/limitations/A5-several-outputs-mcm.json --format json`
+- The program returns: law of propagation u(Y1) = 0; Monte Carlo u(Y1) = 1.40531; comparison of the two: failed
+- A correct evaluation gives: Monte Carlo u(Y1) within 2 % of 1.41421; the comparison fails
+- Status: the workaround works
 
 ## Note. One Monte Carlo reference value of the library is not safe for every seed
 
@@ -867,5 +970,3 @@ With the seed 54004:
 - Status: reproduced
 
 Over the 60 seeds 4001–4020, 54001–54020, 91001–91020 (60 runs returned a value): mean 0.001836, smallest 0.0017670, largest 0.0019055; 1 outside the interval: seed 54004 (0.0019055).
-
-The number of trials of this project type cannot be raised from the command line (row 12.4), so the comparison cannot be made sharper there; the tolerance of the reference value or the number of trials in the file would have to change.
