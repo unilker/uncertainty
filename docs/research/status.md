@@ -17,7 +17,7 @@ kalındığını ve sırada ne olduğunu kaydeder.
 | Bağımsız denetimler | Suncal 1.7.1 ile **164** proje, 169 karşılaştırma (D93); **187** elektronik tablo doğrulama dosyası, 4633 değer, LibreOffice'te CI'da (D94); kalibrasyon uydurması boyunca Monte Carlo, 8 proje × 10⁶ (D97) |
 | Testler | **413** Rust testi (kapalı biçimli çözümlere karşı Monte Carlo ve ikinci mertebe testleri ile 102 dayanıklılık testi dahil; çekirdekte satır kapsamı %95,2, rustc 1.100.1 ile, D146 ve D157), **41** Flutter testi (ikisi telefon, dördü tablet boyutunda, beşi telefon ve tablette kayıtlı projeler için) |
 | Rehber | *Uncertainty from scratch* / *Sıfırdan belirsizlik* (TR/EN), 121 ders, 284 örneğin açıklaması |
-| Araştırma günlüğü | kararlar D1–D158, bulgular F1–F102 (F92 geri çekildi: 101 bulgu, D132; 13 sonuçlanmış c1: onu ikinci bir kişi veya başka bir yazar tarafından da yeniden hesaplandı, F29, F75 ve F101 yalnız yazar tarafından, D135; dördü sonucu yuvarlanmamış esasta 0,1 U'dan fazla değiştirir: F28, F75, F78, F82; F57 ve F101'de hatalı olan basılı veridir, D127; açık c1: F76, F85, F90, F98) |
+| Araştırma günlüğü | kararlar D1–D159, bulgular F1–F103 (F92 geri çekildi: 102 bulgu, D132; F103, cg-18 örneklerindeki denklem numarası, b sınıfı, D159; 14 sonuçlanmış c1: onu ikinci bir kişi veya başka bir yazar tarafından da yeniden hesaplandı, F29, F75, F98 ve F101 yalnız yazar tarafından, D135, D159; dördü sonucu yuvarlanmamış esasta 0,1 U'dan fazla değiştirir: F28, F75, F78, F82; F57 ve F101'de hatalı olan basılı veridir, D127; açık c1: F76, F85, F90) |
 | Makale | metni depoda tutulmuyor (D130); üretilen sayılar `article-numbers.md`, iki tablo `article-tables.md` (`tools/research/article_stats.py`, `article_figures.py`) |
 | Dal | `claude/sleepy-hypatia-1522g6`; D153–D158'in değişiklikleri bu daldadır ve sürüm 0.1.7'yi oluşturur (sürüm numaraları 3d06f15; sürüm notu `docs/release/v0.1.7.md`; sürüm 0.1.6'nın bilinen sınırlamaları: `known-limitations-0.1.6.md`); sürüm ana dalda etiketlenince DOI işlenecek; sürüm v0.1.6 yayımlandı (etiket 079ae06, DOI 10.5281/zenodo.25466296, D148); sürüm v0.1.5 yayımlandı (etiket 9320032, DOI 10.5281/zenodo.25422790); v0.1.4 etiketi sürüm numaraları konmadan önce b35ab9b üzerinde yayımlandı (DOI 10.5281/zenodo.25385850; dosyaları 0.1.3 yazar, paketi yok; yerini v0.1.5 aldı, D128); v0.1.3 yayımlandı (etiket d00e275, DOI 10.5281/zenodo.25372991); v0.1.2 (etiket aada6e1, DOI 10.5281/zenodo.25335611) |
 
@@ -39,8 +39,9 @@ kalındığını ve sırada ne olduğunu kaydeder.
 6. Gönderim paketi: `python3 tools/research/submission_package.py OUT` (çift aralık ve satır numaralı makale,
    ayrı şekiller, highlights, mektup, S1–S7, açık kalanların listesi `CHECKLIST.md`).
 
-**Kabulden sonra:** laboratuvar pilotu; Windows kod imzası. (On üç sonuçlanmış c1 bulgusu kuruluşlara 21 Aralık
-2026'da teknik not olarak iletildi, D149; D90'daki zamanın yerini alır.)
+**Kabulden sonra:** laboratuvar pilotu; Windows kod imzası. (O gün sonuçlanmış olan on üç c1 bulgusu kuruluşlara 21 Aralık
+2026'da teknik not olarak iletildi, D149; D90'daki zamanın yerini alır. F98 aynı gün EURAMET'e soru olarak iletildi ve
+22 Aralık'ta sonuçlandı, D159.)
 
 **Yazılımda ertelenenler:** ana ekranda validasyon kartı; kalibrasyon için Monte Carlo seçeneği; Carobbi'nin
 değiştirilmiş A algoritması; Frahm–Wright ölçütleri; NICOB σ_j önselleri; Laplace etkili eşdeğerlik dereceleri.
@@ -192,7 +193,7 @@ indirilemedi; Drive klasörüne konacak:
 1. **TUR'a dayalı koruma bantları — tamam (D77).** `tur_method`: RSS, Dobbert (M = 1,04 − exp(0,38 ln TUR − 0,54),
    GBF = 1 − M/TUR), RP-10, U₉₅; Suncal ile doğrulandı. Kalan: Dobbert 2008 ve Z540.3 el kitabını birincil kaynak
    olarak okumak; en az maliyet/minimaks yöntemleri.
-2. **cg-18 H3.4/A ve H3.4/B — tamam** (iki proje; F98: u(a₁) basılı değerden %0,3–1,6 farklı).
+2. **cg-18 H3.4/A ve H3.4/B — tamam** (iki proje; F98: u(a₁) basılı değerden %0,3 (A) ve %1,5 (B) farklı, H3.4/B'nin minimum tartımı basılı 1 123 kg yerine 1 124 kg; sonuçlanmış c1, D159).
 3. **Uygulamada `in_use` formu.** Şu anda yalnızca JSON sekmesinden
    düzenlenebiliyor.
 4. Makaleler geldikçe:
@@ -238,9 +239,9 @@ Gönderimden önce yapılacaklar:
 
 - **Lisanslı belgeler.** Lisanslı standartlar ve ücretli makale PDF'leri
   depoya konmaz. Kütüphaneye yalnızca sayısal veriler ve sonuçlar, kaynak
-  gösterilerek alınır. Kılavuzlardaki tutarsızlıklar günlüğe yazılır; on üç sonuçlanmış
-  c1 bulgusu kurumlara 21 Aralık 2026'da teknik not olarak iletildi (D149), gelen
-  yanıtlar günlüğe eklenir.
+  gösterilerek alınır. Kılavuzlardaki tutarsızlıklar günlüğe yazılır; o gün sonuçlanmış olan on üç
+  c1 bulgusu kurumlara 21 Aralık 2026'da teknik not olarak iletildi (D149; on dördüncüsü, F98,
+  aynı gün EURAMET'e soru olarak iletildi, D159), gelen yanıtlar günlüğe eklenir.
 - **Kütüphane iş akışı.**
   1. `tools/generators/<betik>.py`
   2. `python3 tools/library_index.py`

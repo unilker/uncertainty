@@ -339,7 +339,7 @@ for stem in ("nist-tn1900-e13-thermal-expansion-gaussian-95", "nist-tn1900-e13-t
     add(stem, "gum.estimate", 1e6 * (q["L_1"] - q["L_0"]) / (q["L_0"] * (q["T_1"] - q["T_0"])), "the measurement model with the printed inputs")
 
 # EURAMET cg-18 v4.0, H1.4 to H3.4: slope of the error function through zero, a₁ = Σ p_j I_j E_j / Σ p_j I_j² with
-# p_j = 1/u²(E_j) (C2.2-16, C2.2-18b); the guide prints four digits, in three examples without the sign. H3.4/A:
+# p_j = 1/u²(E_j) (C2.2-16, C2.2-18a); the guide prints four digits, in three examples without the sign. H3.4/A:
 # U(W) at zero load, 2·α_W with α_W² = d₀²/12 + d²/12 + s² (7.4.1-6); the guide prints α_W² = 62.133 kg².
 for key in ("h1-a", "h1-b", "h2-a", "h3-a", "h3-b"):
     ef = project(f"cg18-{key}-weighing-result")["error_function"]
@@ -347,7 +347,7 @@ for key in ("h1-a", "h1-b", "h2-a", "h3-a", "h3-b"):
     w = [1 / (q["u_reference"] ** 2 + q["u_indication"] ** 2) for q in pts]
     add(f"cg18-{key}-weighing-result", "error_function.coefficients.0",
         sum(wj * q["indication"] * q["error"] for wj, q in zip(w, pts)) / sum(wj * q["indication"] ** 2 for wj, q in zip(w, pts)),
-        "weighted least squares through zero, C2.2-16 and C2.2-18b")
+        "weighted least squares through zero, C2.2-16 and C2.2-18a")
 iv = project("cg18-h3-a-weighing-result")["error_function"]["in_use"]["intervals"][0]
 u0 = 2 * math.sqrt(iv["d"] ** 2 / 6 + statistics.variance(iv["repeatability"]))
 add("cg18-h3-a-weighing-result", "error_function.in_use.expanded_at_lower.0", u0, "2√(d₀²/12 + d²/12 + s²), 7.4.1-6")

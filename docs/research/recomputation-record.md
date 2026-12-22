@@ -4,12 +4,13 @@ This supplement gives, for every finding that was classed c1 at some stage, the 
 value computed by the program and the value of the recomputation by a person who had not seen the code (Table S8.1),
 and, for every settled c1 finding, the inputs from the document, the expression used and the result (Section 3). The
 complete derivations, with the history of each finding, are in the research log of the repository
-(`docs/research/research-log.md`; findings F…, decisions D106–D112, D127, D132–D136).
+(`docs/research/research-log.md`; findings F…, decisions D106–D112, D127, D132–D136, D156, D159).
 
-Two of the settled c1 findings, F29 and F75, were classed c1 on 2026-12-20, when every record was examined again
-against the definition of a final result (research log D134). That was after the recomputation described in
-Section 1, so they are not in Tables S8.1 and S8.2; Section 3 gives their derivations, and the script named
-under Table S8.1 recomputes them with the others.
+Three of the settled c1 findings were classed c1 after the recomputation described in Section 1, so they are not
+in Tables S8.1 and S8.2: F29 and F75 on 2026-12-20, when every record was examined again against the definition of
+a final result (research log D134), and F98 on 2026-12-22, after its recomputation had shown that the fit of the
+example leaves no input open (D156, D159). Section 3 gives their derivations, and the script named under
+Table S8.1 recomputes them with the others.
 
 ## 1. How the recomputation was made
 
@@ -59,7 +60,7 @@ form. Class: after the recomputation and the second internal review.
 
 The recomputer's value equals the program's at the printed digits in all rows except F40, where it gives the three
 treatments, F82, where the two start from different tables of the document and agree after rounding, and F90, where
-both lie inside the range that the printed inputs allow. Every settled c1 finding, F29 and F75 included, is also recomputed by a script that
+both lie inside the range that the printed inputs allow. Every settled c1 finding, F29, F75 and F98 included, is also recomputed by a script that
 does not use the program (`tools/research/c1_standalone.py`, NumPy only); its values agree with this table.
 
 **Table S8.2.** Where the form asked the recomputation to start.
@@ -86,7 +87,7 @@ The criterion (Section 3.5 of the paper): a final printed result either changes 
 inconsistency is corrected, even with the document's own rounding, or does not follow from the data printed in the
 document itself (F57, F101). A final result is every value that a document prints as the result of a method it
 names; this includes a value given as the result of a second method beside the adopted one (F29) and an uncertainty
-formula offered to the user of a certificate (F75).
+formula offered to the user of a certificate (F75, F98).
 
 **F21. EA-4/02 S13 (gauge block, diameter of a ring).** Data: five observations of Δl with mean 49.999 536 mm; the
 coaxiality correction of Eq. (S13.4), δl_P = −0.0037 µm. The budget S13.10 enters Δl = 49.999 55 mm and
@@ -227,6 +228,36 @@ recomputed 0.0020 %). With u(r̂_j) = 2 mg for the three weighings the result wo
 not state such a value. The printed relative uncertainty, 0.003 %, of y_CO₂ = 200 345 µmol/mol restricts the
 unrounded value behind the printed 5 to between 5.0 and 5.5 µmol/mol, so that the relative change lies between
 0.21 and 0.28. u(y_N₂) = 4.72 → 5 agrees with the printed value.
+
+**F98. EURAMET cg-18 Version 4.0, H3.4, both situations (30 t weighbridge calibrated with substitution loads).** The
+example approximates the errors by the line E_appr = a₁R through zero (C2.2-16) and gives the standard uncertainty of
+the approximated error as u(E_appr) = u(a₁)·R; the guide allows both to form part of the certificate. With the
+weights p_j = 1/u²(E_j) of the first regression (C2.2-18a), a₁ = Σp_jI_jE_j/Σp_jI_j² (C2.2-16a) and
+u²(a₁) = 1/Σp_jI_j² (C2.2-16c). The tables of H3.3 print I_j, E_j and u(E_j) for the six points of the certificate.
+Second situation (H3.4/B): I = 5 002, 10 005, 15 007, 20 008, 25 020, 30 022 kg; E = 2, 5, 7, 8, 10, 12 kg;
+u(E) = 3.08, 3.39, 6.12, 6.47, 9.24, 9.62 kg. Then Σp_jI_j² = 4.3995 × 10⁷ and Σp_jI_jE_j = 18 859, so that
+a₁ = 4.287 × 10⁻⁴ and u(a₁) = 1.508 × 10⁻⁴; the example prints 4.280 × 10⁻⁴ and 1.485 × 10⁻⁴ (and
+u²(a₁) = 2.204 × 10⁻⁸ in the formula of u²(E_appr)). First situation (H3.4/A): I = 5 002, 10 010, 15 015, 20 018,
+25 035, 30 040 kg; E = 2, 10, 15, 18, 25, 30 kg; u(E) = 7.08, 7.98, 14.60, 15.64, 22.79, 23.85 kg; a₁ = 9.377 × 10⁻⁴
+and u(a₁) = 3.637 × 10⁻⁴ against the printed 9.379 × 10⁻⁴ and 3.627 × 10⁻⁴. With every u(E_j) at either limit of its
+last printed digit, u(a₁) lies between 1.506 and 1.509 (B) and between 3.635 and 3.638 (A), and a₁ between 4.286 and
+4.288 (B) and between 9.376 and 9.378 (A), all × 10⁻⁴: the four printed values lie outside these ranges. The
+chi-squared condition (C2.2-2a) is met by this regression (χ² = 0.08 and 0.17 with five degrees of freedom), as the
+example states, so that the second regression of C2.2.2.2 does not apply; it would give a larger u(a₁). a₁ and
+u(a₁) enter the uncertainty of a weighing result U(W), the global uncertainty U_gl(W) and the minimum weight
+(Appendix G). The values that H3.4 prints for these follow from the printed a₁ and u(a₁). With the recomputed ones,
+in the second situation β_W² is 1.967 × 10⁻⁷ instead of 1.960 × 10⁻⁷, the slope of the first-order U(W) 6.127 × 10⁻⁴
+instead of 6.113 × 10⁻⁴, and the minimum weight for a requirement of 1 % is 1 124 kg instead of 1 123 kg (2 543 kg
+instead of 2 542 kg with a safety factor of 2), for every rounding of the printed u(E_j); in the first situation the
+minimum weight with a safety factor of 2 is 6 951 kg instead of 6 950 kg. The lines of the first situation, the
+global line of the second and the minimum weight of the first situation without a safety factor keep their printed
+digits. Relative to the printed u(a₁): (1.508 − 1.485)/1.485 = 0.015 (first situation: 0.003). The fit has no input that the guide leaves open, and no other weighting or abscissa reproduces
+the printed values. The cause is not known. The printed u(a₁) of both situations follows at every printed digit if
+the creep and hysteresis term of the budget of H3.3 (7.4.4-7) is taken at 0.61 of its printed size, and no other
+term of the budget has a factor common to both situations (`tools/research/cg18/h34_error_function.py`); this
+suggests a fit made with another state of the budget, but the guide does not say so, and a₁ of the second situation
+does not follow in this way. The examples refer to the weights as (C2.2-18b), which in Appendix C is the standard
+deviation of the fit.
 
 **F101. ISO 5725-3:2023 Tables J.2 and J.5 (vanadium in steel).** Table J.2 of the 2023 edition differs from Table D.2
 of the 1994 edition in 15 entries: 12 at level 3 (laboratories 7–10, 12–15 and 17–20, where the second day-1 result

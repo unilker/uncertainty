@@ -6543,7 +6543,7 @@ Sonra günlük kullanımda ortaya çıkan etkiler de (sıcaklık, eksantriklik, 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: EURAMET cg-18 v4.0 Ek H1.1/A to H1.4/A: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri.
+Kaynak: EURAMET cg-18 v4.0 Ek H1.1/A – H1.4/A: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -6569,7 +6569,7 @@ Sonra günlük kullanımda ortaya çıkan etkiler de (sıcaklık, eksantriklik, 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: EURAMET cg-18 v4.0 Ek H1.1/B to H1.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F75/F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
+Kaynak: EURAMET cg-18 v4.0 Ek H1.1/B – H1.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -6968,7 +6968,7 @@ Sonra günlük kullanımda ortaya çıkan etkiler de (sıcaklık, eksantriklik, 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: EURAMET cg-18 v4.0 Ek H2.1/A to H2.4/A: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F75/F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
+Kaynak: EURAMET cg-18 v4.0 Ek H2.1/A – H2.4/A: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F75'ten etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -6994,7 +6994,7 @@ Sonra günlük kullanımda ortaya çıkan etkiler de (sıcaklık, eksantriklik, 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: EURAMET cg-18 v4.0 Ek H2.1/B to H2.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri.
+Kaynak: EURAMET cg-18 v4.0 Ek H2.1/B – H2.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri.
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -7297,7 +7297,7 @@ Sonra günlük kullanımda ortaya çıkan etkiler de (sıcaklık, eksantriklik, 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: EURAMET cg-18 v4.0 Ek H3.1/A to H3.4/A: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F75/F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
+Kaynak: EURAMET cg-18 v4.0 Ek H3.1/A – H3.4/A: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F98'den etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 
@@ -7323,7 +7323,7 @@ Sonra günlük kullanımda ortaya çıkan etkiler de (sıcaklık, eksantriklik, 
 
 #### Son olarak: kaynak ne sonuç veriyor?
 
-Kaynak: EURAMET cg-18 v4.0 Ek H3.1/B to H3.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F75/F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
+Kaynak: EURAMET cg-18 v4.0 Ek H3.1/B – H3.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F98'den etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız).
 
 **Hesapla**'ya bastığınızda program kendi sonuçlarını bu değerlerle karşılaştırır ve her birini toleransı içinde ya da dışında olarak işaretler (tolerans, basılı sayıların yuvarlanmasını hesaba katar). Kaynağın açıklayamadığı bir fark varsa **Notlar** bölümünde anlatılır.
 

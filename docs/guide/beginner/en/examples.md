@@ -6569,7 +6569,7 @@ Then the **uncertainty of a weighing result in use** is calculated, including ef
 
 #### Finally: what the source expects
 
-Reference: EURAMET cg-18 v4.0 H1.1/B to H1.4/B: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F75/F76 are the recomputed ones (see notes).
+Reference: EURAMET cg-18 v4.0 H1.1/B to H1.4/B: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F76 are the recomputed ones (see notes).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 
@@ -6968,7 +6968,7 @@ Then the **uncertainty of a weighing result in use** is calculated, including ef
 
 #### Finally: what the source expects
 
-Reference: EURAMET cg-18 v4.0 H2.1/A to H2.4/A: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F75/F76 are the recomputed ones (see notes).
+Reference: EURAMET cg-18 v4.0 H2.1/A to H2.4/A: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F75 are the recomputed ones (see notes).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 
@@ -7297,7 +7297,7 @@ Then the **uncertainty of a weighing result in use** is calculated, including ef
 
 #### Finally: what the source expects
 
-Reference: EURAMET cg-18 v4.0 H3.1/A to H3.4/A: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F75/F76 are the recomputed ones (see notes).
+Reference: EURAMET cg-18 v4.0 H3.1/A to H3.4/A: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F98 are the recomputed ones (see notes).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 
@@ -7323,7 +7323,7 @@ Then the **uncertainty of a weighing result in use** is calculated, including ef
 
 #### Finally: what the source expects
 
-Reference: EURAMET cg-18 v4.0 H3.1/B to H3.4/B: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F75/F76 are the recomputed ones (see notes).
+Reference: EURAMET cg-18 v4.0 H3.1/B to H3.4/B: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F98 are the recomputed ones (see notes).
 
 When you press **Calculate**, the program compares its own results with these values and marks each one as within or outside its tolerance (the tolerance allows for the rounding of the printed numbers). Any difference that the source cannot explain is described under **Notes**.
 

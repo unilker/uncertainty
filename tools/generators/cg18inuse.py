@@ -8,6 +8,18 @@ from pathlib import Path
 
 import numpy as np
 
+# Turkish forms of the instruments and budgets named below, for the Turkish text of the method
+TR = {
+    'Electronic balance, Max 220 g, d = 0.1 mg': 'Elektronik terazi, Max 220 g, d = 0,1 mg',
+    'Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g': 'Çok aralıklı terazi, Max 12/30/60 kg, d = 2/5/10 g',
+    'Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads)': 'Elektronik köprü kantar, Max 30 000 kg, d = 10 kg (d_T = 1 kg ile ve ikame yükleriyle kalibre edilmiş)',
+    '7.1.2-5e (room temperature variation 5 K)': '7.1.2-5e (oda sıcaklığı değişimi 5 K)',
+    '7.1.2-5c (adjusted immediately before calibration)': '7.1.2-5c (kalibrasyondan hemen önce ayarlanmış)',
+    '7.1.2-5d (no information on the air density)': '7.1.2-5d (hava yoğunluğu hakkında bilgi yok)',
+    'H3.3/A (substitution loads, 7.1.2-5d, creep and hysteresis 7.4.4-7)': 'H3.3/A (ikame yükleri, 7.1.2-5d, sünme ve histerezis 7.4.4-7)',
+    'H3.3/B (substitution loads, adjusted before calibration)': 'H3.3/B (ikame yükleri, kalibrasyondan önce ayarlanmış)',
+}
+
 DOC = "EURAMET Calibration Guide No. 18 v4.0 (2015), Guidelines on the Calibration of Non-Automatic Weighing Instruments"
 URL = "https://www.euramet.org/publications-media-centre/calibration-guidelines"
 R12, R3 = math.sqrt(12), math.sqrt(3)
@@ -26,7 +38,7 @@ def c(x):
 
 
 def fit(points):
-    """Weighted straight line through zero, p_j = 1/u²(E_j) (C2.2-18b): uncorrelated reference masses."""
+    """Weighted straight line through zero, p_j = 1/u²(E_j) (C2.2-18a): uncorrelated reference masses."""
     i = np.array([p[0] for p in points if p[0] > 0])
     e = np.array([p[1] for p in points if p[0] > 0])
     u2 = np.array([p[2] ** 2 + p[3] ** 2 for p in points if p[0] > 0])
@@ -201,6 +213,8 @@ for key, ex in EX.items():
              "h3-a": {"u(a1)"}, "h3-b": {"u(a1)", "beta2", "slope[0]"}}[key]
     got_dev = {d[0] for d in deviations}
     assert got_dev == known, (key, deviations)
+    # the finding of the research log that the values recomputed here belong to, with the Turkish case ending
+    finding, suffix = {"h1-b": ("F76", "dan"), "h2-a": ("F75", "ten"), "h3-a": ("F98", "den"), "h3-b": ("F98", "den")}.get(key, ("", ""))
 
     exp = lambda name, i=None: r[name] if i is None else r[name][i]
     n = len(ex["intervals"])
@@ -243,8 +257,8 @@ for key, ex in EX.items():
     alpha_en = ", ".join(f"{g(a)} {unit}²" for a in r["alpha2"])
     alpha_tr = ", ".join(f"{c(g(a))} {unit}²" for a in r["alpha2"])
     expl = [
-        T(f"{ex['instrument']}. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget {ex['budget']} (C2.2-18b, uncorrelated reference masses): a₁ = {g(r['a1'])}, u(a₁) = {g(r['ua1'])}.",
-          f"{ex['instrument']}. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), {ex['budget']} bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = {c(g(r['a1']))}, u(a₁) = {c(g(r['ua1']))}."),
+        T(f"{ex['instrument']}. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget {ex['budget']} (C2.2-18a, uncorrelated reference masses): a₁ = {g(r['a1'])}, u(a₁) = {g(r['ua1'])}.",
+          f"{TR[ex['instrument']]}. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), {TR[ex['budget']]} bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = {c(g(r['a1']))}, u(a₁) = {c(g(r['ua1']))}."),
         T(f"Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = {alpha_en} (7.4.1-6), with s from the repeatability test{'s' if multi else ''} ({', '.join(g(s, 4) for s in s_vals)} {unit}) and d₀ = d₁.",
           f"Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = {alpha_tr} (7.4.1-6); s tekrarlanabilirlik deney{'lerin' if multi else 'in'}den ({', '.join(c(g(s, 4)) for s in s_vals)} {unit}), d₀ = d₁."),
         T(terms_en, terms_tr),
@@ -266,12 +280,23 @@ for key, ex in EX.items():
         notes.append(T("The guide prints a₁ = 1.717·10⁻⁴ without its sign; the errors are negative (−5 g at 20 kg, −10 g at 40 and 60 kg).",
                        "Kılavuz a₁ = 1,717·10⁻⁴ değerini işaretsiz basar; hatalar negatiftir (20 kg'da −5 g, 40 ve 60 kg'da −10 g)."))
     if key in ("h3-a", "h3-b"):
-        notes.append(T(f"The guide prints u(a₁) = {g(pr['ua1'])}; the weighted fit (C2.2-18b) with the u(E_j) of the calibration budget gives {g(r['ua1'])}, also with the printed u(E_j) or the nominal loads (research log F98). The project uses the recomputed value; β_W², the first-order lines and the minimum weight change by less than the printed digits"
-                       + (", except β_W², 1.967·10⁻⁷ instead of 1.960·10⁻⁷, and the first-order slope, 6.128·10⁻⁴ instead of 6.113·10⁻⁴." if key == "h3-b" else "."),
-                       f"Kılavuz u(a₁) = {c(g(pr['ua1']))} basar; kalibrasyon bütçesinin u(E_j) değerleriyle ağırlıklı uyum (C2.2-18b), basılı u(E_j) ya da nominal yüklerle de, {c(g(r['ua1']))} verir (araştırma günlüğü F98). Proje yeniden hesaplanan değeri kullanır; β_W², birinci mertebe doğrular ve minimum tartım basılı basamaklardan daha az değişir"
-                       + (", β_W² (1,960·10⁻⁷ yerine 1,967·10⁻⁷) ve birinci mertebe eğim (6,113·10⁻⁴ yerine 6,128·10⁻⁴) dışında." if key == "h3-b" else ".")))
-        notes.append(T("The change in adjustment due to drift, ΔE(Max)/(Max·√3) (7.4.3-6), takes the error at Max (30 kg) in H3.4/A and the mpe at initial verification (15 kg) in H3.4/B. Creep and hysteresis are not relevant for the short loading times in use; the minimum weight with SF = 2 is 6 950 kg (A) and 2 542 kg (B).",
-                       "Sürüklenmeden kaynaklanan ayar değişimi ΔE(Max)/(Max·√3) (7.4.3-6), H3.4/A'da Max'taki hatayı (30 kg), H3.4/B'de ilk muayenedeki mpe'yi (15 kg) alır. Kullanımdaki kısa yükleme sürelerinde sünme ve histerezis ilgili değildir; SF = 2 ile minimum tartım 6 950 kg (A) ve 2 542 kg'dır (B)."))
+        # what the recomputed u(a₁) changes at the printed digits: the minimum weight without and with a safety factor of 2
+        mw2 = r["gl_lower"][0] * 2 / (ex["req"] - r["gl_slope"][0] * 2)
+        sp = lambda x, n: f"{x:,.{n}f}".replace(",", " ")
+        if key == "h3-a":
+            assert (g(r["beta2"]), f"{r['slope'][0] * 1e3:.2f}", f"{r['gl_slope'][0] * 1e3:.2f}", sp(r["mw"], 0), sp(mw2, 0)) == \
+                ("1.276e-06", "1.79", "2.73", "2 169", "6 951")
+            en = "β_W², the first-order line, the global line and the minimum weight keep their printed digits; with SF = 2 the minimum weight is 6 951 kg, against the printed 6 950 kg."
+            tr = "β_W², birinci mertebe doğru, genel belirsizlik doğrusu ve minimum tartım basılı basamaklarını korur; SF = 2 ile minimum tartım, basılı 6 950 kg'a karşı 6 951 kg'dır."
+        else:
+            assert (g(r["beta2"]), f"{r['slope'][0] * 1e4:.3f}", f"{r['gl_slope'][0] * 1e3:.2f}", sp(r["mw"], 1), sp(mw2, 1)) == \
+                ("1.967e-07", "6.128", "1.04", "1 123.7", "2 542.9")
+            en = "With it β_W² is 1.967·10⁻⁷ instead of 1.960·10⁻⁷, the first-order slope 6.128·10⁻⁴ instead of 6.113·10⁻⁴ and the minimum weight 1 123.7 kg, against the printed 1 123 kg (with SF = 2: 2 542.9 kg, against the printed 2 542 kg); the global line keeps its printed digits."
+            tr = "Bununla β_W² 1,960·10⁻⁷ yerine 1,967·10⁻⁷, birinci mertebe eğim 6,113·10⁻⁴ yerine 6,128·10⁻⁴ ve minimum tartım, basılı 1 123 kg'a karşı 1 123,7 kg olur (SF = 2 ile: basılı 2 542 kg'a karşı 2 542,9 kg); genel belirsizlik doğrusu basılı basamaklarını korur."
+        notes.append(T(f"The guide prints u(a₁) = {g(pr['ua1'])}; the weighted fit (C2.2-18a) with the u(E_j) of the calibration budget gives {g(r['ua1'])}, also with the printed u(E_j) or the nominal loads (research log F98). The project uses the recomputed value. " + en,
+                       f"Kılavuz u(a₁) = {c(g(pr['ua1']))} basar; kalibrasyon bütçesinin u(E_j) değerleriyle ağırlıklı uyum (C2.2-18a), basılı u(E_j) ya da nominal yüklerle de, {c(g(r['ua1']))} verir (araştırma günlüğü F98). Proje yeniden hesaplanan değeri kullanır. " + tr))
+        notes.append(T("The change in adjustment due to drift, ΔE(Max)/(Max·√3) (7.4.3-6), takes the error at Max (30 kg) in H3.4/A and the mpe at initial verification (15 kg) in H3.4/B. Creep and hysteresis are not relevant for the short loading times in use. The guide prints the minimum weight with SF = 2 as 6 950 kg (A) and 2 542 kg (B).",
+                       "Sürüklenmeden kaynaklanan ayar değişimi ΔE(Max)/(Max·√3) (7.4.3-6), H3.4/A'da Max'taki hatayı (30 kg), H3.4/B'de ilk muayenedeki mpe'yi (15 kg) alır. Kullanımdaki kısa yükleme sürelerinde sünme ve histerezis ilgili değildir. Kılavuz SF = 2 ile minimum tartımı 6 950 kg (A) ve 2 542 kg (B) olarak basar."))
     if key in ("h1-a", "h2-a"):
         notes.append(T("H1/A fits the errors with the budget of 7.1.2-5e (room temperature variation), H2/A with the most conservative budget of 7.1.2-5d; the printed a₁ and u(a₁) reproduce only with these choices.",
                        "H1/A hataları 7.1.2-5e bütçesiyle (oda sıcaklığı değişimi), H2/A ise en tutucu 7.1.2-5d bütçesiyle uydurur; basılı a₁ ve u(a₁) yalnızca bu seçimlerle yeniden elde edilir."))
@@ -289,8 +314,8 @@ for key, ex in EX.items():
                             "through_zero": True, "reference_correlation": "none", "in_use": in_use},
          "expected": {"error_function": expected,
                       "reference": T(f"EURAMET cg-18 v4.0 {ex['section'].split(';')[0].replace('Appendix ', '')}: printed values of the uncertainty of a weighing result and the minimum weight"
-                                     + ("; values affected by F75/F76 are the recomputed ones (see notes)." if known else "."),
-                                     f"EURAMET cg-18 v4.0 {ex['section'].split(';')[0].replace('Appendix ', 'Ek ')}: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri"
-                                     + ("; F75/F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız)." if known else "."))}}
+                                     + (f"; values affected by {finding} are the recomputed ones (see notes)." if known else "."),
+                                     f"EURAMET cg-18 v4.0 {ex['section'].split(';')[0].replace('Appendix ', 'Ek ').replace(' to ', ' – ')}: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri"
+                                     + (f"; {finding}'{suffix} etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız)." if known else "."))}}
     Path(f"library/mass/{pid}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n")
     print(pid, "a1", g(r["a1"]), "u", g(r["ua1"]), "beta2", g(r["beta2"]), "U0", [g(x) for x in r["U_lower"]], "mw", g(r["mw"]), "deviations", deviations)

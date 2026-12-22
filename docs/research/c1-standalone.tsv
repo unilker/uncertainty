@@ -11,4 +11,5 @@ F75	EURAMET cg-18 H2.4/A	intercepts of the first-order U(W), intervals 2 and 3 /
 F77	JCGM GUM-5 Example 15	MCM s.d. / kN	10.1	9.93 (Monte Carlo, 2e6 trials: 9.93)	—	0.017	standard deviations, three printed digits	0.017
 F78	JCGM GUM-5 Example 1	pH_X	7.0109	7.0043	0.8	—	U = 2 × printed u = 0.0082 (1.0 with u = 0.0032 for independent inputs)	0.80
 F82	JCGM GUM-5 Example 4	u(y_CO2) / (µmol/mol)	5	3.96 (u(y_N2) = 4.72, printed 5)	—	0.21	printed to one digit: 0.12 to 0.28 for a printed value in [4.5, 5.5)	0.20
+F98	EURAMET cg-18 H3.4/B	a₁; u(a₁) of the error function / 10⁻⁴	4.280; 1.485	4.287; 1.508 (H3.4/A: 9.377; 3.637 against the printed 9.379; 3.627)	—	0.015	u(a₁) against the printed one (H3.4/A: 0.0026); a₁ is shifted by 0.0022 U with U = 2u(a₁)	0.015 (1.508 − 1.485 at the printed digits)
 F101	ISO 5725-3:2023 J.2/J.5	s_r at level 5 / (% × 10⁻³)	6.237	14.715 from the 2023 Table J.2; 6.237 from the 1994 data	—	—	the data table, not a result, is in error	—

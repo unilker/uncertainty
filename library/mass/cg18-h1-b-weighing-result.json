@@ -13,8 +13,8 @@
     },
     "explanation": [
       {
-        "en": "Electronic balance, Max 220 g, d = 0.1 mg. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5c (adjusted immediately before calibration) (C2.2-18b, uncorrelated reference masses): a₁ = -3.898e-07, u(a₁) = 6.332e-07.",
-        "tr": "Electronic balance, Max 220 g, d = 0.1 mg. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5c (adjusted immediately before calibration) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = -3,898e-07, u(a₁) = 6,332e-07."
+        "en": "Electronic balance, Max 220 g, d = 0.1 mg. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5c (adjusted immediately before calibration) (C2.2-18a, uncorrelated reference masses): a₁ = -3.898e-07, u(a₁) = 6.332e-07.",
+        "tr": "Elektronik terazi, Max 220 g, d = 0,1 mg. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5c (kalibrasyondan hemen önce ayarlanmış) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = -3,898e-07, u(a₁) = 6,332e-07."
       },
       {
         "en": "Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 1.467e-08 g² (7.4.1-6), with s from the repeatability test (0.000114 g) and d₀ = d₁.",
@@ -186,8 +186,8 @@
       }
     },
     "reference": {
-      "en": "EURAMET cg-18 v4.0 H1.1/B to H1.4/B: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F75/F76 are the recomputed ones (see notes).",
-      "tr": "EURAMET cg-18 v4.0 Ek H1.1/B to H1.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F75/F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız)."
+      "en": "EURAMET cg-18 v4.0 H1.1/B to H1.4/B: printed values of the uncertainty of a weighing result and the minimum weight; values affected by F76 are the recomputed ones (see notes).",
+      "tr": "EURAMET cg-18 v4.0 Ek H1.1/B – H1.4/B: tartım sonucunun belirsizliğinin ve minimum tartımın basılı değerleri; F76'dan etkilenen değerler yeniden hesaplanmış olanlardır (notlara bakınız)."
     }
   }
 }
