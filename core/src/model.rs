@@ -289,7 +289,10 @@ impl ModelBuilder {
 /// Checks that a correlation matrix is one that a joint distribution can have: positive semi-definite, within
 /// rounding [JCGM 101 C.5.2 note 2]. Each group of inputs connected by non-zero correlation coefficients is
 /// checked on its own and named in the error; a singular matrix (|r| = 1, or an input determined by others) is
-/// valid.
+/// valid. The matrix is factored as the Monte Carlo method factors it for sampling
+/// ([`crate::mcm::cholesky_of_correlations`]), so that the two never differ on what a coefficient next to ±1
+/// is: with r(a, b) = 1 − 10⁻¹⁴ the coefficients of a third quantity with a and with b may differ by up to
+/// about 10⁻⁷, and such a matrix is accepted.
 pub(crate) fn check_correlation_matrix(correlation: &[Vec<f64>], names: &[&str]) -> Result<(), UncError> {
     let n = correlation.len();
     let mut seen = vec![false; n];
@@ -314,7 +317,7 @@ pub(crate) fn check_correlation_matrix(correlation: &[Vec<f64>], names: &[&str])
         members.sort_unstable();
         let block: Vec<Vec<f64>> =
             members.iter().map(|&i| members.iter().map(|&j| correlation[i][j]).collect()).collect();
-        if crate::mcm::cholesky(&block).is_none() {
+        if crate::mcm::cholesky_of_correlations(&block).is_none() {
             let names: Vec<&str> = members.iter().map(|&i| names[i]).collect();
             return Err(UncError::InvalidCorrelation(format!(
                 "the covariance matrix of {} is not positive definite [JCGM 101 C.5.2 note 2]",
@@ -389,6 +392,17 @@ mod tests {
         assert!(three(1.0, 0.5, 0.5).is_ok());
         assert!(three(-1.0, 0.5, -0.5).is_ok());
         assert!(three(1.0, 1.0, 1.0).is_ok());
+        // A coefficient next to 1 is taken as given: with r(a, b) = 1 − 10⁻¹⁴ the two coefficients of c may
+        // differ by up to √(2 × 10⁻¹⁴ (1 − 0.5²)) = 1.2 × 10⁻⁷. The determinant of the first two is
+        // 1.25 × 10⁻¹⁴ and 5 × 10⁻¹⁵ in rational arithmetic, of the third −2.5 × 10⁻¹⁴.
+        let d = 1e-14;
+        assert!(three(1.0 - d, 0.5, 0.5 + 5e-8).is_ok());
+        assert!(three(1.0 - d, 0.5, 0.5 - 1e-7).is_ok());
+        assert!(matches!(three(1.0 - d, 0.5, 0.5 + 2e-7), Err(UncError::InvalidCorrelation(_))));
+        assert!(three(-1.0 + d, 0.5, -0.5 - 5e-8).is_ok());
+        // With a coefficient of exactly 1 the other two have to be the same.
+        assert!(matches!(three(1.0, 0.5, 0.5 + 1e-9), Err(UncError::InvalidCorrelation(_))));
+        assert!(three(1.0 - d, 1.0, 1.0 - d).is_ok());
         // A pair stated twice with different values is a contradiction, in either order of the names;
         // the same value twice is the same statement.
         let twice = |first: f64, second: f64, swap: bool| {

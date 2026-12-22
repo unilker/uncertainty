@@ -109,7 +109,8 @@ common temperature) are correlated. Enter the correlation coefficients in `"corr
 is better removed by modelling the common effect explicitly as an input quantity of its own — the IDMS example
 (QUAM A7) does this with the mass-bias factors. The coefficients must form a correlation matrix (positive
 semi-definite within 10⁻¹², for coefficients given to a few digits); a matrix that is not one, or a pair given
-twice with different values, is an error.
+twice with different values, is an error. The check takes a coefficient next to ±1 as it is given, as the Monte
+Carlo method does (4.1).
 
 **Contributions that cancel.** With r = ±1 two contributions can cancel: Y = X₁ − X₂ with equal uncertainties
 has u_c(y) = 0. The program forms the products of the sum above without rounding error and adds them without

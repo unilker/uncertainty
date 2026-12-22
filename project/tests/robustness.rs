@@ -283,6 +283,31 @@ fn singular_correlation_matrix_is_valid_without_monte_carlo() {
     assert!((f(&r["gum"]["standard_uncertainty"]) - exact).abs() < 1e-12);
 }
 
+/// A coefficient next to 1 among three quantities. With r(X1, X2) = 1 − 10⁻¹⁴ the coefficients of X3 with X1 and
+/// with X2 may differ by up to 1.2 × 10⁻⁷; the matrix with a difference of 5 × 10⁻⁸ has the determinant
+/// 1.25 × 10⁻¹⁴ and is one that a joint distribution has. Both methods use it as given: 10⁷ (X2 − X1) + X3 has
+/// the variance 2 from the first coefficient, 1 from X3 and 1 from the difference of the other two.
+#[test]
+fn a_coefficient_next_to_one_among_three_quantities_is_used_as_given() {
+    let three = [("X1", normal(0.0, 1.0)), ("X2", normal(0.0, 1.0)), ("X3", normal(0.0, 1.0))];
+    let (r12, r13, r23): (f64, f64, f64) = (1.0 - 1e-14, 0.5, 0.5 + 5e-8);
+    let c = [("X1", "X2", r12), ("X1", "X3", r13), ("X2", "X3", r23)];
+    // The differences 1 − r12 and r23 − r13 are exact in floating-point arithmetic.
+    let exact = (1e14 * 2.0 * (1.0 - r12) + 1.0 + 2e7 * (r23 - r13)).sqrt();
+    assert!((exact - 2.0).abs() < 1e-3, "{exact}");
+    let mut p = project("1e7 * (X2 - X1) + X3", &three, &c);
+    p["analysis"]["mcm"] = json!({"trials": 200_000, "seed": 1});
+    let r = evaluate(&p).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) / exact - 1.0).abs() < 1e-9, "{}", r["gum"]["standard_uncertainty"]);
+    assert!((f(&r["mcm"]["standard_uncertainty"]) / exact - 1.0).abs() < 0.02, "{}", r["mcm"]["standard_uncertainty"]);
+    // Without Monte Carlo the same matrix is accepted as well, and one that no joint distribution has is not.
+    let r = evaluate(&without_mcm(project("1e7 * (X2 - X1) + X3", &three, &c))).unwrap();
+    assert!((f(&r["gum"]["standard_uncertainty"]) / exact - 1.0).abs() < 1e-9);
+    let c = [("X1", "X2", r12), ("X1", "X3", r13), ("X2", "X3", 0.5 + 2e-7)];
+    let e = error(&without_mcm(project("1e7 * (X2 - X1) + X3", &three, &c)));
+    assert!(e.contains("invalid correlation") && e.contains("X1, X2, X3"), "{e}");
+}
+
 #[test]
 fn correlated_inputs_without_a_joint_distribution_are_refused_in_monte_carlo() {
     let rect = json!({"type": "rectangular", "lower": -1.0, "upper": 1.0});

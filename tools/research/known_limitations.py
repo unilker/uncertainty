@@ -22,8 +22,9 @@ The reference values are computed here and never with the program:
   arithmetic (item A1), the global risks for a limit at the mean of a normal process, arctan(u/s)/(2π), checked
   with an mpmath quadrature (item A2), the endpoints of the shortest coverage interval of samples drawn with
   NumPy (item A7), the quantiles of the reciprocal of a normal and of a t-distributed quantity from those of the
-  quantity itself (item A8), the values of small models in rational arithmetic (item A9) and the probability
-  that a normal quantity lies where a model has no value (item A10).
+  quantity itself (item A8), the values of small models in rational arithmetic (item A9), the probability
+  that a normal quantity lies where a model has no value (item A10) and the leading principal minors of a
+  correlation matrix in rational arithmetic (item A11).
 
 For the numbered items the predicates and the expected results were written down before the program was run on the
 inputs.  The items found after the release were found by running the program; their predicates compare what it
@@ -1539,7 +1540,7 @@ def note_e21(prog, quick, trials_fixed):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Found after the release: A1 to A10
+# Found after the release: A1 to A11
 # ---------------------------------------------------------------------------------------------------------------
 AFTER_TITLE = "## Found after the release"
 AFTER_DATE = "21 and 22 December 2026"
@@ -1555,6 +1556,7 @@ TITLES["A8"] = ("Numerical tolerance of the validation formed from a Monte Carlo
                 "measure the output quantity")
 TITLES["A9"] = "Model values rounded by an amount comparable to the standard uncertainty"
 TITLES["A10"] = "Models that have no finite value within one standard uncertainty of the estimates"
+TITLES["A11"] = "Correlation matrices that a joint distribution has, refused for a coefficient next to ±1"
 
 
 def normal_moment(k, mu, sd):
@@ -2335,6 +2337,70 @@ def item_a10(prog):
     return it
 
 
+def item_a11(prog):
+    it = Item(
+        "A11", TITLES["A11"],
+        "The check that a correlation matrix is positive semi-definite factors the matrix and takes a pivot below "
+        "10⁻¹² as zero (item 7 (d)): two quantities with a correlation coefficient closer to ±1 than about "
+        "5 × 10⁻¹³ are then taken as fully correlated, and the coefficients of a third quantity with the two have "
+        "to be equal. A matrix in which they differ by the small amount that the coefficient allows is positive "
+        "definite, and the program stops with the error that it is not.",
+        "Three or more correlated quantities of which two have a coefficient closer to ±1 than about 5 × 10⁻¹³, "
+        "where the coefficients of another quantity with the two differ by more than 10⁻¹². With r(X1, X2) = 1 − d "
+        "the coefficients of X3 may differ by up to √(2d (1 − r²(X1, X3))): 3.9 × 10⁻⁷ for d = 10⁻¹³ and "
+        "r(X1, X3) = 0.5.",
+        "None within the program. The standard uncertainty of a linear model follows from "
+        "u² = Σ c_i c_j r_ij u_i u_j outside it. Stating the coefficient further from ±1 is another problem.",
+        "A symmetric matrix is positive definite if and only if its leading principal minors are positive "
+        "(Sylvester's criterion); the minors, and the variance u² = Σ c_i c_j r_ij u_i u_j of the linear model, are "
+        "computed in rational arithmetic on the numbers of the file. A row counts as present when the matrix is "
+        "positive definite and the program stops with an error, or returns a standard uncertainty that differs "
+        "from the reference (5 % are allowed for the Monte Carlo value).")
+
+    def exact(name):
+        m = spec(name)["model"]
+        idx = {q["name"]: i for i, q in enumerate(m["inputs"])}
+        n = len(idx)
+        R = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+        for c in m["correlations"]:
+            R[idx[c["a"]]][idx[c["b"]]] = R[idx[c["b"]]][idx[c["a"]]] = Fraction(c["r"])
+        det2 = R[0][0] * R[1][1] - R[0][1] * R[1][0]
+        det3 = (R[0][0] * (R[1][1] * R[2][2] - R[1][2] * R[2][1]) - R[0][1] * (R[1][0] * R[2][2] - R[1][2] * R[2][0])
+                + R[0][2] * (R[1][0] * R[2][1] - R[1][1] * R[2][0]))
+        # Y = k (X2 − X1) + X3 with unit standard deviations
+        k = Fraction(re.match(r"(\S+) \* \(X2 - X1\) \+ X3$", m["output"]["expression"]).group(1))
+        sens = [-k, k, Fraction(1)]
+        var = sum(sens[i] * sens[j] * R[i][j] for i in range(n) for j in range(n))
+        return R, det2, det3, k, var
+
+    rows = (("A11.1", "A11-coefficient-1e-13.json", "case"), ("A11.2", "A11-coefficient-1e-14.json", "case"),
+            ("A11.3", "A11-not-a-correlation-matrix.json", "control"))
+    for label, name, kind in rows:
+        R, det2, det3, k, var = exact(name)
+        definite = det2 > 0 and det3 > 0
+        power = {10 ** 6: "10⁶", 10 ** 7: "10⁷"}[int(k)]
+        what = (f"Y = {power} (X2 − X1) + X3, s.d. 1 each, r(X1, X2) = {float(R[0][1])!r}, "
+                f"r(X1, X3) = {float(R[0][2])!r}, r(X2, X3) = {float(R[1][2])!r}; {count(trials_of(name))} trials")
+        minors = f"the leading principal minors are 1, {fmt(float(det2), 3)} and {fmt(float(det3), 3)}"
+        r, cmd = model_run(prog, name)
+        if r.exit != 0:
+            returns, right = failed(r), False
+        else:
+            u, um = num(r.data["gum"]["standard_uncertainty"]), num(r.data["mcm"]["standard_uncertainty"])
+            right = definite and agrees(u, exact_sqrt(var)) and agrees(um, exact_sqrt(var), rel=0.05)
+            returns = f"exit status 0; GUM u = {fmt(u)}; Monte Carlo u = {fmt(um)}; {warn_text(warnings_in(r.data))}"
+        if kind == "case":
+            assert definite, name
+            it.cases.append(Case(label, what, path(name), cmd, returns,
+                                 f"u = {fmt(exact_sqrt(var))}: the matrix is positive definite ({minors})", not right))
+        else:
+            assert det3 < 0, name
+            refused = r.exit not in (0, 101) and not r.crashed and "positive definite" in r.error()
+            it.cases.append(control(label, what, path(name), cmd, returns,
+                                    f"an error: no joint distribution has this matrix ({minors})", refused))
+    return it
+
+
 def build(function, prog, numbers):
     """The items of one function; if the output of the program cannot be read (another structure of the JSON
     output in a later build), the items are written as not determined instead of stopping the script."""
@@ -2473,7 +2539,7 @@ def main():
     after = []
     for function, number in ((item_a1, "A1"), (item_a2, "A2"), (item_a3, "A3"), (item_a4, "A4"), (item_a5, "A5"),
                              (item_a6, "A6"), (item_a7, "A7"), (item_a8, "A8"), (item_a9, "A9"),
-                             (item_a10, "A10")):
+                             (item_a10, "A10"), (item_a11, "A11")):
         after.extend(build(function, prog, [number]))
     trials_row = [c for it in items for c in it.cases if c.label == "12.4"]
     try:

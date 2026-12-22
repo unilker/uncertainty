@@ -106,7 +106,8 @@ korelasyonludur. Korelasyon katsayılarını `"correlations"` içine giriniz. Ç
 bir girdi büyüklüğü olarak açıkça modellemek korelasyonu ortadan kaldırmanın daha iyi yoludur — IDMS örneği
 (QUAM A7) kütle ayrımı çarpanlarıyla bunu yapar. Katsayılar bir korelasyon matrisi oluşturmalıdır (birkaç
 basamakla verilen katsayılar için 10⁻¹² içinde pozitif yarı tanımlı); böyle olmayan bir matris veya farklı
-değerlerle iki kez verilen bir çift hatadır.
+değerlerle iki kez verilen bir çift hatadır. Denetim, ±1'e çok yakın bir katsayıyı Monte Carlo yöntemi gibi
+(4.1) verildiği şekliyle alır.
 
 **Birbirini götüren katkılar.** r = ±1 ile iki katkı birbirini götürebilir: belirsizlikleri eşit olan
 Y = X₁ − X₂ için u_c(y) = 0'dır. Program yukarıdaki toplamın çarpımlarını yuvarlama hatası olmadan oluşturur
