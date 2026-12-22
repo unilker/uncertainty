@@ -75,6 +75,8 @@ files = sorted({f for f, _ in RULE | OTHER})
 N_ALL = len(_seen)
 
 RAW = {}  # (file, what) -> {seed: computed}
+YESNO = set()  # (file, what) of the yes/no outcomes of the comparison of the two methods
+INCONCLUSIVE = {}  # (file, what) -> seeds with which the comparison showed neither outcome
 
 
 def evaluate(seeds, keys):
@@ -96,8 +98,14 @@ def evaluate(seeds, keys):
                 RAW.setdefault((f, c["what"]), {})[seed] = c["computed"]
                 if c["tolerance"] > 0:
                     q = abs(c["computed"] - c["expected"]) / c["tolerance"]
-                else:  # a yes/no outcome (the GUM validation): must not change with the seed
-                    q = 0.0 if c["computed"] == c["expected"] else float("inf")
+                else:  # a yes/no outcome (the GUM validation): no seed may give the opposite outcome
+                    YESNO.add((f, c["what"]))
+                    if c["computed"] is None:
+                        # The trials of this seed do not decide the comparison: neither outcome, counted apart.
+                        INCONCLUSIVE.setdefault((f, c["what"]), set()).add(seed)
+                        q = 0.0
+                    else:
+                        q = 0.0 if c["computed"] == c["expected"] else float("inf")
                 ratios.append(q)
                 key = (Path(f).stem, c["what"])
                 by_value[key] = max(by_value.get(key, 0.0), q)
@@ -204,15 +212,33 @@ flags = 0
 for k in sorted(RULE):
     v = RAW.get(k, {})
     series = tuple(repr(v[s]) for s in sorted(v))
-    if len(set(series)) == 1:
-        flags += 1
+    if k in YESNO:
+        flags += len(set(series)) == 1
         continue
     seq.setdefault(series, []).append(k)
 dup = sum(len(v) - 1 for v in seq.values())
-lines += ["", f"Of the {len(RULE)} values under the rule, {flags} did not change with the seed in any of these runs "
-          "(the yes/no outcomes of the GUM validation), and "
-          f"{dup} carry exactly the same sequence of results as another value (the same Monte Carlo sample in a variant "
-          f"of the project): {len(seq)} sequences are distinct."]
+n_all_seeds = len(SEEDS) + sum(len(b) for _, b in blocks)
+opposite = [x for x, _ in all_fails if x[5] == 0] + [x for x in fails if x[5] == 0]
+lines += ["", f"Of the {len(RULE)} values under the rule, {len(YESNO)} are yes/no outcomes of the comparison of the "
+          f"two methods (the validation of the GUM uncertainty framework), and {dup} of the others carry exactly the "
+          "same sequence of results as another value (the same Monte Carlo sample in a variant of the project): "
+          f"{len(seq)} sequences are distinct.", "",
+          f"The yes/no outcomes over all {n_all_seeds} seeds (101–110 and the eighty above). The comparison has three "
+          "outcomes: the interval is validated, it is not, or the trials do not decide (`validation-verdicts.md`); the "
+          "third matches neither recorded outcome and is counted here, not among the comparisons outside the "
+          f"tolerance. {flags} of the {len(YESNO)} outcomes were the recorded one with every seed"
+          + ("; no seed gave the opposite of a recorded outcome." if not opposite else
+             f"; {len(opposite)} comparisons gave the opposite of the recorded outcome (in the tables above).")]
+if INCONCLUSIVE:
+    lines += ["", "The outcomes for which the trials of some seeds did not decide:", "",
+              f"| Project | Value | Recorded outcome | Undecided, of {n_all_seeds} seeds | Seeds |", "|---|---|---|---:|---|"]
+    for (f, w), seeds in sorted(INCONCLUSIVE.items()):
+        e = next(c["expected"] for c in _done[(f, min(seeds))] if c["what"] == w)
+        lines.append(f"| {Path(f).stem} | {w} | {'validated' if e == 1 else 'not validated'} | {len(seeds)} | "
+                     f"{', '.join(map(str, sorted(seeds)))} |")
+    lines += ["", "With the project's own seed each of these comparisons gives the recorded outcome (`kapsam check`). "
+              "They stay reference values: a comparison that the trials do not decide does not contradict the "
+              "recorded outcome, and a recorded outcome is withdrawn where seeds give both outcomes (D112)."]
 if all_fails:
     lines += ["", "Comparisons outside the tolerance in the eighty seeds:", "",
               "| Project | Seed | Value | Set | Computed | Reference | Tolerance | ∣Δ∣/tol |", "|---|---|---|---|---|---|---|---|"]

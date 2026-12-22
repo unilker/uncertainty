@@ -735,6 +735,25 @@ pub struct CheckOutcome {
     pub passed: bool,
 }
 
+impl CheckOutcome {
+    /// For a recorded outcome of the comparison with the Monte Carlo method (a name ending in `_validated`):
+    /// what was computed and what was recorded. Such an outcome is carried as 1 (validated) or 0 (not
+    /// validated); a comparison that shows neither has no number and is inconclusive, and never matches a
+    /// recorded outcome. `None` for a reference value that is a number.
+    pub fn verdicts(&self) -> Option<(mcm::Verdict, mcm::Verdict)> {
+        let of = |x: f64| {
+            if x == 1.0 {
+                mcm::Verdict::Validated
+            } else if x == 0.0 {
+                mcm::Verdict::NotValidated
+            } else {
+                mcm::Verdict::Inconclusive
+            }
+        };
+        self.what.ends_with("_validated").then(|| (of(self.computed), of(self.expected)))
+    }
+}
+
 /// Compares an evaluation with the project's expected values. Returns an
 /// empty list if the project states none.
 pub fn check(p: &Project, e: &Evaluation) -> Vec<CheckOutcome> {
@@ -1033,6 +1052,8 @@ pub fn warning_code(w: &gum::GumWarning) -> &'static str {
         gum::GumWarning::BeyondSecondOrder { .. } => "beyond_second_order",
         gum::GumWarning::Cancellation { .. } => "cancellation",
         gum::GumWarning::NotLinear { .. } => "not_linear",
+        gum::GumWarning::ModelRounding { .. } => "model_rounding",
+        gum::GumWarning::UndefinedNearEstimates { .. } => "undefined_near_estimates",
     }
 }
 
@@ -1067,7 +1088,16 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
     use serde_json::json;
     let checks: Vec<_> = check(p, e)
         .into_iter()
-        .map(|c| json!({"what": c.what, "computed": c.computed, "expected": c.expected, "tolerance": c.tolerance, "passed": c.passed}))
+        .map(|c| {
+            let mut row = json!({"what": c.what, "computed": c.computed, "expected": c.expected,
+                "tolerance": c.tolerance, "passed": c.passed});
+            // An outcome of a comparison with the Monte Carlo method also in words: an inconclusive one has no number.
+            if let Some((computed, expected)) = c.verdicts() {
+                row["computed_verdict"] = json!(verdict_code(computed));
+                row["expected_verdict"] = json!(verdict_code(expected));
+            }
+            row
+        })
         .collect();
     let software = json!({ "name": SOFTWARE_NAME, "version": SOFTWARE_VERSION, "commit": SOFTWARE_COMMIT,
         "commit_date": SOFTWARE_COMMIT_DATE, "compiler": SOFTWARE_COMPILER, "citation": CITATION });
@@ -1233,6 +1263,10 @@ pub fn results_json(p: &Project, e: &Evaluation) -> serde_json::Value {
             "shortest_interval_se": m.shortest_interval_se.map(|s| json!([s.0, s.1])),
             "expanded_about_estimate": m.expanded_about_estimate,
             "median": m.median,
+            // False where the output quantity has no expectation or no finite variance: the number above is then
+            // that of one sample and does not converge (the warnings say why).
+            "estimate_exists": m.estimate_exists(),
+            "standard_uncertainty_exists": m.standard_uncertainty_exists(),
             "skewness": m.skewness,
             "excess_kurtosis": m.excess_kurtosis,
             "warnings": m.warnings.iter().map(|w| json!({ "code": mcm_warning_code(w), "message": w.to_string() })).collect::<Vec<_>>(),

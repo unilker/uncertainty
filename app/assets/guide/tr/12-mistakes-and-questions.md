@@ -16,7 +16,7 @@
 ## Sorular {#questions}
 
 **Monte Carlo yöntemine ihtiyacım var mı?**
-Her zaman değil. Açık tutun: program GUM sonucunun *doğrulandığını* söylüyorsa GUM sonucu yeterlidir. Söylemiyorsa [7. bölüme](07-monte-carlo#disagree) bakın.
+Her zaman değil. Açık tutun: program GUM sonucunun *doğrulandığını* söylüyorsa GUM sonucu yeterlidir. *Doğrulanmadı* diyorsa [7. bölüme](07-monte-carlo#disagree) bakın. *Karar verilemedi*, denemelerin karşılaştırmayı karara bağlamadığı anlamına gelir: GUM sonucu geçerliliğini korur ve uyarı karar için yaklaşık kaç deneme gerektiğini söyler.
 
 **Hangi kapsam olasılığını kullanmalıyım?**
 Yaklaşık %95 (k = 2) kalibrasyon ve deney için uluslararası alışkanlıktır. Bazı alanlar %99 (k ≈ 2,6) kullanır ya da belirli bir olasılık ister; program her birini kabul eder.

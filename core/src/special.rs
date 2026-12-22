@@ -258,8 +258,11 @@ fn beta_continued_fraction(a: f64, b: f64, x: f64) -> f64 {
 /// distribution. The incomplete beta function takes ν/(ν + t²), which loses the digits of t²/ν as ν grows, its
 /// continued fraction needs a number of terms of the order of √ν, and the logarithms of gamma functions of the
 /// order of ν ln ν are subtracted: at ν = 10⁴ these still give eleven digits, at ν = 10¹¹ four, and from
-/// ν = 10¹⁵ none. The expansions in 1/ν below (terms up to 1/ν⁴) are exact to the last digit from ν = 10⁴ for
-/// |t| up to 6 and to eleven digits for |t| up to 10.
+/// ν = 10¹⁵ none. The expansions in 1/ν below (terms up to 1/ν⁴) leave an error that grows with |t| and falls
+/// as ν⁻⁵. Against values computed with 60 digits, the relative error of a tail probability at ν = 10⁴ is
+/// 3 × 10⁻¹⁶ at |t| = 3, 1 × 10⁻¹² at 6, 4 × 10⁻¹¹ at 8, 5 × 10⁻¹⁰ at 10 and 2 × 10⁻⁶ at 20 (a probability of
+/// 10⁻⁸⁸); at ν = 10⁵ it is 10⁵ times smaller. The quantiles, which are those of probabilities within the range
+/// of |t| ≤ 3, are exact to the last digits.
 const LARGE_NU: f64 = 1e4;
 
 /// The value z of a standard normal quantity with the same probability as t under Student's t-distribution with

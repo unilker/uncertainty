@@ -819,8 +819,15 @@ pub fn guard_band_for_consumer_risk(process: &Process, um: f64, t: &Tolerance, t
     if !(target > 0.0 && target < 1.0) {
         return Err(invalid("the target consumer's risk must lie between 0 and 1"));
     }
+    // The numbers must carry the measurement uncertainty as they are given (the same condition as for the risks).
+    resolved(process, &|_| um, &[(t.lower, "lower tolerance limit"), (t.upper, "upper tolerance limit")])?;
+    // The acceptance limits are formed relative to the mean of a normal process PDF. Formed as given, T + w is
+    // rounded to the floating-point numbers near T: with limits at 10⁹ u_m from zero the guard band moves in
+    // steps of 10⁻⁶ u_m, the risk in steps larger than the tolerance of the search, and the search ends on an
+    // error although the risks themselves are evaluated about the mean.
+    let (process, t, _, _) = about_the_mean(process, t, &Acceptance { lower: None, upper: None });
     guard_band_search(
-        |r| global_risks(process, um, t, &acceptance_from_guard_band(t, 2.0 * r * um)).map(|g| g.consumer),
+        |r| global_risks(&process, um, &t, &acceptance_from_guard_band(&t, 2.0 * r * um)).map(|g| g.consumer),
         target,
     )
 }
@@ -1066,6 +1073,41 @@ mod tests {
     }
 
     /// The search for the guard band, on stand-ins for the consumer's risk as a function of r.
+    /// The guard band for a target risk does not depend on where the limits lie: at 10⁹ u_m from zero it is the
+    /// one for the same limits about zero. Formed from the limits as given, T + w moves in steps of 10⁻⁶ u_m
+    /// there and the search ends on an error.
+    #[test]
+    fn guard_band_for_a_target_risk_far_from_zero() {
+        let near = guard_band_for_consumer_risk(
+            &Process::Normal { mean: 0.5, sd: 1.0 },
+            0.1,
+            &Tolerance::new(Some(-2.0), Some(2.0)).unwrap(),
+            0.001,
+        )
+        .unwrap();
+        for offset in [1e6, 1e9, 4e9] {
+            let far = guard_band_for_consumer_risk(
+                &Process::Normal { mean: offset + 0.5, sd: 1.0 },
+                0.1,
+                &Tolerance::new(Some(offset - 2.0), Some(offset + 2.0)).unwrap(),
+                0.001,
+            )
+            .unwrap_or_else(|e| panic!("offset {offset:e}: {e}"));
+            assert!((far - near).abs() < 1e-9, "offset {offset:e}: {far} against {near}");
+        }
+        assert!((near - 0.534_187_568).abs() < 1e-8, "{near}");
+        // Beyond what the numbers carry it is the error of the risks themselves, not a guard band.
+        let e = guard_band_for_consumer_risk(
+            &Process::Normal { mean: 1e13 + 0.5, sd: 1.0 },
+            0.1,
+            &Tolerance::new(Some(1e13 - 2.0), Some(1e13 + 2.0)).unwrap(),
+            0.001,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(e.contains("relative to a value near them"), "{e}");
+    }
+
     #[test]
     fn guard_band_search_checks_the_risk_at_the_root() {
         // A smooth, decreasing risk: 0.05·exp(−r) = 0.001 at r = ln 50.

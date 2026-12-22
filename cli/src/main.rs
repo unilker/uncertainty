@@ -335,8 +335,14 @@ enum Format {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // `kapsam run --help` and the like: there is one help text for all commands.
+    let asks_help = args.iter().skip(1).any(|a| a == "--help" || a == "-h");
     let result = match args.first().map(String::as_str) {
         None | Some("-h" | "--help" | "help") => {
+            print!("{HELP}");
+            Ok(true)
+        }
+        Some("run" | "check" | "template" | "catalogue" | "catalog") if asks_help => {
             print!("{HELP}");
             Ok(true)
         }
@@ -582,10 +588,18 @@ fn cmd_check(args: &[String]) -> Result<bool, String> {
                     failed += 1;
                     println!("FAIL  {}", f.display());
                     for c in checks.iter().filter(|c| !c.passed) {
-                        println!(
-                            "        {}: computed {} , reference {} ± {}",
-                            c.what, c.computed, c.expected, c.tolerance
-                        );
+                        match c.verdicts() {
+                            Some((computed, expected)) => println!(
+                                "        {}: computed {} , reference {}",
+                                c.what,
+                                project::verdict_code(computed),
+                                project::verdict_code(expected)
+                            ),
+                            None => println!(
+                                "        {}: computed {} , reference {} ± {}",
+                                c.what, c.computed, c.expected, c.tolerance
+                            ),
+                        }
                     }
                     for name in &done.not_compared {
                         println!("        {name}: reference value recorded, not compared");

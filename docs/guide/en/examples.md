@@ -5810,7 +5810,7 @@ The 10 kg weight of EA-4/02 S2 (U = 58 mg) reported by a laboratory whose accred
 
 **Result:**
 
-- m_X = (25 ± 80) mg, where the expanded uncertainty is the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 %. The evaluated expanded uncertainty, 59 mg, is smaller than the laboratory's calibration and measurement capability, so the CMC is reported (ILAC P14:09/2020, 5.5). U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
+- m_X = (25 ± 80) mg, where the expanded uncertainty reported is the laboratory's calibration and measurement capability (CMC): the evaluated expanded uncertainty, 59 mg — the combined standard uncertainty multiplied by the coverage factor k = 2.00, corresponding to a coverage probability of approximately 95 % — is smaller than the CMC, and an uncertainty smaller than the CMC is not reported (ILAC P14:09/2020, 5.5). U is rounded to 2 significant digits: ordinary rounding unless it lowers U by more than 5 %, then upwards (EA-4/02 M:2022, 6.3).
 
 **Notes:**
 

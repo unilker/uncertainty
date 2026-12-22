@@ -105,8 +105,10 @@ The results are stated as for one output quantity: those of the GUM uncertainty 
 those of the Monte Carlo method where it does not validate them, with the warning `not_validated`
 (`multivariate.gum.warnings`, with `"output": null`), which names the quantities that differ and cites the
 advice of JCGM 102 8.1 to consider the Monte Carlo results. A comparison that is inconclusive leaves the
-results of the GUM uncertainty framework standing and gives the warning `validation_inconclusive`. `kapsam run
---strict` ends with exit status 1 for either, as for any other warning.
+results of the GUM uncertainty framework standing and gives the warning `validation_inconclusive`, which names
+the quantities not decided and estimates the number of trials at which a verdict is expected (these standard
+errors fall as M^(−1/2)); it advises that number as a fixed number of trials or fewer significant digits.
+`kapsam run --strict` ends with exit status 1 for either, as for any other warning.
 
 ## 13.5 Points to note
 

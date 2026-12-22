@@ -35,8 +35,11 @@ Monte Carlo yöntemi kullanıldığında sonuç kapsam aralığının kendisidir
 - U en çok iki anlamlı basamak taşır (5.3). `reporting.significant_digits` daha büyükse program sonuç ifadesinde
   uyarır.
 - Akredite bir laboratuvar CMC'sinden küçük bir belirsizlik raporlayamaz (5.5). `"reporting": { "cmc": {
-  "expanded": … } }` (veya `"relative_percent"`) ile program max(U, CMC) değerini raporlar ve bunu ifadede belirtir.
-  Kütüphanedeki `ilac-p14-cmc-floor-weight-10kg` projesi bunu gösterir. Kural, basılan sayı için geçerlidir:
+  "expanded": … } }` (veya `"relative_percent"`) ile program max(U, CMC) değerini raporlar. CMC raporlandığında
+  ifade, raporlanan genişletilmiş belirsizliğin CMC olduğunu söyler ve değerlendirilen genişletilmiş belirsizliği
+  kapsam faktörü ve kapsam olasılığıyla birlikte verir; Monte Carlo yöntemiyle karşılaştırma (4.4)
+  değerlendirilen aralığın karşılaştırmasıdır ve cümlesi bu aralığı adlandırır. Kütüphanedeki
+  `ilac-p14-cmc-floor-weight-10kg` projesi bunu gösterir. Kural, basılan sayı için geçerlidir:
   iki anlamlı basamağa yuvarlama U'yu CMC'nin altına indirecekse (1,04'lük bir CMC'yi 1,0'a), U bunun yerine
   yukarı yuvarlanır (1,1) ve ifade bunu belirtir.
 

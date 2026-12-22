@@ -1,0 +1,63 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "Sum of three quantities with correlation coefficients of -1/2: a constant"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + X2 + X3"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.1,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X2",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.2,
+          "sd": 1
+        }
+      },
+      {
+        "name": "X3",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.3,
+          "sd": 1
+        }
+      }
+    ],
+    "correlations": [
+      {
+        "a": "X1",
+        "b": "X2",
+        "r": -0.5
+      },
+      {
+        "a": "X1",
+        "b": "X3",
+        "r": -0.5
+      },
+      {
+        "a": "X2",
+        "b": "X3",
+        "r": -0.5
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": {
+      "trials": 200000,
+      "seed": 1
+    }
+  }
+}

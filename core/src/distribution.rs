@@ -147,6 +147,23 @@ impl Distribution {
         }
     }
 
+    /// The interval of the values that the quantity can take (infinite where
+    /// the distribution has no limit on that side).
+    pub fn support(&self) -> (f64, f64) {
+        match *self {
+            Distribution::Constant { value } => (value, value),
+            Distribution::Normal { .. } | Distribution::StudentT { .. } => (f64::NEG_INFINITY, f64::INFINITY),
+            Distribution::Rectangular { lower, upper }
+            | Distribution::Triangular { lower, upper }
+            | Distribution::Trapezoidal { lower, upper, .. }
+            | Distribution::Arcsine { lower, upper }
+            | Distribution::Beta { lower, upper, .. } => (lower, upper),
+            // The limits themselves are known to ± d only.
+            Distribution::CurvilinearTrapezoid { lower, upper, d } => (lower - d, upper + d),
+            Distribution::Exponential { .. } | Distribution::Gamma { .. } => (0.0, f64::INFINITY),
+        }
+    }
+
     /// Variance V(X) of the distribution, if it exists.
     pub fn variance(&self) -> Option<f64> {
         let w = |l: f64, u: f64| u - l;

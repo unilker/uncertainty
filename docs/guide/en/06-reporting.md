@@ -34,8 +34,11 @@ probability and the kind of interval (shortest or probabilistically symmetric).
 - U has at most two significant digits (5.3). The program warns in the statement when
   `reporting.significant_digits` is larger.
 - An accredited laboratory shall not report an uncertainty smaller than its CMC (5.5). With
-  `"reporting": { "cmc": { "expanded": … } }` (or `"relative_percent"`) the program reports max(U, CMC) and says
-  so in the statement. The library project `ilac-p14-cmc-floor-weight-10kg` shows this. The rule holds for the
+  `"reporting": { "cmc": { "expanded": … } }` (or `"relative_percent"`) the program reports max(U, CMC). Where
+  the CMC is reported, the statement says that the reported expanded uncertainty is the CMC and gives the
+  evaluated expanded uncertainty with its coverage factor and coverage probability; the comparison with the
+  Monte Carlo method (4.4) is that of the evaluated interval, and its sentence names that interval. The library
+  project `ilac-p14-cmc-floor-weight-10kg` shows this. The rule holds for the
   number that is printed: where rounding to two significant digits would take U below the CMC (a CMC of 1.04
   to 1.0), U is rounded upwards instead (1.1), and the statement says so.
 

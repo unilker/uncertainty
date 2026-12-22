@@ -59,6 +59,7 @@ struct Labels {
     seed: &'static str,
     mcm_estimate: &'static str,
     mcm_u: &'static str,
+    mcm_median: &'static str,
     shortest: &'static str,
     about_estimate: &'static str,
     symmetric: &'static str,
@@ -68,8 +69,8 @@ struct Labels {
     inconclusive: &'static str,
     endpoint_errors: &'static str,
     no_endpoint_errors: &'static str,
-    tolerance_from_gum: &'static str,
     not_to_report: &'static str,
+    not_determined: &'static str,
     tolerance: &'static str,
     warnings: &'static str,
     explanation: &'static str,
@@ -118,6 +119,7 @@ const EN: Labels = Labels {
     seed: "Random-number seed",
     mcm_estimate: "Estimate (mean)",
     mcm_u: "Standard uncertainty (standard deviation)",
+    mcm_median: "Median",
     shortest: "Shortest coverage interval",
     about_estimate: "Half-width of the coverage interval symmetric about the estimate (expanded uncertainty as proposed by JCGM-WG1/WG2, 2025)",
     symmetric: "Probabilistically symmetric coverage interval",
@@ -127,8 +129,8 @@ const EN: Labels = Labels {
     inconclusive: "inconclusive",
     endpoint_errors: "standard errors of the endpoints of the Monte Carlo interval",
     no_endpoint_errors: "too few trials to estimate the standard errors of the endpoints of the Monte Carlo interval",
-    tolerance_from_gum: "formed from u_c(y), since the Monte Carlo standard uncertainty does not exist",
     not_to_report: "does not converge and is not to be reported — see the warnings",
+    not_determined: "not determined by the trials — see the warnings",
     tolerance: "numerical tolerance",
     warnings: "Warnings",
     explanation: "Explanation",
@@ -177,6 +179,7 @@ const TR: Labels = Labels {
     seed: "Rastgele sayı tohumu",
     mcm_estimate: "Tahmin (ortalama)",
     mcm_u: "Standart belirsizlik (standart sapma)",
+    mcm_median: "Medyan",
     shortest: "En kısa kapsam aralığı",
     about_estimate: "Tahmin etrafında simetrik kapsam aralığının yarı genişliği (JCGM-WG1/WG2'nin 2025'te önerdiği genişletilmiş belirsizlik tanımı)",
     symmetric: "Olasılıksal simetrik kapsam aralığı",
@@ -186,8 +189,8 @@ const TR: Labels = Labels {
     inconclusive: "karar verilemedi",
     endpoint_errors: "Monte Carlo aralığının uç noktalarının standart hataları",
     no_endpoint_errors: "deneme sayısı, Monte Carlo aralığının uç noktalarının standart hatalarını tahmin etmeye yetmemektedir",
-    tolerance_from_gum: "Monte Carlo standart belirsizliği var olmadığından u_c(y)'den oluşturulmuştur",
     not_to_report: "yakınsamaz ve raporlanmaz — uyarılara bakınız",
+    not_determined: "denemelerle belirlenmemiştir — uyarılara bakınız",
     tolerance: "sayısal tolerans",
     warnings: "Uyarılar",
     explanation: "Açıklama",
@@ -392,8 +395,8 @@ fn t_rule_note(p: &Project, lang: Lang) -> Option<String> {
     });
     has_t.then(|| {
         match lang {
-            Lang::En => "Inputs from repeated observations or with a t distribution follow JCGM 101 6.4.9: the GUM framework uses                  u = s/√n with ν = n − 1, the Monte Carlo method samples the scaled and shifted t_ν(x̄, s²/n)                  (6.4.9.2; for a certificate value t_ν(x, (U/k)²), 6.4.9.7), whose standard deviation is                  √(ν/(ν − 2))·s/√n and is not defined for ν ≤ 2. For small ν the validation can therefore fail                  because the two evaluations use different input variances, not because of an error in either.                  NIST TN 1900 and the NIST Uncertainty Machine scale the t distribution so that its standard deviation is s/√n.",
-            Lang::Tr => "Tekrarlı gözlemlerden gelen veya t dağılımlı girdiler JCGM 101 6.4.9'u izler: GUM yaklaşımı u = s/√n ve                  ν = n − 1 kullanır, Monte Carlo yöntemi ölçekli ve kaydırılmış t_ν(x̄, s²/n) dağılımından örnekler                  (6.4.9.2; sertifika değeri için t_ν(x, (U/k)²), 6.4.9.7); bu dağılımın standart sapması                  √(ν/(ν − 2))·s/√n'dir ve ν ≤ 2 için tanımsızdır. Bu nedenle küçük ν'de doğrulama, iki değerlendirme                  farklı girdi varyansları kullandığı için başarısız olabilir; bu, ikisinden birindeki bir hatayı göstermez.                  NIST TN 1900 ve NIST Uncertainty Machine t dağılımını standart sapması s/√n olacak biçimde ölçekler.",
+            Lang::En => "Inputs from repeated observations or with a t distribution follow JCGM 101 6.4.9: the GUM framework uses u = s/√n with ν = n − 1, the Monte Carlo method samples the scaled and shifted t_ν(x̄, s²/n) (6.4.9.2; for a certificate value t_ν(x, (U/k)²), 6.4.9.7), whose standard deviation is √(ν/(ν − 2))·s/√n and is not defined for ν ≤ 2. For small ν the validation can therefore fail because the two evaluations use different input variances, not because of an error in either. NIST TN 1900 and the NIST Uncertainty Machine scale the t distribution so that its standard deviation is s/√n.",
+            Lang::Tr => "Tekrarlı gözlemlerden gelen veya t dağılımlı girdiler JCGM 101 6.4.9'u izler: GUM yaklaşımı u = s/√n ve ν = n − 1 kullanır, Monte Carlo yöntemi ölçekli ve kaydırılmış t_ν(x̄, s²/n) dağılımından örnekler (6.4.9.2; sertifika değeri için t_ν(x, (U/k)²), 6.4.9.7); bu dağılımın standart sapması √(ν/(ν − 2))·s/√n'dir ve ν ≤ 2 için tanımsızdır. Bu nedenle küçük ν'de doğrulama, iki değerlendirme farklı girdi varyansları kullandığı için başarısız olabilir; bu, ikisinden birindeki bir hatayı göstermez. NIST TN 1900 ve NIST Uncertainty Machine t dağılımını standart sapması s/√n olacak biçimde ölçekler.",
         }
         .to_string()
     })
@@ -523,15 +526,32 @@ fn statement(p: &Project, a: &Analysis, lang: Lang) -> Option<String> {
         }
         None => format!("{v} ± {u}"),
     };
-    let mut text = match lang {
-        Lang::En => format!(
+    // Where the CMC is reported, the reported U is not k·u_c(y): the sentence says what it is, and gives the
+    // evaluated expanded uncertainty, to which the coverage factor and the coverage probability belong.
+    let mut text = match (lang, raised) {
+        (Lang::En, false) => format!(
             "{} = ({pm}){unit}, where the expanded uncertainty is the combined standard uncertainty \
              multiplied by the coverage factor k = {k}, corresponding to a coverage probability of approximately {pct}.",
             a.model.output_name
         ),
-        Lang::Tr => format!(
+        (Lang::Tr, false) => format!(
             "{} = ({pm}){unit}; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = {k} kapsam \
              faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık {pct} kapsam olasılığına karşılık gelir.",
+            a.model.output_name
+        ),
+        (Lang::En, true) => format!(
+            "{} = ({pm}){unit}, where the expanded uncertainty reported is the laboratory's calibration and \
+             measurement capability (CMC): the evaluated expanded uncertainty, {evaluated}{unit} — the combined \
+             standard uncertainty multiplied by the coverage factor k = {k}, corresponding to a coverage probability \
+             of approximately {pct} — is smaller than the CMC, and an uncertainty smaller than the CMC is not \
+             reported (ILAC P14:09/2020, 5.5).",
+            a.model.output_name
+        ),
+        (Lang::Tr, true) => format!(
+            "{} = ({pm}){unit}; raporlanan genişletilmiş belirsizlik laboratuvarın kalibrasyon ve ölçüm yeteneğidir \
+             (CMC): değerlendirilen genişletilmiş belirsizlik, {evaluated}{unit} — birleşik standart belirsizliğin \
+             k = {k} kapsam faktörüyle çarpımı; yaklaşık {pct} kapsam olasılığına karşılık gelir — CMC'den küçüktür \
+             ve CMC'den küçük bir belirsizlik raporlanmaz (ILAC P14:09/2020, 5.5).",
             a.model.output_name
         ),
     };
@@ -581,7 +601,10 @@ fn statement(p: &Project, a: &Analysis, lang: Lang) -> Option<String> {
         };
     }
     let failed = a.validation.as_ref().is_some_and(|v| v.verdict == Verdict::NotValidated);
-    let monte_carlo = monte_carlo_result(a, &unit, &pct, lang);
+    // The Monte Carlo interval is stated with the probability it was computed for (95.45 % for k = 2), not with
+    // the rounded "approximately 95 %" of the sentence on y ± U.
+    let mc_pct = a.mcm.as_ref().map(|m| fmt_pct(m.coverage_probability, 4, lang, true)).unwrap_or_else(|| pct.clone());
+    let monte_carlo = monte_carlo_result(a, &unit, &mc_pct, lang);
     if a.bounded.as_ref().is_some_and(|b| b.estimate_outside) {
         text += &match (&monte_carlo, failed, lang) {
             // The sentence on the validation that follows gives the Monte Carlo result.
@@ -606,42 +629,38 @@ fn statement(p: &Project, a: &Analysis, lang: Lang) -> Option<String> {
         };
     }
     if let (Some((result, restricted)), true) = (&monte_carlo, failed) {
+        // The comparison is that of the evaluated interval; where the CMC is reported, that is not the interval
+        // of the statement, and the sentence names it.
+        let interval = match (lang, raised) {
+            (Lang::En, false) => "the interval y ± U".to_string(),
+            (Lang::Tr, false) => "y ± U aralığını".to_string(),
+            (Lang::En, true) => format!("the interval y ± {evaluated}{unit} of the evaluated expanded uncertainty"),
+            (Lang::Tr, true) => format!("değerlendirilen genişletilmiş belirsizliğin y ± {evaluated}{unit} aralığını"),
+        };
         text += &match (lang, restricted) {
             (Lang::En, false) => format!(
-                " The Monte Carlo method does not validate the interval y ± U: at least one of its endpoints differs \
+                " The Monte Carlo method does not validate {interval}: at least one of its endpoints differs \
                  from that of the Monte Carlo interval by more than the numerical tolerance (JCGM 101:2008, 8.1.3). \
                  Consideration should then be given to using the Monte Carlo method instead (JCGM 101:2008, 8.1.1); \
                  its result is: {result}."
             ),
             (Lang::En, true) => format!(
-                " The Monte Carlo method does not validate the interval y ± U: at least one of its endpoints differs \
+                " The Monte Carlo method does not validate {interval}: at least one of its endpoints differs \
                  from that of the Monte Carlo interval by more than the numerical tolerance (JCGM 101:2008, 8.1.3). \
                  Consideration should then be given to using the Monte Carlo method instead (JCGM 101:2008, 8.1.1); \
                  its result, restricted to the physical bounds, is: {result}."
             ),
             (Lang::Tr, false) => format!(
-                " Monte Carlo yöntemi y ± U aralığını doğrulamamaktadır: aralığın uç noktalarından en az biri Monte \
+                " Monte Carlo yöntemi {interval} doğrulamamaktadır: aralığın uç noktalarından en az biri Monte \
                  Carlo aralığınınkinden sayısal toleranstan fazla ayrılmaktadır (JCGM 101:2008, 8.1.3). Bu durumda \
                  bunun yerine Monte Carlo yönteminin kullanılması değerlendirilmelidir (JCGM 101:2008, 8.1.1); bu \
                  yöntemin sonucu: {result}."
             ),
             (Lang::Tr, true) => format!(
-                " Monte Carlo yöntemi y ± U aralığını doğrulamamaktadır: aralığın uç noktalarından en az biri Monte \
+                " Monte Carlo yöntemi {interval} doğrulamamaktadır: aralığın uç noktalarından en az biri Monte \
                  Carlo aralığınınkinden sayısal toleranstan fazla ayrılmaktadır (JCGM 101:2008, 8.1.3). Bu durumda \
                  bunun yerine Monte Carlo yönteminin kullanılması değerlendirilmelidir (JCGM 101:2008, 8.1.1); bu \
                  yöntemin fiziksel sınırlarla kısıtlanmış sonucu: {result}."
-            ),
-        };
-    }
-    if raised {
-        text += &match lang {
-            Lang::En => format!(
-                " The evaluated expanded uncertainty, {evaluated}{unit}, is smaller than the laboratory's calibration and \
-                 measurement capability, so the CMC is reported (ILAC P14:09/2020, 5.5)."
-            ),
-            Lang::Tr => format!(
-                " Değerlendirilen genişletilmiş belirsizlik, {evaluated}{unit}, laboratuvarın kalibrasyon ve ölçüm \
-                 yeteneğinden (CMC) küçük olduğundan CMC raporlanmıştır (ILAC P14:09/2020, 5.5)."
             ),
         };
     }
@@ -890,6 +909,41 @@ pub fn warning_text(w: &GumWarning, lang: Lang) -> String {
                 fmt_num(*deviation, 4, lang)
             )
         }
+        (GumWarning::ModelRounding { error, ratio, at_estimates }, Lang::Tr) => {
+            let size = format!("u_c(y)'nin {} katı", format!("{ratio:.2}").replace('.', ","));
+            if *at_estimates {
+                format!(
+                    "modelin değeri yaklaşık {} büyüklüğüne varan bir yuvarlama hatasıyla hesaplanmaktadır ({size}): \
+                     modelde büyük terimler birbirini götürmektedir ve kayan noktalı sayılar yaklaşık 16 anlamlı \
+                     basamak taşır. Tahmin ve Monte Carlo yönteminin model değerleri bu kadar belirsizdir — modeli, \
+                     büyük terimler önce birbirini götürecek biçimde, örneğin bir referans değerden farklar \
+                     cinsinden yazınız",
+                    fmt_num(*error, 2, lang)
+                )
+            } else {
+                format!(
+                    "girdilerin tahminleri belirsizliklerine göre o kadar büyüktür ki kayan noktalı sayılar bu \
+                     belirsizlikleri çözememektedir: tahminler okunurken, tahminlerin yakınındaki değerler de \
+                     hesaplanırken yuvarlanmakta, bu da model değerini yaklaşık {} kadar değiştirmektedir ({size}). \
+                     Tahmin ve Monte Carlo yönteminin model değerleri bu kadar belirsizdir; u_c(y) etkilenmez — \
+                     girdileri bir referans değerden farklar olarak ifade ediniz",
+                    fmt_num(*error, 2, lang)
+                )
+            }
+        }
+        (GumWarning::UndefinedNearEstimates { inputs }, Lang::Tr) => {
+            let who = match inputs.len() {
+                0 => "girdiler".to_string(),
+                1 => inputs[0].clone(),
+                _ => inputs.join(" ve "),
+            };
+            format!(
+                "{who} tahminlerden bir standart belirsizlik veya daha az uzakta, girdi büyüklüklerinin alabileceği \
+                 değerlerde iken modelin sonlu bir değeri yoktur: belirsizliğin yayılımı yasası modeli yalnız \
+                 tahminlerde kullanır ve bunu göstermez — model veya girdilerin dağılımları gözden geçirilmelidir \
+                 (Monte Carlo yöntemi, model değeri sonlu olmayan bir denemede durur)"
+            )
+        }
     }
 }
 
@@ -900,26 +954,39 @@ pub fn estimate_outside_text(a: &Analysis, lang: Lang) -> Option<String> {
     let b = a.bounded.as_ref().filter(|b| b.estimate_outside)?;
     let restricted = b.mcm.is_some();
     Some(
-        match (lang, restricted) {
-            (Lang::En, true) => {
+        match (lang, restricted, b.gum_outside) {
+            (Lang::En, true, _) => {
                 "the estimate lies outside the physical bounds of the measurand: y ± U of the GUM uncertainty \
                  framework is not a result for it — consider reporting the Monte Carlo result restricted to the bounds \
                  instead"
             }
-            (Lang::En, false) => {
+            (Lang::En, false, false) => {
                 "the estimate lies outside the physical bounds of the measurand: y ± U of the GUM uncertainty \
                  framework is not a result for it — run the Monte Carlo method, whose result restricted to the bounds \
                  could be reported instead"
             }
-            (Lang::Tr, true) => {
+            // Beyond a bound by more than U: a Monte Carlo run would find few or no values within the bounds.
+            (Lang::En, false, true) => {
+                "the estimate lies outside the physical bounds of the measurand by more than U, so that no part of \
+                 y ± U lies within them: the model and the bounds contradict each other — examine the model, the input \
+                 quantities and the bounds (a Monte Carlo result restricted to the bounds needs model values within \
+                 them)"
+            }
+            (Lang::Tr, true, _) => {
                 "tahmin, ölçülen büyüklüğün fiziksel sınırlarının dışındadır: GUM belirsizlik yaklaşımının y ± U \
                  sonucu bu büyüklük için bir sonuç değildir — bunun yerine sınırlarla kısıtlanmış Monte Carlo sonucunun \
                  raporlanmasını değerlendiriniz"
             }
-            (Lang::Tr, false) => {
+            (Lang::Tr, false, false) => {
                 "tahmin, ölçülen büyüklüğün fiziksel sınırlarının dışındadır: GUM belirsizlik yaklaşımının y ± U \
                  sonucu bu büyüklük için bir sonuç değildir — Monte Carlo yöntemini çalıştırınız; bunun yerine bu \
                  yöntemin sınırlarla kısıtlanmış sonucu raporlanabilir"
+            }
+            (Lang::Tr, false, true) => {
+                "tahmin, ölçülen büyüklüğün fiziksel sınırlarının U'dan daha fazla dışındadır; y ± U aralığının \
+                 hiçbir bölümü sınırların içinde değildir: model ile sınırlar birbiriyle çelişmektedir — modeli, girdi \
+                 büyüklüklerini ve sınırları gözden geçiriniz (sınırlarla kısıtlanmış bir Monte Carlo sonucu, sınırların \
+                 içinde kalan model değerleri gerektirir)"
             }
         }
         .to_string(),
@@ -971,11 +1038,32 @@ pub fn not_validated_text(a: &Analysis, lang: Lang) -> Option<String> {
 
 /// Where the numerical tolerance comes from, when it is not the Monte Carlo
 /// standard uncertainty.
+/// The cells of a compared reference value: computed, recorded, tolerance. A recorded outcome of the comparison
+/// with the Monte Carlo method is given in words (an inconclusive comparison has no number), and has no tolerance.
+pub(crate) fn check_cells(c: &crate::CheckOutcome, digits: usize, lang: Lang) -> (String, String, String) {
+    let l = labels(lang);
+    let word = |v: Verdict| match v {
+        Verdict::Validated => l.validated,
+        Verdict::NotValidated => l.not_validated,
+        Verdict::Inconclusive => l.inconclusive,
+    };
+    match c.verdicts() {
+        Some((computed, expected)) => (word(computed).to_string(), word(expected).to_string(), "—".to_string()),
+        None => (fmt_num(c.computed, digits, lang), fmt_num(c.expected, digits, lang), fmt_num(c.tolerance, 3, lang)),
+    }
+}
+
 fn tolerance_origin(v: &Validation, lang: Lang) -> &'static str {
-    match (v.tolerance_from_gum, lang) {
-        (false, _) => "",
-        (true, Lang::En) => " (formed from u_c(y), since the Monte Carlo standard uncertainty does not exist)",
-        (true, Lang::Tr) => " (Monte Carlo standart belirsizliği var olmadığından u_c(y)'den oluşturulmuştur)",
+    match (v.tolerance_from_gum, v.uncertainty_imprecise, lang) {
+        (false, _, _) => "",
+        (true, false, Lang::En) => " (formed from u_c(y), since the Monte Carlo standard uncertainty does not exist)",
+        (true, false, Lang::Tr) => " (Monte Carlo standart belirsizliği var olmadığından u_c(y)'den oluşturulmuştur)",
+        (true, true, Lang::En) => {
+            " (formed from u_c(y), since the trials do not determine the Monte Carlo standard uncertainty)"
+        }
+        (true, true, Lang::Tr) => {
+            " (denemeler Monte Carlo standart belirsizliğini belirlemediğinden u_c(y)'den oluşturulmuştur)"
+        }
     }
 }
 
@@ -989,13 +1077,13 @@ pub fn inconclusive_text(a: &Analysis, lang: Lang) -> Option<String> {
     let n3 = |x: f64| fmt_num(x, 3, lang);
     let from = tolerance_origin(v, lang);
     let shortest = a.interval_kind == IntervalKind::Shortest;
+    let advice = more_trials_advice(v.trials_for_verdict(trials, a.interval_kind), shortest, shortest, v.ndig, lang);
     Some(match lang {
         Lang::En => format!(
             "the comparison with the Monte Carlo method does not show whether the coverage interval of the GUM \
              uncertainty framework is valid: its endpoints differ from those of the Monte Carlo interval by {} and {}, \
              the numerical tolerance is δ = {} for n_dig = {}{from}, and {} (JCGM 101:2008, 8.2, asks for Monte Carlo \
-             results to a numerical tolerance of δ/5) — use more trials (the adaptive procedure with a tolerance \
-             divisor of 5){} or fewer significant digits",
+             results to a numerical tolerance of δ/5) — {advice}",
             n3(v.d_low),
             n3(v.d_high),
             n3(v.tolerance),
@@ -1011,15 +1099,13 @@ pub fn inconclusive_text(a: &Analysis, lang: Lang) -> Option<String> {
                     "{trials} trials are too few to estimate the standard errors of the endpoints of the Monte Carlo \
                      interval"
                 ),
-            },
-            if shortest { ", the probabilistically symmetric interval, whose endpoints converge faster," } else { "" }
+            }
         ),
         Lang::Tr => format!(
             "Monte Carlo yöntemiyle karşılaştırma, GUM belirsizlik yaklaşımının kapsam aralığının geçerli olup \
              olmadığını göstermemektedir: aralığın uç noktaları Monte Carlo aralığının uç noktalarından {} ve {} kadar \
              ayrılmaktadır, n_dig = {} için sayısal tolerans δ = {} değeridir{from} ve {} (JCGM 101:2008, 8.2, Monte \
-             Carlo sonuçlarının δ/5 sayısal toleransla elde edilmesini ister) — deneme sayısını artırınız (tolerans \
-             böleni 5 olan uyarlamalı yöntem){} veya anlamlı basamak sayısını azaltınız",
+             Carlo sonuçlarının δ/5 sayısal toleransla elde edilmesini ister) — {advice}",
             n3(v.d_low),
             n3(v.d_high),
             v.ndig,
@@ -1035,14 +1121,96 @@ pub fn inconclusive_text(a: &Analysis, lang: Lang) -> Option<String> {
                     "{trials} deneme Monte Carlo aralığının uç noktalarının standart hatalarını tahmin etmeye \
                      yetmemektedir"
                 ),
-            },
-            if shortest {
-                ", uç noktaları daha hızlı yakınsayan olasılıksal simetrik aralığı kullanınız"
-            } else {
-                ""
             }
         ),
     })
+}
+
+/// A number of trials above which a run is not practicable: the model values are kept (8 bytes each) and sorted.
+const PRACTICABLE_TRIALS: f64 = 1e9;
+
+/// A number of trials to one significant digit, rounded upwards, as 3 × 10⁷: an estimate of the trials needed
+/// is not given as the number of trials that the run already has.
+fn fmt_trials(n: f64) -> String {
+    let mut e = n.log10().floor() as i32;
+    let mut m = (n / 10f64.powi(e) - 1e-9).ceil() as i64;
+    if m >= 10 {
+        (m, e) = (1, e + 1);
+    }
+    if m <= 1 {
+        format!("10{}", superscript(e))
+    } else {
+        format!("{m} × 10{}", superscript(e))
+    }
+}
+
+/// What to do about a comparison with the Monte Carlo method that shows nothing. `needed` is the estimate of
+/// the number of trials at which a verdict is expected (`None`: the standard errors are not known);
+/// `cube_root` says that the standard errors concerned fall as M^(−1/3) (the endpoints of the shortest coverage
+/// interval) and not as M^(−1/2); `symmetric_offered` that the probabilistically symmetric interval is an
+/// alternative. Fewer significant digits are offered where more than one was asked for.
+///
+/// The number of trials is given as a fixed number: the adaptive procedure stops when the averages of its
+/// batches have stabilized [JCGM 101 7.9.4], which need not be where the comparison is decided.
+pub(crate) fn more_trials_advice(
+    needed: Option<f64>,
+    cube_root: bool,
+    symmetric_offered: bool,
+    ndig: u32,
+    lang: Lang,
+) -> String {
+    let rate = if cube_root { "M^(−1/3)" } else { "M^(−1/2)" };
+    let practicable = !needed.is_some_and(|n| n > PRACTICABLE_TRIALS);
+    let mut options: Vec<&str> = Vec::new();
+    match (lang, needed.is_some(), practicable) {
+        (Lang::En, true, true) => options.push("give that as a fixed number of trials"),
+        (Lang::En, false, _) => options.push("use more trials"),
+        (Lang::Tr, true, true) => options.push("deneme sayısını sabit olarak bu değere çıkarınız"),
+        (Lang::Tr, false, _) => options.push("deneme sayısını artırınız"),
+        (_, true, false) => {}
+    }
+    if symmetric_offered {
+        options.push(match lang {
+            Lang::En => "use the probabilistically symmetric interval (its endpoints converge as M^(−1/2))",
+            Lang::Tr => "uç noktaları M^(−1/2) ile yakınsayan olasılıksal simetrik aralığı kullanınız",
+        });
+    }
+    if ndig > 1 {
+        options.push(match lang {
+            Lang::En => "ask for fewer significant digits",
+            Lang::Tr => "anlamlı basamak sayısını azaltınız",
+        });
+    }
+    let (or, none) = match lang {
+        Lang::En => (" or ", "the comparison cannot be decided at this numerical tolerance"),
+        Lang::Tr => (" veya ", "karşılaştırma bu sayısal toleransta karara bağlanamaz"),
+    };
+    let what = match options.split_last() {
+        None => none.to_string(),
+        Some((last, [])) => last.to_string(),
+        Some((last, rest)) => format!("{}{or}{last}", rest.join(", ")),
+    };
+    match (lang, needed) {
+        (_, None) => what,
+        (Lang::En, Some(n)) if practicable => format!(
+            "a verdict is expected at about {} trials, as these standard errors fall as {rate}: {what}",
+            fmt_trials(n)
+        ),
+        (Lang::En, Some(n)) => format!(
+            "a verdict would need about {} trials, as these standard errors fall as {rate}, which is more than a run \
+             can hold: {what}",
+            fmt_trials(n)
+        ),
+        (Lang::Tr, Some(n)) if practicable => format!(
+            "bu standart hatalar {rate} ile azaldığından karar için yaklaşık {} deneme gerekir: {what}",
+            fmt_trials(n)
+        ),
+        (Lang::Tr, Some(n)) => format!(
+            "bu standart hatalar {rate} ile azaldığından karar için yaklaşık {} deneme gerekir; bu, bir çalıştırmanın \
+             kaldırabileceğinden fazladır: {what}",
+            fmt_trials(n)
+        ),
+    }
 }
 
 /// A Monte Carlo warning in the report language.
@@ -1332,7 +1500,13 @@ fn model_markdown(p: &Project, a: &Analysis, checks: &[CheckOutcome], lang: Lang
             fmt_estimate(m.estimate, m.standard_uncertainty, lang),
             mark(m.estimate_exists())
         );
-        let _ = writeln!(s, "- {}: {}{}", l.mcm_u, n3(m.standard_uncertainty), mark(m.standard_uncertainty_exists()));
+        // A standard deviation that exists but that the trials do not determine (the warning says to how much) is
+        // marked as well: another run gives another number.
+        let imprecise = m.standard_uncertainty_exists()
+            && m.warnings.iter().any(|w| matches!(w, McmWarning::ImpreciseStandardUncertainty { .. }));
+        let u_mark =
+            if imprecise { format!(" ⚠ ({})", l.not_determined) } else { mark(m.standard_uncertainty_exists()) };
+        let _ = writeln!(s, "- {}: {}{}", l.mcm_u, n3(m.standard_uncertainty), u_mark);
         let (sl, sh) = m.shortest_interval;
         let (yl, yh) = m.symmetric_interval;
         let pct = fmt_pct(m.coverage_probability, 4, lang, true);
@@ -1340,13 +1514,31 @@ fn model_markdown(p: &Project, a: &Analysis, checks: &[CheckOutcome], lang: Lang
         let _ = writeln!(s, "- {} ({pct}): {}", l.symmetric, fmt_interval(&n(yl), &n(yh), lang));
         let k_eff =
             if m.standard_uncertainty > 0.0 { m.expanded_about_estimate / m.standard_uncertainty } else { f64::NAN };
-        let _ = writeln!(
-            s,
-            "- {} ({pct}): U = {}, U/u = {}",
-            l.about_estimate,
-            n3(m.expanded_about_estimate),
-            fmt_num(k_eff, 3, lang)
-        );
+        // The half-width is taken about the average of the model values: where that average estimates nothing,
+        // neither does the half-width; where the standard deviation does not exist or is not determined by the
+        // trials, the ratio U/u is left out.
+        if !m.standard_uncertainty_exists() || imprecise {
+            let _ = writeln!(
+                s,
+                "- {} ({pct}): U = {}{}",
+                l.about_estimate,
+                n3(m.expanded_about_estimate),
+                mark(m.estimate_exists())
+            );
+        } else {
+            let _ = writeln!(
+                s,
+                "- {} ({pct}): U = {}, U/u = {}{}",
+                l.about_estimate,
+                n3(m.expanded_about_estimate),
+                fmt_num(k_eff, 3, lang),
+                mark(m.estimate_exists())
+            );
+        }
+        if !m.estimate_exists() {
+            // What the statement of the result gives in place of the estimate.
+            let _ = writeln!(s, "- {}: {}", l.mcm_median, n(m.median));
+        }
         if let Some(v) = &a.validation {
             let verdict = match v.verdict {
                 Verdict::Validated => l.validated,
@@ -1357,7 +1549,9 @@ fn model_markdown(p: &Project, a: &Analysis, checks: &[CheckOutcome], lang: Lang
                 Some((low, high)) => format!("{}: {}, {}", l.endpoint_errors, n3(low), n3(high)),
                 None => l.no_endpoint_errors.to_string(),
             };
-            let from = if v.tolerance_from_gum { format!(", {}", l.tolerance_from_gum) } else { String::new() };
+            // The same words as in the warnings, without their brackets.
+            let origin = tolerance_origin(v, lang).trim_start_matches(" (").trim_end_matches(')');
+            let from = if v.tolerance_from_gum { format!(", {origin}") } else { String::new() };
             let _ = writeln!(
                 s,
                 "\n**{}:** {verdict} (n_dig = {}, {} δ = {}{from}; d_low = {}, d_high = {}; {errors}).\n",
@@ -1426,8 +1620,6 @@ fn model_markdown(p: &Project, a: &Analysis, checks: &[CheckOutcome], lang: Lang
 /// citation footer, common to all reports.
 fn tail(s: &mut String, p: &Project, checks: &[CheckOutcome], lang: Lang, methods: &str, generated: Option<&str>) {
     let l = labels(lang);
-    let n = |x: f64| fmt_num(x, 6, lang);
-    let n3 = |x: f64| fmt_num(x, 3, lang);
     if !p.metadata.explanation.is_empty() {
         let _ = writeln!(s, "## {}\n", l.explanation);
         for (i, e) in p.metadata.explanation.iter().enumerate() {
@@ -1449,13 +1641,11 @@ fn tail(s: &mut String, p: &Project, checks: &[CheckOutcome], lang: Lang, method
         }
         let _ = writeln!(s, "| | {} | {} | ± | |\n|---|---:|---:|---:|---|", l.computed, l.expected);
         for c in checks {
+            let (computed, expected, tolerance) = check_cells(c, 6, lang);
             let _ = writeln!(
                 s,
-                "| {} | {} | {} | {} | {} |",
+                "| {} | {computed} | {expected} | {tolerance} | {} |",
                 c.what,
-                n(c.computed),
-                n(c.expected),
-                n3(c.tolerance),
                 if c.passed { l.passed } else { l.failed }
             );
         }

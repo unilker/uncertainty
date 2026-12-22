@@ -108,3 +108,17 @@ fn strict_does_not_hide_an_error() {
     assert_ne!(code, 0);
     assert!(err.contains("error"), "{err}");
 }
+
+/// `--help` after a command prints the help and is no unknown option.
+#[test]
+fn help_after_a_command_prints_the_help() {
+    for args in [&["run", "--help"][..], &["check", "-h"], &["run", "project.json", "--help"], &["--help"]] {
+        let out = Command::new(env!("CARGO_BIN_EXE_kapsam")).args(args).output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(out.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&out.stderr));
+        assert!(text.contains("USAGE:") && text.contains("RUN OPTIONS:"), "{args:?}: {text}");
+    }
+    // An option that does not exist is still refused.
+    let out = Command::new(env!("CARGO_BIN_EXE_kapsam")).args(["run", "--no-such-option"]).output().unwrap();
+    assert_eq!(out.status.code(), Some(2));
+}

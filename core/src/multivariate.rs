@@ -680,6 +680,8 @@ fn output_warnings(model: &MultivariateModel) -> Vec<(String, GumWarning)> {
                             | GumWarning::UnseenDependence { .. }
                             | GumWarning::BeyondSecondOrder { .. }
                             | GumWarning::Cancellation { .. }
+                            | GumWarning::ModelRounding { .. }
+                            | GumWarning::UndefinedNearEstimates { .. }
                     )
                 })
                 .map(|w| (o.name.clone(), w)),

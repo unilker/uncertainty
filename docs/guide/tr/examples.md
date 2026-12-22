@@ -5810,7 +5810,7 @@ EA-4/02 S2'deki 10 kg kütle (U = 58 mg); akredite CMC'si örnek olarak 80 mg al
 
 **Sonuç:**
 
-- m_X = (25 ± 80) mg; genişletilmiş belirsizlik, birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpılmasıyla elde edilmiştir ve yaklaşık %95 kapsam olasılığına karşılık gelir. Değerlendirilen genişletilmiş belirsizlik, 59 mg, laboratuvarın kalibrasyon ve ölçüm yeteneğinden (CMC) küçük olduğundan CMC raporlanmıştır (ILAC P14:09/2020, 5.5). U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
+- m_X = (25 ± 80) mg; raporlanan genişletilmiş belirsizlik laboratuvarın kalibrasyon ve ölçüm yeteneğidir (CMC): değerlendirilen genişletilmiş belirsizlik, 59 mg — birleşik standart belirsizliğin k = 2,00 kapsam faktörüyle çarpımı; yaklaşık %95 kapsam olasılığına karşılık gelir — CMC'den küçüktür ve CMC'den küçük bir belirsizlik raporlanmaz (ILAC P14:09/2020, 5.5). U 2 anlamlı basamağa yuvarlanmıştır: olağan yuvarlama; U'yu %5'ten fazla düşürecekse yukarı (EA-4/02 M:2022, 6.3).
 
 **Notlar:**
 

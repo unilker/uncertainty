@@ -107,6 +107,13 @@ impl Model {
     pub fn evaluate(&self, x: &[f64]) -> f64 {
         self.expr.eval(x)
     }
+
+    /// A bound on the rounding error with which the model function is
+    /// evaluated at the given input values (see
+    /// [`crate::expr::Expr::eval_with_rounding`]).
+    pub fn rounding_error(&self, x: &[f64]) -> f64 {
+        self.expr.eval_with_rounding(x).1
+    }
 }
 
 /// Builder for [`Model`].

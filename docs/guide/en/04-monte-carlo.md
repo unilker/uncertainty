@@ -40,7 +40,11 @@ non-Gaussian inputs instead of silently ignoring them (JCGM 101 gives no general
 effect explicitly instead). The correlated inputs are drawn with the Cholesky factor of their correlation
 matrix and then scaled with their standard uncertainties, so that neither a very small nor a very large
 standard uncertainty costs digits. A coefficient of exactly ±1 makes one input a multiple of the other; a
-coefficient close to it, such as 1 − 10⁻¹³, is used as given and not taken as 1.
+coefficient close to it, such as 1 − 10⁻¹⁴, is used as given and not taken as 1. The limit is the rounding of
+the factorization: a coefficient closer to ±1 than about 9 × 10⁻¹⁶ (for two quantities), which is ±1 to
+fifteen significant digits, is sampled as ±1, and just above that limit the variance that the coefficient
+leaves, 1 − r², is known to about 3 %. Where a result depends on so small a difference from ±1, the law of
+propagation loses digits as well and says so with the warning `cancellation` (3.9).
 
 ## 4.2 Number of trials
 
@@ -52,8 +56,17 @@ coefficient close to it, such as 1 − 10⁻¹³, is used as given and not taken
   numerical tolerance of u(y) to `ndig` significant digits. `"tolerance_divisor": 5` asks for δ/5 instead, as
   JCGM 101 8.2 does for results that serve to validate the GUM uncertainty framework. The procedure needs two
   batches: a `max_trials` below that is an error, not a result of one batch. It stops when a further batch
-  would exceed `max_trials`; if the results have not stabilized by then, the result carries the warning
-  `not_converged` (4.6).
+  would exceed `max_trials` (default 10⁷); if the results have not stabilized by then, the result carries the
+  warning `not_converged` (4.6).
+
+The rule of 7.9.4 bounds the scatter of the average of the batch results; the results reported are those of
+all values together (7.9.4 k). For the estimate, the standard uncertainty and the endpoints of the
+probabilistically symmetric interval the two agree. For the shortest interval they do not: the endpoints of
+the interval of all values converge as M^(−1/3) (4.3), more slowly than the average of the batch endpoints.
+For the sum of two normal quantities with u(y) = 9.7 (δ = 0.05) the procedure stopped at 4.35 × 10⁶ trials,
+where the standard errors of the reported endpoints were still 0.07. The results state these standard errors
+(4.3), and the comparison of 4.4 uses them, so that a run that has stabilized by the rule can still leave the
+comparison undecided.
 
 The Monte Carlo results carry sampling noise. In the validation of the program, tolerances for Monte Carlo
 values are about five standard deviations of this noise, measured by repeated runs
@@ -100,9 +113,10 @@ Carlo interval by no more than the numerical tolerance δ (JCGM 101 8.1.3):
 * d_low = |y − U − y_low|, d_high = |y + U − y_high|;
 * validated if d_low ≤ δ and d_high ≤ δ.
 
-n_dig is set by `"validation_ndig"` (default 2). u(y) is that of the Monte Carlo method; where the output
-quantity has no finite variance (4.6) there is none, and δ is formed from u_c(y) of the GUM uncertainty
-framework, which the report says.
+n_dig is set by `"validation_ndig"` (default 2). u(y) is that of the Monte Carlo method. Where the output
+quantity has no finite variance (4.6) there is none, and where the trials do not determine it (warning
+`imprecise_standard_uncertainty`, 4.6) another run would give another: in both cases δ is formed from u_c(y)
+of the GUM uncertainty framework, which the report says.
 
 The rule supposes Monte Carlo results that are themselves established: JCGM 101 8.2 asks for them to a
 numerical tolerance of δ/5. Without that the verdict is that of the random numbers. JCGM 101 9.2.3.4 shows
@@ -119,23 +133,31 @@ the standard error s of the Monte Carlo endpoint, and gives one of three verdict
 | not validated | one is beyond it: d > δ where 2s ≤ δ/5, d − 2s > δ otherwise |
 | inconclusive | neither is shown: a difference lies within 2s of δ, or the trials are too few for a standard error |
 
-Where the Monte Carlo results meet the requirement of 8.2 this is the rule of 8.1.3 as printed. The report
-prints δ, d_low, d_high, the standard errors and the verdict; the machine-readable results give them under
-`validation`, with `verdict` (`validated`, `not_validated` or `inconclusive`; `validated` is `true` for the
-first only).
+Where the Monte Carlo results meet the requirement of 8.2 this is the rule of 8.1.3 as printed. A difference
+no larger than the rounding error of the two results, 64 ε Σ|c_i u(x_i)| with ε = 2.2 × 10⁻¹⁶, is within
+the tolerance whatever δ is: two results that are zero to rounding agree, also where u(y), and with it δ, is
+zero. The report prints δ, d_low, d_high, the standard errors and the verdict; the machine-readable results
+give them under `validation`, with `verdict` (`validated`, `not_validated` or `inconclusive`; `validated` is
+`true` for the first only).
 
 A comparison that is **inconclusive** is no evidence against the GUM result. The statement of the reported
 result is unchanged, and the result carries the warning `validation_inconclusive` (3.9), which names what
-would decide the comparison: more trials (the adaptive procedure with `"tolerance_divisor": 5` runs until the
-requirement of 8.2 is met), the probabilistically symmetric interval where the output distribution is
-symmetric, or one significant digit, for which δ is ten times larger.
+would decide the comparison. It estimates the number of trials at which a verdict is expected, from the
+standard errors of this run and the rate at which they fall — M^(−1/2) for the probabilistically symmetric
+interval, M^(−1/3) for the shortest (4.3) — and advises to give that number as a fixed number of trials; a
+number above 10⁹ is stated as more than a run can hold. Where the shortest interval was asked for it names
+the probabilistically symmetric interval, which estimates the same interval for a symmetric output
+distribution with much smaller standard errors, and where more than one significant digit was asked for it
+names fewer digits (δ is ten times larger for one digit less). The adaptive procedure is not the remedy for
+the shortest interval: its rule does not bound these standard errors (4.2).
 
 For a result that is **not validated** JCGM 101 8.1.1 advises that "consideration should be given to using MCM
 or another appropriate approach instead". The program does not decide this for the user: the statement of the
 reported result still gives y ± U of the GUM uncertainty framework, followed by a sentence that says that the
-Monte Carlo method does not validate the interval, names the endpoint that differs, cites the advice and gives
-the Monte Carlo result; the result also carries the warning `not_validated` (3.9). The same holds for several
-output quantities (13.4).
+Monte Carlo method does not validate the interval, cites the advice and gives the Monte Carlo result: its
+estimate, its standard uncertainty and its coverage interval with the coverage probability of that interval.
+The result also carries the warning `not_validated` (3.9), which gives the two differences and δ and names
+the endpoint that differs. The same holds for several output quantities (13.4).
 
 With two significant digits the comparison is strict. Of the 113 measurement models of the example library
 whose GUM result is compared with the Monte Carlo method, 15 are validated, 58 are not validated — 47 of
@@ -178,13 +200,23 @@ finds heavy tails produced by the model. For ν = 4 the slowdown is only logarit
 `tools/research/heavy_tail_convergence.py` measures these rates; `docs/research/robustness.md` gives the
 table.
 
+What the report gives follows the moments that exist. Without a finite variance the standard uncertainty is
+marked as a number that does not converge, the half-width of the interval about the estimate is given
+without the ratio U/u, and the tolerance of the comparison with the GUM result is formed from u_c(y) (4.4).
+Without an expectation (ν ≤ 1) the estimate and the half-width about it are marked as well, and the median
+is given. With the third warning the standard uncertainty is a number that another run would give
+differently: it is marked as not determined by the trials, the ratio U/u is left out, the statement of the
+result does not give it, and the tolerance of the comparison is formed from u_c(y) too.
+
 For ν ≤ 2 the model is examined as well, because a model can bound what such an input contributes: arctan(X),
 or a saturating response, has a finite variance whatever the tails of X. The program evaluates the model far
 out in both tails of the input (10⁶ to 10¹² scale parameters from the estimate, with the other inputs at their
 estimates and one standard uncertainty to either side) and gives the warning when the model value keeps
-growing there at least as |ξ|^(ν/2), the rate at which the variance diverges. For the inputs of a model with
-several output quantities this examination is not made, and the message states the condition instead. A
-t-distribution with fewer than one degree of freedom (a `t` input with `dof` below 1) is sampled as any
+growing there at least as |ξ|^(ν/2), the rate at which the variance diverges. At each distance the largest
+change over 64 nearby points is taken, so that a model that oscillates is judged by its envelope: X·sin X
+passes the tails on although it has zeros at every distance, and sin X does not. For the inputs of a model
+with several output quantities this examination is not made, and the message states the condition instead.
+A t-distribution with fewer than one degree of freedom (a `t` input with `dof` below 1) is sampled as any
 other.
 
 The warnings are found from the inputs and from the sample; a condition that neither shows is not reported.

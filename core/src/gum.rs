@@ -159,6 +159,25 @@ pub enum GumWarning {
     /// assumes. Found by solving the model away from the estimates
     /// ([`crate::multivariate::MultivariateGum::warnings`]).
     NotLinear { inputs: Vec<String>, deviation: f64, ratio: f64 },
+    /// The model is evaluated with a rounding error of up to about `error`
+    /// (`ratio` times u_c(y), more than a tenth): floating-point numbers carry
+    /// about 16 significant digits, and where large terms cancel in the model,
+    /// or an estimate is large against its uncertainty, what is left of them
+    /// is of the size of the uncertainty. With `at_estimates` the arithmetic
+    /// of the model loses the digits at the estimates, and with them the
+    /// estimate y. Without, the model is evaluated accurately, but its
+    /// arguments are not what was meant: an estimate is rounded to a
+    /// floating-point number when it is read, and so is every value x_i + δ
+    /// of the Monte Carlo method, by an amount that is not small against
+    /// u(x_i). The bound is a running error bound of the first order
+    /// ([`crate::expr::Expr::eval_with_rounding`]).
+    ModelRounding { error: f64, ratio: f64, at_estimates: bool },
+    /// The model has no finite value when `inputs` (empty: the uncertain
+    /// inputs together) lie one standard uncertainty, or half of one, from
+    /// their estimates, at values inside the ranges of their distributions.
+    /// The law of propagation of uncertainty uses the model at the estimates
+    /// only and does not show this.
+    UndefinedNearEstimates { inputs: Vec<String> },
 }
 
 impl std::fmt::Display for GumWarning {
@@ -254,6 +273,46 @@ impl std::fmt::Display for GumWarning {
                      give when {who} by one standard uncertainty: the model is not linear over the uncertainties of \
                      the inputs, which the law of propagation of uncertainty assumes — use the Monte Carlo method",
                     format_significant(*deviation, 4)
+                )
+            }
+            GumWarning::ModelRounding { error, ratio, at_estimates } => {
+                let size = format!("{ratio:.2} u_c(y)");
+                if *at_estimates {
+                    write!(
+                        f,
+                        "the value of the model is computed with a rounding error of up to about {} ({size}): \
+                         large terms cancel in the model, and floating-point numbers carry about 16 significant \
+                         digits. The estimate and the model values of the Monte Carlo method are uncertain by \
+                         this amount — write the model so that the large terms cancel first, for example in \
+                         differences from a reference value",
+                        format_significant(*error, 2)
+                    )
+                } else {
+                    write!(
+                        f,
+                        "the estimates of the inputs are so large against their uncertainties that \
+                         floating-point numbers do not resolve the uncertainties: the estimates as they are read, \
+                         and the values near them, are rounded, which changes the model value by up to about {} \
+                         ({size}). The estimate and the model values of the Monte Carlo method are uncertain by \
+                         this amount; u_c(y) is not affected — express the inputs as differences from a reference \
+                         value",
+                        format_significant(*error, 2)
+                    )
+                }
+            }
+            GumWarning::UndefinedNearEstimates { inputs } => {
+                let who = match inputs.len() {
+                    0 => "the inputs lie".to_string(),
+                    1 => format!("{} lies", inputs[0]),
+                    _ => format!("{} lie", inputs.join(" and ")),
+                };
+                write!(
+                    f,
+                    "the model has no finite value when {who} one standard uncertainty or less from the \
+                     estimates, at values that the input quantities can take: the law of propagation of \
+                     uncertainty uses the model at the estimates only and does not show this — the model or the \
+                     distributions of the inputs need to be revised (the Monte Carlo method stops at a trial \
+                     without a finite model value)"
                 )
             }
         }
@@ -354,10 +413,17 @@ fn truncated_dof(nu: f64) -> f64 {
 /// 4 × 10¹⁴ and u = 0.07 has model values that are multiples of 1/16, and
 /// their differences are not terms of the model.
 ///
+/// A third kind is the rounding inside the model: where large terms cancel in
+/// it, (X + 10⁹) − 10⁹, the value carries the rounding of the large terms,
+/// whatever the size of the result. `rounding` gives a bound on it at a point
+/// ([`crate::expr::Expr::eval_with_rounding`]); a bound that is not finite is
+/// not used.
+///
 /// Returns the inputs of the direction (empty for a pattern of all inputs)
 /// and the size of the term.
 pub(crate) fn beyond_second_order(
     f: &dyn Fn(&[f64]) -> f64,
+    rounding: &dyn Fn(&[f64]) -> f64,
     x: &[f64],
     u: &[f64],
     correlation: &[Vec<f64>],
@@ -367,6 +433,8 @@ pub(crate) fn beyond_second_order(
     if active.is_empty() || !y.is_finite() {
         return None;
     }
+    let known = |e: f64| if e.is_finite() { e } else { 0.0 };
+    let e_y = known(rounding(x));
     let mut shifted = x.to_vec();
     let slope = partial_slopes(f, x, u, y);
     let mut best: Option<(Vec<usize>, f64)> = None;
@@ -376,23 +444,62 @@ pub(crate) fn beyond_second_order(
             for &(i, step) in &members {
                 shifted[i] += t * step * u[i];
             }
-            f(&shifted)
+            (f(&shifted), known(rounding(&shifted)))
         };
-        let (p1, m1, p2, m2) = (at(1.0), at(-1.0), at(0.5), at(-0.5));
+        let ((p1, e_p1), (m1, e_m1), (p2, e_p2), (m2, e_m2)) = (at(1.0), at(-1.0), at(0.5), at(-0.5));
         if !(p1.is_finite() && m1.is_finite() && p2.is_finite() && m2.is_finite()) {
             continue;
         }
         let odd = 4.0 / 3.0 * (0.5 * (p1 - m1) - (p2 - m2));
         let even = 4.0 / 3.0 * ((0.5 * (p1 + m1) - y) - 4.0 * (0.5 * (p2 + m2) - y));
-        // Differences of model values: what is below their rounding error is not a term of the model.
+        // Differences of model values: what is below their rounding error is not a term of the model. The even
+        // combination weighs the values with 2/3, 2/3, 8/3, 8/3 and 4 (the odd one with less).
         let noise = 1e3 * f64::EPSILON * [p1, m1, p2, m2, y].iter().fold(0.0_f64, |a, v| a.max(v.abs()))
-            + argument_rounding(&members, x, u, |i| slope[i]);
+            + argument_rounding(&members, x, u, |i| slope[i])
+            + 2.0 / 3.0 * (e_p1 + e_m1)
+            + 8.0 / 3.0 * (e_p2 + e_m2)
+            + 4.0 * e_y;
         let term = odd.abs().max(even.abs());
         if term > noise && best.as_ref().map_or(true, |b| term > b.1) {
             best = Some((label, term));
         }
     }
     best
+}
+
+/// A direction of [`probe_directions`] in which the model has no finite value
+/// at one standard uncertainty from the estimates, or at half of one, although
+/// every input is then at a value that it can take (`inside`: strictly within
+/// the range of its distribution). Directions of one input come first.
+/// Returns the inputs of the direction (empty for a pattern of all inputs).
+pub(crate) fn undefined_near(
+    f: &dyn Fn(&[f64]) -> f64,
+    inside: &dyn Fn(usize, f64) -> bool,
+    x: &[f64],
+    u: &[f64],
+    correlation: &[Vec<f64>],
+) -> Option<Vec<usize>> {
+    let active: Vec<usize> = (0..x.len()).filter(|&i| u[i] > 0.0 && u[i].is_finite()).collect();
+    let mut shifted = x.to_vec();
+    for (members, label) in probe_directions(&active, correlation) {
+        for t in [1.0, -1.0, 0.5, -0.5] {
+            shifted.copy_from_slice(x);
+            for &(i, step) in &members {
+                shifted[i] += t * step * u[i];
+            }
+            if members.iter().all(|&(i, _)| inside(i, shifted[i])) && !f(&shifted).is_finite() {
+                return Some(label);
+            }
+        }
+    }
+    None
+}
+
+/// What the rounding of the arguments of the model contributes to a model value near the estimates: an input
+/// value x_i + δ is a floating-point number, off by up to ε|x_i|/2 from the value meant, and the model passes
+/// this on with its slope (see [`partial_slopes`]).
+fn input_rounding(x: &[f64], u: &[f64], slope: &[f64]) -> f64 {
+    0.5 * f64::EPSILON * (0..x.len()).filter(|&i| u[i] > 0.0).map(|i| slope[i] * x[i].abs()).sum::<f64>()
 }
 
 /// |f(x ± u_i e_i) − y|/u_i, the larger of the two: the slope of the model in each input over one standard
@@ -691,6 +798,10 @@ pub fn kragten(model: &Model) -> Result<Kragten, UncError> {
 /// about nonlinearity.
 pub const BEYOND_SECOND_ORDER_SHARE: f64 = 0.1;
 
+/// Share of u_c(y) above which the rounding error of the model values is
+/// reported ([`GumWarning::ModelRounding`]).
+pub const MODEL_ROUNDING_SHARE: f64 = 0.1;
+
 /// Applies the GUM uncertainty framework to a model.
 pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncError> {
     let n = model.n_inputs();
@@ -899,7 +1010,33 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
             .filter(|&i| u[i] > 0.0 && (0..n).any(|j| u[j] > 0.0 && curved_with(i, j)))
             .map(|i| model.inputs[i].name.clone())
             .collect();
-        if !curved.is_empty() {
+        // Curvature in single inputs can still cancel over their joint distribution: X1² − X2² with r = 1 and
+        // equal uncertainties is constant although it is curved in each input and in each pair of the sums
+        // above. What decides is the variance of the second-order terms, ½ tr((HΣ)²), which is zero exactly
+        // when the quadratic form of the second derivatives vanishes wherever the inputs can be. With
+        // A_ij = ∂²f/∂x_i∂x_j u(x_i) u(x_j) and the correlation matrix R it is ½ tr((AR)²); A is divided by
+        // its largest element, so that the test does not depend on the size of the uncertainties (the
+        // variance itself underflows for u = 10⁻¹⁰⁰).
+        let uncertain: Vec<usize> = (0..n).filter(|&i| u[i] > 0.0).collect();
+        let m = uncertain.len();
+        let a: Vec<Vec<f64>> = uncertain
+            .iter()
+            .map(|&i| uncertain.iter().map(|&j| first[i].diff(j).eval(&x) * u[i] * u[j]).collect())
+            .collect();
+        let size = a.iter().flatten().map(|v| v.abs()).fold(0.0_f64, f64::max);
+        let cancels = size > 0.0 && size.is_finite() && {
+            let r = |p: usize, q: usize| if p == q { 1.0 } else { model.correlation[uncertain[p]][uncertain[q]] };
+            // (AR)_pq / size
+            let ar: Vec<Vec<f64>> = (0..m)
+                .map(|p| {
+                    (0..m).map(|q| exact_sum(&(0..m).map(|k| a[p][k] / size * r(k, q)).collect::<Vec<_>>())).collect()
+                })
+                .collect();
+            let terms: Vec<f64> =
+                (0..m).flat_map(|p| (0..m).map(move |q| (p, q))).map(|(p, q)| ar[p][q] * ar[q][p]).collect();
+            exact_sum(&terms).abs() <= 1e-12
+        };
+        if !curved.is_empty() && !cancels {
             if options.higher_order {
                 warnings.push(GumWarning::HigherOrderTermsAlone { inputs: curved });
             } else if !warnings.iter().any(|w| matches!(w, GumWarning::ZeroSensitivity { .. })) {
@@ -961,6 +1098,7 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
     let mut change = 0.0_f64;
     let uncertain: Vec<usize> = (0..n).filter(|&i| u[i] > 0.0 && u[i].is_finite()).collect();
     let slope = partial_slopes(&|v| model.evaluate(v), &x, &u, y);
+    let e_y = Some(model.rounding_error(&x)).filter(|e| e.is_finite()).unwrap_or(0.0);
     for i in 0..n {
         if u[i] == 0.0 {
             continue;
@@ -974,6 +1112,8 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
         };
         let mut d = 0.0_f64;
         let mut size = y.abs();
+        // Rounding inside the model at the displaced points (see `beyond_second_order`).
+        let mut inside = 0.0_f64;
         for sign in [-1.0, 1.0] {
             let mut shifted = x.clone();
             for &(k, step) in &members {
@@ -983,11 +1123,13 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
             if v.is_finite() {
                 d = d.max((v - y).abs());
                 size = size.max(v.abs());
+                let e = model.rounding_error(&shifted);
+                inside = inside.max(if e.is_finite() { e } else { 0.0 });
             }
         }
         // A change within the rounding of the model values and of their arguments is not a dependence (it
         // matters where u_c(y) is zero and any change exceeds a tenth of it).
-        let noise = 1e3 * f64::EPSILON * size + argument_rounding(&members, &x, &u, |k| slope[k]);
+        let noise = 1e3 * f64::EPSILON * size + argument_rounding(&members, &x, &u, |k| slope[k]) + inside + e_y;
         // What the sensitivity coefficients and the second derivatives give for this displacement.
         let linear: f64 = members.iter().map(|&(k, step)| c[k] * (step * u[k])).sum();
         let mut quadratic = 0.0;
@@ -1012,7 +1154,9 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
 
     // Terms of the third or a higher order, which neither the first-order evaluation nor the higher-order
     // terms of the GUM 5.1.2 note contain.
-    if let Some((members, term)) = beyond_second_order(&|v| model.evaluate(v), &x, &u, &model.correlation, y) {
+    let found =
+        beyond_second_order(&|v| model.evaluate(v), &|v| model.rounding_error(v), &x, &u, &model.correlation, y);
+    if let Some((members, term)) = found {
         let names: Vec<String> = members.iter().map(|&i| model.inputs[i].name.clone()).collect();
         let reported = names.len() == 1 && unseen_names.contains(&names[0]);
         if term > BEYOND_SECOND_ORDER_SHARE * uc && !reported {
@@ -1021,6 +1165,28 @@ pub fn evaluate(model: &Model, options: &GumOptions) -> Result<GumResult, UncErr
                 term,
                 ratio: if uc > 0.0 { term / uc } else { f64::INFINITY },
             });
+        }
+    }
+
+    // The model has no value at inputs that lie a standard uncertainty from the estimates.
+    let inside = |i: usize, v: f64| {
+        let (low, high) = model.inputs[i].distribution.support();
+        v > low && v < high
+    };
+    if let Some(members) = undefined_near(&|v| model.evaluate(v), &inside, &x, &u, &model.correlation) {
+        warnings.push(GumWarning::UndefinedNearEstimates {
+            inputs: members.iter().map(|&i| model.inputs[i].name.clone()).collect(),
+        });
+    }
+
+    // Rounding inside the model that is not small against u_c(y): of the value at the estimates, or of values
+    // at inputs near the estimates only.
+    if uc > 0.0 {
+        let near = e_y + input_rounding(&x, &u, &slope);
+        if e_y > MODEL_ROUNDING_SHARE * uc {
+            warnings.push(GumWarning::ModelRounding { error: e_y, ratio: e_y / uc, at_estimates: true });
+        } else if near > MODEL_ROUNDING_SHARE * uc {
+            warnings.push(GumWarning::ModelRounding { error: near, ratio: near / uc, at_estimates: false });
         }
     }
 
@@ -1270,8 +1436,9 @@ mod tests {
     fn third_and_fourth_order_terms_are_measured_without_derivatives() {
         let independent =
             |n: usize| (0..n).map(|i| (0..n).map(|j| f64::from(u8::from(i == j))).collect()).collect::<Vec<Vec<f64>>>();
-        let term =
-            |f: &dyn Fn(&[f64]) -> f64, x: &[f64], u: &[f64]| beyond_second_order(f, x, u, &independent(x.len()), f(x));
+        let term = |f: &dyn Fn(&[f64]) -> f64, x: &[f64], u: &[f64]| {
+            beyond_second_order(f, &|_| 0.0, x, u, &independent(x.len()), f(x))
+        };
         // x1²·x2 at the origin: along (1, 1) the model is t³.
         let (inputs, size) = term(&|x| x[0] * x[0] * x[1], &[0.0, 0.0], &[1.0, 1.0]).unwrap();
         assert_eq!(inputs, [0, 1]);

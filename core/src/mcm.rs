@@ -241,15 +241,28 @@ pub(crate) fn student_warning(name: &str, dof: f64, examined: bool, no_expectati
 /// The density of the input falls as |ξ|^−(ν+1): E[f(ξ)²] diverges when |f|
 /// grows at least as |ξ|^(ν/2), and is finite when the model bounds the input
 /// (arctan, a saturating response) or grows more slowly (a logarithm). The
-/// growth is read from model values far in both tails: 10⁶, 10⁸, 10¹⁰, 10¹¹
-/// and 10¹² scale parameters from the estimate; the change of the model value
-/// must not decrease along them, and its exponent over the last decade is
-/// compared with ν/2. The other inputs are at their estimates and at their
-/// estimates plus and minus one standard uncertainty, since a product X·Z
-/// with z = 0 does not grow at the estimates. A model value that is not
-/// finite there counts as growth. This is a probe: a model that starts to
-/// grow beyond 10¹² scale parameters is not found, and the check of the model
-/// values themselves ([`McmWarning::ImpreciseStandardUncertainty`]) remains.
+/// growth is read from model values far in both tails, at about 10⁶, 10⁸,
+/// 10¹⁰, 10¹¹ and 10¹² scale parameters from the estimate. A model that grows
+/// need not do so steadily (ξ·sin ξ has zeros at every distance), so that at
+/// each distance the largest change of the model value over 64 points is
+/// taken: the envelope of the model. The points lie within 0.4 % of the
+/// distance, so that a power of ξ changes little over them, at positions
+/// from a fixed pseudo-random sequence, which share no period with the
+/// model (positions in arithmetic progression did, for one scale in some
+/// hundreds). The envelope must be larger at 10¹² than at 10⁶, and its
+/// exponent over the last decade is compared with ν/2: a hundredth below it
+/// is allowed, which the envelope of 64 points resolves (in the 1 000
+/// settings of estimate and scale of the unit test, ξ·sin ξ with ν = 2 and
+/// √|ξ|·sin ξ with ν = 1 were found every time, and sin ξ and √|ξ|·sin ξ
+/// with ν = 1.5 never; with five points a quarter of the first two were
+/// missed). The other inputs are at their estimates and at their estimates
+/// plus and minus one standard uncertainty, since a product X·Z with z = 0
+/// does not grow at the estimates. A model value that is not finite there
+/// counts as growth. This is a probe: a model that starts to grow beyond 10¹²
+/// scale parameters is not found, nor is a pole of the model within the range
+/// of the input (1/(1 + ξ)), where the variance is infinite whatever the
+/// tails; for these the check of the model values themselves
+/// ([`McmWarning::ImpreciseStandardUncertainty`]) remains.
 pub(crate) fn inherits_infinite_variance(
     f: &dyn Fn(&[f64]) -> f64,
     x: &[f64],
@@ -259,6 +272,22 @@ pub(crate) fn inherits_infinite_variance(
     nu: f64,
 ) -> bool {
     const DISTANCES: [f64; 5] = [1e6, 1e8, 1e10, 1e11, 1e12];
+    // Points near each distance: the distance itself and 63 more within 0.4 % beyond it (splitmix64, seed 1).
+    let mut state = 1_u64;
+    let near: Vec<f64> = (0..64)
+        .map(|k| {
+            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = state;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^= z >> 31;
+            if k == 0 {
+                1.0
+            } else {
+                1.0 + 0.004 * ((z >> 11) as f64 / (1_u64 << 53) as f64)
+            }
+        })
+        .collect();
     // A bounded model changes by a vanishing fraction over the last decade: its exponent is zero.
     let exponent = (0.5 * nu - 0.01).max(0.005);
     let mut at = x.to_vec();
@@ -272,16 +301,20 @@ pub(crate) fn inherits_infinite_variance(
             continue;
         }
         for sign in [1.0, -1.0] {
-            let mut change = [0.0; 5];
+            let mut change = [0.0_f64; 5];
             for (c, t) in change.iter_mut().zip(DISTANCES) {
-                at[i] = x[i] + sign * t * scale;
-                *c = (f(&at) - base).abs();
+                for near in &near {
+                    at[i] = x[i] + sign * t * near * scale;
+                    let d = (f(&at) - base).abs();
+                    // Not finite: kept as such (a comparison with NaN would lose it).
+                    *c = if d.is_finite() && c.is_finite() { c.max(d) } else { f64::INFINITY };
+                }
             }
             at[i] = x[i];
             if change.iter().any(|c| !c.is_finite()) {
                 return true;
             }
-            let grows = change.windows(2).all(|w| w[1] >= w[0]) && change[4] > change[3];
+            let grows = change[4] > change[0] && change[4] > change[3];
             if grows && (change[3] == 0.0 || (change[4] / change[3]).log10() >= exponent) {
                 return true;
             }
@@ -453,7 +486,7 @@ impl Sampler {
                 }
             }
             let names: Vec<&str> = members.iter().map(|&i| model.inputs[i].name.as_str()).collect();
-            let mut l = cholesky(&r).ok_or_else(|| {
+            let mut l = cholesky_of_correlations(&r).ok_or_else(|| {
                 UncError::InvalidCorrelation(format!(
                     "the covariance matrix of {} is not positive definite [JCGM 101 C.5.2 note 2]",
                     names.join(", ")
@@ -519,14 +552,36 @@ impl Sampler {
 /// few digits and may miss positive semi-definiteness by their rounding. A
 /// pivot is taken as zero only within the rounding error of its own
 /// evaluation, v_ii − Σ l_ik², a few units in the last place per term
-/// (64·n·ε, 3 × 10⁻¹⁴ for two quantities): r = 1 − 10⁻¹³ leaves the pivot
-/// 1 − r² = 2 × 10⁻¹³, which is not zero.
+/// (64·n·ε, 3 × 10⁻¹⁴ for two quantities): for exactly dependent quantities
+/// with standard deviations that are not powers of two it comes out as up to
+/// 4 ε (measured over 2 × 10⁵ covariance matrices of two to six quantities).
+///
+/// The inputs of a model are sampled with the factor of their correlation
+/// matrix, where that margin is not needed ([`cholesky_of_correlations`]).
 pub fn cholesky(v: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
+    cholesky_with(v, 64.0)
+}
+
+/// The factor of a correlation matrix (unit diagonal).
+///
+/// A coefficient of exactly ±1 leaves the pivot 1 − r² exactly zero here, with
+/// no rounding to allow for, so that a pivot is taken as zero only below
+/// 4·n·ε: r = 1 − 10⁻¹⁴ leaves 2 × 10⁻¹⁴, known to 0.3 % (the rounding of r²,
+/// ε/4), and is sampled as given. The limit this sets: a coefficient closer
+/// to ±1 than about 9 × 10⁻¹⁶ (two quantities), which is ±1 to fifteen
+/// significant digits, is sampled as ±1, and just above it the variance
+/// that the coefficient leaves is known to 3 % (the standard deviation to
+/// 1.5 %). The guide states the limit (4.1).
+pub(crate) fn cholesky_of_correlations(r: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
+    cholesky_with(r, 4.0)
+}
+
+fn cholesky_with(v: &[Vec<f64>], units: f64) -> Option<Vec<Vec<f64>>> {
     let n = v.len();
     if v.iter().flatten().any(|e| !e.is_finite()) {
         return None;
     }
-    let zero = 64.0 * n as f64 * f64::EPSILON;
+    let zero = units * n as f64 * f64::EPSILON;
     // √ of a negative variance is NaN: `max` then leaves the smallest positive number, and the pivot is rejected.
     let sd: Vec<f64> = (0..n).map(|i| v[i][i].sqrt()).collect();
     let mut l = vec![vec![0.0; n]; n];
@@ -777,6 +832,56 @@ fn summarize(values: &mut [f64], p: f64, kind: IntervalKind) -> RunSummary {
     RunSummary { mean, sd, low, high }
 }
 
+/// Σ(v − c) and Σ(v − c)² over the values, both compensated.
+fn sums_about(values: &[f64], c: f64) -> (f64, f64) {
+    let add = |sum: &mut f64, comp: &mut f64, v: f64| {
+        let t = *sum + v;
+        *comp += if sum.abs() >= v.abs() { (*sum - t) + v } else { (v - t) + *sum };
+        *sum = t;
+    };
+    let (mut s1, mut c1, mut s2, mut c2) = (0.0, 0.0, 0.0, 0.0);
+    for &v in values {
+        let d = v - c;
+        add(&mut s1, &mut c1, d);
+        add(&mut s2, &mut c2, d * d);
+    }
+    (s1 + c1, s2 + c2)
+}
+
+/// The mean and the standard deviation of `n` values from the sums of [`sums_about`] of their batches about one
+/// reference value `c`.
+fn pooled_mean_and_sd(sums: &[(f64, f64)], c: f64, n: usize) -> (f64, f64) {
+    let n = n as f64;
+    let s1 = accurate_sum(&sums.iter().map(|s| s.0).collect::<Vec<_>>());
+    let s2 = accurate_sum(&sums.iter().map(|s| s.1).collect::<Vec<_>>());
+    (c + s1 / n, ((s2 - s1 / n * s1) / (n - 1.0)).sqrt())
+}
+
+/// The numerical tolerance of the standard deviation of all values so far [JCGM 101 7.9.4 h), i)], as
+/// `numerical_tolerance(mean_and_sd(values).1, ndig)` gives it, without a pass over all values after every
+/// batch (which made the run time of the procedure grow with the square of the number of trials).
+///
+/// The tolerance is a step function of the standard deviation. The standard deviation pooled from the sums of
+/// the batches about a reference value near the mean differs from that of the two-pass formula by rounding
+/// only: its own, a few parts in 10¹⁵ (10¹² where the reference lies far from the mean), and the term
+/// (ε|ȳ|/2s)² that the rounded mean adds to the two-pass sum of squares. Where the pooled value lies further
+/// from a step than these allow, with a margin of a thousand, the tolerance is that of the pooled value;
+/// otherwise the values are summed as before.
+fn tolerance_of_all(sums: &[(f64, f64)], c: f64, values: &[f64], ndig: u32) -> f64 {
+    const MARGIN: f64 = 1e-9;
+    let (mean, pooled) = pooled_mean_and_sd(sums, c, values.len());
+    // The squares neither overflowed nor lost digits to underflow, and (ε|ȳ|/s)² is below 10⁻¹².
+    let resolved = pooled > 1e-140 && pooled < 1e140 && pooled > 1e6 * f64::EPSILON * mean.abs();
+    if resolved {
+        let (below, above) =
+            (numerical_tolerance(pooled * (1.0 - MARGIN), ndig), numerical_tolerance(pooled * (1.0 + MARGIN), ndig));
+        if below == above {
+            return below;
+        }
+    }
+    numerical_tolerance(mean_and_sd(values).1, ndig)
+}
+
 /// Standard deviation of the average of h values [JCGM 101 7.9.4 g)].
 fn sd_of_average(v: &[f64]) -> f64 {
     let h = v.len() as f64;
@@ -828,6 +933,8 @@ pub fn evaluate(model: &Model, options: &McmOptions) -> Result<McmResult, UncErr
                 )));
             }
             let mut stats: Vec<RunSummary> = Vec::new();
+            // Σ(v − c) and Σ(v − c)² of every batch about the mean c of the first one.
+            let mut sums: Vec<(f64, f64)> = Vec::new();
             let mut chunk = Vec::with_capacity(m);
             let mut converged = false;
             let mut delta = 0.0;
@@ -836,13 +943,13 @@ pub fn evaluate(model: &Model, options: &McmOptions) -> Result<McmResult, UncErr
                 runner.run(m, &mut chunk)?;
                 values.extend_from_slice(&chunk);
                 stats.push(summarize(&mut chunk, p, options.interval));
+                sums.push(sums_about(&chunk, stats[0].mean));
                 if stats.len() >= 2 {
                     let s_y = sd_of_average(&stats.iter().map(|s| s.mean).collect::<Vec<_>>());
                     let s_u = sd_of_average(&stats.iter().map(|s| s.sd).collect::<Vec<_>>());
                     let s_lo = sd_of_average(&stats.iter().map(|s| s.low).collect::<Vec<_>>());
                     let s_hi = sd_of_average(&stats.iter().map(|s| s.high).collect::<Vec<_>>());
-                    let (_, u_all) = mean_and_sd(&values);
-                    delta = numerical_tolerance(u_all, ndig) / tolerance_divisor;
+                    delta = tolerance_of_all(&sums, stats[0].mean, &values, ndig) / tolerance_divisor;
                     if [s_y, s_u, s_lo, s_hi].iter().all(|s| 2.0 * s <= delta) {
                         converged = true;
                         break;
@@ -998,6 +1105,24 @@ pub fn compare(d: f64, tolerance: f64, s: Option<f64>) -> Comparison {
     }
 }
 
+/// By what factor the number of trials has to grow for a comparison that shows nothing ([`Comparison::Unclear`])
+/// to be decided, as far as the standard error s measured so far tells. The comparison is decided when 2s ≤ δ/5
+/// or when 2s is below the distance of the difference from the tolerance ([`compare`]): s has to fall to the
+/// larger of δ/10 and |d − δ|/2. A standard error falls as M^(−1/2), `power` = 2, except for the endpoints of
+/// the shortest coverage interval, which are found where the density is the same at both ends and converge as
+/// M^(−1/3), `power` = 3 (the cube-root asymptotics of Kim and Pollard, Ann. Statist. 18 (1990) 191). `None`
+/// for a comparison that is decided, or where nothing can be said (no standard error, a tolerance of zero).
+///
+/// This is an estimate: the difference d itself moves by about s as the trials grow.
+pub fn trials_factor(d: f64, tolerance: f64, s: Option<f64>, power: f64) -> Option<f64> {
+    let s = s?;
+    if compare(d, tolerance, Some(s)) != Comparison::Unclear || !(d.is_finite() && s.is_finite()) {
+        return None;
+    }
+    let target = (tolerance / 10.0).max((d - tolerance).abs() / 2.0);
+    (target > 0.0 && s > target).then(|| (s / target).powf(power))
+}
+
 /// The verdict of several comparisons: not validated if one is beyond its
 /// tolerance, validated if all are within, inconclusive otherwise.
 pub fn verdict_of(comparisons: &[Comparison]) -> Verdict {
@@ -1016,8 +1141,13 @@ pub struct Validation {
     pub ndig: u32,
     pub tolerance: f64,
     /// True when δ is formed from u_c(y) of the GUM uncertainty framework
-    /// because the Monte Carlo standard uncertainty does not exist.
+    /// because the Monte Carlo standard uncertainty does not exist, or
+    /// because the trials do not determine it (`uncertainty_imprecise`).
     pub tolerance_from_gum: bool,
+    /// True when the Monte Carlo standard uncertainty exists as far as the
+    /// inputs show, but the model values do not determine it to 1 %
+    /// ([`McmWarning::ImpreciseStandardUncertainty`]).
+    pub uncertainty_imprecise: bool,
     pub d_low: f64,
     pub d_high: f64,
     /// Standard errors of the endpoints of the Monte Carlo interval that is
@@ -1028,29 +1158,61 @@ pub struct Validation {
     pub validated: bool,
 }
 
+impl Validation {
+    /// Estimate of the number of trials at which an inconclusive comparison is expected to show a verdict, from
+    /// the standard errors of the endpoints at `trials` trials ([`trials_factor`]). `None` when the comparison
+    /// is decided or the standard errors are not known.
+    pub fn trials_for_verdict(&self, trials: usize, kind: IntervalKind) -> Option<f64> {
+        let (s_low, s_high) = self.endpoint_errors?;
+        let power = match kind {
+            IntervalKind::Symmetric => 2.0,
+            IntervalKind::Shortest => 3.0,
+        };
+        [(self.d_low, s_low), (self.d_high, s_high)]
+            .into_iter()
+            .filter_map(|(d, s)| trials_factor(d, self.tolerance, Some(s), power))
+            .fold(None, |a: Option<f64>, f| Some(a.map_or(f, |a| a.max(f))))
+            .map(|f| trials as f64 * f)
+    }
+}
+
 /// Validates the GUM coverage interval y ± U_p against the MCM interval of
 /// the given kind [JCGM 101 8.1.3]. δ is formed from the MCM u(y) [7.9.4 h)];
 /// where the output quantity has no finite variance, so that this number
 /// grows with the number of trials and stands for nothing, from u_c(y) of
-/// the GUM uncertainty framework. The verdict takes into account how well
-/// the Monte Carlo run determines the endpoints of its interval (see
-/// [`compare`]).
+/// the GUM uncertainty framework. The same holds where the model values do
+/// not determine their standard deviation (a few values far in the tails
+/// carry it, as for 1/X with a denominator whose distribution reaches zero):
+/// a tolerance formed from such a number can be a hundred times the
+/// uncertainty of the GUM uncertainty framework and pass any interval. The
+/// verdict takes into account how well the Monte Carlo run determines the
+/// endpoints of its interval (see [`compare`]).
+///
+/// Differences that are within the rounding of the numbers compared are no
+/// differences: `rounding` is the size below which an endpoint is not
+/// determined by floating-point arithmetic (64 ε times the sum of the
+/// magnitudes of the contributions c_i u(x_i), which bounds what is left
+/// when contributions cancel, as in X1 + X2 + X3 with correlation
+/// coefficients of −1/2, where both methods give zero and the Monte Carlo
+/// values scatter by 10⁻¹⁶).
 pub fn validate_gum(gum: &GumResult, mcm: &McmResult, ndig: u32, kind: IntervalKind) -> Validation {
-    let tolerance_from_gum = !mcm.standard_uncertainty_exists();
+    let uncertainty_imprecise = mcm.standard_uncertainty_exists()
+        && mcm.warnings.iter().any(|w| matches!(w, McmWarning::ImpreciseStandardUncertainty { .. }));
+    let tolerance_from_gum = !mcm.standard_uncertainty_exists() || uncertainty_imprecise;
     let u = if tolerance_from_gum { gum.combined_standard_uncertainty } else { mcm.standard_uncertainty };
     let delta = numerical_tolerance(u, ndig);
     let (lo, hi) = mcm.interval(kind);
     let d_low = (gum.estimate - gum.expanded_uncertainty - lo).abs();
     let d_high = (gum.estimate + gum.expanded_uncertainty - hi).abs();
     let endpoint_errors = mcm.interval_se(kind);
-    let verdict = verdict_of(&[
-        compare(d_low, delta, endpoint_errors.map(|s| s.0)),
-        compare(d_high, delta, endpoint_errors.map(|s| s.1)),
-    ]);
+    let rounding = 64.0 * f64::EPSILON * gum.budget.iter().map(|row| row.contribution.abs()).sum::<f64>();
+    let one = |d: f64, s: Option<f64>| if d <= rounding { Comparison::Within } else { compare(d, delta, s) };
+    let verdict = verdict_of(&[one(d_low, endpoint_errors.map(|s| s.0)), one(d_high, endpoint_errors.map(|s| s.1))]);
     Validation {
         ndig,
         tolerance: delta,
         tolerance_from_gum,
+        uncertainty_imprecise,
         d_low,
         d_high,
         endpoint_errors,
@@ -1087,6 +1249,76 @@ mod tests {
     fn sorted(mut v: Vec<f64>) -> Vec<f64> {
         v.sort_unstable_by(f64::total_cmp);
         v
+    }
+
+    /// The tolerance that the adaptive procedure forms after every batch is that of the standard deviation of
+    /// all values by the two-pass formula, whatever the scale of the values, their distance from zero and their
+    /// tails; where the sums of the batches are used, the standard deviation they give agrees with it to parts
+    /// in 10¹¹.
+    #[test]
+    fn the_tolerance_of_the_adaptive_procedure_is_that_of_all_values() {
+        let (batch, batches) = (1_000, 40);
+        let cases: [(f64, f64, f64); 12] = [
+            (0.0, 1.0, f64::INFINITY),
+            (15.0, 0.3, f64::INFINITY),
+            (1e9, 1.0, f64::INFINITY),
+            (-4e9, 1.0, f64::INFINITY),
+            (1e12, 1.0, f64::INFINITY),
+            (1e15, 1.0, f64::INFINITY),
+            (3.0, 1e-200, f64::INFINITY),
+            (0.0, 1e-200, f64::INFINITY),
+            (0.0, 1e200, f64::INFINITY),
+            (0.0, 1.0, 3.0),
+            (7.0, 2.5, 1.0),
+            (1e6, 1e-3, 0.5),
+        ];
+        let mut used = 0;
+        for (k, &(location, scale, nu)) in cases.iter().enumerate() {
+            let mut rng = crate::rng::Rng::new(100 + k as u64);
+            let (mut values, mut sums, mut reference) = (Vec::new(), Vec::new(), 0.0);
+            for b in 0..batches {
+                let chunk: Vec<f64> = (0..batch)
+                    .map(|_| location + scale * if nu.is_finite() { rng.student_t(nu) } else { rng.normal() })
+                    .collect();
+                if b == 0 {
+                    reference = mean_and_sd(&chunk).0;
+                }
+                sums.push(sums_about(&chunk, reference));
+                values.extend_from_slice(&chunk);
+                let exact = mean_and_sd(&values).1;
+                for ndig in 1..=3 {
+                    assert_eq!(
+                        tolerance_of_all(&sums, reference, &values, ndig),
+                        numerical_tolerance(exact, ndig),
+                        "case {k}, batch {b}, ndig {ndig}"
+                    );
+                }
+                let (mean, pooled) = pooled_mean_and_sd(&sums, reference, values.len());
+                if pooled > 1e-140 && pooled < 1e140 && pooled > 1e6 * f64::EPSILON * mean.abs() {
+                    assert!((pooled / exact - 1.0).abs() < 1e-11, "case {k}, batch {b}: {pooled} {exact}");
+                    used += 1;
+                }
+            }
+        }
+        // The sums are what is used in the ordinary cases: all but the two whose standard deviation is too small
+        // against the values (10¹², 10¹⁵) and the three whose squares would underflow or overflow.
+        assert_eq!(used, 7 * batches);
+
+        // A standard deviation at a step of the tolerance (2 000 values ±a have the standard deviation
+        // a·√(2000/1999)): the values are summed, and the tolerance is theirs.
+        for target in [0.995_f64, 0.9995, 9.95, 1.0, 10.0] {
+            let n = 2_000;
+            let unit = (n as f64 / (n as f64 - 1.0)).sqrt();
+            let values: Vec<f64> = (0..n).map(|i| if i % 2 == 0 { target / unit } else { -target / unit }).collect();
+            let sums: Vec<(f64, f64)> = values.chunks(1_000).map(|c| sums_about(c, 0.0)).collect();
+            for ndig in 1..=3 {
+                assert_eq!(
+                    tolerance_of_all(&sums, 0.0, &values, ndig),
+                    numerical_tolerance(mean_and_sd(&values).1, ndig),
+                    "{target}, ndig {ndig}"
+                );
+            }
+        }
     }
 
     /// The standard error of a quantile is √(a(1 − a)/M)/g(quantile): 0.00845 for the 2.5 % quantile of
@@ -1240,6 +1472,35 @@ mod tests {
         let v = vec![vec![1.0, 0.5, 1.0], vec![0.5, 1.0, 0.5], vec![1.0, 0.5, 1.0]];
         let l = cholesky(&v).unwrap();
         assert_eq!((l[2][2], l[2][1]), (0.0, 0.0));
+        assert_eq!(cholesky_of_correlations(&v).unwrap()[2], [1.0, 0.0, 0.0]);
+    }
+
+    /// A correlation matrix has a unit diagonal, and a coefficient of exactly ±1 leaves a pivot of exactly zero:
+    /// a coefficient that differs from ±1 in its fifteenth digit is used as given.
+    #[test]
+    fn the_factor_of_a_correlation_matrix_uses_a_coefficient_next_to_one_as_given() {
+        for r in [1.0 - 1e-13, 1.0 - 1e-14, -1.0 + 1e-14, 1.0 - 2e-15, 1.0 - 1e-15] {
+            let l = cholesky_of_correlations(&covariance(1.0, 1.0, r)).unwrap();
+            // 1 − r² in rational arithmetic on the number as stored: 2d − d² with d = 1 − |r|, which is exact.
+            let d = 1.0 - r.abs();
+            let exact = (2.0 * d - d * d).sqrt();
+            assert_eq!(l[1][0], r);
+            assert!((l[1][1] / exact - 1.0).abs() < 0.015, "r = {r:e}: {:e} for {exact:e}", l[1][1]);
+        }
+        // Exactly ±1, and ±1 to fifteen digits (four units in the last place).
+        for r in [1.0, -1.0, 1.0 - 4.0 * f64::EPSILON / 2.0, -1.0 + f64::EPSILON] {
+            assert_eq!(cholesky_of_correlations(&covariance(1.0, 1.0, r)).unwrap()[1][1], 0.0, "r = {r:e}");
+        }
+        // Chains of full dependence among several quantities leave exact zeros as well.
+        let v = vec![
+            vec![1.0, -1.0, 0.3, 1.0],
+            vec![-1.0, 1.0, -0.3, -1.0],
+            vec![0.3, -0.3, 1.0, 0.3],
+            vec![1.0, -1.0, 0.3, 1.0],
+        ];
+        let l = cholesky_of_correlations(&v).unwrap();
+        assert_eq!((l[1][1], l[3][3], l[3][2]), (0.0, 0.0, 0.0));
+        assert!((l[2][2] - 0.91_f64.sqrt()).abs() < 1e-15);
     }
 
     #[test]
@@ -1307,5 +1568,43 @@ mod tests {
         assert!(!inherits(&power, &[0.0], &[1.0], 2.0));
         // 1/X is bounded in the tails; its own singularity is another matter (the check of the model values).
         assert!(!inherits(&|x| 1.0 / x[0], &[10.0], &[1.0], 1.0));
+    }
+
+    /// A model that oscillates is judged by its envelope, over estimates and scales of the input: one that
+    /// grows as the tails allow (also exactly at the limit, ξ·sin ξ with ν = 2 and √|ξ|·sin ξ with ν = 1) is
+    /// found, a bounded one and one that grows more slowly are not. The settings are 1 000 pairs of an
+    /// estimate in ±50 and a scale between 10⁻³ and 10³; one in a hundred may go the other way, since the
+    /// envelope is read from 64 points (the count is printed; with the mathematical library of the platform
+    /// the test was written on it is zero in every row).
+    #[test]
+    fn an_oscillating_model_is_judged_by_its_envelope() {
+        type Model = fn(&[f64]) -> f64;
+        let rows: [(&str, Model, f64, bool); 12] = [
+            ("x·sin x, ν = 0.5", |x| x[0] * x[0].sin(), 0.5, true),
+            ("x·sin x, ν = 2", |x| x[0] * x[0].sin(), 2.0, true),
+            ("x·cos²x, ν = 2", |x| x[0] * x[0].cos().powi(2), 2.0, true),
+            ("x + 5 sin x, ν = 2", |x| x[0] + 5.0 * x[0].sin(), 2.0, true),
+            ("x·sin(x/1000), ν = 2", |x| x[0] * (x[0] / 1000.0).sin(), 2.0, true),
+            ("√|x|·sin x, ν = 1", |x| x[0].abs().sqrt() * x[0].sin(), 1.0, true),
+            ("√|x|·sin x, ν = 1.5", |x| x[0].abs().sqrt() * x[0].sin(), 1.5, false),
+            ("sin x, ν = 0.5", |x| x[0].sin(), 0.5, false),
+            ("sin x, ν = 2", |x| x[0].sin(), 2.0, false),
+            ("sin(1000 x), ν = 0.5", |x| (1000.0 * x[0]).sin(), 0.5, false),
+            ("arctan x + 0.1 sin x, ν = 0.5", |x| x[0].atan() + 0.1 * x[0].sin(), 0.5, false),
+            ("ln(1 + x²)·(2 + sin x), ν = 1", |x| (1.0 + x[0] * x[0]).ln() * (2.0 + x[0].sin()), 1.0, false),
+        ];
+        let settings = 1_000;
+        let mut rng = crate::rng::Rng::new(5);
+        let cases: Vec<(f64, f64)> =
+            (0..settings).map(|_| (100.0 * rng.uniform() - 50.0, 10f64.powf(6.0 * rng.uniform() - 3.0))).collect();
+        for (name, model, nu, infinite) in rows {
+            let found = cases
+                .iter()
+                .filter(|&&(x, scale)| inherits_infinite_variance(&model, &[x], &[scale], 0, scale, nu))
+                .count();
+            let wrong = if infinite { settings - found } else { found };
+            println!("{name}: {wrong} of {settings} the other way");
+            assert!(wrong <= settings / 100, "{name}: {found} of {settings} found");
+        }
     }
 }

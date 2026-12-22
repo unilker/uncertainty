@@ -20,7 +20,7 @@ The GUM method (chapter [6](06-reading-results)) is fast and gives a budget that
 - the model is treated as **linear** around the estimates;
 - the result is treated as **normal** (or t), so that U = k · u_c covers 95 %.
 
-When these hold, both methods agree. When they do not, the Monte Carlo result is the more reliable one. The program runs both and tells you whether they agree (*validation*). In practice: use the GUM budget to understand and improve the measurement, and the Monte Carlo result to check it.
+When these hold, both methods agree. When they do not, the Monte Carlo result is the more reliable one. The program runs both and tells you whether they agree (*validation*), or that the number of trials does not decide it. In practice: use the GUM budget to understand and improve the measurement, and the Monte Carlo result to check it.
 
 ## When do the two methods disagree? {#disagree}
 
@@ -34,7 +34,7 @@ When these hold, both methods agree. When they do not, the Monte Carlo result is
 
 ## The table of chapter 4 {#table}
 
-In the table example, the GUM standard uncertainty was 0.560 mm but Monte Carlo gave about 0.67 mm, and the validation failed. Nothing is wrong. The five readings are a Type A input with only ν = 4 degrees of freedom:
+In the table example, the GUM standard uncertainty was 0.560 mm but Monte Carlo gave about 0.67 mm, and the verdict was *not validated*: the sentence of the reported result says so and gives the Monte Carlo result beside the GUM result. Nothing is wrong. The five readings are a Type A input with only ν = 4 degrees of freedom:
 
 - the GUM uses u = s/√n = 0.374 mm for the readings, and accounts for the few degrees of freedom later, through the coverage factor;
 - the Monte Carlo method of JCGM 101 draws the readings' input from a t distribution with 4 degrees of freedom, whose standard deviation is larger: √(4/2) × 0.374 = 0.529 mm.

@@ -24,7 +24,7 @@ GUM yöntemi ([6. bölüm](06-reading-results.md)) hızlıdır ve belirsizliğin
 - model tahminlerin çevresinde **doğrusal** kabul edilir;
 - sonuç **normal** (ya da t) kabul edilir, böylece U = k · u_c %95'i kapsar.
 
-Bunlar geçerliyken iki yöntem uyuşur. Geçerli değilken Monte Carlo sonucu daha güvenilirdir. Program ikisini de çalıştırır ve uyuşup uyuşmadıklarını söyler (*doğrulama*). Uygulamada: ölçümü anlamak ve iyileştirmek için GUM bütçesini, onu denetlemek için Monte Carlo sonucunu kullanın.
+Bunlar geçerliyken iki yöntem uyuşur. Geçerli değilken Monte Carlo sonucu daha güvenilirdir. Program ikisini de çalıştırır ve uyuşup uyuşmadıklarını (*doğrulama*) ya da deneme sayısının buna karar vermeye yetmediğini söyler. Uygulamada: ölçümü anlamak ve iyileştirmek için GUM bütçesini, onu denetlemek için Monte Carlo sonucunu kullanın.
 
 <a id="disagree"></a>
 
@@ -42,7 +42,7 @@ Bunlar geçerliyken iki yöntem uyuşur. Geçerli değilken Monte Carlo sonucu d
 
 ## 4. bölümdeki masa
 
-Masa örneğinde GUM standart belirsizliği 0,560 mm idi, ama Monte Carlo yaklaşık 0,67 mm verdi ve doğrulama başarısız oldu. Yanlış bir şey yok. Beş okuma, yalnızca ν = 4 serbestlik dereceli bir A tipi girdidir:
+Masa örneğinde GUM standart belirsizliği 0,560 mm idi, ama Monte Carlo yaklaşık 0,67 mm verdi ve karar *doğrulanmadı* oldu: raporlanan sonucun cümlesi bunu söyler ve GUM sonucunun yanında Monte Carlo sonucunu verir. Yanlış bir şey yok. Beş okuma, yalnızca ν = 4 serbestlik dereceli bir A tipi girdidir:
 
 - GUM okumalar için u = s/√n = 0,374 mm kullanır ve az serbestlik derecesini daha sonra, kapsam faktörü üzerinden hesaba katar;
 - JCGM 101'in Monte Carlo yöntemi okumalar girdisini 4 serbestlik dereceli bir t dağılımından çeker; bunun standart sapması daha büyüktür: √(4/2) × 0,374 = 0,529 mm.

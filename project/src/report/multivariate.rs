@@ -184,6 +184,14 @@ pub fn validation_texts(a: &MultivariateAnalysis, lang: Lang) -> Vec<(&'static s
         rows.iter().filter(|r| r.outcome == outcome).map(|r| r.what.clone()).collect::<Vec<_>>().join(", ")
     };
     let trials = a.mcm.as_ref().map_or(0, |m| m.trials);
+    // The results compared here are moments and quantiles: their standard errors fall as M^(−1/2).
+    let needed = rows
+        .iter()
+        .filter_map(|r| uncertainty_core::mcm::trials_factor(r.difference, r.tolerance, r.standard_error, 2.0))
+        .fold(None, |a: Option<f64>, f| Some(a.map_or(f, |a| a.max(f))))
+        .map(|f| trials as f64 * f);
+    let advice = super::more_trials_advice(needed, false, false, v.ndig, lang);
+    let more = super::more_trials_advice(None, false, false, 1, lang);
     let text = match (verdict, lang) {
         (Verdict::NotValidated, Lang::En) => format!(
             "the Monte Carlo method does not validate the results of the GUM uncertainty framework: the differences \
@@ -203,20 +211,19 @@ pub fn validation_texts(a: &MultivariateAnalysis, lang: Lang) -> Vec<(&'static s
             "the comparison with the Monte Carlo method does not show whether the results of the GUM uncertainty \
              framework are valid: {trials} trials are too few to estimate the standard errors of the Monte Carlo \
              results (JCGM 102:2011, 8.3 note 3, asks for Monte Carlo results to one fifth of the numerical \
-             tolerances) — use more trials (the adaptive procedure with a tolerance divisor of 5)"
+             tolerances) — {more}"
         ),
         (_, Lang::Tr) if v.standard_errors.is_none() => format!(
             "Monte Carlo yöntemiyle karşılaştırma, GUM belirsizlik yaklaşımının sonuçlarının geçerli olup olmadığını \
              göstermemektedir: {trials} deneme Monte Carlo sonuçlarının standart hatalarını tahmin etmeye \
              yetmemektedir (JCGM 102:2011, 8.3 not 3, Monte Carlo sonuçlarının sayısal toleransların beşte biriyle \
-             elde edilmesini ister) — deneme sayısını artırınız (tolerans böleni 5 olan uyarlamalı yöntem)"
+             elde edilmesini ister) — {more}"
         ),
         (_, Lang::En) => format!(
             "the comparison with the Monte Carlo method does not show whether the results of the GUM uncertainty \
              framework are valid: in {} the difference from the Monte Carlo result lies within twice the standard \
              error, which the {trials} trials leave in that result, of the numerical tolerance for n_dig = {} (JCGM \
-             102:2011, 8.3 note 3, asks for Monte Carlo results to one fifth of the numerical tolerances) — use more \
-             trials (the adaptive procedure with a tolerance divisor of 5) or fewer significant digits",
+             102:2011, 8.3 note 3, asks for Monte Carlo results to one fifth of the numerical tolerances) — {advice}",
             named(Comparison::Unclear),
             v.ndig
         ),
@@ -224,8 +231,7 @@ pub fn validation_texts(a: &MultivariateAnalysis, lang: Lang) -> Vec<(&'static s
             "Monte Carlo yöntemiyle karşılaştırma, GUM belirsizlik yaklaşımının sonuçlarının geçerli olup olmadığını \
              göstermemektedir: şu büyüklüklerde Monte Carlo sonucundan fark, n_dig = {} için sayısal toleransa, \
              {trials} denemenin o sonuçta bıraktığı standart hatanın iki katından daha yakındır: {} (JCGM 102:2011, \
-             8.3 not 3, Monte Carlo sonuçlarının sayısal toleransların beşte biriyle elde edilmesini ister) — deneme \
-             sayısını artırınız (tolerans böleni 5 olan uyarlamalı yöntem) veya anlamlı basamak sayısını azaltınız",
+             8.3 not 3, Monte Carlo sonuçlarının sayısal toleransların beşte biriyle elde edilmesini ister) — {advice}",
             v.ndig,
             named(Comparison::Unclear)
         ),

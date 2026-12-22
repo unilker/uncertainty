@@ -75,7 +75,7 @@ Kırmızı **Hesapla** düğmesine basın. **Sonuçlar** sekmesi açılır.
 L = (1502,2 ± 1,1) mm
 ```
 
-Ardından genişletilmiş belirsizliğin k = 2 ile bulunduğu ve yaklaşık %95'e karşılık geldiği açıklanır.
+Ardından genişletilmiş belirsizliğin k = 2 ile bulunduğu ve yaklaşık %95'e karşılık geldiği açıklanır. Bu örnekte cümle şöyle sürer: Monte Carlo yöntemi aralığı doğrulamamaktadır; yanında o yöntemin sonucu verilir. Şimdilik bunu dert etmeyin: [7. bölüm](07-monte-carlo#table) nedenini tam da bu örnekle açıklar.
 
 **GUM tablosu.**
 
@@ -97,7 +97,7 @@ Ardından genişletilmiş belirsizliğin k = 2 ile bulunduğu ve yaklaşık %95'
 
 Model yalnızca topladığı için tüm duyarlılık katsayıları 1'dir. Üç katkının nasıl birleştiğine dikkat edin: 0,374 + 0,300 + 0,289 = 0,963, ama √(0,374² + 0,300² + 0,289²) = 0,560. Belirsizlikler doğrudan toplanmaz; kareleri toplanır.
 
-**Monte Carlo bölümü** biraz daha büyük bir standart belirsizlik verir (yaklaşık 0,67 mm). Şimdilik bunu dert etmeyin: [7. bölüm](07-monte-carlo#table) nedenini tam da bu örnekle açıklar.
+**Monte Carlo bölümü** biraz daha büyük bir standart belirsizlik (yaklaşık 0,67 mm) ve *doğrulanmadı* kararını verir; en üstteki cümlenin bildirdiği de budur. [7. bölüm](07-monte-carlo#table) ikisini de açıklar.
 
 ## 7. adım: ölçümü iyileştirin {#step-improve}
 

@@ -89,9 +89,11 @@ class ResultsView extends StatelessWidget {
             for (final c in checks.cast<Map<String, dynamic>>())
               [
                 c['what'].toString(),
-                fmtNum(_d(c['computed']), 6, s.lang),
-                fmtNum(_d(c['expected']), 6, s.lang),
-                fmtNum(_d(c['tolerance']), 3, s.lang),
+                // An outcome of the comparison with the Monte Carlo method is given in words:
+                // an inconclusive comparison has no number.
+                c['computed_verdict'] != null ? s[c['computed_verdict'] as String] : fmtNum(_d(c['computed']), 6, s.lang),
+                c['expected_verdict'] != null ? s[c['expected_verdict'] as String] : fmtNum(_d(c['expected']), 6, s.lang),
+                c['computed_verdict'] != null ? '—' : fmtNum(_d(c['tolerance']), 3, s.lang),
                 c['passed'] == true ? s['passed'] : s['failed'],
               ],
           ],
@@ -111,7 +113,8 @@ class ResultsView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(strings['warnings'], style: Theme.of(context).textTheme.titleSmall),
-            for (final w in warnings) Text('• $w', key: key),
+            // The key marks the first warning: the children of a column must not share one.
+            for (final (i, w) in warnings.indexed) Text('• $w', key: i == 0 ? key : null),
           ],
         ),
       ),
@@ -337,6 +340,11 @@ class ResultsView extends StatelessWidget {
     final h = m['histogram'] as Map<String, dynamic>?;
     final pdf = (results['gum_pdf'] as List?)?.map((p) => (p as List).map((e) => _d(e)!).toList()).toList();
     final pct = fmtPct(_d(m['coverage_probability']), 4, s.lang);
+    final noEstimate = m['estimate_exists'] == false;
+    final noVariance = m['standard_uncertainty_exists'] == false;
+    final notToReport = ' ⚠ (${s['not_to_report']})';
+    // A standard deviation that exists but that the trials do not determine: another run gives another number.
+    final imprecise = !noVariance && ((m['warnings'] as List?)?.any((w) => w is Map && w['code'] == 'imprecise_standard_uncertainty') ?? false);
     final bd = results['bounded'] as Map<String, dynamic>?;
     final bm = bd?['mcm'] as Map<String, dynamic>?;
     final gi = (bd?['gum_interval'] as List?)?.map((e) => _d(e)!).toList();
@@ -370,16 +378,21 @@ class ResultsView extends StatelessWidget {
         ['', ''],
         [
           [s['trials'], '${m['trials']} (${s['seed']}: ${m['seed']})'],
-          [s['estimate'], fmtEstimate(_d(m['estimate']), _d(m['standard_uncertainty']), s.lang)],
-          [s['std_unc'], fmtNum(_d(m['standard_uncertainty']), 3, s.lang)],
+          // A number that does not exist for the output quantity (no expectation, no finite variance) is marked
+          // as in the report; the half-width is taken about the estimate and shares its mark.
+          [s['estimate'], '${fmtEstimate(_d(m['estimate']), _d(m['standard_uncertainty']), s.lang)}${noEstimate ? notToReport : ''}'],
+          [s['std_unc'], '${fmtNum(_d(m['standard_uncertainty']), 3, s.lang)}${noVariance ? notToReport : (imprecise ? ' ⚠ (${s['not_determined']})' : '')}'],
           ['${s['shortest']} ($pct)', '[${fmtNum(shortest[0], 6, s.lang)}; ${fmtNum(shortest[1], 6, s.lang)}]'],
           ['${s['symmetric']} ($pct)', '[${fmtNum(symmetric[0], 6, s.lang)}; ${fmtNum(symmetric[1], 6, s.lang)}]'],
-          if (m['expanded_about_estimate'] != null) ['${s['about_estimate']} ($pct)', 'U = ${fmtNum(_d(m['expanded_about_estimate']), 3, s.lang)}'],
+          if (m['expanded_about_estimate'] != null)
+            ['${s['about_estimate']} ($pct)', 'U = ${fmtNum(_d(m['expanded_about_estimate']), 3, s.lang)}${noEstimate ? notToReport : ''}'],
+          if (noEstimate && m['median'] != null) [s['pt_median'], fmtNum(_d(m['median']), 6, s.lang)],
           if (v != null)
             [
               s['validation'],
               '${s[v['verdict'] as String? ?? (v['validated'] == true ? 'validated' : 'not_validated')]} '
-                  '(n_dig = ${v['ndig']}, ${s['tolerance']} δ = ${fmtNum(_d(v['tolerance']), 3, s.lang)}; '
+                  '(n_dig = ${v['ndig']}, ${s['tolerance']} δ = ${fmtNum(_d(v['tolerance']), 3, s.lang)}'
+                  '${v['tolerance_from'] == 'gum' ? ' ${s['tolerance_from_gum']}' : ''}; '
                   'd_low = ${fmtNum(_d(v['d_low']), 3, s.lang)}, d_high = ${fmtNum(_d(v['d_high']), 3, s.lang)})',
             ],
           // A row of its own: in the row above it would make the table wider than a tablet.

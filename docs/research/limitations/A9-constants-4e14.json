@@ -1,0 +1,43 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "A quantity of 0.3 with u = 0.07 between two constants of 4e14"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X3 + K1 - K2"
+    },
+    "inputs": [
+      {
+        "name": "X3",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.3,
+          "sd": 0.07
+        }
+      },
+      {
+        "name": "K1",
+        "distribution": {
+          "type": "normal",
+          "mean": 400000000000000.0,
+          "sd": 0
+        }
+      },
+      {
+        "name": "K2",
+        "distribution": {
+          "type": "normal",
+          "mean": 400000000000000.0,
+          "sd": 0
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

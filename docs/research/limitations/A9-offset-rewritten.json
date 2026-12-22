@@ -1,0 +1,27 @@
+{
+  "format": "uncertainty-calculations/project",
+  "version": 1,
+  "metadata": {
+    "title": "The same quantities with the large terms cancelled first"
+  },
+  "model": {
+    "output": {
+      "name": "Y",
+      "expression": "X1 + (1e9 - 1e9)"
+    },
+    "inputs": [
+      {
+        "name": "X1",
+        "distribution": {
+          "type": "normal",
+          "mean": 0.001,
+          "sd": 1e-07
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "gum": {},
+    "mcm": null
+  }
+}

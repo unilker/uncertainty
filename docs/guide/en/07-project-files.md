@@ -444,9 +444,17 @@ names the field (`expected.topdown.levels[0].value: reference value recorded, no
 exit status 1. Its last line counts the reference values recorded and the comparisons made; with `--no-mcm` it
 also counts the Monte Carlo values that were left out.
 
+A recorded verdict (`gum_validated`, `ellipsoid_validated`, `rectangle_validated`) is compared with the verdict
+of the run, which has a third value: a comparison that the trials do not decide (`inconclusive`, 4.4) matches
+neither `true` nor `false`, and the check fails. `kapsam check` and the table of the report name the two
+verdicts in words; the machine-readable results give them as `computed_verdict` and `expected_verdict` beside
+`computed` (1, 0 or `null`) and `expected`. A verdict is worth recording only where it does not depend on the
+seed (`docs/research/mc-seeds.md`).
+
 * `gum`: `estimate`, `standard_uncertainty`, `expanded_uncertainty`, `coverage_factor`, `effective_dof`,
   `kragten_uncertainty`
-* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false)
+* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false: the
+  verdict of the comparison of 4.4, validated or not validated)
 * `topdown`:
   * `components`: `{ "<name>": check }` — standard uncertainty of a component (per cent if relative)
   * `bias`: `{ "<name>": { "mean", "rms", "mean_u_reference" } }`

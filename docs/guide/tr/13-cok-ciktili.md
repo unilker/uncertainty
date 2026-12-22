@@ -45,7 +45,7 @@ Rapor şunları verir:
 İki çıktı varsa her iki bölgenin alanı da verilir.
 
 U_y'nin elemanları birbirini götürebilen çarpımların toplamıdır (r(X₁, X₂) = 1 ile Y = X₁ − X₂). Bunlar tek
-çıkışlı modeldeki gibi oluşturulur (3.4): her çarpım yuvarlama hatası olmadan, toplam terimleri arasında
+çıktılı modeldeki gibi oluşturulur (3.4): her çarpım yuvarlama hatası olmadan, toplam terimleri arasında
 yuvarlama yapılmadan. Böylece U_y yapısı gereği simetriktir ve bir varyans, terimlerinin yuvarlaması yüzünden
 negatif çıkmaz.
 
@@ -104,8 +104,11 @@ Sonuçlar tek çıktılı modeldeki gibi verilir: GUM belirsizlik yaklaşımın�
 bunları doğrulamıyorsa, yanlarında o yöntemin sonuçları; ayrıca farklı olan büyüklükleri adlandıran ve JCGM 102
 8.1'in Monte Carlo sonuçlarının kullanılmasının değerlendirilmesi önerisine atıf yapan `not_validated` uyarısı
 (`multivariate.gum.warnings` içinde, `"output": null` ile). Karar verilemeyen bir karşılaştırma GUM belirsizlik
-yaklaşımının sonuçlarını olduğu gibi bırakır ve `validation_inconclusive` uyarısını verir. `kapsam run
---strict`, başka her uyarıda olduğu gibi bu ikisinde de 1 çıkış koduyla biter.
+yaklaşımının sonuçlarını olduğu gibi bırakır ve `validation_inconclusive` uyarısını verir; bu uyarı karara
+bağlanmayan büyüklükleri adlandırır ve kararın beklendiği deneme sayısını tahmin eder (bu standart hatalar
+M^(−1/2) ile azalır); bu sayının sabit deneme sayısı olarak verilmesini veya anlamlı basamak sayısının
+azaltılmasını önerir. `kapsam run --strict`, başka her uyarıda olduğu gibi bu ikisinde de 1 çıkış koduyla
+biter.
 
 ## 13.5 Dikkat edilecek noktalar
 

@@ -97,7 +97,7 @@ Makinece okunabilir sonuçlar (`--format json`) uyarıları `{ "code", "message"
 ## 7.5 `reporting`
 
 `significant_digits` (varsayılan 2), `decimal_places` (anlamlı basamak yerine), `rounding` (`ea4_02` varsayılan, `half_even`,
-`half_up`, `up`), `cmc` (`expanded` veya `relative_percent`: raporlanabilecek en küçük U, ILAC P14 5.5), `uncorrected_bias` (model projeleri: `bias`, `u_bias`, `strategy` `ue` | `rssu` | `rssu_k` |
+`half_up`, `up`; 6.1), `cmc` (`expanded` veya `relative_percent`: raporlanabilecek en küçük U, ILAC P14 5.5), `uncorrected_bias` (model projeleri: `bias`, `u_bias`, `strategy` `ue` | `rssu` | `rssu_k` |
 `sumu` | `sumu_max`; bölüm 6.3).
 
 ## 7.6 `topdown`
@@ -446,9 +446,17 @@ değerlendirmesi olmadan `conformity`) atlanmaz: `kapsam check` projeyi başarı
 satır kayıtlı referans değerlerin ve yapılan karşılaştırmaların sayısını verir; `--no-mcm` ile dışarıda
 bırakılan Monte Carlo değerlerinin sayısı da yazılır.
 
+Kayıtlı bir karar (`gum_validated`, `ellipsoid_validated`, `rectangle_validated`), çalıştırmanın kararıyla
+karşılaştırılır; bu kararın üçüncü bir değeri vardır: denemelerin karara bağlamadığı bir karşılaştırma
+(`inconclusive`, 4.4) ne `true` ne de `false` ile eşleşir ve denetim başarısız olur. `kapsam check` ve
+rapordaki tablo iki kararı sözcüklerle yazar; makinece okunabilir sonuçlar bunları `computed` (1, 0 veya
+`null`) ve `expected` alanlarının yanında `computed_verdict` ve `expected_verdict` olarak verir. Bir karar,
+yalnız tohuma bağlı olmadığı yerde kaydedilmeye değerdir (`docs/research/mc-seeds.md`).
+
 * `gum`: `estimate`, `standard_uncertainty`, `expanded_uncertainty`, `coverage_factor`, `effective_dof`,
   `kragten_uncertainty`
-* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false)
+* `mcm`: `estimate`, `standard_uncertainty`, `interval_low`, `interval_high`, `gum_validated` (true/false:
+  4.4'teki karşılaştırmanın kararı, doğrulandı veya doğrulanmadı)
 * `topdown`:
   * `components`: `{ "<ad>": değer }` — bir bileşenin standart belirsizliği (bağılsa yüzde)
   * `bias`: `{ "<ad>": { "mean", "rms", "mean_u_reference" } }`
