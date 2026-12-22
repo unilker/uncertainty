@@ -107,12 +107,12 @@ ea402-s13-ring-gauge-90mm	.*	printed		S13.10–S13.12
 m3003-k6-gauge-block-10mm-temperature-model	gum\.estimate	printed		K.6: the length of the standard; every correction has the estimate zero
 m3003-k6-gauge-block-10mm-temperature-model	.*	script	tools/research/c1_standalone.py	data of K.6 with the model of K.6.1 (F58)
 cg18-h1-*-option2	.*	printed		H1.3/A, option 2
-cg18-h1-b-weighing-result	error_function\.in_use\.(slope\[0\]|global_slope\[0\]|beta_squared|minimum_weight)	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)
-cg18-h2-a-weighing-result	error_function\.in_use\.expanded_at_lower\[[12]\]	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)
-cg18-h3-a-weighing-result	error_function\.u_coefficients\[0\]	script	tools/generators/cg18inuse.py	weighted fit of C2.2-18b; the printed value differs (F98)
-cg18-h3-b-weighing-result	error_function\.(u_coefficients\[0\]|in_use\.(slope\[0\]|beta_squared))	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)
-cg18-h[13]-?-weighing-result	error_function\.coefficients\[0\]	script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)
-cg18-h2-a-weighing-result	error_function\.coefficients\[0\]	script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits without the sign
+cg18-h1-b-weighing-result	error_function\.in_use\.(slope\[0\]|global_slope\[0\]|beta_squared|minimum_weight)	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F76)
+cg18-h2-a-weighing-result	error_function\.in_use\.expanded_at_lower\[[12]\]	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75)
+cg18-h3-a-weighing-result	error_function\.u_coefficients\[0\]	script	tools/generators/cg18inuse.py	weighted fit of C2.2-18a; the printed value differs (F98)
+cg18-h3-b-weighing-result	error_function\.(u_coefficients\[0\]|in_use\.(slope\[0\]|beta_squared))	script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F98)
+cg18-h[13]-?-weighing-result	error_function\.coefficients\[0\]	script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits (H1.4/B without the sign)
+cg18-h2-a-weighing-result	error_function\.coefficients\[0\]	script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits without the sign
 cg18-h3-a-weighing-result	error_function\.in_use\.(expanded|global)_at_lower\[0\]	script	tools/research/derived_values.py	U(W) at zero load, 2√α_W² (7.4.1-6); the guide prints α_W² = 62.133 kg²
 cg18-h?-?-weighing-result	.*	printed		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)
 jcgm101-9.3-mass-calibration*	mcm\.(estimate|standard_uncertainty|interval_low|interval_high)	script	validation/reference_values.py	NumPy Monte Carlo with 2 × 10⁸ trials (PCG64)

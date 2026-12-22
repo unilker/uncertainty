@@ -24,7 +24,7 @@ This folder is kept as if every entry will be read by a journal reviewer.
 | `mc-resolution.md` | what the Monte Carlo comparisons of the library can detect: tolerances relative to u(y) and to the sampling error, kinds of statistics, features covered (`tools/research/mc_resolution.py`) |
 | `robustness.md` | behaviour outside the worked examples: invalid input, undefined models, heavy tails, results out of range (`project/tests/robustness.rs`) |
 | `test-coverage.md` | share of the Rust code executed by the tests, per crate and file (`tools/research/test_coverage.py`) |
-| `c1-standalone.tsv` | the thirteen settled c1 findings recomputed without the program, with the indicators on the unrounded and on the rounded basis (`tools/research/c1_standalone.py --tsv`) |
+| `c1-standalone.tsv` | the fourteen settled c1 findings recomputed without the program, with the indicators on the unrounded and on the rounded basis (`tools/research/c1_standalone.py --tsv`) |
 | `iso17025-mapping.md` | ISO/IEC 17025:2017 clauses on uncertainty, reporting and software, mapped to the program and its gaps |
 | `mc-seeds.md` | the seed-dependent reference values under other seeds: the Monte Carlo values by name and the other seed-dependent values, all with the tolerances of one rule, in four blocks of twenty seeds (`tools/research/mc_seeds.py`) |
 | `heavy-tail-targets.md` | projects with a sampled input without a fourth moment and the Monte Carlo dispersion statistics that are not reference values there (`tools/research/heavy_tail_targets.py`) |

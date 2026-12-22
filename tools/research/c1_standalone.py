@@ -1,10 +1,11 @@
-"""Standalone recomputation of the thirteen settled c1 findings (supplement S8 of the article).
+"""Standalone recomputation of the fourteen settled c1 findings (supplement S8 of the article).
 
     python3 tools/research/c1_standalone.py [--tsv OUT.tsv]
 
 Every finding is recomputed here from the data printed in the document, with NumPy only. The script does not call
 KAPSAM, does not read its library and shares no code with it: the derivatives are numerical (complex step), the
-errors-in-variables fit of F42 and the analysis of variance of F101 are written out below. It prints, for each
+errors-in-variables fit of F42, the weighted line of F98 and the analysis of variance of F101 are written out
+below. It prints, for each
 finding, the printed value, the value that follows from the document's own data and the size of the difference on
 two bases:
 
@@ -17,6 +18,7 @@ column "rounded_basis" gives the same indicator from the values rounded to the d
 script counts the findings above 0.1 on either basis. The assertions fix the numbers quoted in the article; a
 failed assertion means that the article and this script disagree.
 """
+import itertools
 import math
 import sys
 
@@ -529,12 +531,107 @@ def f101():
                 rounded="—", extra=f"level 3: {out[3]:.3f} against 1.739; level 4: {out[4]:.3f} against 3.524")
 
 
-FINDINGS = [f21, f28, f29, f39, f42, f56, f57, f58, f75, f77, f78, f82, f101]
+def f98():
+    """EURAMET cg-18 Version 4.0, H3.4/A and H3.4/B: slope of the error function of a 30 t weighbridge."""
+    # indications I_j, errors E_j and standard uncertainties u(E_j) of the six points of the certificate (tables of
+    # H3.3/A and H3.3/B), in kg; then the printed a₁ and u(a₁) of H3.4
+    cases = {
+        "A": ([5002, 10010, 15015, 20018, 25035, 30040], [2, 10, 15, 18, 25, 30],
+              [7.08, 7.98, 14.60, 15.64, 22.79, 23.85], 9.379e-4, 3.627e-4),
+        "B": ([5002, 10005, 15007, 20008, 25020, 30022], [2, 5, 7, 8, 10, 12],
+              [3.08, 3.39, 6.12, 6.47, 9.24, 9.62], 4.280e-4, 1.485e-4),
+    }
+    got = {}
+    for case, (ind, err, u_e, a_printed, u_printed) in cases.items():
+        ind, err, u_e = np.array(ind, float), np.array(err, float), np.array(u_e)
+
+        def line(u):
+            p = 1 / u ** 2                                 # weights of the first regression (C2.2-18a)
+            s_xx = np.sum(p * ind ** 2)
+            return np.sum(p * ind * err) / s_xx, 1 / math.sqrt(s_xx)     # (C2.2-16a), (C2.2-16c)
+
+        a1, u_a1 = line(u_e)
+        # the chi-squared condition (C2.2-2a) is met by this regression, as the example states: no second step
+        assert np.sum(((a1 * ind - err) / u_e) ** 2) < len(ind) - 1
+        # every u(E_j) at either limit of its last printed digit; a₁ and u(a₁) are monotonic in each weight
+        runs = [line(u_e + 0.005 * np.array(s)) for s in itertools.product((-1, 1), repeat=len(ind))]
+        lo_a, hi_a = min(r[0] for r in runs), max(r[0] for r in runs)
+        lo_u, hi_u = min(r[1] for r in runs), max(r[1] for r in runs)
+        # the printed values, with half a unit of their last digit, lie outside these ranges
+        assert a_printed + 0.5e-7 < lo_a or a_printed - 0.5e-7 > hi_a, (case, lo_a, hi_a)
+        assert u_printed + 0.5e-7 < lo_u, (case, lo_u)
+        got[case] = (a1, u_a1, lo_u, hi_u)
+    close(got["A"][0] * 1e4, 9.3769, 5e-5), close(got["A"][1] * 1e4, 3.6366, 5e-5)
+    close(got["B"][0] * 1e4, 4.2867, 5e-5), close(got["B"][1] * 1e4, 1.5076, 5e-5)
+    close(got["A"][2] * 1e4, 3.6352, 5e-5), close(got["A"][3] * 1e4, 3.6379, 5e-5)
+    close(got["B"][2] * 1e4, 1.5063, 5e-5), close(got["B"][3] * 1e4, 1.5090, 5e-5)
+
+    # a₁ and u(a₁) enter the uncertainty of a weighing result, U(W) = 2√(α_W² + β_W²R²) (7.5.1-2b), its first-order
+    # form (7.5.2-3d), the global uncertainty U_gl(W) = U(W) + |a₁|R (7.5.2-3a) and the minimum weight for a
+    # requirement of 1 % (G-9). α_W² and the other relative terms (temperature, adjustment, tare, eccentricity) are
+    # the printed ones of H3.4.
+    use = {"A": (62.133, (2.309e-5, 5.774e-4, 3.457e-4, 8.311e-4)), "B": (25.333, (2.309e-5, 2.887e-4, 1.154e-4, 2.770e-4))}
+
+    def in_use(case, a1, u_a1):
+        alpha2, terms = use[case]
+        beta2 = u_a1 ** 2 + sum(t * t for t in terms)
+        u_w = lambda r: 2 * math.sqrt(alpha2 + beta2 * r * r)
+        slope = (u_w(30000.0) - u_w(0.0)) / 30000.0
+        r_min = [u_w(0.0) * sf / (0.01 - (slope + a1) * sf) for sf in (1, 2)]
+        return beta2, slope, slope + a1, r_min
+
+    # with the printed a₁ and u(a₁), the printed β_W², lines and minimum weights follow
+    b2, sl, gl, rm = in_use("A", 9.379e-4, 3.627e-4)
+    assert (f"{b2 * 1e6:.3f}", f"{sl * 1e3:.2f}", f"{gl * 1e3:.2f}", f"{rm[0]:.0f}", f"{rm[1]:.0f}") == \
+        ("1.276", "1.79", "2.73", "2169", "6950")
+    b2, sl, gl, rm = in_use("B", 4.280e-4, 1.485e-4)
+    assert (f"{b2 * 1e7:.3f}", f"{sl * 1e4:.3f}", f"{gl * 1e3:.2f}", f"{rm[0]:.0f}", f"{rm[1]:.0f}") == \
+        ("1.960", "6.113", "1.04", "1123", "2542")
+    # with the recomputed ones: in H3.4/A the minimum weight with a safety factor of 2, in H3.4/B β_W², the slope
+    # of the first-order U(W) and both minimum weights change at their printed digits
+    b2_a, sl_a, gl_a, rm_a = in_use("A", got["A"][0], got["A"][1])
+    assert (f"{b2_a * 1e6:.3f}", f"{sl_a * 1e3:.2f}", f"{gl_a * 1e3:.2f}", f"{rm_a[0]:.0f}", f"{rm_a[1]:.0f}") == \
+        ("1.276", "1.79", "2.73", "2169", "6951")
+    b2_b, sl_b, gl_b, rm_b = in_use("B", got["B"][0], got["B"][1])
+    assert (f"{b2_b * 1e7:.3f}", f"{sl_b * 1e4:.3f}", f"{gl_b * 1e3:.2f}", f"{rm_b[0]:.0f}", f"{rm_b[1]:.0f}") == \
+        ("1.967", "6.127", "1.04", "1124", "2543")
+    # and for every rounding of the printed u(E_j): the minimum weights of H3.4/B stay 1 kg above the printed ones
+    for case, (ind, err, u_e, _, _) in cases.items():
+        ind, err, u_e = np.array(ind, float), np.array(err, float), np.array(u_e)
+        r_all = []
+        for sgn in itertools.product((-1, 1), repeat=len(ind)):
+            p = 1 / (u_e + 0.005 * np.array(sgn)) ** 2
+            s_xx = np.sum(p * ind ** 2)
+            r_all.append(in_use(case, np.sum(p * ind * err) / s_xx, 1 / math.sqrt(s_xx))[3])
+        got[case] += (min(r[0] for r in r_all), max(r[0] for r in r_all), min(r[1] for r in r_all), max(r[1] for r in r_all))
+    assert {f"{v:.0f}" for v in got["B"][4:6]} == {"1124"} and {f"{v:.0f}" for v in got["B"][6:8]} == {"2543"}
+    assert got["A"][6] > 6950.5                             # H3.4/A with a safety factor of 2: above the printed 6 950 kg
+    a_b, u_b = got["B"][0], got["B"][1]
+    a_a, u_a = got["A"][0], got["A"][1]
+    assert f"{(u_b * 1e4 - 1.485) / 1.485:.4f}" == "0.0152" and f"{(u_a * 1e4 - 3.627) / 3.627:.4f}" == "0.0026"
+    assert f"{(a_b * 1e4 - 4.280) / (2 * 1.485):.4f}" == "0.0022"
+    return dict(F="F98", document="EURAMET cg-18 H3.4/B", quantity="a₁; u(a₁) of the error function / 10⁻⁴",
+                printed="4.280; 1.485",
+                recomputed=f"{a_b * 1e4:.3f}; {u_b * 1e4:.3f} (H3.4/A: {a_a * 1e4:.3f}; {u_a * 1e4:.3f} against the "
+                           f"printed 9.379; 3.627)",
+                dy_over_U=None, dU_over_U=(u_b - 1.485e-4) / 1.485e-4,
+                basis="u(a₁) against the printed one (H3.4/A: 0.0026); a₁ is shifted by 0.0022 U with U = 2u(a₁)",
+                rounded="0.015 (1.508 − 1.485 at the printed digits)",
+                extra=f"u(a₁) between {got['B'][2] * 1e4:.4f} and {got['B'][3] * 1e4:.4f} for every rounding of the "
+                      f"printed u(E_j) (H3.4/A: {got['A'][2] * 1e4:.4f} to {got['A'][3] * 1e4:.4f}); with it in H3.4/B "
+                      f"β_W² = {b2_b * 1e7:.3f} × 10⁻⁷, the slope of the first-order U(W) {sl_b * 1e4:.3f} × 10⁻⁴ and the "
+                      f"minimum weight {rm_b[0]:.1f} kg, {rm_b[1]:.1f} kg with a safety factor of 2 (printed 1.960, "
+                      f"6.113, 1 123 kg and 2 542 kg); in H3.4/A the minimum weight is {rm_a[0]:.1f} kg and "
+                      f"{rm_a[1]:.1f} kg (printed 2 169 kg and 6 950 kg; between {got['A'][6]:.1f} and "
+                      f"{got['A'][7]:.1f} kg with the rounding)")
+
+
+FINDINGS = [f21, f28, f29, f39, f42, f56, f57, f58, f75, f77, f78, f82, f98, f101]
 
 
 def main():
     rows = [f() for f in FINDINGS]
-    assert len(rows) == 13
+    assert len(rows) == 14
 
     def num(v):
         return "—" if v is None else f"{v:.2g}" if abs(v) < 10 else f"{v:.0f}"

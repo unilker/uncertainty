@@ -1365,7 +1365,7 @@ cg18-h1-220g-zero	gum.standard_uncertainty	0.000118	5e-07	printed in the source	
 cg18-h1-220g-zero	gum.expanded_uncertainty	0.00034	5e-06	printed in the source		reference statement of the project	printed
 cg18-h1-220g-zero	gum.coverage_factor	2.87	0.005	printed in the source		reference statement of the project	printed
 cg18-h1-220g-zero	gum.effective_dof	4	0.6	printed in the source		H1.3/A prints ν_eff = 4, the truncated value (unrounded 4.53)	printed
-cg18-h1-a-weighing-result	error_function.coefficients[0]	6.70960878086e-06	1.00635e-08	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	printed
+cg18-h1-a-weighing-result	error_function.coefficients[0]	6.70960878086e-06	1.00635e-08	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits (H1.4/B without the sign)	printed
 cg18-h1-a-weighing-result	error_function.u_coefficients[0]	1.242e-06	1.5e-09	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.alpha_squared[0]	1.467e-08	2.934e-11	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.expanded_at_lower[0]	0.0002422	4.844e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
@@ -1373,14 +1373,14 @@ cg18-h1-a-weighing-result	error_function.in_use.slope[0]	4.796e-06	9.592e-09	pri
 cg18-h1-a-weighing-result	error_function.in_use.global_slope[0]	1.15e-05	2.3e-08	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.beta_squared	8.39e-12	1.678e-14	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
 cg18-h1-a-weighing-result	error_function.in_use.minimum_weight	0.0729	0.0001229	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	printed
-cg18-h1-b-weighing-result	error_function.coefficients[0]	-3.89800638441e-07	5.8425e-10	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
+cg18-h1-b-weighing-result	error_function.coefficients[0]	-3.89800638441e-07	5.8425e-10	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
 cg18-h1-b-weighing-result	error_function.u_coefficients[0]	6.337e-07	6.337e-10	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h1-b-weighing-result	error_function.in_use.alpha_squared[0]	1.466e-08	2.932e-11	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h1-b-weighing-result	error_function.in_use.expanded_at_lower[0]	0.0002422	4.844e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h1-b-weighing-result	error_function.in_use.slope[0]	4.46141996359e-06	4.46141996359e-10	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)	recomputation named
-cg18-h1-b-weighing-result	error_function.in_use.global_slope[0]	4.85122060203e-06	4.85122060203e-10	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)	recomputation named
-cg18-h1-b-weighing-result	error_function.in_use.beta_squared	7.4319978834e-12	7.4319978834e-16	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)	recomputation named
-cg18-h1-b-weighing-result	error_function.in_use.minimum_weight	0.07277	5e-06	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)	recomputation named
+cg18-h1-b-weighing-result	error_function.in_use.slope[0]	4.46141996359e-06	4.46141996359e-10	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F76)	recomputation named
+cg18-h1-b-weighing-result	error_function.in_use.global_slope[0]	4.85122060203e-06	4.85122060203e-10	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F76)	recomputation named
+cg18-h1-b-weighing-result	error_function.in_use.beta_squared	7.4319978834e-12	7.4319978834e-16	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F76)	recomputation named
+cg18-h1-b-weighing-result	error_function.in_use.minimum_weight	0.07277	5e-06	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F76)	recomputation named
 cg18-h2-60kg-10kg-option1	gum.estimate	0	1e-09	printed in the source		reference statement of the project	printed
 cg18-h2-60kg-10kg-option1	gum.standard_uncertainty	1.552	0.0005	printed in the source		reference statement of the project	printed
 cg18-h2-60kg-10kg-option1	gum.expanded_uncertainty	3.369	0.005	printed in the source		reference statement of the project	printed
@@ -1408,14 +1408,14 @@ cg18-h2-60kg-zero	gum.estimate	0	1e-12	printed in the source		reference statemen
 cg18-h2-60kg-zero	gum.standard_uncertainty	1.238	0.0005	printed in the source		reference statement of the project	printed
 cg18-h2-60kg-zero	gum.expanded_uncertainty	3.12	0.005	printed in the source		reference statement of the project	printed
 cg18-h2-60kg-zero	gum.coverage_factor	2.52	0.005	printed in the source		reference statement of the project	printed
-cg18-h2-a-weighing-result	error_function.coefficients[0]	-0.000171735933724	2.5755e-07	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits without the sign	recomputation named
+cg18-h2-a-weighing-result	error_function.coefficients[0]	-0.000171735933724	2.5755e-07	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits without the sign	recomputation named
 cg18-h2-a-weighing-result	error_function.u_coefficients[0]	6.459e-05	6.459e-08	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.alpha_squared[0]	1.867	0.003734	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.alpha_squared[1]	9.917	0.019834	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.alpha_squared[2]	16.167	0.032334	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.expanded_at_lower[0]	2.733	0.005466	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h2-a-weighing-result	error_function.in_use.expanded_at_lower[1]	8.12918519971	0.000812918519971	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)	recomputation named
-cg18-h2-a-weighing-result	error_function.in_use.expanded_at_lower[2]	15.1582593021	0.00151582593021	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76)	recomputation named
+cg18-h2-a-weighing-result	error_function.in_use.expanded_at_lower[1]	8.12918519971	0.000812918519971	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75)	recomputation named
+cg18-h2-a-weighing-result	error_function.in_use.expanded_at_lower[2]	15.1582593021	0.00151582593021	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.slope[0]	0.0002574	5.148e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.slope[1]	0.0003434	6.868e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h2-a-weighing-result	error_function.in_use.slope[2]	0.0003923	7.846e-07	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
@@ -1461,8 +1461,8 @@ cg18-h3-30t-zero	gum.estimate	0	1e-12	printed in the source		reference statement
 cg18-h3-30t-zero	gum.standard_uncertainty	6.75	0.005	printed in the source		reference statement of the project	printed
 cg18-h3-30t-zero	gum.expanded_uncertainty	18	0.5	printed in the source		reference statement of the project	printed
 cg18-h3-30t-zero	gum.coverage_factor	2.65	0.005	printed in the source		reference statement of the project	printed
-cg18-h3-a-weighing-result	error_function.coefficients[0]	0.000937723215412	1.40685e-06	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
-cg18-h3-a-weighing-result	error_function.u_coefficients[0]	0.000363655273309	3.63655273309e-08	independent script	tools/generators/cg18inuse.py	weighted fit of C2.2-18b; the printed value differs (F98)	recomputation named
+cg18-h3-a-weighing-result	error_function.coefficients[0]	0.000937723215412	1.40685e-06	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
+cg18-h3-a-weighing-result	error_function.u_coefficients[0]	0.000363655273309	3.63655273309e-08	independent script	tools/generators/cg18inuse.py	weighted fit of C2.2-18a; the printed value differs (F98)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.alpha_squared[0]	62.133	0.124266	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.expanded_at_lower[0]	15.7648977161	0.0315297954323	independent script	tools/research/derived_values.py	U(W) at zero load, 2√α_W² (7.4.1-6); the guide prints α_W² = 62.133 kg²	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.slope[0]	0.00179	5e-06	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
@@ -1470,14 +1470,14 @@ cg18-h3-a-weighing-result	error_function.in_use.global_at_lower[0]	15.7648977161
 cg18-h3-a-weighing-result	error_function.in_use.global_slope[0]	0.00273	5.46e-06	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.beta_squared	1.276e-06	2.552e-09	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-a-weighing-result	error_function.in_use.minimum_weight	2169	2.669	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h3-b-weighing-result	error_function.coefficients[0]	0.000428628617322	6.42e-07	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18b), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
-cg18-h3-b-weighing-result	error_function.u_coefficients[0]	0.00015081644313	1.5081644313e-08	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)	recomputation named
+cg18-h3-b-weighing-result	error_function.coefficients[0]	0.000428628617322	6.42e-07	independent script	tools/research/derived_values.py	weighted fit through zero (C2.2-16, C2.2-18a), unrounded; the guide prints four digits (H1.4/B without the sign)	recomputation named
+cg18-h3-b-weighing-result	error_function.u_coefficients[0]	0.00015081644313	1.5081644313e-08	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F98)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.alpha_squared[0]	25.333	0.050666	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.expanded_at_lower[0]	10.067	0.020134	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h3-b-weighing-result	error_function.in_use.slope[0]	0.00061276252895	6.1276252895e-08	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)	recomputation named
+cg18-h3-b-weighing-result	error_function.in_use.slope[0]	0.00061276252895	6.1276252895e-08	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F98)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.global_at_lower[0]	10.067	0.020134	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.global_slope[0]	0.00104	2.08e-06	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
-cg18-h3-b-weighing-result	error_function.in_use.beta_squared	1.96675160148e-07	1.96675160148e-11	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F75, F76, F98)	recomputation named
+cg18-h3-b-weighing-result	error_function.in_use.beta_squared	1.96675160148e-07	1.96675160148e-11	independent script	tools/generators/cg18inuse.py	recomputed with the formulas of the guide; the printed values differ (F98)	recomputation named
 cg18-h3-b-weighing-result	error_function.in_use.minimum_weight	1123	1.623	printed in the source		H1.4 to H3.4 (the generator recomputes each value and asserts the agreement)	recomputation named
 cg18-h4-400g-error-function-sm-0.05	error_function.coefficients[0]	0.00084	5e-06	printed in the source		reference statement of the project	printed
 cg18-h4-400g-error-function-sm-0.05	error_function.u_coefficients[0]	0.00024	5e-06	printed in the source		reference statement of the project	printed

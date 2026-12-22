@@ -15,7 +15,7 @@ a form the issuing body does not list (a national adoption, a committee draft, a
 | UKAS M3003 edition 6 (March 2024) | F56, F57, F58 (c1) | UKAS publications page of M3003 | No erratum or later edition. On 2026-12-18 the file served by UKAS is still Edition 6 and is identical to the copy used (below). |
 | JCGM GUM-5:2026 | F77, F78, F82 (c1), F79, F80 (m), F81 (c2), F85 (open) | BIPM page of JCGM GUM-5 (DOI 10.59161/YNLY8209) | No erratum listed; the page lists the document and its DOI only. |
 | EMPIR EMUE compendium (Zenodo record 5142180, version 2, Compendium_M36) | F87 (c2), F89 (c2), F90 (open) | Zenodo record (all versions) | Version 2 is the latest version and the one used; no erratum. |
-| EURAMET cg-18 Version 4.0 (11/2015) | F75 (c1), F69 (m), F76, F98 (open) | EURAMET page of the calibration guidelines, read on 2026-12-20 (D134) | Listed as "Version 4.0, 11/2015"; no corrigendum, revision note or later version is listed. |
+| EURAMET cg-18 Version 4.0 (11/2015) | F75, F98 (c1), F69 (m), F76 (open) | EURAMET page of the calibration guidelines, read on 2026-12-20 (D134) | Listed as "Version 4.0, 11/2015"; no corrigendum, revision note or later version is listed. |
 | BIPM ISRD-01 (Rapport BIPM, 2018) and the other ISRD reports used | F97 (c2) | BIPM page of the qNMR internal standard reference data and the list of the Rapports BIPM, read on 2026-12-20 (D134) | The reports are listed by title and year (ISRD-01 to -03: 2018; -06, -07: 2019; -08: 2023); no erratum or revised version is listed. |
 | Eurachem/CITAC QUAM:2012 | F10, F12 (partly erratum), F14 (erratum) | Eurachem page of the guide (QUAM_ERRATA_v2, 21 January 2019) | The errata correct F14 fully and F10, F12 in part (as stated with each finding). |
 

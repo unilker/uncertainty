@@ -5248,7 +5248,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Steps:**
 
-1. Electronic balance, Max 220 g, d = 0.1 mg. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5e (room temperature variation 5 K) (C2.2-18b, uncorrelated reference masses): a₁ = 6.71e-06, u(a₁) = 1.242e-06.
+1. Electronic balance, Max 220 g, d = 0.1 mg. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5e (room temperature variation 5 K) (C2.2-18a, uncorrelated reference masses): a₁ = 6.71e-06, u(a₁) = 1.242e-06.
 2. Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 1.467e-08 g² (7.4.1-6), with s from the repeatability test (0.000114 g) and d₀ = d₁.
 3. Relative terms (in use): u(a₁) = 1.242e-06 from the fit (C2.2-16d), temperature K_T·ΔT/√12 = 1.299e-06 (K_T = 1.5e-06/K, ΔT = 3 K: the built-in adjustment acts at 3 K, 7.4.3-1), buoyancy √(1.07·10⁻⁴ + 1.33·10⁻⁶·ΔT²)·ρ₀/ρ_c = 1.636e-06 (7.4.3-4), tare (q_E,max − q_E,min)/√12 = 1.072e-06 from the test points (7.4.4-5), eccentricity ΔI_ecc,max/(L_ecc√3) = 1.155e-06 (7.4.4-10); β_W² = 8.389e-12.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b) is replaced by straight lines through U(W) at the interval limits (7.5.2-3d), and the global uncertainty without correction of the readings adds |a₁|R: U_gl(W) = 0.0002422 g + 1.151e-05·R in the first interval (7.5.2-3e).
@@ -5278,7 +5278,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Steps:**
 
-1. Electronic balance, Max 220 g, d = 0.1 mg. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5c (adjusted immediately before calibration) (C2.2-18b, uncorrelated reference masses): a₁ = -3.898e-07, u(a₁) = 6.332e-07.
+1. Electronic balance, Max 220 g, d = 0.1 mg. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5c (adjusted immediately before calibration) (C2.2-18a, uncorrelated reference masses): a₁ = -3.898e-07, u(a₁) = 6.332e-07.
 2. Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 1.467e-08 g² (7.4.1-6), with s from the repeatability test (0.000114 g) and d₀ = d₁.
 3. Relative terms (in use): u(a₁) = 6.332e-07 from the fit (C2.2-16d), temperature K_T·ΔT/√12 = 1.299e-06 (K_T = 1.5e-06/K, ΔT = 3 K: the built-in adjustment acts at 3 K, 7.4.3-1), buoyancy √(1.07·10⁻⁴ + 1.33·10⁻⁶·ΔT²)·ρ₀/ρ_c = 1.636e-06 (7.4.3-4), tare (q_E,max − q_E,min)/√12 = 1.155e-06 from the test points (7.4.4-5), eccentricity ΔI_ecc,max/(L_ecc√3) = 1.155e-06 (7.4.4-10); β_W² = 7.432e-12.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b) is replaced by straight lines through U(W) at the interval limits (7.5.2-3d), and the global uncertainty without correction of the readings adds |a₁|R: U_gl(W) = 0.0002422 g + 4.851e-06·R in the first interval (7.5.2-3e).
@@ -5467,7 +5467,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Steps:**
 
-1. Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5d (no information on the air density) (C2.2-18b, uncorrelated reference masses): a₁ = -0.0001717, u(a₁) = 6.459e-05.
+1. Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5d (no information on the air density) (C2.2-18a, uncorrelated reference masses): a₁ = -0.0001717, u(a₁) = 6.459e-05.
 2. Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 1.867 g², 9.917 g², 16.17 g² (7.4.1-6), with s from the repeatability tests (1.095, 2.739, 2.739 g) and d₀ = d₁.
 3. Relative terms (in use): u(a₁) = 6.459e-05 from the fit (C2.2-16d), temperature K_T·ΔT/√12 = 1.732e-06 (K_T = 2e-06/K, ΔT = 3 K: the built-in adjustment acts at 3 K, 7.4.3-1), buoyancy not relevant, tare (q_E,max − q_E,min)/√12 = 0.0001444 from the test points (7.4.4-5), eccentricity ΔI_ecc,max/(L_ecc√3) = 0.0001443 (7.4.4-10); β_W² = 4.586e-08.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b) is replaced by straight lines through U(W) at the interval limits (7.5.2-3d, -3f per interval), and the global uncertainty without correction of the readings adds |a₁|R: U_gl(W) = 2.733 g + 0.0004291·R in the first interval (7.5.2-3e).
@@ -5499,7 +5499,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Steps:**
 
-1. Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5c (adjusted immediately before calibration) (C2.2-18b, uncorrelated reference masses): a₁ = 0, u(a₁) = 6.043e-05.
+1. Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g. Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget 7.1.2-5c (adjusted immediately before calibration) (C2.2-18a, uncorrelated reference masses): a₁ = 0, u(a₁) = 6.043e-05.
 2. Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 1.467 g², 7.417 g², 13.67 g² (7.4.1-6), with s from the repeatability tests (0.8944, 2.236, 2.236 g) and d₀ = d₁.
 3. Relative terms (in use): u(a₁) = 6.043e-05 from the fit (C2.2-16d), temperature K_T·ΔT/√12 = 1.732e-06 (K_T = 2e-06/K, ΔT = 3 K: the built-in adjustment acts at 3 K, 7.4.3-1), buoyancy not relevant, tare (q_E,max − q_E,min)/√12 = 0 from the test points (7.4.4-5), eccentricity ΔI_ecc,max/(L_ecc√3) = 0.0001443 (7.4.4-10); β_W² = 2.449e-08.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b) is replaced by straight lines through U(W) at the interval limits (7.5.2-3d, -3f per interval), and the global uncertainty without correction of the readings adds |a₁|R: U_gl(W) = 2.422 g + 0.0001706·R in the first interval (7.5.2-3e).
@@ -5627,7 +5627,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Steps:**
 
-1. Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads). Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget H3.3/A (substitution loads, 7.1.2-5d, creep and hysteresis 7.4.4-7) (C2.2-18b, uncorrelated reference masses): a₁ = 0.0009377, u(a₁) = 0.0003637.
+1. Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads). Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget H3.3/A (substitution loads, 7.1.2-5d, creep and hysteresis 7.4.4-7) (C2.2-18a, uncorrelated reference masses): a₁ = 0.0009377, u(a₁) = 0.0003637.
 2. Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 62.13 kg² (7.4.1-6), with s from the repeatability test (6.743 kg) and d₀ = d₁.
 3. Relative terms (in use): u(a₁) = 0.0003637 from the fit (C2.2-16d), temperature K_T·ΔT/√12 = 2.309e-05 (K_T = 2e-06/K, ΔT = 40 K, 7.4.3-1), buoyancy not relevant, change in adjustment due to drift ΔE(Max)/(Max√3) = 0.0005774 (7.4.3-6), tare (q_E,max − q_E,min)/√12 = 0.0003457 from the test points (7.4.4-5), eccentricity ΔI_ecc,max/(L_ecc√3) = 0.0008311 (7.4.4-10); β_W² = 1.276e-06.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b) is replaced by straight lines through U(W) at the interval limits (7.5.2-3d), and the global uncertainty without correction of the readings adds |a₁|R: U_gl(W) = 15.76 kg + 0.002732·R in the first interval (7.5.2-3e).
@@ -5643,8 +5643,8 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 **Notes:**
 
 - The uncertainty of a weighing result is advice for the user under assumed conditions of use; it is not part of the calibration results (7.4).
-- The guide prints u(a₁) = 0.0003627; the weighted fit (C2.2-18b) with the u(E_j) of the calibration budget gives 0.0003637, also with the printed u(E_j) or the nominal loads (research log F98). The project uses the recomputed value; β_W², the first-order lines and the minimum weight change by less than the printed digits.
-- The change in adjustment due to drift, ΔE(Max)/(Max·√3) (7.4.3-6), takes the error at Max (30 kg) in H3.4/A and the mpe at initial verification (15 kg) in H3.4/B. Creep and hysteresis are not relevant for the short loading times in use; the minimum weight with SF = 2 is 6 950 kg (A) and 2 542 kg (B).
+- The guide prints u(a₁) = 0.0003627; the weighted fit (C2.2-18a) with the u(E_j) of the calibration budget gives 0.0003637, also with the printed u(E_j) or the nominal loads (research log F98). The project uses the recomputed value. β_W², the first-order line, the global line and the minimum weight keep their printed digits; with SF = 2 the minimum weight is 6 951 kg, against the printed 6 950 kg.
+- The change in adjustment due to drift, ΔE(Max)/(Max·√3) (7.4.3-6), takes the error at Max (30 kg) in H3.4/A and the mpe at initial verification (15 kg) in H3.4/B. Creep and hysteresis are not relevant for the short loading times in use. The guide prints the minimum weight with SF = 2 as 6 950 kg (A) and 2 542 kg (B).
 
 **Run:** `kapsam run library/mass/cg18-h3-a-weighing-result.json --lang en`
 
@@ -5658,7 +5658,7 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 
 **Steps:**
 
-1. Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads). Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget H3.3/B (substitution loads, adjusted before calibration) (C2.2-18b, uncorrelated reference masses): a₁ = 0.0004286, u(a₁) = 0.0001508.
+1. Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads). Error function E_appr = a₁R through zero (C2.2-16), fitted with the weights p_j = 1/u²(E_j) of the budget H3.3/B (substitution loads, adjusted before calibration) (C2.2-18a, uncorrelated reference masses): a₁ = 0.0004286, u(a₁) = 0.0001508.
 2. Absolute terms per interval: α_W² = d₀²/12 + d²/12 + s² = 25.33 kg² (7.4.1-6), with s from the repeatability test (2.944 kg) and d₀ = d₁.
 3. Relative terms (in use): u(a₁) = 0.0001508 from the fit (C2.2-16d), temperature K_T·ΔT/√12 = 2.309e-05 (K_T = 2e-06/K, ΔT = 40 K, 7.4.3-1), buoyancy not relevant, change in adjustment due to drift ΔE(Max)/(Max√3) = 0.0002887 (7.4.3-6), tare (q_E,max − q_E,min)/√12 = 0.0001154 from the test points (7.4.4-5), eccentricity ΔI_ecc,max/(L_ecc√3) = 0.000277 (7.4.4-10); β_W² = 1.967e-07.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b) is replaced by straight lines through U(W) at the interval limits (7.5.2-3d), and the global uncertainty without correction of the readings adds |a₁|R: U_gl(W) = 10.07 kg + 0.001041·R in the first interval (7.5.2-3e).
@@ -5674,8 +5674,8 @@ Uncertainty of a weighing result in use, global uncertainty without correction o
 **Notes:**
 
 - The uncertainty of a weighing result is advice for the user under assumed conditions of use; it is not part of the calibration results (7.4).
-- The guide prints u(a₁) = 0.0001485; the weighted fit (C2.2-18b) with the u(E_j) of the calibration budget gives 0.0001508, also with the printed u(E_j) or the nominal loads (research log F98). The project uses the recomputed value; β_W², the first-order lines and the minimum weight change by less than the printed digits, except β_W², 1.967·10⁻⁷ instead of 1.960·10⁻⁷, and the first-order slope, 6.128·10⁻⁴ instead of 6.113·10⁻⁴.
-- The change in adjustment due to drift, ΔE(Max)/(Max·√3) (7.4.3-6), takes the error at Max (30 kg) in H3.4/A and the mpe at initial verification (15 kg) in H3.4/B. Creep and hysteresis are not relevant for the short loading times in use; the minimum weight with SF = 2 is 6 950 kg (A) and 2 542 kg (B).
+- The guide prints u(a₁) = 0.0001485; the weighted fit (C2.2-18a) with the u(E_j) of the calibration budget gives 0.0001508, also with the printed u(E_j) or the nominal loads (research log F98). The project uses the recomputed value. With it β_W² is 1.967·10⁻⁷ instead of 1.960·10⁻⁷, the first-order slope 6.128·10⁻⁴ instead of 6.113·10⁻⁴ and the minimum weight 1 123.7 kg, against the printed 1 123 kg (with SF = 2: 2 542.9 kg, against the printed 2 542 kg); the global line keeps its printed digits.
+- The change in adjustment due to drift, ΔE(Max)/(Max·√3) (7.4.3-6), takes the error at Max (30 kg) in H3.4/A and the mpe at initial verification (15 kg) in H3.4/B. Creep and hysteresis are not relevant for the short loading times in use. The guide prints the minimum weight with SF = 2 as 6 950 kg (A) and 2 542 kg (B).
 
 **Run:** `kapsam run library/mass/cg18-h3-b-weighing-result.json --lang en`
 

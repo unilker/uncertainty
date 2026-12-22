@@ -6615,3 +6615,124 @@ and Android were built, and the 40 tests of the application passed on Windows. I
 without a step having run, because no hosted machine took them ("The job was not acquired by Runner of type
 hosted even after multiple attempts"); that says nothing about the build for the two systems, which has to be
 run again.
+
+## 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103)
+
+**D159. F98 is a settled c1 finding; there are fourteen (2026-12-22; decision of the author).** F98 (EURAMET cg-18
+Version 4.0, H3.4/A and H3.4/B: the slope a₁ of the error function of the 30 t weighbridge and its standard
+uncertainty u(a₁)) has had the class c1 and the status open since D134, because the cause of the printed values is
+not known (D156). The record calls a c1 finding open when the recomputation leaves a question about the data or
+about the reading of the document: for F76 which of two readings of a formula is meant, for F85 which of two printed
+values is the result, for F90 the unrounded values that the document does not print. No such question remains for
+F98: the example prints the data of the fit, Appendix C gives its formulas, and the example says which regression
+was used. How the printed values came about is not known; that does not bear on whether they follow from the printed
+data. F98 is therefore settled, with the status "confirmed" of a finding recomputed by the author (as F29, F75 and
+F101).
+
+*The document, read again for this entry.* The tables of H3.3/A and H3.3/B print, for the six test points of the
+certificate, the indication I_j, the error E_j and its standard uncertainty u(E_j), and term by term the budget from
+which u(E_j) follows (two further columns, marked with an asterisk, are not reported in the certificate and have no
+u(E_j)). H3.4 prints the approximation E_appr(R) = a₁R through zero with a₁ = 9.379 × 10⁻⁴ (A) and 4.280 × 10⁻⁴ (B);
+u²(E_appr) = a₁²u²(R) + u²(a₁)R² with u²(a₁) = 1.316 × 10⁻⁷ and 2.204 × 10⁻⁸; and, neglecting the first term,
+u(E_appr) = 3.627 × 10⁻⁴ R and 1.485 × 10⁻⁴ R. It states that the condition on the observed chi-squared value
+(C2.2-2a) "was checked with positive result" and that the first linear regression was used. The introduction of H3.4
+says that the approximated error and its uncertainty "can form part of the certificate". Appendix C2.2.2.2 gives for
+the line through zero a₁ = Σp_jI_jE_j/Σp_jI_j² (C2.2-16a), u²(a₁) = 1/Σp_jI_j² (C2.2-16c) and u²(E_appr) (C2.2-16d),
+with the weights of the first regression p_j = 1/u²(E_j) (C2.2-18a). The standard deviation of the fit (C2.2-18b)
+and the weights 1/(u²(E_j) + std_fit²) (C2.2-18c) belong to a second regression, made only "If (C2.2-2a) is not yet
+fulfilled"; (C2.2-2a) is χ²_obs ≤ ν with ν = n − n_par.
+
+*Recomputation* (`tools/research/c1_standalone.py`, function `f98`, from the printed I_j, E_j and u(E_j); NumPy
+only). H3.4/A: a₁ = 9.377 × 10⁻⁴, u(a₁) = 3.637 × 10⁻⁴; H3.4/B: a₁ = 4.287 × 10⁻⁴, u(a₁) = 1.508 × 10⁻⁴ (for B:
+Σp_jI_j² = 4.3995 × 10⁷, Σp_jI_jE_j = 18 859). χ²_obs is 0.17 (A) and 0.08 (B) with ν = 5: the condition is met and
+there is no second regression. With every u(E_j) at either limit of its last printed digit (2⁶ combinations of
+±0.005 kg), u(a₁) lies between 3.635 and 3.638 (A) and between 1.506 and 1.509 (B), and a₁ between 9.376 and 9.378
+(A) and between 4.286 and 4.288 (B), all × 10⁻⁴. The four printed values lie outside these ranges. The script of
+D156 (`tools/research/cg18/h34_error_function.py`), which starts from the printed u(I_j) and the printed parts of
+the reference load instead of u(E_j), gives the same within the rounding (A: 9.3772 and 3.6366; B: 4.2863 and
+1.5082). Relative to the printed u(a₁) the difference is 0.015 (B) and 0.003 (A); a₁ is shifted by 0.002 (B) and
+0.0003 (A) of U = 2u(a₁).
+
+*What the printed values enter.* a₁ and u(a₁) enter the uncertainty of a weighing result U(W) (7.5.1-2b), its
+first-order form (7.5.2-3d), the global uncertainty U_gl(W) (7.5.2-3a) and the minimum weight (G-9). The script
+first takes the printed a₁ and u(a₁): the β_W², the two slopes and the two minimum weights that each example prints
+all follow (A: 1.276 × 10⁻⁶, 1.79 × 10⁻³, 2.73 × 10⁻³, 2 169 kg and, with a safety factor of 2, 6 950 kg; B: 1.960 ×
+10⁻⁷, 6.113 × 10⁻⁴, 1.04 × 10⁻³, 1 123 kg and 2 542 kg). The examples are therefore consistent after the fit. With
+the recomputed a₁ and u(a₁), in H3.4/B β_W² is 1.967 × 10⁻⁷, the slope of the first-order U(W) 6.127 × 10⁻⁴ (6.128
+in the library project, which starts from u(I_j) and the parts of the reference load) and the minimum weight 1 124
+kg (1 123.7 kg), with a safety factor of 2 2 543 kg (2 542.9 kg); both minimum weights are 1 kg above the printed
+ones for every rounding of the printed u(E_j). In H3.4/A the minimum weight with a safety factor of 2 is 6 951 kg
+(between 6 950.9 and 6 951.5 kg with the rounding) against the printed 6 950 kg. β_W² and the slopes of H3.4/A, the
+slope of the global line of H3.4/B and the minimum weight of H3.4/A without a safety factor keep their printed
+digits. The first entry of F98 and the table of D134 say that the minimum weights agree and that R_min is unchanged.
+That holds within the tolerance of the library check (0.1 % of the printed value plus half a unit of its last
+digit), not at the printed digit: three of the four printed minimum weights change by 1 kg. The notes of the two
+library projects said the same and now give the numbers.
+
+*The cause.* It is not known. `h34_error_function.py` now tries, beside the five other readings of D156, the second
+regression of C2.2.2.2 (it gives a larger u(a₁): 3.672 and 1.521 × 10⁻⁴) and, for each of the ten terms of the
+budget of H3.3, the factor on its variance with which u(a₁) would be the printed value. The printed value is taken
+as the interval that the last digit of u(a₁) and of the printed u²(a₁) allow together. For repeatability, eccentric
+loading and the substitution loads the factors of the two examples differ (0.98 and 0.91; 0.98 and 0.81; 0.99 and
+0.94); for the six other terms no factor exists. For one term, creep and hysteresis (7.4.4-7), the two examples have
+a factor in common: 0.356 to 0.391 (A) and 0.369 to 0.376 (B). With the variance of that term multiplied by 0.372,
+that is the term at 0.61 of its printed size, u(a₁) is 3.6272 and 1.4846 × 10⁻⁴: the printed u(a₁) and the printed
+u²(a₁) of both examples at every digit. a₁ is then 9.378 and 4.286 × 10⁻⁴ against the printed 9.379 and 4.280. This
+is an observation and not an explanation. It suggests that the fit was made with another state of the budget than
+the one printed in H3.3, in which the term of 7.4.4-7 was smaller; the guide does not say with which budget the fit
+was made, and a₁ of H3.4/B does not follow in this way. No earlier version of the guide was available for
+comparison. `--check` fails unless the printed values lie outside the ranges, no other reading reproduces them and
+creep and hysteresis is the only term with a common factor.
+
+*Counts.* Of the 34 class-c findings, 30 are settled (14 c1, 9 c2, 6 m, 1 e) and 4 are open (F76, F85 and F90 with
+the class c1, F63 with the class m). The fourteen settled c1 findings are F21, F28, F29, F39, F42, F56, F57, F58,
+F75, F77, F78, F82, F98 and F101: ten were also recomputed by a second person or another author, and four by the
+author alone (F29, F75, F98, F101). Twelve of the fourteen have an indicator (F57 and F101 concern printed data); it
+exceeds 0.1 for four on the unrounded basis and for five at the printed digits, as before, and for the other eight
+it is at most 7.5 % of the uncertainty (below 3 % for six of them; at the printed digits for four). The thirteen
+findings of D149 were reported to the issuing bodies as findings on 2026-12-21; F98 was put to EURAMET as a question
+in the same note (note 7 of D149), with the recomputed a₁ and u(a₁). That note says that U_gl(W) and R_min do not
+change; at the printed digit this holds for U_gl(W) only (see above). The creep and hysteresis observation, the
+minimum weights and F103 were found after the note was sent and are not in it. Nothing further has been sent. The
+page of the calibration guidelines of EURAMET lists no corrigendum of Version 4.0 (`errata-check.md`, read on
+2026-12-20).
+
+**F103. EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b).** The six
+examples of the weighing result in use (H1.4/A, H1.4/B, H2.4/A, H2.4/B, H3.4/A, H3.4/B) say that the regression
+takes into account "the weighing factors p_j, equation (C2.2-18b)" (H2.4: "the weighing factors p_j of equation
+(C2.2-18b)"). In Appendix C2.2.2.2 the weights of the first regression, p_j = 1/u²(E_j), are equation (C2.2-18a);
+(C2.2-18b) is the standard deviation of the fit, which belongs to the second regression. That the weights of
+(C2.2-18a) are meant follows from the numbers: with them the printed a₁ and u(a₁) of H1.4 and H2.4 are reproduced to
+0.1 % (library projects `cg18-h1-*-weighing-result` and `cg18-h2-*-weighing-result`), and all six examples state
+that the chi-squared condition was met, so that no second regression was made. No result is affected. Found on
+2026-12-22 when the examples were read again for D159. There are now 102 findings (F1 to F103 without the withdrawn
+F92); class b alone has 24.
+
+The texts of this repository had taken the reference over from the examples. It is now (C2.2-18a) in the generator
+`tools/generators/cg18inuse.py`, in the six projects that it writes, in the rules of the origins
+(`tools/research/target-origins-rules.tsv`), in `tools/research/derived_values.py` and in the docstring of
+`h34_error_function.py`. The six projects also name the finding that their recomputed values belong to (F76 for
+H1.4/B, F75 for H2.4/A, F98 for H3.4/A and H3.4/B; the statement of the reference values said "F75/F76" for all
+four), and their Turkish method texts name the instrument and the budget in Turkish. Earlier entries of this log
+keep "(C2.2-18b)" as written.
+
+*Records changed with this entry.* `class-c-impact.tsv` (F98: status and note), `finding-classes.tsv` (F98; F103),
+`c1-standalone.tsv` (fourteen rows), `recomputation-record.md` (the derivation of F98), `errata-check.md`,
+`article-numbers.md` and `.json`, `findings-index.md`, `target-origins.md` and `.tsv`, `status.md`, the two README
+files of the research records and tools, the release note of version 0.1.7; the six library projects named above
+(texts only: no input, reference value, tolerance or seed), the bundle of the application and the two catalogues of
+the guide. No file of the engine, of the command line or of the application's code is changed: the differences from
+commit b694ca0 under `core/src`, `project/src`, `cli/src`, `ffi/src` and `app/lib` are empty, so the results of the
+verification of D157 stand.
+
+*Checks after the change* (binary of commit b694ca0): `kapsam check library` 284 passed, 1839 of 1839 reference
+values compared; `target_origins.py --check` 1839 rows with the origins 1454, 330, 30, 18 and 7 as before;
+`derived_values.py --check` 98 values, none outside its tolerance; `validation_verdicts.py --check` 15, 58 and 40 as
+before; `c1_standalone.py` and `h34_error_function.py --check` exit 0 with warnings as errors; `cargo fmt --check`
+gives no message and `cargo test` passes its 413 tests; `flutter analyze` gives no message and the 41 tests of the
+application pass.
+
+*Addendum to D158: the packaging workflow.* For the commit of the main branch that carries D153 to D158 (01fb998)
+all five jobs of the packaging workflow passed: Windows, Linux, Android, macOS and iOS. The 41 tests of the
+application passed on Windows and on macOS, the first runs on those systems of the test changed with D158. The two
+jobs that no hosted machine had taken for the earlier commits ran here.

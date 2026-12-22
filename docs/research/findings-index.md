@@ -14,7 +14,7 @@ those of `finding-classes.tsv`, repeated in the column "Class" below (the title 
 first entry and may name an earlier class); a withdrawn entry (`withdrawn-findings.tsv`) keeps its number and is
 marked.
 
-## Findings (102)
+## Findings (103)
 
 | F | Finding | Class | Session |
 |---|---|---|---|
@@ -115,13 +115,14 @@ marked.
 | F95 | Koepke et al. 2017 Table 4 — Bayesian u for ¹³⁷Cs (class a, Monte Carlo). | n | 2026-11-07 (session 21, continued) — Bayesian consensus; IUPAC 2024 Examples 3E, 4M, 4N |
 | F96 | Possolo & Meija 2022, Atomic Weight of Lead — correlations of the amount fractions (class a, Monte Carlo). | n | 2026-11-07 (session 21, continued) — Possolo & Meija 2022 (Measurement Uncertainty: A Reintroduction, 2nd ed.) |
 | F97 | BIPM ISRD qNMR budgets — internal inconsistencies of the spreadsheet tables (class b; for the article, not to be reported). | b,c (c2, confirmed) | 2026-11-07 (session 21, continued) — BIPM ISRD qNMR purity budgets |
-| F98 | EURAMET cg-18 H3.4/A and H3.4/B — u(a₁) of the error function (class a, small). | c (c1, open) | 2026-11-07 (session 21, continued) — EURAMET cg-18 H3.4/A and H3.4/B (30 t weighbridge in use) |
+| F98 | EURAMET cg-18 H3.4/A and H3.4/B — u(a₁) of the error function (class a, small). | c (c1, confirmed) | 2026-11-07 (session 21, continued) — EURAMET cg-18 H3.4/A and H3.4/B (30 t weighbridge in use) |
 | F99 | NICOB manual Exhibit 7 — bootstrap u of PCB 28 (class n, Monte Carlo dispersion). | n | 2026-11-08 (session 22, continued) — Leave-one-out and bilateral degrees of equivalence |
 | F100 | NICOB R code vs manual — Linear Pool degrees of equivalence (class n, methodological; for the article). | n | 2026-11-08 (session 22, continued) — Degrees of equivalence of the Linear Pool and the Bayesian procedure |
 | F101 | ISO 5725-3:2023 Table J.2 — transcription errors at levels 3–5 (class c, c1). | c (c1, confirmed) | 2026-11-11 (session 24) — Second round of the pre-submission review |
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
+| F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (158)
+## Decisions (159)
 
 | D | Decision | Session |
 |---|---|---|
@@ -283,3 +284,4 @@ marked.
 | D156 | Records brought up to date (2026-12-22). | 2026-12-22 (session 27, continued) — Records: F98, F85, a reference title, terms |
 | D157 | Changes of the engine and of the reports after D153; the record of known limitations extended to A11; the release candidate of version 0.1.7 (2026-12-22). | 2026-12-22 (session 27, continued) — Version 0.1.7: the comparison of the two methods, model values, statements, the reading of numbers, one rule for the tolerances; the release candidate and its verification |
 | D158 | The test of the beginner guide and the line ends of a checkout (2026-12-22). | 2026-12-22 (session 27, continued) — Version 0.1.7: the comparison of the two methods, model values, statements, the reading of numbers, one rule for the tolerances; the release candidate and its verification |
+| D159 | F98 is a settled c1 finding; there are fourteen (2026-12-22; decision of the author). | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |

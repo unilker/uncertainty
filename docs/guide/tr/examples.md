@@ -5248,7 +5248,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Adımlar:**
 
-1. Electronic balance, Max 220 g, d = 0.1 mg. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5e (room temperature variation 5 K) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = 6,71e-06, u(a₁) = 1,242e-06.
+1. Elektronik terazi, Max 220 g, d = 0,1 mg. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5e (oda sıcaklığı değişimi 5 K) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = 6,71e-06, u(a₁) = 1,242e-06.
 2. Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = 1,467e-08 g² (7.4.1-6); s tekrarlanabilirlik deneyinden (0,000114 g), d₀ = d₁.
 3. Bağıl terimler (kullanımda): uyumdan u(a₁) = 1,242e-06 (C2.2-16d), sıcaklık K_T·ΔT/√12 = 1,299e-06 (K_T = 1,5e-06/K, ΔT = 3 K: yerleşik ayar 3 K'de devreye girer, 7.4.3-1), kaldırma kuvveti √(1,07·10⁻⁴ + 1,33·10⁻⁶·ΔT²)·ρ₀/ρ_c = 1,636e-06 (7.4.3-4), dara deney noktalarından (q_E,maks − q_E,min)/√12 = 1,072e-06 (7.4.4-5), eksantriklik ΔI_ecc,maks/(L_ecc√3) = 1,155e-06 (7.4.4-10); β_W² = 8,389e-12.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b), aralık sınırlarındaki U(W) değerlerinden geçen doğrularla değiştirilir (7.5.2-3d); okumalar düzeltilmeden genel belirsizlik |a₁|R'yi ekler: ilk aralıkta U_gl(W) = 0,0002422 g + 1,151e-05·R (7.5.2-3e).
@@ -5278,7 +5278,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Adımlar:**
 
-1. Electronic balance, Max 220 g, d = 0.1 mg. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5c (adjusted immediately before calibration) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = -3,898e-07, u(a₁) = 6,332e-07.
+1. Elektronik terazi, Max 220 g, d = 0,1 mg. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5c (kalibrasyondan hemen önce ayarlanmış) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = -3,898e-07, u(a₁) = 6,332e-07.
 2. Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = 1,467e-08 g² (7.4.1-6); s tekrarlanabilirlik deneyinden (0,000114 g), d₀ = d₁.
 3. Bağıl terimler (kullanımda): uyumdan u(a₁) = 6,332e-07 (C2.2-16d), sıcaklık K_T·ΔT/√12 = 1,299e-06 (K_T = 1,5e-06/K, ΔT = 3 K: yerleşik ayar 3 K'de devreye girer, 7.4.3-1), kaldırma kuvveti √(1,07·10⁻⁴ + 1,33·10⁻⁶·ΔT²)·ρ₀/ρ_c = 1,636e-06 (7.4.3-4), dara deney noktalarından (q_E,maks − q_E,min)/√12 = 1,155e-06 (7.4.4-5), eksantriklik ΔI_ecc,maks/(L_ecc√3) = 1,155e-06 (7.4.4-10); β_W² = 7,432e-12.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b), aralık sınırlarındaki U(W) değerlerinden geçen doğrularla değiştirilir (7.5.2-3d); okumalar düzeltilmeden genel belirsizlik |a₁|R'yi ekler: ilk aralıkta U_gl(W) = 0,0002422 g + 4,851e-06·R (7.5.2-3e).
@@ -5467,7 +5467,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Adımlar:**
 
-1. Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5d (no information on the air density) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = -0,0001717, u(a₁) = 6,459e-05.
+1. Çok aralıklı terazi, Max 12/30/60 kg, d = 2/5/10 g. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5d (hava yoğunluğu hakkında bilgi yok) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = -0,0001717, u(a₁) = 6,459e-05.
 2. Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = 1,867 g², 9,917 g², 16,17 g² (7.4.1-6); s tekrarlanabilirlik deneylerinden (1,095, 2,739, 2,739 g), d₀ = d₁.
 3. Bağıl terimler (kullanımda): uyumdan u(a₁) = 6,459e-05 (C2.2-16d), sıcaklık K_T·ΔT/√12 = 1,732e-06 (K_T = 2e-06/K, ΔT = 3 K: yerleşik ayar 3 K'de devreye girer, 7.4.3-1), kaldırma kuvveti ilgili değil, dara deney noktalarından (q_E,maks − q_E,min)/√12 = 0,0001444 (7.4.4-5), eksantriklik ΔI_ecc,maks/(L_ecc√3) = 0,0001443 (7.4.4-10); β_W² = 4,586e-08.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b), aralık sınırlarındaki U(W) değerlerinden geçen doğrularla değiştirilir (7.5.2-3d, aralık başına -3f); okumalar düzeltilmeden genel belirsizlik |a₁|R'yi ekler: ilk aralıkta U_gl(W) = 2,733 g + 0,0004291·R (7.5.2-3e).
@@ -5499,7 +5499,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Adımlar:**
 
-1. Multi-interval scale, Max 12/30/60 kg, d = 2/5/10 g. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5c (adjusted immediately before calibration) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = 0, u(a₁) = 6,043e-05.
+1. Çok aralıklı terazi, Max 12/30/60 kg, d = 2/5/10 g. Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), 7.1.2-5c (kalibrasyondan hemen önce ayarlanmış) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = 0, u(a₁) = 6,043e-05.
 2. Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = 1,467 g², 7,417 g², 13,67 g² (7.4.1-6); s tekrarlanabilirlik deneylerinden (0,8944, 2,236, 2,236 g), d₀ = d₁.
 3. Bağıl terimler (kullanımda): uyumdan u(a₁) = 6,043e-05 (C2.2-16d), sıcaklık K_T·ΔT/√12 = 1,732e-06 (K_T = 2e-06/K, ΔT = 3 K: yerleşik ayar 3 K'de devreye girer, 7.4.3-1), kaldırma kuvveti ilgili değil, dara deney noktalarından (q_E,maks − q_E,min)/√12 = 0 (7.4.4-5), eksantriklik ΔI_ecc,maks/(L_ecc√3) = 0,0001443 (7.4.4-10); β_W² = 2,449e-08.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b), aralık sınırlarındaki U(W) değerlerinden geçen doğrularla değiştirilir (7.5.2-3d, aralık başına -3f); okumalar düzeltilmeden genel belirsizlik |a₁|R'yi ekler: ilk aralıkta U_gl(W) = 2,422 g + 0,0001706·R (7.5.2-3e).
@@ -5627,7 +5627,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Adımlar:**
 
-1. Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads). Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), H3.3/A (substitution loads, 7.1.2-5d, creep and hysteresis 7.4.4-7) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = 0,0009377, u(a₁) = 0,0003637.
+1. Elektronik köprü kantar, Max 30 000 kg, d = 10 kg (d_T = 1 kg ile ve ikame yükleriyle kalibre edilmiş). Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), H3.3/A (ikame yükleri, 7.1.2-5d, sünme ve histerezis 7.4.4-7) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = 0,0009377, u(a₁) = 0,0003637.
 2. Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = 62,13 kg² (7.4.1-6); s tekrarlanabilirlik deneyinden (6,743 kg), d₀ = d₁.
 3. Bağıl terimler (kullanımda): uyumdan u(a₁) = 0,0003637 (C2.2-16d), sıcaklık K_T·ΔT/√12 = 2,309e-05 (K_T = 2e-06/K, ΔT = 40 K, 7.4.3-1), kaldırma kuvveti ilgili değil, sürüklenmeden ayar değişimi ΔE(Max)/(Max√3) = 0,0005774 (7.4.3-6), dara deney noktalarından (q_E,maks − q_E,min)/√12 = 0,0003457 (7.4.4-5), eksantriklik ΔI_ecc,maks/(L_ecc√3) = 0,0008311 (7.4.4-10); β_W² = 1,276e-06.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b), aralık sınırlarındaki U(W) değerlerinden geçen doğrularla değiştirilir (7.5.2-3d); okumalar düzeltilmeden genel belirsizlik |a₁|R'yi ekler: ilk aralıkta U_gl(W) = 15,76 kg + 0,002732·R (7.5.2-3e).
@@ -5643,8 +5643,8 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 **Notlar:**
 
 - Tartım sonucunun belirsizliği, varsayılan kullanım koşullarında kullanıcıya yönelik öneridir; kalibrasyon sonuçlarının parçası değildir (7.4).
-- Kılavuz u(a₁) = 0,0003627 basar; kalibrasyon bütçesinin u(E_j) değerleriyle ağırlıklı uyum (C2.2-18b), basılı u(E_j) ya da nominal yüklerle de, 0,0003637 verir (araştırma günlüğü F98). Proje yeniden hesaplanan değeri kullanır; β_W², birinci mertebe doğrular ve minimum tartım basılı basamaklardan daha az değişir.
-- Sürüklenmeden kaynaklanan ayar değişimi ΔE(Max)/(Max·√3) (7.4.3-6), H3.4/A'da Max'taki hatayı (30 kg), H3.4/B'de ilk muayenedeki mpe'yi (15 kg) alır. Kullanımdaki kısa yükleme sürelerinde sünme ve histerezis ilgili değildir; SF = 2 ile minimum tartım 6 950 kg (A) ve 2 542 kg'dır (B).
+- Kılavuz u(a₁) = 0,0003627 basar; kalibrasyon bütçesinin u(E_j) değerleriyle ağırlıklı uyum (C2.2-18a), basılı u(E_j) ya da nominal yüklerle de, 0,0003637 verir (araştırma günlüğü F98). Proje yeniden hesaplanan değeri kullanır. β_W², birinci mertebe doğru, genel belirsizlik doğrusu ve minimum tartım basılı basamaklarını korur; SF = 2 ile minimum tartım, basılı 6 950 kg'a karşı 6 951 kg'dır.
+- Sürüklenmeden kaynaklanan ayar değişimi ΔE(Max)/(Max·√3) (7.4.3-6), H3.4/A'da Max'taki hatayı (30 kg), H3.4/B'de ilk muayenedeki mpe'yi (15 kg) alır. Kullanımdaki kısa yükleme sürelerinde sünme ve histerezis ilgili değildir. Kılavuz SF = 2 ile minimum tartımı 6 950 kg (A) ve 2 542 kg (B) olarak basar.
 
 **Çalıştırma:** `kapsam run library/mass/cg18-h3-a-weighing-result.json --lang tr`
 
@@ -5658,7 +5658,7 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 
 **Adımlar:**
 
-1. Electronic weighbridge, Max 30 000 kg, d = 10 kg (calibrated with d_T = 1 kg and substitution loads). Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), H3.3/B (substitution loads, adjusted before calibration) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18b, korelasyonsuz referans kütleler): a₁ = 0,0004286, u(a₁) = 0,0001508.
+1. Elektronik köprü kantar, Max 30 000 kg, d = 10 kg (d_T = 1 kg ile ve ikame yükleriyle kalibre edilmiş). Sıfırdan geçen hata fonksiyonu E_yakl = a₁R (C2.2-16), H3.3/B (ikame yükleri, kalibrasyondan önce ayarlanmış) bütçesinin p_j = 1/u²(E_j) ağırlıklarıyla uydurulmuştur (C2.2-18a, korelasyonsuz referans kütleler): a₁ = 0,0004286, u(a₁) = 0,0001508.
 2. Aralık başına mutlak terimler: α_W² = d₀²/12 + d²/12 + s² = 25,33 kg² (7.4.1-6); s tekrarlanabilirlik deneyinden (2,944 kg), d₀ = d₁.
 3. Bağıl terimler (kullanımda): uyumdan u(a₁) = 0,0001508 (C2.2-16d), sıcaklık K_T·ΔT/√12 = 2,309e-05 (K_T = 2e-06/K, ΔT = 40 K, 7.4.3-1), kaldırma kuvveti ilgili değil, sürüklenmeden ayar değişimi ΔE(Max)/(Max√3) = 0,0002887 (7.4.3-6), dara deney noktalarından (q_E,maks − q_E,min)/√12 = 0,0001154 (7.4.4-5), eksantriklik ΔI_ecc,maks/(L_ecc√3) = 0,000277 (7.4.4-10); β_W² = 1,967e-07.
 4. U(W) = 2√(α_W² + β_W²R²) (7.4.5-2, 7.5.1-2b), aralık sınırlarındaki U(W) değerlerinden geçen doğrularla değiştirilir (7.5.2-3d); okumalar düzeltilmeden genel belirsizlik |a₁|R'yi ekler: ilk aralıkta U_gl(W) = 10,07 kg + 0,001041·R (7.5.2-3e).
@@ -5674,8 +5674,8 @@ Kalibrasyon sonuçlarından ve varsayılan kullanım koşullarından kullanımda
 **Notlar:**
 
 - Tartım sonucunun belirsizliği, varsayılan kullanım koşullarında kullanıcıya yönelik öneridir; kalibrasyon sonuçlarının parçası değildir (7.4).
-- Kılavuz u(a₁) = 0,0001485 basar; kalibrasyon bütçesinin u(E_j) değerleriyle ağırlıklı uyum (C2.2-18b), basılı u(E_j) ya da nominal yüklerle de, 0,0001508 verir (araştırma günlüğü F98). Proje yeniden hesaplanan değeri kullanır; β_W², birinci mertebe doğrular ve minimum tartım basılı basamaklardan daha az değişir, β_W² (1,960·10⁻⁷ yerine 1,967·10⁻⁷) ve birinci mertebe eğim (6,113·10⁻⁴ yerine 6,128·10⁻⁴) dışında.
-- Sürüklenmeden kaynaklanan ayar değişimi ΔE(Max)/(Max·√3) (7.4.3-6), H3.4/A'da Max'taki hatayı (30 kg), H3.4/B'de ilk muayenedeki mpe'yi (15 kg) alır. Kullanımdaki kısa yükleme sürelerinde sünme ve histerezis ilgili değildir; SF = 2 ile minimum tartım 6 950 kg (A) ve 2 542 kg'dır (B).
+- Kılavuz u(a₁) = 0,0001485 basar; kalibrasyon bütçesinin u(E_j) değerleriyle ağırlıklı uyum (C2.2-18a), basılı u(E_j) ya da nominal yüklerle de, 0,0001508 verir (araştırma günlüğü F98). Proje yeniden hesaplanan değeri kullanır. Bununla β_W² 1,960·10⁻⁷ yerine 1,967·10⁻⁷, birinci mertebe eğim 6,113·10⁻⁴ yerine 6,128·10⁻⁴ ve minimum tartım, basılı 1 123 kg'a karşı 1 123,7 kg olur (SF = 2 ile: basılı 2 542 kg'a karşı 2 542,9 kg); genel belirsizlik doğrusu basılı basamaklarını korur.
+- Sürüklenmeden kaynaklanan ayar değişimi ΔE(Max)/(Max·√3) (7.4.3-6), H3.4/A'da Max'taki hatayı (30 kg), H3.4/B'de ilk muayenedeki mpe'yi (15 kg) alır. Kullanımdaki kısa yükleme sürelerinde sünme ve histerezis ilgili değildir. Kılavuz SF = 2 ile minimum tartımı 6 950 kg (A) ve 2 542 kg (B) olarak basar.
 
 **Çalıştırma:** `kapsam run library/mass/cg18-h3-b-weighing-result.json --lang tr`
 
