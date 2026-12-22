@@ -1648,9 +1648,16 @@ def item_a2(prog):
         "measurement uncertainty, the points of the quadrature lose digits in double precision: the global "
         "consumer's and producer's risks lose accuracy, at first slightly, then, beyond about 10¹⁴ times the "
         "measurement uncertainty, by per cent, with exit status 0 and without a warning. In between, the program "
-        "stops with an error that names the cause (row A2.1).",
+        "stops with an error that names the cause (row A2.1). A build in which this item is not present evaluates "
+        "a normal process distribution about its mean and refuses, with an error by name, a limit or a mean that "
+        "lies more than about 7 × 10¹⁰ measurement uncertainties from zero: there the distance between "
+        "neighbouring floating-point numbers exceeds 1/65536 of the measurement uncertainty, and a number of the "
+        "project file is rounded, when it is read, by an amount that nothing shows. Rows A2.5 and A2.6 lie "
+        "beyond that distance and below the one at which the risks lose accuracy; the controls A2.7 and A2.8 lie "
+        "below both.",
         "Projects in which the tolerance limits and the process distribution are given in a unit in which they "
-        "are about 10¹⁴ times the measurement uncertainty or more. The rows have u = 0.1, a normal process "
+        "are about 10¹⁴ times the measurement uncertainty or more (a wrong number), or about 7 × 10¹⁰ times or "
+        "more (an error by name in a build that refuses them). The rows have u = 0.1, a normal process "
         "distribution with s.d. 1, and an upper limit equal to the process mean b; the risks do not depend on b.",
         "Give the limits and the process distribution relative to a reference value near them, for example as "
         "deviations from a nominal value (row A2.4).",
@@ -1682,8 +1689,10 @@ def item_a2(prog):
     row("A2.2", "A2-limit-1e14.json", "b = 10¹⁴")
     row("A2.3", "A2-limit-1e15.json", "b = 10¹⁵")
     row("A2.4", "A2-limit-0.json", "b = 0: the same project relative to b", kind="workaround")
-    row("A2.5", "A2-limit-1e11.json", "b = 10¹¹", kind="control")
-    row("A2.6", "A2-limit-1e12.json", "b = 10¹²", kind="control")
+    row("A2.5", "A2-limit-1e11.json", "b = 10¹¹, that is 10¹² u")
+    row("A2.6", "A2-limit-1e12.json", "b = 10¹²")
+    row("A2.7", "A2-limit-1e9.json", "b = 10⁹, that is 10¹⁰ u", kind="control")
+    row("A2.8", "A2-limit-6e9.json", "b = 6 × 10⁹, that is 6 × 10¹⁰ u", kind="control")
     return it
 
 
@@ -1947,6 +1956,11 @@ def render(version, items, note, out_option="", after=()):
     if after:
         out.append(f"Found after the release ({AFTER_DATE}; section \"Found after the release\", not counted in the "
                    "table): " + "; ".join(f"{it.number} {it.title[0].lower() + it.title[1:]}: {it.status()}" for it in after) + ".")
+        others = [c for it in after for c in it.cases if c.kind != "case"]
+        bad = [c.label for c in others if not c.ok]
+        out.append("Their controls and workarounds: " + (
+            "none evaluated." if not others else f"all {len(others)} agree." if not bad else
+            "rows " + ", ".join(bad) + " DO NOT AGREE."))
         out.append("")
     unread = [it.number for it in items if it.unreadable]
     if unread:
@@ -2042,6 +2056,10 @@ def main():
                 print(f"       {c.label}: {c.status()}")
     print("note  " + ("not determined" if reproduced is None else "reproduced" if reproduced else "not reproduced"))
     print(f"{prog.runs} runs of the program, {time.monotonic() - start:.0f} s; wrote {args.out}")
+    disagree = [c.label for it in items + after for c in it.cases if c.kind != "case" and not c.ok]
+    if disagree:
+        return "controls or workarounds that do not agree: " + ", ".join(disagree)
+    return 0
 
 
 if __name__ == "__main__":
