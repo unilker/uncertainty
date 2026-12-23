@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (160)
+## Decisions (162)
 
 | D | Decision | Session |
 |---|---|---|
@@ -286,3 +286,5 @@ marked.
 | D158 | The test of the beginner guide and the line ends of a checkout (2026-12-22). | 2026-12-22 (session 27, continued) — Version 0.1.7: the comparison of the two methods, model values, statements, the reading of numbers, one rule for the tolerances; the release candidate and its verification |
 | D159 | F98 is a settled c1 finding; there are fourteen (2026-12-22; decision of the author). | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 | D160 | Release v0.1.7 (2026-12-22). | 2026-12-22 (session 27, continued) — Release v0.1.7; the author among the authors of five source documents |
+| D161 | The value that follows from the equation of NIST TN 1900 E4 was printed by the authors of the note in 2017; the errata record is completed (2026-12-23). | 2026-12-23 (session 28) — F28: a later article by the authors of the note prints the recomputed value |
+| D162 | D161 names the authors of the later article wrongly; the wording is corrected (2026-12-23). | 2026-12-23 (session 28) — F28: a later article by the authors of the note prints the recomputed value |

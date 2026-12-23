@@ -6803,3 +6803,55 @@ work the name of the author occurs in these five source documents only. Two part
   this entry.
 
 `docs/research/status.md` records the release. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-23 (session 28) — F28: a later article by the authors of the note prints the recomputed value
+
+**D161. The value that follows from the equation of NIST TN 1900 E4 was printed by the authors of the note in
+2017; the errata record is completed (2026-12-23).** A. Possolo and H. K. Iyer, "Invited Article: Concepts and
+tools for the evaluation of measurement uncertainty", *Rev. Sci. Instrum.* 88, 011301 (2017),
+doi:10.1063/1.4974274 (published online on 31 January 2017), repeats the airspeed example of TN 1900 E4. Two parts
+were read on 2026-12-23: Sec. VI A 2 (pp. 011301-12 and -13), which has the description of the Pitot tube and the
+measurement equation of E4, v = √(2ΔR_sT/p), and Sec. VII A 6 (p. 011301-24), which has the numbers.
+
+| | TN 1900 E4 (2015) | Possolo and Iyer (2017), Sec. VII A 6 | program v0.1.7, project `nist-tn1900-e4-pitot-tube` |
+|---|---|---|---|
+| Δ, p, T | 1.993 kPa, 101.4 kPa, 292.8 K | the same | the same |
+| U95(Δ), U95(p), U95(T) | 0.025 kPa, 2.1 kPa, 0.11 K | 0.025 kPa, 2.1 kPa, 0.22 K | those of the note |
+| v | 40.64 m/s | 57.48 m/s | 57.480 m/s |
+| u(v) | 0.25 m/s | 0.35 m/s | 0.348 m/s |
+| v ± 2u(v) | 40.15 to 41.14 m/s | 56.78 to 58.18 m/s | 56.78 to 58.18 m/s |
+| Monte Carlo, 2.5th and 97.5th percentiles, 10⁶ trials | 40.17 to 41.13 m/s | 56.81 to 58.17 m/s | 56.81 to 58.17 m/s |
+
+The four results of the later article are those of the note multiplied by √2, at the printed digits, and they
+are the values recorded for F28. Both texts take the standard uncertainties as one half of the expanded ones. For
+the temperature the later article states U95(T) = 0.22 K where the note states 0.11 K; with u(T) = 0.11 K instead
+of 0.055 K the program gives u(v) = 0.34811 m/s instead of 0.34798 m/s and the same two intervals at the printed
+digits, so this difference does not concern F28.
+
+The later article does not mention the values printed in the note; it cites the note for other examples. The note
+has one edition and no erratum (`errata-check.md`) and prints 40.64 m/s. F28 therefore stays as it is: class c1, a
+printed result that does not follow from the stated equation and inputs. What changes is the record of what was
+known: the value that follows from the equation was in print four years before the report of Delker (2021), and
+by the authors of the note themselves.
+
+*How it came to notice, and the limit of the errata record.* The check of D112 looked for errata, corrigenda,
+amendments and later editions listed by the issuing bodies. It did not search later publications of the authors of
+the documents, and it did not find this article. The article came to notice on 2026-12-23 through a reply to note 1
+of D149; the reply itself is entered in this log only with the consent of its sender. Later publications of the
+authors of the other documents have not been searched; `errata-check.md` says so under "Not checked".
+
+*F29.* The later article has no example of the falling-ball viscometer (E3 of the note). Nothing changes for F29.
+
+Records changed: `errata-check.md` (the row of TN 1900, a paragraph on what was known, the list of what was not
+checked), `class-c-impact.tsv` (the note of F28), `recomputation-record.md` (F28) and `literature-review.md`. The
+project and its reference values are unchanged. `docs/research/findings-index.md` is written again with this entry.
+
+**D162. D161 names the authors of the later article wrongly; the wording is corrected (2026-12-23).** NIST TN 1900
+has one author. The article of D161 has two: the author of the note and a second author. The heading of D161, its
+title and the last sentence of its paragraph on what was known say "the authors of the note"; they are to be read
+as "the author of the note, with a co-author". The same wording stood in three places of the records written with
+D161 and is corrected there: the note of F28 in `class-c-impact.tsv`, the paragraph added to `errata-check.md` and
+the paragraph of F28 in `recomputation-record.md`. The row of TN 1900 in `errata-check.md` and the row of the
+article in `literature-review.md` already had it right. Nothing else of D161 changes: the numbers of the table,
+the class of F28 and the limit of the errata record stand. The error was found on the day of D161, on reading the
+title pages of the two texts again, before any other text used the entry.
