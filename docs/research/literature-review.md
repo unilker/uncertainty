@@ -34,6 +34,7 @@ Nothing marked *to verify* may be cited in the article until it is checked.
 | ISO/TS 28037:2010 | straight-line calibration functions | calibration curves | to verify |
 | ISO/IEC 17025:2017 (7.2.2, 7.6, 7.7, 7.8, 7.11) | lab requirements, reporting, software validation | mapping in `iso17025-mapping.md` | read (TS EN translation) |
 | NIST TN 1297 (1994), NIST TN 1900 (2015) | US guidance, worked examples | TN 1900 examples in the library (F28–F32) | read |
+| Possolo and Iyer, *Rev. Sci. Instrum.* 88, 011301 (2017), doi:10.1063/1.4974274 | survey of concepts and methods by the author of TN 1900 and a co-author; repeats the airspeed example of TN 1900 E4 | F28: the value that follows from the equation (D161) | read in part (Sec. VI A 2, VII A 6) |
 | NIST Uncertainty Machine user manual v1.4 (2020) | reference software, worked examples | library projects, F29, F33, F35 | read |
 
 ## 2. Methodological literature
