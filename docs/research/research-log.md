@@ -6845,3 +6845,13 @@ authors of the other documents have not been searched; `errata-check.md` says so
 Records changed: `errata-check.md` (the row of TN 1900, a paragraph on what was known, the list of what was not
 checked), `class-c-impact.tsv` (the note of F28), `recomputation-record.md` (F28) and `literature-review.md`. The
 project and its reference values are unchanged. `docs/research/findings-index.md` is written again with this entry.
+
+**D162. D161 names the authors of the later article wrongly; the wording is corrected (2026-12-23).** NIST TN 1900
+has one author. The article of D161 has two: the author of the note and a second author. The heading of D161, its
+title and the last sentence of its paragraph on what was known say "the authors of the note"; they are to be read
+as "the author of the note, with a co-author". The same wording stood in three places of the records written with
+D161 and is corrected there: the note of F28 in `class-c-impact.tsv`, the paragraph added to `errata-check.md` and
+the paragraph of F28 in `recomputation-record.md`. The row of TN 1900 in `errata-check.md` and the row of the
+article in `literature-review.md` already had it right. Nothing else of D161 changes: the numbers of the table,
+the class of F28 and the limit of the errata record stand. The error was found on the day of D161, on reading the
+title pages of the two texts again, before any other text used the entry.

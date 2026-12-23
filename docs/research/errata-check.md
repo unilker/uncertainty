@@ -24,7 +24,8 @@ F42 (stated by the standard itself, B.2.4). Not found as known: F21, F29, F39, F
 u(x) part of F42.
 
 Added on 2026-12-23 (research log D161): for F28 the value that follows from the stated equation, 57.48 m/s, is
-also printed by the authors of the note themselves, in Possolo and Iyer (2017), four years before Delker (2021).
+also printed by the author of the note, with a co-author, in Possolo and Iyer (2017), four years before Delker
+(2021).
 The check above had not found that article; it looked at what the issuing bodies list, not at later publications
 of the authors of the documents.
 

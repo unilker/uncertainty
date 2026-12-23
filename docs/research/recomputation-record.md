@@ -103,8 +103,8 @@ of 2013 (earlier editions: the last table of this supplement).
 **F28. NIST TN 1900 E4 (Pitot tube).** Stated equation v = √(2ΔR_sT/p) with Δ = 1.993 kPa, p = 101.4 kPa,
 T = 292.8 K, R_s = 287.058 J kg⁻¹ K⁻¹: v = √(2 × 1993 × 287.058 × 292.8 / 101 400) = 57.48 m/s. Printed
 v = 40.64 m/s = 57.48/√2, the value of √(ΔR_sT/p); the printed u(v) = 0.25 m/s and the intervals scale in the same
-way (relative uncertainty 0.61 % in both). Reported independently by Delker (2021, footnote 1). The authors of
-the note give v = 57.48 m/s and u(v) = 0.35 m/s for the same example, with the same Δ, p and T, in a later article
+way (relative uncertainty 0.61 % in both). Reported independently by Delker (2021, footnote 1). The author of
+the note, with a co-author, gives v = 57.48 m/s and u(v) = 0.35 m/s for the same example, with the same Δ, p and T, in a later article
 (Possolo and Iyer, *Rev. Sci. Instrum.* 88, 011301, 2017, Sec. VII A 6), which does not mention the values printed
 in the note (research log D161).
 
