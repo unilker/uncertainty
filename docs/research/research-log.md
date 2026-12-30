@@ -7250,3 +7250,64 @@ gives and that is the same in an earlier edition, with the reported result uncha
 `tools/research/m3003/summary_tables.py` has these values as written here. The counts of D173 are unchanged.
 
 Records changed: none. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The reply of UKAS to note 3 of D149, entered with its content
+
+**D175. The reply of UKAS to note 3 of D149 is entered with its content: the three points are to be dealt with in
+the next edition of M3003 (2026-12-30).** D172 recorded that UKAS had replied to note 3 (F56, F57 and F58; M3003
+Edition 6, examples K.5, K.3 and K.6) and left the content out. The reply itself says that it and the corrections
+it plans may be mentioned in the article on the program. On that ground the author of the program decided on
+2026-12-30 that the reply is entered in this log. It is summarised here, not quoted, and no person is named. It
+was written by a member of the staff of UKAS and states what is intended for the next edition.
+
+- All points of the note were considered and are to be dealt with in the next edition of M3003, which is in
+  preparation; the reply expects it by the middle of 2027.
+- *K.3 (F57).* A typographical error, which came in when the document was set anew. The next edition is to have
+  s11b = 0.09 and s21b = 0.031 again. These are the values of Editions 3 and 4 (D127) and of the note.
+- *K.5 (F56).* Also a typographical error. The next edition is to print u_c = 0.153 mg and U = 0.306 mg, to state
+  the value of the reference weight, 200.0000 g, and to give the error of indication with its sign, −0.1 mg. The
+  limit of ±0.05 mg for the rounding at zero stays in the evaluation; that a further digit may be available at
+  zero stays as a note. The result stays reported as the error of indication with its uncertainty.
+- *K.6 (F58).* No typographical error. The reply agrees that the two terms that depend on temperature are not
+  treated as good practice asks, and refers to EA-4/02 and to JCGM 100, H.1.7. It is not decided whether the
+  example is taken out of the document or its explanation is replaced by one with a term of higher order, as in
+  H.1.7. According to the reply the example has been in the document since Edition 2.
+- *Editions.* As far as the sender knows, each edition was published in one version only, so that a copy taken
+  from the page of UKAS is the edition. The reply names a place where, it says, Editions 1 and 2 may be obtained.
+- The reply asks for the list of smaller observations that note 3 had offered. This is the list of D173; at the
+  time of this entry it has not been sent.
+
+*Compared with the records.* What the reply plans for K.3 and K.5 is what the note and the records state: the
+values of s11b and s21b of the earlier editions; u_c = 0.153 mg and U = 0.306 mg (`recomputation-record.md`:
+0.1528 mg from the stated limits and divisors); −0.1 mg. One statement of the reply differs from the record of
+D127. The reply places the change of K.5 in the preparation of Edition 5. In the copy of Edition 4 (October 2019)
+read for D127 the limit of the rounding at zero is already ±0.05 mg, with u_c = 0.150 mg and U = 0.300 mg kept,
+and clause 1.5.3 of that edition says that K5.4 has been amended; Edition 3 has ±0.005 mg. The three copies were
+read again on 2026-12-30, and the record stands as written: the inconsistency of K.5 is first in Edition 4. This
+does not touch the finding, which concerns Edition 6. The copies of Editions 4 and 5 come from a third party
+(`errata-check.md` has their digests); the reply does not say that these files are the ones UKAS published.
+
+*The place named for earlier editions.* It is a page of britishcalibrationservice.com, a site on the history of
+the British Calibration Service, and was opened on 2026-12-30. The page offers two versions of the document. One
+is the publication of April 1977 from which M3003 descends (British Calibration Service, 3003, "The expression of
+uncertainty in electrical measurements", a scan of 16 pages). It was not read beyond its list of contents, which
+has examples of electrical measurements only; K.5 (a weighing machine) and K.6 (a gauge block) are not of that
+kind. The other is the edition of November 2012, which is Edition 3 of M3003. Its text is the text of the copy of Edition 3 read for D127: the
+text extracted from the two files is identical, byte for byte (82 pages, both produced on 29 October 2012); the
+files themselves differ, the copy of D127 having been saved again on 31 October 2012. Edition 3 is thereby read
+in two copies from two places. Editions 1 (1997) and 2 (2007) of M3003 are not among the files offered on that
+page, so that the sentence of `errata-check.md` stands: they were not found and were not read. That K.6 has been in the
+document since Edition 2 is therefore the statement of the reply, not a reading of this work.
+
+*What the reply changes.* Nothing in the classes or in the counts, by the rule of D149. F56, F57 and F58 stay
+settled findings of class c1; each was also recomputed by a second person. A statement of what the next edition
+is to contain is not a published erratum: the row of M3003 in `errata-check.md` stays "No erratum or later
+edition", and the reply is added there as a paragraph. The counts are as after D173: 102 findings, 14 settled
+findings of class c1, 4 of them above 0.1 U.
+
+*State of the notes.* Five replies to the seven notes of D149 are recorded. Two are entered with their content,
+each on the ground of what its sender allowed: to note 1 (D163) and to note 3 (this entry). Of the other three
+the log records only that they were received: to note 7 (D165), to note 2 (D167) and to note 4 (D171).
+
+Records changed: `errata-check.md` (a paragraph on the reply; a second copy of Edition 3 in the table of copies)
+and `status.md`. `docs/research/findings-index.md` is written again with this entry.
