@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (163)
+## Decisions (164)
 
 | D | Decision | Session |
 |---|---|---|
@@ -289,3 +289,4 @@ marked.
 | D161 | The value that follows from the equation of NIST TN 1900 E4 was printed by the authors of the note in 2017; the errata record is completed (2026-12-23). | 2026-12-23 (session 28) — F28: a later article by the authors of the note prints the recomputed value |
 | D162 | D161 names the authors of the later article wrongly; the wording is corrected (2026-12-23). | 2026-12-23 (session 28) — F28: a later article by the authors of the note prints the recomputed value |
 | D163 | The author of NIST TN 1900 replied to note 1 of D149 that both examples should be corrected in a future edition of the note; the reply is entered with the consent of its sender (2026-12-30). | 2026-12-30 (session 29) — The first reply to the notes of D149: the author of NIST TN 1900 |
+| D164 | With rustc 1.101.0 the lint step of the job `test` names two lines of `core/`; the source of the program stays as released, and this one lint is set aside in the job until the next version (2026-12-30). | 2026-12-30 (session 29, continued) — The lint step of the job `test` with rustc 1.101.0 |

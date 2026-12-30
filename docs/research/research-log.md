@@ -6888,3 +6888,36 @@ Records changed: `errata-check.md` (a paragraph on the reply) and `status.md`. I
 are brought up to date with this entry: the older row of the article of D161 now says that the article was read
 in part, and the row of GUM Workbench states what the documentation of version 2.4 says about the Monte Carlo
 method (documentation read on 2026-12-17). `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The lint step of the job `test` with rustc 1.101.0
+
+**D164. With rustc 1.101.0 the lint step of the job `test` names two lines of `core/`; the source of the program
+stays as released, and this one lint is set aside in the job until the next version (2026-12-30).** The job
+`test` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` with the stable
+compiler of the day (D146). On the push of D163 the runners had rustc 1.101.0 for the first time; the runs of
+2026-12-23 had rustc 1.100.1. The lint step failed, before the tests ran: clippy 0.1.101 reports
+`unnecessary_lazy_evaluations` at `core/src/consensus.rs:157` and `core/src/pt.rs:510`, where a closure is given
+to `bool::then` and `then_some` with the value would do. This is a lint of style. Both expressions are arithmetic
+on floating-point numbers without side effects, and the two forms return the same value.
+
+The failure does not come from the commit of D163, which changes records only. Repeated on the development machine
+with the unchanged tree: with rustc 1.100.1 `cargo fmt --check` and the lint step pass; with rustc 1.101.0 the lint
+step reports these two places, and no other in any crate or test target.
+
+*Decision.* The two lines are not changed now. The source of the program on this branch is identical to the
+release v0.1.7 (`git diff v0.1.7` is empty for `core/`, `project/`, `cli/`, `ffi/`, `app/` and the two Cargo
+files), and it stays so until the next version is prepared. The job sets this one lint aside
+(`-A clippy::unnecessary_lazy_evaluations`); every other lint still fails the job, and the formatting check and
+the tests run as before with the compiler of the day. With the next version of the program the two lines are
+changed to `then_some` and the exception is removed from the job. The packaging workflow is not changed.
+
+*Checked with rustc 1.101.0.* On the development machine: `cargo fmt --check` passes, the lint step with the
+exception passes, and `cargo test --no-fail-fast` gives 413 tests passed, none failed and one ignored
+(`analytical_suite_full`, as marked), the same totals as the run of the job on 2026-12-23 with rustc 1.100.1. On
+the runners, the other six jobs of the push of D163 passed with rustc 1.101.0 where they use the compiler: among
+them `records`, in which the program built with this compiler compares the 1839 reference values, and `coverage`,
+which printed 95.2 % of the lines of `core/` and 87.3 % of all Rust code, the figures of the record written with
+rustc 1.100.1.
+
+Records changed: `.github/workflows/ci.yml` (the lint step, with a comment) and `status.md` (the two lines are in
+the list of what is deferred in the program). `docs/research/findings-index.md` is written again with this entry.
