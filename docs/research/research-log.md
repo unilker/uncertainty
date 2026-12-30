@@ -7235,3 +7235,18 @@ input, reference value or tolerance of a project depends on them: the checks of 
 
 Records changed: `finding-classes.tsv` (F59), `article-numbers.md` and `.json`, `findings-index.md`, `status.md`,
 the README of the research tools; new: `tools/research/m3003/summary_tables.py`.
+
+**D174. One sentence of D173 on F59 is restated: the printed u_c of K.7.20 follows from the printed c_i, the printed
+U does not (2026-12-30).** D173 says that the printed totals of K.7.20 "follow from neither" the u_i column nor the
+printed c_i. This holds for U and is too wide for u_c. From the printed limits, divisors and c_i (38.5 and
+26.3 µV/°C) u_c is 25.87 µV, which is the printed 25.9 µV at its printed digit; from the printed u_i column it is
+25.84 µV. U is 51.73 µV and 51.68 µV, 51.7 µV in both cases, and twice the printed u_c is 51.8 µV; the table prints
+51.9 µV. The entry of F59 was therefore right for u_c with the rounded sensitivities, and wrong for U. The printed
+pair, 25.9 µV and 51.9 µV, is that of Editions 3 and 4, as D173 says; there both values follow from the rows
+(25.93 µV and 51.86 µV).
+
+The class a,b of D173 stands. The reason for b is the one of F48 in D134: a printed value that no rounding path
+gives and that is the same in an earlier edition, with the reported result unchanged. The check of
+`tools/research/m3003/summary_tables.py` has these values as written here. The counts of D173 are unchanged.
+
+Records changed: none. `docs/research/findings-index.md` is written again with this entry.
