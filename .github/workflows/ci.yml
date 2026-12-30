@@ -11,7 +11,11 @@ jobs:
         with:
           components: clippy, rustfmt
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
+      # With rustc 1.101.0 (on the runners from 2026-12-30) clippy names two lines of core/ in a lint of style,
+      # unnecessary_lazy_evaluations: `then(|| value)` where `then_some(value)` would do. The source of the
+      # program stays as released in v0.1.7; the two lines are changed with the next version, and this one lint
+      # is set aside until then (research log D164). Every other lint still fails the job.
+      - run: cargo clippy --all-targets -- -D warnings -A clippy::unnecessary_lazy_evaluations
       - run: cargo test --no-fail-fast
   app:
     runs-on: ubuntu-latest

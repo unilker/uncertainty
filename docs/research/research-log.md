@@ -6855,3 +6855,69 @@ the paragraph of F28 in `recomputation-record.md`. The row of TN 1900 in `errata
 article in `literature-review.md` already had it right. Nothing else of D161 changes: the numbers of the table,
 the class of F28 and the limit of the errata record stand. The error was found on the day of D161, on reading the
 title pages of the two texts again, before any other text used the entry.
+
+## 2026-12-30 (session 29) — The first reply to the notes of D149: the author of NIST TN 1900
+
+**D163. The author of NIST TN 1900 replied to note 1 of D149 that both examples should be corrected in a future
+edition of the note; the reply is entered with the consent of its sender (2026-12-30).** Note 1 of D149 reported
+F28 (Example E4, the Pitot tube) and F29 (Example E3, the falling-ball viscometer) to the author of the note on
+2026-12-21. The reply came by e-mail and was with the author of the program on 2026-12-23, the day of D161; the
+date of the e-mail itself was not recorded. D161 said that the reply would be entered in this log only with the
+consent of its sender. The sender has given it, as the author of the program reported on 2026-12-30. The reply is
+summarised here, not quoted:
+
+- Both examples should be corrected in a future edition of NIST Technical Note 1900.
+- For Example E4 the reply points to a later article in which the example appears with the value that follows
+  from the equation. This is the article of D161 (Possolo and Iyer 2017). What was read there is in D161:
+  Sec. VII A 6 gives v = 57.48 m/s and u(v) = 0.35 m/s, where the note prints 40.64 m/s and 0.25 m/s.
+
+*What the reply changes.* Nothing in the classes or in the counts. D149 set the rule that a reply does not change
+the class of a finding, and the rule is applied here: F28 and F29 stay settled findings of class c1. The record
+of how each was checked also stays. F28 was reported earlier by another author (Delker 2021) and, as D161 found,
+the value that follows from the equation is in print in the later article. F29 has been recomputed by the author
+of the program only. That the author of a document states that an example should be corrected is neither a
+recomputation by a second person nor a published erratum; it is recorded as what D149 says a reply adds, namely
+what the issuing side states or plans. `errata-check.md` therefore keeps "No erratum" for the note and has the
+reply as an added paragraph. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of them
+above 0.1 U.
+
+*The other notes.* This is the first reply entered in this log. Replies to notes 2 to 7 of D149 are entered in the
+same way, each with the consent of its sender.
+
+Records changed: `errata-check.md` (a paragraph on the reply) and `status.md`. In `literature-review.md` two rows
+are brought up to date with this entry: the older row of the article of D161 now says that the article was read
+in part, and the row of GUM Workbench states what the documentation of version 2.4 says about the Monte Carlo
+method (documentation read on 2026-12-17). `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The lint step of the job `test` with rustc 1.101.0
+
+**D164. With rustc 1.101.0 the lint step of the job `test` names two lines of `core/`; the source of the program
+stays as released, and this one lint is set aside in the job until the next version (2026-12-30).** The job
+`test` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` with the stable
+compiler of the day (D146). On the push of D163 the runners had rustc 1.101.0 for the first time; the runs of
+2026-12-23 had rustc 1.100.1. The lint step failed, before the tests ran: clippy 0.1.101 reports
+`unnecessary_lazy_evaluations` at `core/src/consensus.rs:157` and `core/src/pt.rs:510`, where a closure is given
+to `bool::then` and `then_some` with the value would do. This is a lint of style. Both expressions are arithmetic
+on floating-point numbers without side effects, and the two forms return the same value.
+
+The failure does not come from the commit of D163, which changes records only. Repeated on the development machine
+with the unchanged tree: with rustc 1.100.1 `cargo fmt --check` and the lint step pass; with rustc 1.101.0 the lint
+step reports these two places, and no other in any crate or test target.
+
+*Decision.* The two lines are not changed now. The source of the program on this branch is identical to the
+release v0.1.7 (`git diff v0.1.7` is empty for `core/`, `project/`, `cli/`, `ffi/`, `app/` and the two Cargo
+files), and it stays so until the next version is prepared. The job sets this one lint aside
+(`-A clippy::unnecessary_lazy_evaluations`); every other lint still fails the job, and the formatting check and
+the tests run as before with the compiler of the day. With the next version of the program the two lines are
+changed to `then_some` and the exception is removed from the job. The packaging workflow is not changed.
+
+*Checked with rustc 1.101.0.* On the development machine: `cargo fmt --check` passes, the lint step with the
+exception passes, and `cargo test --no-fail-fast` gives 413 tests passed, none failed and one ignored
+(`analytical_suite_full`, as marked), the same totals as the run of the job on 2026-12-23 with rustc 1.100.1. On
+the runners, the other six jobs of the push of D163 passed with rustc 1.101.0 where they use the compiler: among
+them `records`, in which the program built with this compiler compares the 1839 reference values, and `coverage`,
+which printed 95.2 % of the lines of `core/` and 87.3 % of all Rust code, the figures of the record written with
+rustc 1.100.1.
+
+Records changed: `.github/workflows/ci.yml` (the lint step, with a comment) and `status.md` (the two lines are in
+the list of what is deferred in the program). `docs/research/findings-index.md` is written again with this entry.

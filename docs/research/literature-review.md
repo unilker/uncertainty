@@ -46,7 +46,7 @@ Nothing marked *to verify* may be cited in the article until it is checked.
 | Marsaglia & Tsang (2000), *ACM TOMS* 26:363 | gamma variates; procedure checked (D29) | read |
 | Kragten (1994), *Analyst* 119:2161 | spreadsheet numerical differentiation (used in QUAM) | to verify |
 | Welch (1947); Satterthwaite (1946) | ν_eff | cited in GUM G.4 |
-| Possolo & Iyer (2017), *Rev. Sci. Instrum.* — concepts and tools for uncertainty evaluation | Bayesian / modern view | to verify |
+| Possolo & Iyer (2017), *Rev. Sci. Instrum.* — concepts and tools for uncertainty evaluation | Bayesian / modern view | read in part (Sec. VI A 2, VII A 6; D161); the rest to verify |
 | Magnusson & Ellison (2008), *Anal. Bioanal. Chem.* 390:201 — uncorrected bias | review of RSSu, RSSU, SUMU, SUMU_MAX, Ue (Table 3); coverage simulations (Fig. 1), interval widths (Fig. 2); implemented as `reporting.uncorrected_bias` (D34); sign error in Table 3 (F43) | read |
 | Phillips, Eberhardt & Parry (1997), *J. Res. NIST* 102:577 — uncorrected bias | primary source of SUMU, RSSu_c, RSSU | read |
 | Synek (2005), *Talanta* 65:829 — Ue | primary source of Ue (exact-coverage symmetric interval); implemented from its definition as given by Magnusson & Ellison | to verify |
@@ -79,7 +79,7 @@ supplement. Delker (2021) and the Suncal SQA slides were obtained from OSTI
 | NPLUnc_101 | NPL | GUM + S1, uncorrelated inputs | MATLAB, open source | | | listed |
 | metRology | R package (Ellison) | uncertainty, interlaboratory comparisons | R, open source | | cited by Bettencourt da Silva (2026) | listed |
 | MUkit | SYKE Finland | Nordtest top-down | free, Windows | | top-down only | listed |
-| GUM Workbench | Metrodata | GUM, EA-4/02; MC support unconfirmed | Windows, commercial | | | listed |
+| GUM Workbench | Metrodata | GUM, EA-4/02; Monte Carlo method in the Professional edition, version 2.4, according to its documentation | Windows, commercial | examples of the GUM and EA-4/02 are installed with the program | | documentation read (2026-12-17) |
 | QMSys GUM | Qualisyst | GUM, MC | Windows, commercial | | | to verify |
 
 **The Mathmet survey (Pennecchi & Harris, *Acta IMEKO* 12(2), 2023).** The

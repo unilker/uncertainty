@@ -1,6 +1,6 @@
 # Durum ve sonraki adımlar / Status and next steps
 
-Son güncelleme: **2026-12-23** (F28: NIST TN 1900'ün yazarı, ikinci bir yazarla birlikte, E4 örneğini 2017 tarihli bir makalede denklemden çıkan değerle, 57,48 m/s, basmış; hata kaydı tamamlandı, D161, D162; sürüm v0.1.7 yayımlandı, paketleri ve arşivi etiketle karşılaştırıldı; yazarın ortak yazarı olduğu kaynak belgeler, D160; sürüm 0.1.7 adayı: iki yöntemin karşılaştırması, model değerinin yuvarlanması, tahminlerin yakınında tanımsız modeller, ±1'e çok yakın korelasyon katsayıları, sınırlama kaydının A11'e kadar genişletilmesi ve adayın doğrulama zinciri, D157; sürüm 0.1.6'dan sonra sayısal motorda değişiklikler ve sınırlama kaydının A7'ye kadar genişletilmesi, D153; JCGM 101 Bölüm 8 doğrulaması için üç hüküm, D154; "kaynakta basılı" sınıfının daraltılması ve belgelerde aranması, D155; F98 betiği, F85 notu, bir kaynak başlığı ve Türkçe terimler, D156; kişi adları, belge klasörünün bağlantısı ve bir yayıncının adı güncel dosyalardan kaldırıldı, D152; sürümden sonra bulunan iki sınırlama türü A1 ve A2, Monte Carlo karşılaştırmalarının ortak kaymaya duyarlılığı, c1 türetimlerine eklemeler ve kayıtlarda ifade düzeltmeleri, D151; F79 Willink 2007'nin metniyle denetlendi, GUM-5 eş. (2.3)'ün atfı düzeltildi, D150; on üç sonuçlanmış c1 bulgusu yayımlayan kuruluşlara bildirildi, D149; sürüm v0.1.6, D148; sürüm v0.1.6 hazırlığı ve aday üzerinde tam doğrulama koşusu, D147; kapsam ölçümü, D146; sayısal motorda altı düzeltme, D145; bilinen sınırlamalar kaydı, D144; referans değerlerin kökeni, `kapsam check` ve tohum sınaması, D137–D143; bulguların sınıfları yeniden incelendi, F92 geri çekildi, D132–D136; makale metni ve gönderim belgeleri depodan çıkarıldı, D130; F57 projesinin dayanak sınıfı, D131; sürüm v0.1.5, D129; v0.1.4 etiketi, D128; sürüm v0.1.3, D126; önceki baskılarla karşılaştırma ve F57, D127; arayüz, D122–D123; Android imza anahtarı, D124; telefonda kayıtlı projeler, D125). Bu dosya çalışmaya ara verildiğinde nerede
+Son güncelleme: **2026-12-30** (kuruluşlara gönderilen notlara ilk yanıt: NIST TN 1900'ün yazarı iki örneğin de (F28, F29) notun gelecek bir baskısında düzeltilmesi gerektiğini bildirdi; yanıt gönderenin onayıyla günlüğe girildi, sınıflar ve sayılar değişmedi, D163; `test` işinin biçim kontrolü rustc 1.101.0 ile `core/` içinde iki satırı gösterdi, programın kaynağı v0.1.7 ile aynı bırakıldı ve bu tek uyarı sonraki sürüme kadar işte ayrı tutuldu, D164; F28: NIST TN 1900'ün yazarı, ikinci bir yazarla birlikte, E4 örneğini 2017 tarihli bir makalede denklemden çıkan değerle, 57,48 m/s, basmış; hata kaydı tamamlandı, D161, D162; sürüm v0.1.7 yayımlandı, paketleri ve arşivi etiketle karşılaştırıldı; yazarın ortak yazarı olduğu kaynak belgeler, D160; sürüm 0.1.7 adayı: iki yöntemin karşılaştırması, model değerinin yuvarlanması, tahminlerin yakınında tanımsız modeller, ±1'e çok yakın korelasyon katsayıları, sınırlama kaydının A11'e kadar genişletilmesi ve adayın doğrulama zinciri, D157; sürüm 0.1.6'dan sonra sayısal motorda değişiklikler ve sınırlama kaydının A7'ye kadar genişletilmesi, D153; JCGM 101 Bölüm 8 doğrulaması için üç hüküm, D154; "kaynakta basılı" sınıfının daraltılması ve belgelerde aranması, D155; F98 betiği, F85 notu, bir kaynak başlığı ve Türkçe terimler, D156; kişi adları, belge klasörünün bağlantısı ve bir yayıncının adı güncel dosyalardan kaldırıldı, D152; sürümden sonra bulunan iki sınırlama türü A1 ve A2, Monte Carlo karşılaştırmalarının ortak kaymaya duyarlılığı, c1 türetimlerine eklemeler ve kayıtlarda ifade düzeltmeleri, D151; F79 Willink 2007'nin metniyle denetlendi, GUM-5 eş. (2.3)'ün atfı düzeltildi, D150; on üç sonuçlanmış c1 bulgusu yayımlayan kuruluşlara bildirildi, D149; sürüm v0.1.6, D148; sürüm v0.1.6 hazırlığı ve aday üzerinde tam doğrulama koşusu, D147; kapsam ölçümü, D146; sayısal motorda altı düzeltme, D145; bilinen sınırlamalar kaydı, D144; referans değerlerin kökeni, `kapsam check` ve tohum sınaması, D137–D143; bulguların sınıfları yeniden incelendi, F92 geri çekildi, D132–D136; makale metni ve gönderim belgeleri depodan çıkarıldı, D130; F57 projesinin dayanak sınıfı, D131; sürüm v0.1.5, D129; v0.1.4 etiketi, D128; sürüm v0.1.3, D126; önceki baskılarla karşılaştırma ve F57, D127; arayüz, D122–D123; Android imza anahtarı, D124; telefonda kayıtlı projeler, D125). Bu dosya çalışmaya ara verildiğinde nerede
 kalındığını ve sırada ne olduğunu kaydeder.
 
 - Ayrıntılı gerekçeler araştırma günlüğündedir: kararlar D…, bulgular F….
@@ -41,10 +41,12 @@ kalındığını ve sırada ne olduğunu kaydeder.
 
 **Kabulden sonra:** laboratuvar pilotu; Windows kod imzası. (O gün sonuçlanmış olan on üç c1 bulgusu kuruluşlara 21 Aralık
 2026'da teknik not olarak iletildi, D149; D90'daki zamanın yerini alır. F98 aynı gün EURAMET'e soru olarak iletildi ve
-22 Aralık'ta sonuçlandı, D159.)
+22 Aralık'ta sonuçlandı, D159. İlk yanıt NIST TN 1900'ün yazarından geldi ve gönderenin onayıyla günlüğe girildi, D163.)
 
 **Yazılımda ertelenenler:** ana ekranda validasyon kartı; kalibrasyon için Monte Carlo seçeneği; Carobbi'nin
-değiştirilmiş A algoritması; Frahm–Wright ölçütleri; NICOB σ_j önselleri; Laplace etkili eşdeğerlik dereceleri.
+değiştirilmiş A algoritması; Frahm–Wright ölçütleri; NICOB σ_j önselleri; Laplace etkili eşdeğerlik dereceleri;
+rustc 1.101.0'ın biçim uyarısı verdiği iki satır (`core/src/consensus.rs:157`, `core/src/pt.rs:510`: `then` yerine
+`then_some`) sonraki sürümde değiştirilecek, `test` işindeki istisna o zaman kalkacak (D164).
 
 ## 2. Oturum 22 (2026-11-08): ön inceleme ve düzeltmeler
 
@@ -241,7 +243,8 @@ Gönderimden önce yapılacaklar:
   depoya konmaz. Kütüphaneye yalnızca sayısal veriler ve sonuçlar, kaynak
   gösterilerek alınır. Kılavuzlardaki tutarsızlıklar günlüğe yazılır; o gün sonuçlanmış olan on üç
   c1 bulgusu kurumlara 21 Aralık 2026'da teknik not olarak iletildi (D149; on dördüncüsü, F98,
-  aynı gün EURAMET'e soru olarak iletildi, D159), gelen yanıtlar günlüğe eklenir.
+  aynı gün EURAMET'e soru olarak iletildi, D159), gelen yanıtlar gönderenlerinin onayıyla
+  günlüğe eklenir (ilki: D163).
 - **Kütüphane iş akışı.**
   1. `tools/generators/<betik>.py`
   2. `python3 tools/library_index.py`
