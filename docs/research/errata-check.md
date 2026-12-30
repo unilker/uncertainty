@@ -34,6 +34,14 @@ TN 1900 stated that both examples, E4 (F28) and E3 (F29), should be corrected in
 reply is entered with the consent of its sender. A reply is not a published erratum: the row of the note in the
 table above stays "No erratum", and F29 stays among the findings not found as known.
 
+Added on 2026-12-30 (research log D175): in a reply to the note of 2026-12-21 (D149, note 3) UKAS stated that the
+three points on M3003 are to be dealt with in the next edition, which is in preparation. For K.3 (F57) the values
+s11b = 0.09 and s21b = 0.031 are to return; for K.5 (F56) the next edition is to print u_c = 0.153 mg and
+U = 0.306 mg and the error of indication as −0.1 mg; for K.6 (F58) the reply agrees that the two terms that depend
+on temperature are not treated as good practice asks, and it is not decided whether the example is taken out or
+its explanation replaced. The reply is entered on the ground of what its sender allowed. It is not a published
+erratum: the row of M3003 in the table above stays "No erratum or later edition".
+
 ### Earlier editions and sources
 
 Checked on 2026-12-18 (research log D127): whether a settled c1 finding is already present in an earlier edition of
@@ -64,12 +72,14 @@ Files compared (SHA-256; the files are not in the repository):
 | UKAS M3003 Edition 5, September 2022 | copy kept by a third party (isobudgets.com); PDF produced 3 October 2022, 90 pages | `2642c897a8a790149072044ab378aa17de2164b004ac2460e845baf116ff80fd` |
 | UKAS M3003 Edition 4, October 2019 | as above; PDF produced 18 October 2019, 81 pages | `88ce0330e9fa6a96dd63883e2e279a5402462f01ffb05ebce6e02883c3e0200f` |
 | UKAS M3003 Edition 3, November 2012 | as above; PDF produced 29 October 2012, 82 pages | `a9392315a1536bb27f1d95dd9dfb2fb4c0a90ee2c092a70a64459ef4add8dc41` |
+| UKAS M3003 Edition 3, November 2012, second copy | as offered on 2026-12-30 by britishcalibrationservice.com, the place named in the reply of UKAS (D175); PDF produced 29 October 2012, 82 pages; the extracted text is identical to that of the copy above | `8131d49b02ab9e54646b46ba50a175ed67d622623cc468a9f1871811d7f1c252` |
 | EA-4/02 M:2022 (rev03) | the copy used in the audit; PDF produced 4 April 2022, 78 pages | `23cb84b6e2e0ac27040a22d7a3c6fba51b080caa9bd704ed1cfbb70d0634264f` |
 | EA-4/02 M:2013 (rev01) | copy kept by a third party (isobudgets.com); PDF produced 19 June 2017, 75 pages | `a170036b0163656241fa5cf6b86ab10d568453679bc101490d5800850e276bbd` |
 | EA-4/02, December 1999 (rev00) | as above; PDF produced 24 May 2006, 78 pages | `ed7a6f772007d97851885ab187eca687339e15ef3cf1de3d1d70f2709ac845cf` |
 | EMUE compendium (Zenodo record 5142180, Compendium_M36) | Zenodo; PDF produced 27 July 2021, 640 pages | `31449193e35f6c805d71dbdd7bbf4fd1f53f77e2554a09c2450dab757312a0f2` |
 
-Editions 1 (1997) and 2 (2007) of M3003 were not found. The earlier editions of M3003 and of EA-4/02 are no longer
+Editions 1 (1997) and 2 (2007) of M3003 were not found. The place named in the reply of UKAS (D175) offers the publication of April 1977 from
+which M3003 descends and Edition 3, not Editions 1 and 2. The earlier editions of M3003 and of EA-4/02 are no longer
 on the pages of the issuing bodies; the copies were identified by their title pages, their running heads and the
 dates in the document properties.
 

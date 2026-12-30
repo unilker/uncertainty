@@ -7121,3 +7121,249 @@ items, ordered by example; each was read again in the document and recomputed be
   list is not changed after its sending.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 4 of D149 (EA), recorded as received
+
+**D171. The Laboratory Committee of EA replied to note 4 of D149; the reply is recorded as received (2026-12-30).**
+Note 4 of D149 reported F21 (EA-4/02 M:2022, Example S13) to the Laboratory Committee of EA on 2026-12-21, through
+its secretary. A reply written on behalf of the committee was with the author of the program on 2026-12-30; the
+date of the e-mail itself was not recorded. A reply is entered in this log only with the consent of its sender
+(D161, D163). The sender of this reply has not given it so far, and its content is not entered: this entry records
+that the reply was received and from whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F21 stays a settled finding of
+class c1, also recomputed by a second person. The counts are as before: 102 findings, 14 settled findings of class
+c1, 4 of them above 0.1 U.
+
+*State of the notes.* Four replies to the seven notes of D149 are recorded so far: to note 1 (D163), to note 7
+(D165), to note 2 (D167) and to note 4 (this entry). The first is entered with its content; of the other three the
+log records only that they were received.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 3 of D149 (UKAS), recorded as received
+
+**D172. UKAS replied to note 3 of D149; the reply is recorded as received (2026-12-30).** Note 3 of D149 reported
+F56, F57 and F58 (M3003 Edition 6, examples K.5, K.3 and K.6) to UKAS on 2026-12-21. A reply was with the author
+of the program on 2026-12-30; the date of the e-mail itself was not recorded. A reply is entered in this log only
+with the consent of its sender (D161, D163). The content of this reply is not entered here so far: this entry
+records that the reply was received and from whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F56, F57 and F58 stay settled
+findings of class c1. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of them above
+0.1 U.
+
+*State of the notes.* Five replies to the seven notes of D149 are recorded so far: to note 1 (D163), to note 7
+(D165), to note 2 (D167), to note 4 (D171) and to note 3 (this entry). The first is entered with its content; of
+the other four the log records only that they were received.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The entries on UKAS M3003 read again in the document; F59, F60 and F61 corrected
+
+**D173. The entries on UKAS M3003 Edition 6 that are not in note 3 of D149 (F55, F59, F60, F61) were compared again
+with the document, and every summary table of Appendix K and of L.3 was recomputed; F59, F60 and F61 are corrected,
+F59 becomes class a,b, and F61 is extended (2026-12-30).** Note 3 of D149 offered UKAS a list of the smaller
+observations on Appendix K. For that list every point was read again in the document. The points that depend on
+a symbol (µ, ±, a superscript) were read on the image of the page, not in the text extracted from the file, in
+which the first reading had been made. Every summary table of K.1 to K.11 and of L.3 was recomputed from its
+printed columns, in two ways: from the printed limits, divisors and sensitivity coefficients, and from the printed
+u_i column. `tools/research/m3003/summary_tables.py` is new and prints the values of this entry (`--check`,
+standard library only). Editions 3 (November 2012), 4 (October 2019) and 5 (September 2022) were read in the
+copies of D127.
+
+*Three corrections of earlier entries.*
+
+- *F59 (K.7).* The entry says that the printed u_c = 25.9 µV and U = 51.9 µV "follow from the rounded
+  sensitivities 38.5 and 26.3" and that the exact ones give 25.84 µV and 51.7 µV. The printed totals follow from
+  neither. The u_i column of K.7.20 (24.65, 2.89, 1.00, 1.15, 1.52, 1.60, 0.29 and 6.66 µV) combines to 25.84 µV,
+  doubled 51.68 µV. Its rows are computed with the coefficients of K.7.6, 0.026 °C/µV and 0.038 °C/µV
+  (0.641/0.026 = 24.65), which the c_i column prints as 38.5 and 26.3 µV/°C; with these printed c_i the values are
+  25.87 µV and 51.73 µV. The printed totals are those of Editions 3 and 4. There the table lists c_i = 38.6 and
+  26.1 µV/°C and u_i = 24.7, 1.48 and 6.686 µV in the three rows that depend on them, and its rows give 25.93 µV
+  and 51.9 µV. Edition 5 changed the two sensitivities and the three rows, and kept the totals. The reported
+  ±52 µV follows in every case. The first part of the entry stands: the EMF is corrected by scaling to
+  36 229.9 µV (K.7.15), and the sensitivity of the budget gives 36 228.8 µV. The finding therefore has two parts,
+  rounding (the rows against the printed c_i, and the EMF) and totals that were not updated with the rows, which
+  is class b. **The class of F59 becomes a,b.**
+- *F60 (K.8).* The entry says that u_c is 43.0 ppm either way. With the mass term treated as K.8.16 treats it
+  (normal, divisor 2: 3.65 ppm) the rows give u_c = 43.01 ppm and U = 86.0 ppm, as printed. With the term treated
+  as the sentence of K.8.5.1 says (rectangular: 7.3/√3 = 4.21 ppm) they give 43.06 ppm and 86.1 ppm. The two
+  differ in the last digit of the table; the reported ±86 ppm (±170 Pa) is the same. The 7.3 ppm is the sum of
+  the four expanded uncertainties (k = 2) of the certificates divided by the total mass, so that the treatment of
+  the budget is the one that follows from the derivation; the slip is in the sentence. Editions 3 and 4 do not
+  have the sentence; it is in the text since Edition 5, where K.8.5.2 ends with the same words. The class stays b.
+- *F61, two points withdrawn and one restated.* The page of C.5 prints the limit of the drift and temperature
+  term as "±50 µV", and K.8.17 prints "(34 Pa ± 170 Pa)". The µ and the ± are missing only in the extracted text.
+  These two points were not slips of the document and are withdrawn. In L.3.15 the page prints
+  Q[a, b] = [a² + a^b]^½, with b as a superscript of the second a, not "a² + ab" as the entry has it; it should
+  be [a² + b²]^½, as the entry says. The other four points were read again and stand: the heading of the budget
+  of L.3 and the note of Appendix Q on the image of the page, K.4.1 (which also has "measured weight difference
+  weight") and K.9.12 in the text.
+
+*F61, extended.* Seen in the same reading; none affects a reported result.
+
+- K.3.9 heads the column of the standard uncertainties "u_i(K_X) / dB". The measurand of K.3 is A_X; K_X is the
+  calibration factor of K.2.
+- The note in K.11.10 says that U_95 %(ΔT_L) = 0.084 °C is established "in K10.9". It is established in K.11.9;
+  K.10.9 is the reported result of the example before it.
+- K.11.17 prints u_c(T_g) = 0.086 38 °C and U = 0.172 76 °C. Its rows give 0.086 35 °C and 0.1727 °C, from the
+  printed limits and from the printed u_i column alike. The reported ±0.17 °C does not change. The validation
+  matrix already has the recomputed 0.086 35 °C in the row of this example.
+- Entries that differ in their last digit from the printed limit, divisor and coefficient, with totals that do
+  not change at their printed digits: K.2.9 has 0.116 % in two rows for 0.2/√3 = 0.1155 %; K.6.10 has 17.2 nm for
+  42/√6 = 17.15 nm; K.9.10 has c_Tm = −0.043 L s⁻¹ K⁻¹ for −Q_s/T_m = −12.53/295.1 = −0.0424 L s⁻¹ K⁻¹.
+
+Two entries of the u_i columns follow from unrounded limits and are not slips: 0.001 35 mm in K.10.8 (the limit
+0.002 33 mm of K.10.6, printed as 0.0023) and 0.002 69 °C in K.11.17 (0.004 67 °C of K.11.13, printed as 0.0047).
+
+*What stands.* F55 (K.4.7 gives υ = (m − 1) = 10 for m = 10, and K.4.10 uses 9) and the note on k = 2 after F61
+were read again and stand. F56, F57 and F58, the findings of note 3, are not touched by this entry. All other
+summary tables reproduce their printed totals at the printed digits: K.1.8, K.2.9, K.3.9, K.4.10, K.6.10, K.7.19,
+K.8.16, K.9.6, K.9.7.3, K.9.8.3, K.9.10, K.10.8, K.11.9, the two tables of L.3.12 and the budget at 0.95 V.
+
+*Counts.* 102 findings, as before. By class: a 17 (18 before), a,b 10 (9 before); b 24, c 27, n 17, a,c 1 and
+b,c 6 as before. The findings with a class-a component are 28, those with a class-c component 34, the settled
+findings of class c1 are 14, as before.
+
+*Not changed with this entry.* The notes of four library projects (`m3003-k7-thermocouple-emf`,
+`m3003-k8-pressure-indicator-2mpa`, `m3003-c5-dvm-dominant-rectangular`, `m3003-l3-dmm-1v-range-095v`), the lines
+of the example catalogues of the guide that are written from them, and the generator `tools/generators/m3003.py`
+repeat the statements corrected above. They are part of version 0.1.7 and are corrected with the next version. No
+input, reference value or tolerance of a project depends on them: the checks of the library compare the same
+1839 values as before.
+
+Records changed: `finding-classes.tsv` (F59), `article-numbers.md` and `.json`, `findings-index.md`, `status.md`,
+the README of the research tools; new: `tools/research/m3003/summary_tables.py`.
+
+**D174. One sentence of D173 on F59 is restated: the printed u_c of K.7.20 follows from the printed c_i, the printed
+U does not (2026-12-30).** D173 says that the printed totals of K.7.20 "follow from neither" the u_i column nor the
+printed c_i. This holds for U and is too wide for u_c. From the printed limits, divisors and c_i (38.5 and
+26.3 µV/°C) u_c is 25.87 µV, which is the printed 25.9 µV at its printed digit; from the printed u_i column it is
+25.84 µV. U is 51.73 µV and 51.68 µV, 51.7 µV in both cases, and twice the printed u_c is 51.8 µV; the table prints
+51.9 µV. The entry of F59 was therefore right for u_c with the rounded sensitivities, and wrong for U. The printed
+pair, 25.9 µV and 51.9 µV, is that of Editions 3 and 4, as D173 says; there both values follow from the rows
+(25.93 µV and 51.86 µV).
+
+The class a,b of D173 stands. The reason for b is the one of F48 in D134: a printed value that no rounding path
+gives and that is the same in an earlier edition, with the reported result unchanged. The check of
+`tools/research/m3003/summary_tables.py` has these values as written here. The counts of D173 are unchanged.
+
+Records changed: none. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The reply of UKAS to note 3 of D149, entered with its content
+
+**D175. The reply of UKAS to note 3 of D149 is entered with its content: the three points are to be dealt with in
+the next edition of M3003 (2026-12-30).** D172 recorded that UKAS had replied to note 3 (F56, F57 and F58; M3003
+Edition 6, examples K.5, K.3 and K.6) and left the content out. The reply itself says that it and the corrections
+it plans may be mentioned in the article on the program. On that ground the author of the program decided on
+2026-12-30 that the reply is entered in this log. It is summarised here, not quoted, and no person is named. It
+was written by a member of the staff of UKAS and states what is intended for the next edition.
+
+- All points of the note were considered and are to be dealt with in the next edition of M3003, which is in
+  preparation; the reply expects it by the middle of 2027.
+- *K.3 (F57).* A typographical error, which came in when the document was set anew. The next edition is to have
+  s11b = 0.09 and s21b = 0.031 again. These are the values of Editions 3 and 4 (D127) and of the note.
+- *K.5 (F56).* Also a typographical error. The next edition is to print u_c = 0.153 mg and U = 0.306 mg, to state
+  the value of the reference weight, 200.0000 g, and to give the error of indication with its sign, −0.1 mg. The
+  limit of ±0.05 mg for the rounding at zero stays in the evaluation; that a further digit may be available at
+  zero stays as a note. The result stays reported as the error of indication with its uncertainty.
+- *K.6 (F58).* No typographical error. The reply agrees that the two terms that depend on temperature are not
+  treated as good practice asks, and refers to EA-4/02 and to JCGM 100, H.1.7. It is not decided whether the
+  example is taken out of the document or its explanation is replaced by one with a term of higher order, as in
+  H.1.7. According to the reply the example has been in the document since Edition 2.
+- *Editions.* As far as the sender knows, each edition was published in one version only, so that a copy taken
+  from the page of UKAS is the edition. The reply names a place where, it says, Editions 1 and 2 may be obtained.
+- The reply asks for the list of smaller observations that note 3 had offered. This is the list of D173; at the
+  time of this entry it has not been sent.
+
+*Compared with the records.* What the reply plans for K.3 and K.5 is what the note and the records state: the
+values of s11b and s21b of the earlier editions; u_c = 0.153 mg and U = 0.306 mg (`recomputation-record.md`:
+0.1528 mg from the stated limits and divisors); −0.1 mg. One statement of the reply differs from the record of
+D127. The reply places the change of K.5 in the preparation of Edition 5. In the copy of Edition 4 (October 2019)
+read for D127 the limit of the rounding at zero is already ±0.05 mg, with u_c = 0.150 mg and U = 0.300 mg kept,
+and clause 1.5.3 of that edition says that K5.4 has been amended; Edition 3 has ±0.005 mg. The three copies were
+read again on 2026-12-30, and the record stands as written: the inconsistency of K.5 is first in Edition 4. This
+does not touch the finding, which concerns Edition 6. The copies of Editions 4 and 5 come from a third party
+(`errata-check.md` has their digests); the reply does not say that these files are the ones UKAS published.
+
+*The place named for earlier editions.* It is a page of britishcalibrationservice.com, a site on the history of
+the British Calibration Service, and was opened on 2026-12-30. The page offers two versions of the document. One
+is the publication of April 1977 from which M3003 descends (British Calibration Service, 3003, "The expression of
+uncertainty in electrical measurements", a scan of 16 pages). It was not read beyond its list of contents, which
+has examples of electrical measurements only; K.5 (a weighing machine) and K.6 (a gauge block) are not of that
+kind. The other is the edition of November 2012, which is Edition 3 of M3003. Its text is the text of the copy of Edition 3 read for D127: the
+text extracted from the two files is identical, byte for byte (82 pages, both produced on 29 October 2012); the
+files themselves differ, the copy of D127 having been saved again on 31 October 2012. Edition 3 is thereby read
+in two copies from two places. Editions 1 (1997) and 2 (2007) of M3003 are not among the files offered on that
+page, so that the sentence of `errata-check.md` stands: they were not found and were not read. That K.6 has been in the
+document since Edition 2 is therefore the statement of the reply, not a reading of this work.
+
+*What the reply changes.* Nothing in the classes or in the counts, by the rule of D149. F56, F57 and F58 stay
+settled findings of class c1; each was also recomputed by a second person. A statement of what the next edition
+is to contain is not a published erratum: the row of M3003 in `errata-check.md` stays "No erratum or later
+edition", and the reply is added there as a paragraph. The counts are as after D173: 102 findings, 14 settled
+findings of class c1, 4 of them above 0.1 U.
+
+*State of the notes.* Five replies to the seven notes of D149 are recorded. Two are entered with their content,
+each on the ground of what its sender allowed: to note 1 (D163) and to note 3 (this entry). Of the other three
+the log records only that they were received: to note 7 (D165), to note 2 (D167) and to note 4 (D171).
+
+Records changed: `errata-check.md` (a paragraph on the reply; a second copy of Edition 3 in the table of copies)
+and `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The list of smaller observations on UKAS M3003 was sent
+
+**D176. The list that note 3 of D149 offered, and that the reply of UKAS asked for (D175), was sent to UKAS on
+2026-12-30.** The author reported the sending on the same day. The list has thirteen items under three headings.
+Each was read again in Edition 6 of the document, and the summary tables were recomputed, before it was sent
+(D173, D174). The list is addressed to the sender of the reply.
+
+| Items | Clause of M3003 | Finding | Subject |
+|---|---|---|---|
+| 1 | K.7.20 | F59 | the expanded uncertainty of the summary table: 51.9 µV printed, 51.7 µV from its rows; the printed pair is that of Editions 3 and 4 |
+| 2 | K.11.17 | F61 (D173) | u_c and U of the summary table: 0.086 38 °C and 0.172 76 °C printed, 0.086 35 °C and 0.1727 °C from its rows |
+| 3 | K.2.9, K.6.10, K.9.10 | F61 (D173) | last digits of single entries |
+| 4 | K.7.15 | F59 | the EMF at 1000 °C: 36 229.9 µV by the ratio of the text, 36 228.8 µV with the sensitivity of the budget |
+| 5 | K.8.5.1, K.8.16 | F60 | the uncertainty of the load: rectangular in the text, normal with divisor 2 in the table (43.1 ppm against 43.0 ppm) |
+| 6 | K.4.7, K.4.10 | F55 | degrees of freedom of the repeatability: 10 in the text, 9 in the table |
+| 7 | K.9.12 | F61 | the standard temperature: 293 K in the result, 293.15 K in the calculation |
+| 8 | K.3.9 | F61 (D173) | the heading of the column of standard uncertainties |
+| 9 | K.4.1 | F61 | the list of symbols |
+| 10 | K.11.10 | F61 (D173) | the cross-reference of the note |
+| 11 | L.3.19 | F61 | the heading of the budget |
+| 12 | L.3.15 | F61 | the function Q[a, b] as printed |
+| 13 | Appendix Q | F61 | the note after Q.1.3 |
+
+- *Headings.* Items 1 to 3 stand under "Totals of the summary tables", items 4 to 7 under "Text and summary
+  table", items 8 to 13 under "Symbols, formulae and cross-references". The list says that none of the items
+  changes a reported result.
+- *What the list names.* The example projects of the library (`library/`, files `m3003-*.json`), in which each
+  example can be opened and recomputed. It names no script; `tools/research/m3003/summary_tables.py` prints the
+  values of items 1 to 5.
+- *What is not in the list.* The two points of F61 withdrawn in D173, and differences of spelling and of the
+  numbering of clauses, which are too small for a list.
+- *What does not change.* No class and no count: 102 findings, 14 settled findings of class c1. The text of the
+  list is not changed after its sending.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A message on note 6 of D149 (ISO/TC 158), recorded as received
+
+**D177. A message of the secretariat of ISO/TC 158 on note 6 of D149 was received; it is not an answer to the
+note and is recorded as received (2026-12-30).** Note 6 of D149 reported F42 (ISO 6143:2025, Annex B, Example 3)
+to the secretariat of ISO/TC 158 on 2026-12-21. On 2026-12-30 the author of the program had a message of the
+secretariat that concerns the note; the date of the e-mail itself was not recorded. The message is not addressed
+to the author and gives no answer to the note. It shows that the note has been received by the secretariat. A
+reply is entered in this log only with the consent of its sender (D161, D163). No consent was asked or given for
+this message, and its content is not entered: this entry records that it was received and from whom.
+
+*How it is counted.* Not among the replies to the notes. These remain five, as in D175: to notes 1 and 3, entered
+with their content (D163, D175), and to notes 7, 2 and 4, of which the log records only that they were received
+(D165, D167, D171). On note 5 (ISO/TC 69/SC 6) nothing has been received.
+
+*What it changes.* Nothing in the classes or in the counts. F42 stays a settled finding of class c1, also
+recomputed by a second person. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of them
+above 0.1 U.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
