@@ -76,7 +76,7 @@ marked.
 | F56 | M3003 K.5 — combined uncertainty and sign of the result (class c). | c (c1, independently checked) | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
 | F57 | M3003 K.3 — mismatch term (class c). | c (c1, independently checked) | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
 | F58 | M3003 K.6 — temperature terms of the gauge-block model (class c). | c (c1, independently checked) | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
-| F59 | M3003 K.7 — EMF estimate and rounding (class a). | a | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
+| F59 | M3003 K.7 — EMF estimate and rounding (class a). | a,b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
 | F60 | M3003 K.8 — distribution of the mass term (class b). | b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
 | F61 | M3003 — typographical slips (class b). | b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
 | F62 | EURAMET cg-19 v4.1 Examples 1 and 2 (classes a and b). | a,b | 2026-10-26 (session 15) — UKAS M3003 ed. 6 examples; coverage factor for a dominant rectangular term |
@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (171)
+## Decisions (173)
 
 | D | Decision | Session |
 |---|---|---|
@@ -297,3 +297,5 @@ marked.
 | D169 | F79 and the first and third points of F80 were read again in the document and, for F79, in the paper it cites, and were recomputed by a second calculation; by decision of the author they are added to the list that note 2 of D149 offered (2026-12-30). | 2026-12-30 (session 29, continued) — Two observations on method (F79, F80) read again and added to the list |
 | D170 | The list that note 2 of D149 offered was sent to JCGM Working Group 1 on 2026-12-30, with the two observations on method of D169 (2026-12-30). | 2026-12-30 (session 29, continued) — The list of further observations on JCGM GUM-5:2026 was sent |
 | D171 | The Laboratory Committee of EA replied to note 4 of D149; the reply is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — A reply to note 4 of D149 (EA), recorded as received |
+| D172 | UKAS replied to note 3 of D149; the reply is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — A reply to note 3 of D149 (UKAS), recorded as received |
+| D173 | The entries on UKAS M3003 Edition 6 that are not in note 3 of D149 (F55, F59, F60, F61) were compared again with the document, and every summary table of Appendix K and of L.3 was recomputed; F59, F60 and F61 are corrected, F59 becomes class a,b, and F61 is extended (2026-12-30). | 2026-12-30 (session 29, continued) — The entries on UKAS M3003 read again in the document; F59, F60 and F61 corrected |

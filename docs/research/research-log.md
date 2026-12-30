@@ -7140,3 +7140,98 @@ c1, 4 of them above 0.1 U.
 log records only that they were received.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 3 of D149 (UKAS), recorded as received
+
+**D172. UKAS replied to note 3 of D149; the reply is recorded as received (2026-12-30).** Note 3 of D149 reported
+F56, F57 and F58 (M3003 Edition 6, examples K.5, K.3 and K.6) to UKAS on 2026-12-21. A reply was with the author
+of the program on 2026-12-30; the date of the e-mail itself was not recorded. A reply is entered in this log only
+with the consent of its sender (D161, D163). The content of this reply is not entered here so far: this entry
+records that the reply was received and from whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F56, F57 and F58 stay settled
+findings of class c1. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of them above
+0.1 U.
+
+*State of the notes.* Five replies to the seven notes of D149 are recorded so far: to note 1 (D163), to note 7
+(D165), to note 2 (D167), to note 4 (D171) and to note 3 (this entry). The first is entered with its content; of
+the other four the log records only that they were received.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The entries on UKAS M3003 read again in the document; F59, F60 and F61 corrected
+
+**D173. The entries on UKAS M3003 Edition 6 that are not in note 3 of D149 (F55, F59, F60, F61) were compared again
+with the document, and every summary table of Appendix K and of L.3 was recomputed; F59, F60 and F61 are corrected,
+F59 becomes class a,b, and F61 is extended (2026-12-30).** Note 3 of D149 offered UKAS a list of the smaller
+observations on Appendix K. For that list every point was read again in the document. The points that depend on
+a symbol (µ, ±, a superscript) were read on the image of the page, not in the text extracted from the file, in
+which the first reading had been made. Every summary table of K.1 to K.11 and of L.3 was recomputed from its
+printed columns, in two ways: from the printed limits, divisors and sensitivity coefficients, and from the printed
+u_i column. `tools/research/m3003/summary_tables.py` is new and prints the values of this entry (`--check`,
+standard library only). Editions 3 (November 2012), 4 (October 2019) and 5 (September 2022) were read in the
+copies of D127.
+
+*Three corrections of earlier entries.*
+
+- *F59 (K.7).* The entry says that the printed u_c = 25.9 µV and U = 51.9 µV "follow from the rounded
+  sensitivities 38.5 and 26.3" and that the exact ones give 25.84 µV and 51.7 µV. The printed totals follow from
+  neither. The u_i column of K.7.20 (24.65, 2.89, 1.00, 1.15, 1.52, 1.60, 0.29 and 6.66 µV) combines to 25.84 µV,
+  doubled 51.68 µV. Its rows are computed with the coefficients of K.7.6, 0.026 °C/µV and 0.038 °C/µV
+  (0.641/0.026 = 24.65), which the c_i column prints as 38.5 and 26.3 µV/°C; with these printed c_i the values are
+  25.87 µV and 51.73 µV. The printed totals are those of Editions 3 and 4. There the table lists c_i = 38.6 and
+  26.1 µV/°C and u_i = 24.7, 1.48 and 6.686 µV in the three rows that depend on them, and its rows give 25.93 µV
+  and 51.9 µV. Edition 5 changed the two sensitivities and the three rows, and kept the totals. The reported
+  ±52 µV follows in every case. The first part of the entry stands: the EMF is corrected by scaling to
+  36 229.9 µV (K.7.15), and the sensitivity of the budget gives 36 228.8 µV. The finding therefore has two parts,
+  rounding (the rows against the printed c_i, and the EMF) and totals that were not updated with the rows, which
+  is class b. **The class of F59 becomes a,b.**
+- *F60 (K.8).* The entry says that u_c is 43.0 ppm either way. With the mass term treated as K.8.16 treats it
+  (normal, divisor 2: 3.65 ppm) the rows give u_c = 43.01 ppm and U = 86.0 ppm, as printed. With the term treated
+  as the sentence of K.8.5.1 says (rectangular: 7.3/√3 = 4.21 ppm) they give 43.06 ppm and 86.1 ppm. The two
+  differ in the last digit of the table; the reported ±86 ppm (±170 Pa) is the same. The 7.3 ppm is the sum of
+  the four expanded uncertainties (k = 2) of the certificates divided by the total mass, so that the treatment of
+  the budget is the one that follows from the derivation; the slip is in the sentence. Editions 3 and 4 do not
+  have the sentence; it is in the text since Edition 5, where K.8.5.2 ends with the same words. The class stays b.
+- *F61, two points withdrawn and one restated.* The page of C.5 prints the limit of the drift and temperature
+  term as "±50 µV", and K.8.17 prints "(34 Pa ± 170 Pa)". The µ and the ± are missing only in the extracted text.
+  These two points were not slips of the document and are withdrawn. In L.3.15 the page prints
+  Q[a, b] = [a² + a^b]^½, with b as a superscript of the second a, not "a² + ab" as the entry has it; it should
+  be [a² + b²]^½, as the entry says. The other four points were read again and stand: the heading of the budget
+  of L.3 and the note of Appendix Q on the image of the page, K.4.1 (which also has "measured weight difference
+  weight") and K.9.12 in the text.
+
+*F61, extended.* Seen in the same reading; none affects a reported result.
+
+- K.3.9 heads the column of the standard uncertainties "u_i(K_X) / dB". The measurand of K.3 is A_X; K_X is the
+  calibration factor of K.2.
+- The note in K.11.10 says that U_95 %(ΔT_L) = 0.084 °C is established "in K10.9". It is established in K.11.9;
+  K.10.9 is the reported result of the example before it.
+- K.11.17 prints u_c(T_g) = 0.086 38 °C and U = 0.172 76 °C. Its rows give 0.086 35 °C and 0.1727 °C, from the
+  printed limits and from the printed u_i column alike. The reported ±0.17 °C does not change. The validation
+  matrix already has the recomputed 0.086 35 °C in the row of this example.
+- Entries that differ in their last digit from the printed limit, divisor and coefficient, with totals that do
+  not change at their printed digits: K.2.9 has 0.116 % in two rows for 0.2/√3 = 0.1155 %; K.6.10 has 17.2 nm for
+  42/√6 = 17.15 nm; K.9.10 has c_Tm = −0.043 L s⁻¹ K⁻¹ for −Q_s/T_m = −12.53/295.1 = −0.0424 L s⁻¹ K⁻¹.
+
+Two entries of the u_i columns follow from unrounded limits and are not slips: 0.001 35 mm in K.10.8 (the limit
+0.002 33 mm of K.10.6, printed as 0.0023) and 0.002 69 °C in K.11.17 (0.004 67 °C of K.11.13, printed as 0.0047).
+
+*What stands.* F55 (K.4.7 gives υ = (m − 1) = 10 for m = 10, and K.4.10 uses 9) and the note on k = 2 after F61
+were read again and stand. F56, F57 and F58, the findings of note 3, are not touched by this entry. All other
+summary tables reproduce their printed totals at the printed digits: K.1.8, K.2.9, K.3.9, K.4.10, K.6.10, K.7.19,
+K.8.16, K.9.6, K.9.7.3, K.9.8.3, K.9.10, K.10.8, K.11.9, the two tables of L.3.12 and the budget at 0.95 V.
+
+*Counts.* 102 findings, as before. By class: a 17 (18 before), a,b 10 (9 before); b 24, c 27, n 17, a,c 1 and
+b,c 6 as before. The findings with a class-a component are 28, those with a class-c component 34, the settled
+findings of class c1 are 14, as before.
+
+*Not changed with this entry.* The notes of four library projects (`m3003-k7-thermocouple-emf`,
+`m3003-k8-pressure-indicator-2mpa`, `m3003-c5-dvm-dominant-rectangular`, `m3003-l3-dmm-1v-range-095v`), the lines
+of the example catalogues of the guide that are written from them, and the generator `tools/generators/m3003.py`
+repeat the statements corrected above. They are part of version 0.1.7 and are corrected with the next version. No
+input, reference value or tolerance of a project depends on them: the checks of the library compare the same
+1839 values as before.
+
+Records changed: `finding-classes.tsv` (F59), `article-numbers.md` and `.json`, `findings-index.md`, `status.md`,
+the README of the research tools; new: `tools/research/m3003/summary_tables.py`.

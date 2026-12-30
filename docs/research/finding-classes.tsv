@@ -57,7 +57,7 @@ F55	b	M3003 K.4.7	M3003 K.4.7 — degrees of freedom (class b).
 F56	c	M3003 K.5	M3003 K.5 — combined uncertainty and sign of the result (class c).
 F57	c	M3003 K.3	M3003 K.3 — mismatch term (class c).
 F58	c	M3003 K.6	M3003 K.6 — temperature terms of the gauge-block model (class c).
-F59	a	M3003 K.7	M3003 K.7 — EMF estimate and rounding (class a).
+F59	a,b	M3003 K.7	M3003 K.7 — EMF estimate and rounding (class a).
 F60	b	M3003 K.8	M3003 K.8 — distribution of the mass term (class b).
 F61	b	M3003	M3003 — typographical slips (class b).
 F62	a,b	EURAMET cg-19 v4.1 Examples 1 and 2 (classes a and b).	EURAMET cg-19 v4.1 Examples 1 and 2 (classes a and b).
