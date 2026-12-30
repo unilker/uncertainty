@@ -6921,3 +6921,22 @@ rustc 1.100.1.
 
 Records changed: `.github/workflows/ci.yml` (the lint step, with a comment) and `status.md` (the two lines are in
 the list of what is deferred in the program). `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 7 of D149 (EURAMET), recorded as received
+
+**D165. EURAMET replied to note 7 of D149; the reply is recorded as received, and its content is not entered
+(2026-12-30; decision of the author).** Note 7 of D149 reported F75 to EURAMET TC-M on 2026-12-21 and put two
+questions, on F76 and on F98; F98 was settled the next day (D159). A reply from the committee was with the author
+of the program on 2026-12-30; the date of the e-mail itself was not recorded. D161 and D163 say that a reply is
+entered in this log only with the consent of its sender. For this reply the consent has not been asked, by decision
+of the author, and its content is therefore not entered: this entry records that the reply was received and from
+whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F75 and F98 stay settled findings
+of class c1, both recomputed by the author alone (D159), and F76 stays open. The counts are as before: 102
+findings, 14 settled findings of class c1, 4 of them above 0.1 U.
+
+*State of the notes.* Two replies to the seven notes of D149 are recorded so far: to note 1 (D163) and to note 7
+(this entry).
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
