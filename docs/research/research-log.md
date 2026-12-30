@@ -6987,3 +6987,64 @@ findings, 14 settled findings of class c1, 4 of them above 0.1 U.
 (D165) and to note 2 (this entry).
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The smaller observations on JCGM GUM-5:2026 read again in the document
+
+**D168. The entries on JCGM GUM-5:2026 that are not in note 2 of D149 (F78, F80 to F85) were compared again with
+the text of the document and recomputed; two values of earlier entries are corrected, and F78, F82 and F85 are
+extended (2026-12-30).** Note 2 of D149 offered JCGM Working Group 1 a list of the smaller observations on the
+examples. For that list every point was read again in its clause, table or figure of the document, and the
+calculations were repeated. `tools/research/gum5/smaller_observations.py` is new and prints the values of this
+entry; the other scripts of that folder were run again and give the values of their entries.
+
+*Two corrections of earlier entries.*
+
+- *F80, point 2 (Example 10, 10.6.3.4).* The entry says that a global producer's risk of 0.1 % needs
+  A_U ≈ 0.223 mg/m³. With the joint PDF as printed, the producer's risk is 0.115 % at A_U = 0.22 mg/m³, as the
+  entry has it, and falls below 0.1 % at A_U = 0.2211 mg/m³; at 0.223 mg/m³ it is 0.080 %. The point stays one of
+  rounding of A_U (class a).
+- *F83 (Example 9, 9.5.1.4).* The entry says that the interval is the same at four decimals. With ν_eff = 13.31
+  the interval of the weighted least-squares estimate is [1.006 846, 1.010 144], and with the printed ν_eff = 14 it
+  is [1.006 854, 1.010 136]. The limits differ by 8 × 10⁻⁶. The lower limit rounds to 1.0068 in the first case and
+  to 1.0069, the printed value, in the second, so that the interval is not the same at four decimals. The class
+  stays a.
+
+*F78 (Example 1), extended.* 1.10.3.5 lists the five contributions to u(pH_X) of 1.8.1 as 0.0004, 0.0001, 0.0038,
+0.0013 and 0.0004. The three potentials together give 0.0006 and the two pH standards 0.0040: the values that the
+entry of F78 recomputed for 1.10.2.2 follow from the numbers printed in the document itself. For the data of 1.9.1
+the value without the uncertainties of the standards is also 0.0006. 1.10.3.5 refers to "the data in subclause
+1.7"; the data are in 1.8.1.
+
+*F82 (Example 4), extended.*
+
+- The printed y_H₂O = 0.379 µmol/mol follows from 1.85 µmol/mol of H₂O in the carbon dioxide gas (0.3786), which
+  Table 4.3 prints as 1.9 µmol/mol. The point can therefore be the rounding of a printed input, and not a
+  transcription slip as the entry supposed. The document does not print the unrounded value, and the class of the
+  point is not changed.
+- With u(r̂_j) = 2 mg for the three weighings (D109) the four correlations that differ from the printed matrix
+  become −0.502, −0.881, −0.090 and 0.045 for r(Ar, N₂), r(CO₂, N₂), r(CO₂, O₂) and r(Ar, CO₂). Printed: −0.50,
+  −0.86, −0.08 and 0.04. With Table 4.2: −0.552, −0.854, −0.103 and 0.051. This weighing uncertainty reproduces
+  r(Ar, N₂) but not r(CO₂, N₂), and the cause of the printed matrix stays unknown.
+
+*F85 (Example 11), extended.*
+
+- *Text (class b), two further points.* (a) In 11.3.8 the second form of the expression for χ²_obs has the factor
+  1/12 before the sum. With u₀ = 1/(2√3), as the clause gives it, 1/u₀² is 12. (b) 11.6.1 says that the result was
+  obtained "employing Monte Carlo as in section 11.4"; the Monte Carlo calculation is in 11.5.4.
+- *Information criteria.* The relation between the printed columns of Table 11.1 holds for the fifteen rows:
+  RMSR²(m − 2n − 1) + 2(2n + 1) with the printed RMSR and m = 38 is 38.3, 23.1, 25.2, 23.4, 27.0, 29.8, 33.7,
+  37.2, 41.0, 44.9, 48.8, 52.5, 56.1, 59.4 and 63.0, against the printed AIC of 38, 23, 25, 23, 27, 30, 33, 37, 41,
+  45, 49, 52, 56, 59 and 63. With the formulas as stated (χ²_obs weighted by 12, 2m data, 4n + 2 parameters) the
+  smallest AIC is at n = 6 when the curve parameter is normalised with the closing chord, the choice that
+  reproduces the printed areas, as the entry has it; it is at n = 4 when the parameter is normalised by t_m as
+  11.3.8 writes it. AICc and BIC are smallest at n = 4 in both cases. RMSR by (11.5) is then 2.3, 1.4, 1.4, 1.0,
+  1.0 and 0.9 for n = 1 to 6 and between 0.9 and 1.05 up to n = 14.
+
+*Checked and unchanged.* F81 (the mode of τ and expression (12.5)), F84 (Tables 5.1 to 5.3 and 5.4.14), the areas
+and the Monte Carlo results of F85 (65.93 ± 1.51, 65.45 ± 1.55 and 65.40 ± 1.57 for n = 5, 6 and 7) and the global
+risks of F80 at the three acceptance limits.
+
+*What does not change.* No class and no count. The points added to F78, F82 and F85 belong to findings that exist:
+102 findings, 14 settled findings of class c1, 4 of them above 0.1 U.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
