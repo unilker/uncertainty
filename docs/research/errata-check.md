@@ -20,7 +20,7 @@ a form the issuing body does not list (a national adoption, a committee draft, a
 | Eurachem/CITAC QUAM:2012 | F10, F12 (partly erratum), F14 (erratum) | Eurachem page of the guide (QUAM_ERRATA_v2, 21 January 2019) | The errata correct F14 fully and F10, F12 in part (as stated with each finding). |
 
 Known before the audit, from a source other than an erratum: F28 (Delker 2021) and the parameter uncertainties of
-F42 (stated by the standard itself, B.2.4). Not found as known: F21, F29, F39, F56, F57, F58, F75, F77, F78, F82, F101 and the
+F42 (stated by the standard itself, B.2.4). Not found as known: F21, F29, F39, F56, F57, F58, F75, F77, F78, F82, F98, F101 and the
 u(x) part of F42.
 
 Added on 2026-12-23 (research log D161): for F28 the value that follows from the stated equation, 57.48 m/s, is
@@ -41,6 +41,14 @@ U = 0.306 mg and the error of indication as −0.1 mg; for K.6 (F58) the reply a
 on temperature are not treated as good practice asks, and it is not decided whether the example is taken out or
 its explanation replaced. The reply is entered on the ground of what its sender allowed. It is not a published
 erratum: the row of M3003 in the table above stays "No erratum or later edition".
+
+Added on 2026-12-30 (research log D179): F36 (ISO 13528:2022, E.4), F45 (JCGM 106:2012, 9.5.4) and F46 (Mateos et
+al. 2020, *Talanta* 207, 120274) were classed c on this date; their documents are not in the table above. Read on
+2026-12-30: the BIPM page of the JCGM publications lists JCGM 106:2012 with no erratum, corrected version or later
+edition; the Crossref record of the article of Mateos et al. names no correction or erratum. The ISO page of
+ISO 13528:2022 could not be read on that date (the server refused the request), so that no check is recorded for
+that standard. F36 and F46 are open findings; F45 is a difference of method. F98 was added to the list "Not found
+as known" above: it was settled on 2026-12-22 (D159), after the list was written, and its document is in the table.
 
 ### Earlier editions and sources
 

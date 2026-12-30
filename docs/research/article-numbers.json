@@ -1,6 +1,13 @@
 {
  "projects": 284,
  "matrix_rows": 227,
+ "matrix_rows_all": 231,
+ "matrix_rows_not_marked": [
+  "EU-A2c",
+  "M3003-K5",
+  "GUM5-11",
+  "UFS-A1R"
+ ],
  "matrix_rows_naming_a_finding": 96,
  "findings_named_in_matrix": 81,
  "finding_identifiers": 103,
@@ -12,25 +19,25 @@
   "a": 17,
   "a,b": 10,
   "a,c": 1,
-  "b": 24,
+  "b": 21,
   "b,c": 6,
-  "c": 27,
+  "c": 30,
   "n": 17
  },
  "class_totals": {
   "a": 28,
-  "b": 40,
-  "c": 34,
+  "b": 37,
+  "c": 37,
   "n": 17
  },
  "class_c": {
-  "findings": 34,
-  "settled": 30,
+  "findings": 37,
+  "settled": 31,
   "c1": 14,
   "c2": 9,
-  "m": 6,
+  "m": 7,
   "e": 1,
-  "open": 4,
+  "open": 6,
   "by_kind": {
    "c1": {
     "author": [
@@ -53,6 +60,8 @@
     ],
     "erratum": [],
     "open": [
+     "F36",
+     "F46",
      "F76",
      "F85",
      "F90"
@@ -78,6 +87,7 @@
    },
    "m": {
     "author": [
+     "F45",
      "F69",
      "F72",
      "F73",

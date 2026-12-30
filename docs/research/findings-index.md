@@ -53,7 +53,7 @@ marked.
 | F33 | NUM manual §3 — text inconsistent with its figure (class c). | c (c2, confirmed) | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
 | F34 | GUM H.2 — sensitivity of u_c(R) to the rounding of r (class a, methodological). | a | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
 | F35 | NUM convention for t-distributed inputs. | n | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
-| F36 | ISO 13528 E.4 — uncertainty flags not reproducible from 9.8 (class b, to clarify). | b | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
+| F36 | ISO 13528 E.4 — uncertainty flags not reproducible from 9.8 (class b, to clarify). | c (c1, open) | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
 | F37 | Bimodal results and Algorithm A. | n | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
 | F38 | ISO 21748 C.4.7 — "dividing … by 3" (class b). | b | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
 | F39 | ISO 21748 C.3 — flour (class c). | c (c1, independently checked) | 2026-10-26 (session 8) — Documents supplied by the author; NIST Uncertainty Machine manual |
@@ -62,8 +62,8 @@ marked.
 | F42 | ISO 6143:2025 Example 3 — exponential function: parameter uncertainties and u(x) (class c; partly acknowledged by the standard). | c (c1, independently checked) | 2026-10-26 (session 9) — Calibration with uncertainties in both variables (ISO 6143:2025) |
 | F43 | Magnusson & Ellison (2008), Table 3 — sign of Δ in SUMU (class b). | b | 2026-10-26 (session 10) — Uncorrected bias; ISO/IEC 17025 mapping; literature |
 | F44 | ISO 13528 Table E.1 — x* for "0.5 × ‘<’ value" (class a). | a | 2026-10-26 (session 10) — Uncorrected bias; ISO/IEC 17025 mapping; literature |
-| F45 | JCGM 106:2012 9.5.4 (ball bearings) — acceptance interval inconsistent between R_C and R_P (class b). | b | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
-| F46 | Mateos et al. (2020), Tables 2 and 3 — Interval II not reproducible from the listed components (class b, to verify with the supplementary data). | b | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
+| F45 | JCGM 106:2012 9.5.4 (ball bearings) — acceptance interval inconsistent between R_C and R_P (class b). | c (m, confirmed) | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
+| F46 | Mateos et al. (2020), Tables 2 and 3 — Interval II not reproducible from the listed components (class b, to verify with the supplementary data). | c (c1, open) | 2026-10-26 (session 11) — Conformity assessment (JCGM 106:2012) |
 | F47 | ISO 5725-2:2019 C.1.5 and C.1.8 — stragglers in Example 1 (class a). | a,b | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
 | F48 | ISO 5725-2:2019 Table C.12 — s_R at level 4 of Example 2 (class a). | b | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
 | F49 | ISO 5725-2:2019 Table 4 — slope of relationship IV (class a). | a,b | 2026-10-26 (session 12) — ISO 5725-2:2019 basic method; F40 resolved |
@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (178)
+## Decisions (180)
 
 | D | Decision | Session |
 |---|---|---|
@@ -304,3 +304,5 @@ marked.
 | D176 | The list that note 3 of D149 offered, and that the reply of UKAS asked for (D175), was sent to UKAS on 2026-12-30. | 2026-12-30 (session 29, continued) — The list of smaller observations on UKAS M3003 was sent |
 | D177 | A message of the secretariat of ISO/TC 158 on note 6 of D149 was received; it is not an answer to the note and is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — A message on note 6 of D149 (ISO/TC 158), recorded as received |
 | D178 | The secretariat of ISO/TC 69/SC 6 acknowledged note 5 of D149; the message is not an answer to the note and is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — An acknowledgement of note 5 of D149 (ISO/TC 69/SC 6), recorded as received |
+| D179 | F36, F45 and F46 are class c by the definitions of the classes; the count 227 is a count of rows of the verification matrix; a sentence of D178 is corrected (2026-12-30). | 2026-12-30 (session 29, continued) — Three findings classed c; what the 227 rows of the matrix are; records corrected |
+| D180 | The comparison with Suncal no longer says that the other project types "have no counterpart in Suncal", and the standalone table gives the narrower range of the indicator of F82 (2026-12-30). | 2026-12-30 (session 29, continued) — Two records worded as the evidence supports |

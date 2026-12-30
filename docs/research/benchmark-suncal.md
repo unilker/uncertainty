@@ -6,7 +6,7 @@ output (including correlated inputs and intermediate quantities), models with se
 calibrations with uncertainties in both variables (ISO 6143) and conformity assessments (JCGM 106). The projects
 that are not compared, and why, are listed at the end; the other project types (top-down evaluation, proficiency
 testing, precision experiments, control charts, sampling, consensus values, error functions of weighing
-instruments) have no counterpart in Suncal.
+instruments) are not compared.
 
 The Monte Carlo means and the endpoints of the probabilistically symmetric coverage intervals are compared in the
 same runs (D115), each difference with its sampling standard error; the run times of the two programs for 10⁶
