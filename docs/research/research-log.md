@@ -7048,3 +7048,39 @@ risks of F80 at the three acceptance limits.
 102 findings, 14 settled findings of class c1, 4 of them above 0.1 U.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — Two observations on method (F79, F80) read again and added to the list
+
+**D169. F79 and the first and third points of F80 were read again in the document and, for F79, in the paper it
+cites, and were recomputed by a second calculation; by decision of the author they are added to the list that note 2
+of D149 offered (2026-12-30).** `tools/research/gum5/method_observations.py` is new and prints the values of this
+entry.
+
+- *F79 (Example 2).* Read again: 2.3.4 (page 14), 2.4.1.3 with eq. (2.3) (pages 15 and 16), Table 2.3 and 2.6.2
+  (pages 17 and 18) of JCGM GUM-5:2026; Result 1, eq. (26) and Section 4.2.1 of Willink (2007). The values of D150
+  are reproduced: ν_eff = 5.20 by G.2b, 4.81 by eq. (2.3) as printed, 3.35 by eq. (26) of the paper for the four
+  inputs, and 2.11 by Result 1 followed by eq. (26), with k = 4.10 and U = 0.0083 ng. Two values are added. The
+  areas A_E and A_ISE together give 97.4 % of u²(m_E). With ν_eff = 2.11 the interval of the GUF is
+  [0.006, 0.022] ng, and the Monte Carlo interval of Table 2.3, [≈ 0, 0.032] ng, is 1.9 times as wide; 2.6.2 gives
+  3.2 times for the printed interval [0.009, 0.019] ng.
+- *F80, point 1 (Example 10, joint PDF).* Read again: 10.6.2.2, the code of 10.6.3.1 and 10.6.3.2 (pages 69 and
+  70). The integral over the measured value of the normal factor with standard deviation 0.07ρ̂ is 1.004 974 for
+  every true value ρ, which is the integral 1.005 of the entry and the reason for the constant C of 10.6.3.2. The
+  global risks of both forms are reproduced: 0.0020 % and 5.78 %, 0.498 % and 0.909 %, 1.69 % and 0.115 % with
+  0.07ρ̂; 0.0103 % and 5.37 %, 0.579 % and 0.739 %, 1.80 % and 0.055 % with 0.07ρ.
+- *F80, point 3 (specific risks).* Read again: the last paragraph of 10.6.4 (page 71) and 10.7.2 (page 72). With
+  the posterior of 10.6.4.3 the producer's risk at ρ̂ = 0.225 mg/m³ is 11.33 % and the consumer's risk at
+  0.190 mg/m³ is 14.26 %; with the normal distribution alone they are 5.62 % and 22.61 %, as the entry has it. Over
+  the measured values of Figure 10.3 the two calculations differ by factors between 1.3 (at T_U) and 2.8 (at
+  0.24 mg/m³). The entry says that the prior falls by a factor of about 3 over 0.19–0.23 mg/m³; the factor is 2.62.
+  4.96 % of the probability of the prior lies above T_U.
+- *The list.* The two observations stand in the list under a heading of their own, which says that they are not
+  slips: the printed values follow from the printed formula and code, and the observations concern the choice of a
+  formula and of a model. The item on F79 also gives the coverage of `tools/research/review/f79_coverage.py` (94 %
+  with eq. (2.3) as printed, 93 % with the procedure of the paper, ν_eff computed from each data set) and says that
+  neither rule covers better in the example. D150 recorded that F79 was not among the findings of the notes of
+  D149; that stays true of the notes. The list had not been sent when this entry was written.
+- *What does not change.* The classes of F79 and F80 (m) and every count.
+
+Records changed: `tools/research/README.md` (the row of `gum5/` names the two new scripts), `status.md`.
+`docs/research/findings-index.md` is written again with this entry.
