@@ -6969,3 +6969,21 @@ The addition changes no class and no count. It reports no further finding that c
 F98 was put to EURAMET in note 7 with the printed and the recomputed values, and F103 is of class b.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 2 of D149 (JCGM Working Group 1), recorded as received
+
+**D167. JCGM Working Group 1 replied to note 2 of D149; the reply is recorded as received (2026-12-30).** Note 2 of
+D149 reported F77, F78 and F82 to JCGM Working Group 1 on 2026-12-21, through the Executive Secretary of the JCGM
+at the BIPM, and put one question, on F85. A reply from the working group was with the author of the program on
+2026-12-30; the date of the e-mail itself was not recorded. A reply is entered in this log only with the consent
+of its sender (D161, D163). The sender of this reply has not given it so far, and its content is not entered: this
+entry records that the reply was received and from whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F77, F78 and F82 stay settled
+findings of class c1, each also recomputed by a second person, and F85 stays open. The counts are as before: 102
+findings, 14 settled findings of class c1, 4 of them above 0.1 U.
+
+*State of the notes.* Three replies to the seven notes of D149 are recorded so far: to note 1 (D163), to note 7
+(D165) and to note 2 (this entry).
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.

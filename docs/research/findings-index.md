@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (166)
+## Decisions (167)
 
 | D | Decision | Session |
 |---|---|---|
@@ -292,3 +292,4 @@ marked.
 | D164 | With rustc 1.101.0 the lint step of the job `test` names two lines of `core/`; the source of the program stays as released, and this one lint is set aside in the job until the next version (2026-12-30). | 2026-12-30 (session 29, continued) — The lint step of the job `test` with rustc 1.101.0 |
 | D165 | EURAMET replied to note 7 of D149; the reply is recorded as received, and its content is not entered (2026-12-30; decision of the author). | 2026-12-30 (session 29, continued) — A reply to note 7 of D149 (EURAMET), recorded as received |
 | D166 | An addition to note 7 of D149 was sent to EURAMET on 2026-12-30; it corrects one sentence of the note and adds F103 (decision of the author of 2026-12-22). | 2026-12-30 (session 29, continued) — An addition to note 7 of D149 was sent to EURAMET |
+| D167 | JCGM Working Group 1 replied to note 2 of D149; the reply is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — A reply to note 2 of D149 (JCGM Working Group 1), recorded as received |
