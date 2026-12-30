@@ -6921,3 +6921,203 @@ rustc 1.100.1.
 
 Records changed: `.github/workflows/ci.yml` (the lint step, with a comment) and `status.md` (the two lines are in
 the list of what is deferred in the program). `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 7 of D149 (EURAMET), recorded as received
+
+**D165. EURAMET replied to note 7 of D149; the reply is recorded as received, and its content is not entered
+(2026-12-30; decision of the author).** Note 7 of D149 reported F75 to EURAMET TC-M on 2026-12-21 and put two
+questions, on F76 and on F98; F98 was settled the next day (D159). A reply from the committee was with the author
+of the program on 2026-12-30; the date of the e-mail itself was not recorded. D161 and D163 say that a reply is
+entered in this log only with the consent of its sender. For this reply the consent has not been asked, by decision
+of the author, and its content is therefore not entered: this entry records that the reply was received and from
+whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F75 and F98 stay settled findings
+of class c1, both recomputed by the author alone (D159), and F76 stays open. The counts are as before: 102
+findings, 14 settled findings of class c1, 4 of them above 0.1 U.
+
+*State of the notes.* Two replies to the seven notes of D149 are recorded so far: to note 1 (D163) and to note 7
+(this entry).
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — An addition to note 7 of D149 was sent to EURAMET
+
+**D166. An addition to note 7 of D149 was sent to EURAMET on 2026-12-30; it corrects one sentence of the note and
+adds F103 (decision of the author of 2026-12-22).** D159 found that one sentence of note 7 was not exact, and
+recorded that nothing further had been sent. The author sent an addition of one page on 2026-12-30, after the reply
+of D165 had been received. It has two items:
+
+1. *Correction to item 3 of the note (H3.4).* The note says that with the recomputed a₁ and u(a₁) "U_gl(W) and
+   R_min do not change". This holds for U_gl(W) at its printed digits, not for the minimum weight. In H3.4/B the
+   minimum weight is 1 123.7 kg, and 2 542.9 kg with a safety factor of 2, where the guide prints 1 123 kg and
+   2 542 kg. In H3.4/A it is 6 951.2 kg with a safety factor of 2, where the guide prints 6 950 kg (between
+   6 950.9 kg and 6 951.5 kg for every rounding of the printed u(E_j)); without a safety factor it is 2 169 kg, as
+   printed. With the printed a₁ and u(a₁) the four printed minimum weights are reproduced. The addition leaves the
+   question of the note, how the printed a₁ and u(a₁) were obtained, as it was put; it does not say that F98 has
+   been settled since (D159).
+2. *The equation cited for the weights of the fit (F103).* The six examples H1.4/A to H3.4/B cite equation
+   (C2.2-18b) for the weights of the fit; in Appendix C2.2.2.2 the weights p_j = 1/u²(E_j) are equation (C2.2-18a).
+   No result is affected.
+
+The addition names the two scripts, `tools/research/c1_standalone.py` and
+`tools/research/cg18/h34_error_function.py`. On the day it was sent its numbers were compared with the output of
+`c1_standalone.py`: all agree. The observation of D159 on the term of creep and hysteresis is not in the addition;
+D159 calls it an observation and not an explanation.
+
+The addition changes no class and no count. It reports no further finding that concerns a final printed result:
+F98 was put to EURAMET in note 7 with the printed and the recomputed values, and F103 is of class b.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 2 of D149 (JCGM Working Group 1), recorded as received
+
+**D167. JCGM Working Group 1 replied to note 2 of D149; the reply is recorded as received (2026-12-30).** Note 2 of
+D149 reported F77, F78 and F82 to JCGM Working Group 1 on 2026-12-21, through the Executive Secretary of the JCGM
+at the BIPM, and put one question, on F85. A reply from the working group was with the author of the program on
+2026-12-30; the date of the e-mail itself was not recorded. A reply is entered in this log only with the consent
+of its sender (D161, D163). The sender of this reply has not given it so far, and its content is not entered: this
+entry records that the reply was received and from whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F77, F78 and F82 stay settled
+findings of class c1, each also recomputed by a second person, and F85 stays open. The counts are as before: 102
+findings, 14 settled findings of class c1, 4 of them above 0.1 U.
+
+*State of the notes.* Three replies to the seven notes of D149 are recorded so far: to note 1 (D163), to note 7
+(D165) and to note 2 (this entry).
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The smaller observations on JCGM GUM-5:2026 read again in the document
+
+**D168. The entries on JCGM GUM-5:2026 that are not in note 2 of D149 (F78, F80 to F85) were compared again with
+the text of the document and recomputed; two values of earlier entries are corrected, and F78, F82 and F85 are
+extended (2026-12-30).** Note 2 of D149 offered JCGM Working Group 1 a list of the smaller observations on the
+examples. For that list every point was read again in its clause, table or figure of the document, and the
+calculations were repeated. `tools/research/gum5/smaller_observations.py` is new and prints the values of this
+entry; the other scripts of that folder were run again and give the values of their entries.
+
+*Two corrections of earlier entries.*
+
+- *F80, point 2 (Example 10, 10.6.3.4).* The entry says that a global producer's risk of 0.1 % needs
+  A_U ≈ 0.223 mg/m³. With the joint PDF as printed, the producer's risk is 0.115 % at A_U = 0.22 mg/m³, as the
+  entry has it, and falls below 0.1 % at A_U = 0.2211 mg/m³; at 0.223 mg/m³ it is 0.080 %. The point stays one of
+  rounding of A_U (class a).
+- *F83 (Example 9, 9.5.1.4).* The entry says that the interval is the same at four decimals. With ν_eff = 13.31
+  the interval of the weighted least-squares estimate is [1.006 846, 1.010 144], and with the printed ν_eff = 14 it
+  is [1.006 854, 1.010 136]. The limits differ by 8 × 10⁻⁶. The lower limit rounds to 1.0068 in the first case and
+  to 1.0069, the printed value, in the second, so that the interval is not the same at four decimals. The class
+  stays a.
+
+*F78 (Example 1), extended.* 1.10.3.5 lists the five contributions to u(pH_X) of 1.8.1 as 0.0004, 0.0001, 0.0038,
+0.0013 and 0.0004. The three potentials together give 0.0006 and the two pH standards 0.0040: the values that the
+entry of F78 recomputed for 1.10.2.2 follow from the numbers printed in the document itself. For the data of 1.9.1
+the value without the uncertainties of the standards is also 0.0006. 1.10.3.5 refers to "the data in subclause
+1.7"; the data are in 1.8.1.
+
+*F82 (Example 4), extended.*
+
+- The printed y_H₂O = 0.379 µmol/mol follows from 1.85 µmol/mol of H₂O in the carbon dioxide gas (0.3786), which
+  Table 4.3 prints as 1.9 µmol/mol. The point can therefore be the rounding of a printed input, and not a
+  transcription slip as the entry supposed. The document does not print the unrounded value, and the class of the
+  point is not changed.
+- With u(r̂_j) = 2 mg for the three weighings (D109) the four correlations that differ from the printed matrix
+  become −0.502, −0.881, −0.090 and 0.045 for r(Ar, N₂), r(CO₂, N₂), r(CO₂, O₂) and r(Ar, CO₂). Printed: −0.50,
+  −0.86, −0.08 and 0.04. With Table 4.2: −0.552, −0.854, −0.103 and 0.051. This weighing uncertainty reproduces
+  r(Ar, N₂) but not r(CO₂, N₂), and the cause of the printed matrix stays unknown.
+
+*F85 (Example 11), extended.*
+
+- *Text (class b), two further points.* (a) In 11.3.8 the second form of the expression for χ²_obs has the factor
+  1/12 before the sum. With u₀ = 1/(2√3), as the clause gives it, 1/u₀² is 12. (b) 11.6.1 says that the result was
+  obtained "employing Monte Carlo as in section 11.4"; the Monte Carlo calculation is in 11.5.4.
+- *Information criteria.* The relation between the printed columns of Table 11.1 holds for the fifteen rows:
+  RMSR²(m − 2n − 1) + 2(2n + 1) with the printed RMSR and m = 38 is 38.3, 23.1, 25.2, 23.4, 27.0, 29.8, 33.7,
+  37.2, 41.0, 44.9, 48.8, 52.5, 56.1, 59.4 and 63.0, against the printed AIC of 38, 23, 25, 23, 27, 30, 33, 37, 41,
+  45, 49, 52, 56, 59 and 63. With the formulas as stated (χ²_obs weighted by 12, 2m data, 4n + 2 parameters) the
+  smallest AIC is at n = 6 when the curve parameter is normalised with the closing chord, the choice that
+  reproduces the printed areas, as the entry has it; it is at n = 4 when the parameter is normalised by t_m as
+  11.3.8 writes it. AICc and BIC are smallest at n = 4 in both cases. RMSR by (11.5) is then 2.3, 1.4, 1.4, 1.0,
+  1.0 and 0.9 for n = 1 to 6 and between 0.9 and 1.05 up to n = 14.
+
+*Checked and unchanged.* F81 (the mode of τ and expression (12.5)), F84 (Tables 5.1 to 5.3 and 5.4.14), the areas
+and the Monte Carlo results of F85 (65.93 ± 1.51, 65.45 ± 1.55 and 65.40 ± 1.57 for n = 5, 6 and 7) and the global
+risks of F80 at the three acceptance limits.
+
+*What does not change.* No class and no count. The points added to F78, F82 and F85 belong to findings that exist:
+102 findings, 14 settled findings of class c1, 4 of them above 0.1 U.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — Two observations on method (F79, F80) read again and added to the list
+
+**D169. F79 and the first and third points of F80 were read again in the document and, for F79, in the paper it
+cites, and were recomputed by a second calculation; by decision of the author they are added to the list that note 2
+of D149 offered (2026-12-30).** `tools/research/gum5/method_observations.py` is new and prints the values of this
+entry.
+
+- *F79 (Example 2).* Read again: 2.3.4 (page 14), 2.4.1.3 with eq. (2.3) (pages 15 and 16), Table 2.3 and 2.6.2
+  (pages 17 and 18) of JCGM GUM-5:2026; Result 1, eq. (26) and Section 4.2.1 of Willink (2007). The values of D150
+  are reproduced: ν_eff = 5.20 by G.2b, 4.81 by eq. (2.3) as printed, 3.35 by eq. (26) of the paper for the four
+  inputs, and 2.11 by Result 1 followed by eq. (26), with k = 4.10 and U = 0.0083 ng. Two values are added. The
+  areas A_E and A_ISE together give 97.4 % of u²(m_E). With ν_eff = 2.11 the interval of the GUF is
+  [0.006, 0.022] ng, and the Monte Carlo interval of Table 2.3, [≈ 0, 0.032] ng, is 1.9 times as wide; 2.6.2 gives
+  3.2 times for the printed interval [0.009, 0.019] ng.
+- *F80, point 1 (Example 10, joint PDF).* Read again: 10.6.2.2, the code of 10.6.3.1 and 10.6.3.2 (pages 69 and
+  70). The integral over the measured value of the normal factor with standard deviation 0.07ρ̂ is 1.004 974 for
+  every true value ρ, which is the integral 1.005 of the entry and the reason for the constant C of 10.6.3.2. The
+  global risks of both forms are reproduced: 0.0020 % and 5.78 %, 0.498 % and 0.909 %, 1.69 % and 0.115 % with
+  0.07ρ̂; 0.0103 % and 5.37 %, 0.579 % and 0.739 %, 1.80 % and 0.055 % with 0.07ρ.
+- *F80, point 3 (specific risks).* Read again: the last paragraph of 10.6.4 (page 71) and 10.7.2 (page 72). With
+  the posterior of 10.6.4.3 the producer's risk at ρ̂ = 0.225 mg/m³ is 11.33 % and the consumer's risk at
+  0.190 mg/m³ is 14.26 %; with the normal distribution alone they are 5.62 % and 22.61 %, as the entry has it. Over
+  the measured values of Figure 10.3 the two calculations differ by factors between 1.3 (at T_U) and 2.8 (at
+  0.24 mg/m³). The entry says that the prior falls by a factor of about 3 over 0.19–0.23 mg/m³; the factor is 2.62.
+  4.96 % of the probability of the prior lies above T_U.
+- *The list.* The two observations stand in the list under a heading of their own, which says that they are not
+  slips: the printed values follow from the printed formula and code, and the observations concern the choice of a
+  formula and of a model. The item on F79 also gives the coverage of `tools/research/review/f79_coverage.py` (94 %
+  with eq. (2.3) as printed, 93 % with the procedure of the paper, ν_eff computed from each data set) and says that
+  neither rule covers better in the example. D150 recorded that F79 was not among the findings of the notes of
+  D149; that stays true of the notes. The list had not been sent when this entry was written.
+- *What does not change.* The classes of F79 and F80 (m) and every count.
+
+Records changed: `tools/research/README.md` (the row of `gum5/` names the two new scripts), `status.md`.
+`docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The list of further observations on JCGM GUM-5:2026 was sent
+
+**D170. The list that note 2 of D149 offered was sent to JCGM Working Group 1 on 2026-12-30, with the two
+observations on method of D169 (2026-12-30).** The author reported the sending on the same day. The list has sixteen
+items, ordered by example; each was read again in the document and recomputed before it was sent (D168, D169).
+
+| Items | Example | Finding | Subject |
+|---|---|---|---|
+| 1, 2 | 1 (pH) | F78, the two points that are not in note 2 | 1.10.3.5 gives the standard uncertainties of 1.8.1 with the estimate printed in 1.9 (7.0109); in 1.10.2.2 the value 0.0040 is the one without the uncertainties of the potentials |
+| 3, 4 | 4 (gas mixture) | F82, points 3 and 4 | y_H₂O of Table 4.6 (0.379 against 0.389 µmol/mol); four correlations of 4.3.6.9 |
+| 5, 6 | 5 (greenhouse gas inventory) | F84 | E₁ and the total of Table 5.2 against Table 5.1; u_rel(A) in 5.4.14 |
+| 7 | 9 (torque) | F83 | ν_eff of the weighted least-squares estimate, 13.3 against 14 |
+| 8 | 10 (particulate matter) | F80, point 2 | the acceptance limit for a producer's risk of 0.1 %, 0.221 against 0.22 mg/m³ |
+| 9 to 12 | 11 (area of a tumour section) | F85, points 2 to 4 | slips in the text; the factor 1/12 in the expression for χ²_obs; RMSR and the information criteria of Table 11.1; the Monte Carlo results for n = 5 and n = 7 |
+| 13, 14 | 12 (homogeneity) | F81 | the mode of τ; expression (12.5) |
+| 15 | 2 (benzo[a]pyrene) | F79 | eq. (2.3) against eq. (26) of the paper it cites; the procedure of that paper for the two areas |
+| 16 | 10 (particulate matter) | F80, points 1 and 3 | the standard deviation in the joint PDF; the last paragraph of 10.6.4 |
+
+- *Items 1 to 14* stand under the heading of their example. The list says of them that they are slips in the text,
+  rounding, and printed values that could not be reproduced but are not the reported result of an example.
+- *Items 15 and 16* stand under a heading of their own, "Two observations on method". The list says that they are
+  not slips, that the printed values follow from the printed formula and code, and that they concern the choice of a
+  formula and of a model.
+- *Scripts named in the list*, all on the main branch: `ex4_composition.py`, `ex9_bayes.py`, `ex10_risks.py`,
+  `ex11_fourier_area.py` and `ex12_posterior.py` of `tools/research/gum5/`, and `f79_formulas.py` and
+  `f79_coverage.py` of `tools/research/review/`. The two scripts of D168 and D169 print the same values and the
+  values of the other items.
+- *F79 and F80.* D150 recorded that F79 was not among the findings of the notes of D149. That stays true of the
+  notes; with this list F79 and the first and third points of F80 have been put to the working group as
+  observations on method. Their class stays m.
+- *The reply of D167.* The message that carried the list did not ask for consent to enter that reply here; its
+  content stays out of this log.
+- *What does not change.* No class and no count: 102 findings, 14 settled findings of class c1. The text of the
+  list is not changed after its sending.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
