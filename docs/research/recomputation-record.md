@@ -62,6 +62,9 @@ The recomputer's value equals the program's at the printed digits in all rows ex
 treatments, F82, where the two start from different tables of the document and agree after rounding, and F90, where
 both lie inside the range that the printed inputs allow. Every settled c1 finding, F29, F75 and F98 included, is also recomputed by a script that
 does not use the program (`tools/research/c1_standalone.py`, NumPy only); its values agree with this table.
+For F101 the entry of the recomputer is a statement that the values of the result table cannot be reproduced from the
+data table, not a recomputed number; F101 is therefore counted among the findings recomputed by the author only
+(research log, D135).
 
 **Table S8.2.** Where the form asked the recomputation to start.
 
@@ -144,7 +147,7 @@ refits quoted earlier gave 0.014 06 ± 0.000 16).
 Σu_i² = 0.0025 + 0.003 364 + 0.000 841 + 0.000 841 + 0.013 225 + 0.0025 = 0.023 271 mg², u_c = 0.1525 mg, U = 2u_c =
 0.305 → 0.31 mg. From the stated limits and divisors, without the rounding of the u_i column (0.1/2, 0.1/√3, 0.05/√3
 twice, 0.2/√3, 0.05 mg), u_c = 0.1528 mg and U = 0.3055 → 0.31 mg; this is the value of the program and of the
-recomputer. Printed u_c = 0.150 mg, U = 0.30 mg. These are the values of Edition 3 (November 2012), in which the
+recomputer. Printed u_c = 0.150 mg, U = 0.30 mg (0.300 mg in the budget, ± 0.30 mg in the reported result). These are the values of Edition 3 (November 2012), in which the
 rounding at zero was ±0.005 mg (u_i = 0.003 mg) and the budget combined to 0.1500 mg. Edition 4 (October 2019) changed
 this limit to ±0.05 mg (u_i = 0.029 mg; its clause 1.5.3: "K5.4 has been amended to better reflect common experience")
 and kept u_c and U; Editions 5 and 6 print the budget of Edition 4 with the same u_c and U (earlier editions: the last table of this supplement).
@@ -196,8 +199,11 @@ variation in length: u_c = 39.0 nm, U = 77.9 nm). The printed values follow from
 coefficients is said to act on both temperature differences. The finding is that this is not the model of K.6.1,
 in which the temperature difference between the two blocks acts through the mean coefficient α. It is classed c1
 because the reported result (± 0.081 µm; 0.082 µm from the model) does not follow from the model that the example
-states; a reader who takes the wording of K.6.4 as the model of the example would class it as a difference of
-method. Of the settled c1 findings that change a result it has the smallest effect (0.7 % of U).
+states. K.6.4 explains in words how the budget was computed; it states no second model equation, and the
+recomputation follows the method that the example states, which is the equation of K.6.1 (rule 2 of Section 3.3 of
+the article). The case is therefore not one of two readings of the model, which rule 3 would leave open or class
+as a difference of method. In its reply (research log D175) UKAS agrees that the two terms that depend on
+temperature are not treated as good practice asks. Of the settled c1 findings that change a result it has the smallest effect (0.7 % of U).
 
 **F75. EURAMET cg-18 Version 4.0, H2.4, first situation (multi-interval instrument).** For the intervals 2 and 3
 (12 000 g to 30 000 g and 30 000 g to 60 000 g) the example gives the expanded uncertainty of a weighing result as
@@ -243,7 +249,8 @@ a₁ = 4.287 × 10⁻⁴ and u(a₁) = 1.508 × 10⁻⁴; the example prints 4.2
 u²(a₁) = 2.204 × 10⁻⁸ in the formula of u²(E_appr)). First situation (H3.4/A): I = 5 002, 10 010, 15 015, 20 018,
 25 035, 30 040 kg; E = 2, 10, 15, 18, 25, 30 kg; u(E) = 7.08, 7.98, 14.60, 15.64, 22.79, 23.85 kg; a₁ = 9.377 × 10⁻⁴
 and u(a₁) = 3.637 × 10⁻⁴ against the printed 9.379 × 10⁻⁴ and 3.627 × 10⁻⁴. With every u(E_j) at either limit of its
-last printed digit, u(a₁) lies between 1.506 and 1.509 (B) and between 3.635 and 3.638 (A), and a₁ between 4.286 and
+last printed digit (the errors E_j are differences of whole indications and loads and are taken as printed; u(a₁)
+does not depend on them), u(a₁) lies between 1.506 and 1.509 (B) and between 3.635 and 3.638 (A), and a₁ between 4.286 and
 4.288 (B) and between 9.376 and 9.378 (A), all × 10⁻⁴: the four printed values lie outside these ranges. The
 chi-squared condition (C2.2-2a) is met by this regression (χ² = 0.08 and 0.17 with five degrees of freedom), as the
 example states, so that the second regression of C2.2.2.2 does not apply; it would give a larger u(a₁). a₁ and

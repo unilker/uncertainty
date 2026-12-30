@@ -151,8 +151,8 @@ understates the real dispersion; this is why the inputs are tested separately.
 | JCGM 102 9.4 (two projects) | joint t-distribution of V, I, φ with ν = 3 | `slow_convergence_input` |
 
 None of these projects has a Monte Carlo standard uncertainty among its reference values: those of JCGM 102 9.4
-and of TN 1900 E13 were withdrawn as reference values (finding F102), the others are compared with the printed
-GUM results only. The sample-based warning alone would have found the two ν = 2 projects and none of the ν = 3
+and of TN 1900 E11 and E13 were withdrawn as reference values (finding F102; `heavy-tail-targets.md`), the others
+are compared with the printed GUM results only. The sample-based warning alone would have found the two ν = 2 projects and none of the ν = 3
 projects (their standard errors by the formula are 0.8 % at most).
 
 ## 3. Convergence rates measured

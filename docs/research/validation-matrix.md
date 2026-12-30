@@ -5,6 +5,10 @@ the program against published examples (VIM 2.44), not the validation of a labor
 
 Every reference case is an automated test (`cargo test`). A case passes only
 if the engine reproduces the published value within the stated tolerance.
+Where the status of a row names a finding, the value compared may be the
+recomputed and not the printed one (the origin of every reference value is in
+`target-origins.tsv`); four rows are not marked as reproduced (EU-A2c,
+M3003-K5, GUM5-11, UFS-A1R), and their status says why (D179).
 For the results of the library projects that depend on the seed (Monte Carlo
 and bootstrap values, intervals of consensus values, expanded uncertainties of
 degrees of equivalence, multicomponent risks) the tolerance is the larger
@@ -389,7 +393,7 @@ recomputed by an independent script. The spreadsheet's own uncertainties differ 
 
 ## Example library (project files)
 
-All cases of this matrix are stored as self-checking project files in `library/` (284 projects; supplementary material S1), run by `project/tests/library.rs` and `kapsam check library` through the complete path a user takes (JSON → evaluation → comparison → TR/EN reports). Reference-value policy: D15 and D110 in the research log. EA-4/02 S13 in the library uses the raw observations (estimate 0.2323 µm, F21), whereas the core test reproduces the printed budget. The 39 top-down projects start from the raw data wherever the documents give them (duplicate pairs, control-chart results, replicate groups, PT results); the two projects from Bettencourt da Silva (2026) start from the 20 mean recoveries of the spreadsheet (`"type": "given"`). The two projects of an unpublished laboratory procedure are kept in
+The cases of this matrix are stored as self-checking project files in `library/` (284 projects; supplementary material S1) or, where a row says so ("core", the rows of Magnusson and Ellison 2008), are tests of the engine without a project file; the rows are worked examples, variants of them and printed tables of factors, and the rows of Magnusson and Ellison (2008) and the constructed test case TUR-GB are not from the 36 primary sources of the library (D179). The project files are run by `project/tests/library.rs` and `kapsam check library` through the complete path a user takes (JSON → evaluation → comparison → TR/EN reports). Reference-value policy: D15 and D110 in the research log. EA-4/02 S13 in the library uses the raw observations (estimate 0.2323 µm, F21), whereas the core test reproduces the printed budget. The 39 top-down projects start from the raw data wherever the documents give them (duplicate pairs, control-chart results, replicate groups, PT results); the two projects from Bettencourt da Silva (2026) start from the 20 mean recoveries of the spreadsheet (`"type": "given"`). The two projects of an unpublished laboratory procedure are kept in
 `laboratory/`, outside the library (D112). Tolerances reflect the documents' printed rounding; where a guide computes from rounded intermediates the tolerance is widened and the reason stated in the file.
 
 ## Not yet covered

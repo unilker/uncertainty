@@ -7390,3 +7390,85 @@ also recomputed by a second person. The counts are as before: 102 findings, 14 s
 them above 0.1 U.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — Three findings classed c; what the 227 rows of the matrix are; records corrected
+
+**D179. F36, F45 and F46 are class c by the definitions of the classes; the count 227 is a count of rows of the
+verification matrix; a sentence of D178 is corrected (2026-12-30).** The records were read again, entry by entry,
+against the text of the article in its final form. Four points were found; none concerns the program.
+
+*1. Three findings of class b do not meet the definition of class b.* Class b is a misprint or a slip of
+transcription that is identified and has no effect on the result (D12, D73). An inconsistency between the data of
+an example and a result that it prints is class c; it is open as long as its cause is not known, and it is a
+difference of method where the printed result follows from a formula of the document that is not the one its
+text states (D84, D112, D134). D134 compared the classes with these definitions and did not take up these three
+findings, whose headings carry "class b" from the sessions in which they were written, two of them with the
+words "to clarify" and "to verify".
+
+| F | was | is | reason |
+|---|---|---|---|
+| F36 | b | c (c1, open) | ISO 13528:2022, E.4: Table E.6 gives the flag "a" to the reported uncertainties of laboratories L05 and L09; with the limit of 9.8.3, u_min = u(x_pt) = 0.0041 mg/kg, both would have the flag "b". No misprint is identified, and it is not known which limits the table uses. A flag is a stated decision and so a final result in the sense of D134. The scores of Table E.7 are reproduced. Open until the limits are known |
+| F45 | b | c (m) | JCGM 106:2012, 9.5.4: the text and the integrand of R_C give the acceptance interval as 0 ≤ Y_m ≤ A; Formula (24) for R_P has no lower acceptance limit. The printed R_P, "about 7.5 %" for r = 0.65, follows from the formula as printed (7.47 %); with the interval of the text R_P = 8.85 %. Both values were computed again on this date by numerical integration outside the program (SciPy) at r = 0.65; the values of the entry F45, 7.55 % and 8.94 %, are those at r = 0.656. As for F72 in D134: the printed result follows from the formula that the document prints, so it is not c1; the formula is not the one that the stated interval gives, so it is a difference of method. R_C, r ≈ 0.65 and A ≈ 1.7 µm are the same either way |
+| F46 | b | c (c1, open) | Mateos et al. (2020), Tables 2 and 3: the relative uncertainty of Interval II follows from the listed components in two of the eight cases, and the printed U′ of naphthalene, 9.9 %, lies outside the range that the printed components allow (9.99 % to 10.16 %). No cause is identified; the values have not been compared with the electronic supplement of that article. Open until they are. No library project is made from that article, which is not one of the 36 primary sources |
+
+*Counts after the change.* By class: a 17, a,b 10, a,c 1, b 21 (was 24), b,c 6, c 30 (was 27), n 17; 102 findings
+as before. Rounding or misprints only (a, b and a,b): 48 (was 51). Findings with a class-c component: 37 (was 34),
+of which 31 are settled (was 30: 14 c1, 9 c2, 7 differences of method, 1 erratum) and 6 open (was 4: F36, F46, F76,
+F85, F90 of kind c1 and F63 of kind m). By the kind of confirmation: by the author alone 16 (F45 added), also by a
+second person or another author 12, corrected by an erratum in whole or in part 3, open 6. The fourteen settled
+findings of class c1, their indicators and the four above 0.1 U are not changed, and no reference value,
+tolerance or test is changed: the library project of JCGM 106 9.5.4 already compares with the values of
+Formula (24) and states the point in its note, and the flags of F36 and the tables of F46 are not compared by
+any project.
+
+*Errata of the three documents.* Read on 2026-12-30: the BIPM page of the JCGM publications lists JCGM 106:2012
+with no erratum, corrected version or later edition; the Crossref record of the article of Mateos et al. names no
+correction. The ISO page of ISO 13528:2022 could not be read on that date (the server refused the request); no
+check is recorded for that standard (`errata-check.md`).
+
+*2. What the count 227 is.* `article_stats.py` counts the rows of the verification matrix that carry the mark ✅.
+They are 227 of the 231 rows of the tables that have a status column. The four rows without the mark are EU-A2c
+(not tested, F10), M3003-K5 (the printed result is not reproduced, F56), GUM5-11 (computed by a script only, F85)
+and UFS-A1R (the method is not published, F63). The rows are worked examples, variants of one example and printed
+tables of factors and critical values; the rows marked "core" and those of Magnusson and Ellison (2008) are tests
+of the engine without a library project, and the rows of Magnusson and Ellison and the constructed case TUR-GB
+are not from the 36 primary sources of the library. Where the status of a row names a finding, the value compared may be
+the recomputed one and not the printed one (TN-E4 with F28): the mark says that the test passes against the
+reference value whose origin is recorded in `target-origins.tsv`, not that every printed value of the example is
+reproduced. The count is therefore not a number of worked examples of the 36 sources. The row of
+`article-numbers.md` that was labelled "Worked examples reproduced" is now "Rows of the verification matrix marked
+as reproduced", with the total 231 beside it, `article-numbers.json` has the total and the four rows, and the
+matrix says in its introduction what its rows are. The article gives the 284 projects and the 1839 compared
+values as its counts and describes the matrix in these words.
+
+*3. A sentence of D178 corrected.* D178 says of F39 and F101 that both were "also recomputed by a second person".
+That holds for F39. For F101 the entry of the second person is the statement that the result table cannot be
+reproduced from the data table, not a recomputed number, and F101 is counted among the findings recomputed by
+the author alone (D135; `class-c-impact.tsv`, status "confirmed"). D178 changed no class or count, and this
+correction changes none.
+
+*4. Records corrected.* `recomputation-record.md`: for F58, why the finding is not a difference of method (K.6.4
+explains the budget in words and states no second model equation; the recomputation follows the equation of
+K.6.1); for F98, that the errors E_j are taken as printed when the uncertainties are varied within their last
+digit; for F101, the sentence of point 3; for F56, that the budget prints U = 0.300 mg and the reported result
+± 0.30 mg. `errata-check.md`: F98 is added to the list of the findings not found as known (it was settled on
+2026-12-22, D159, after the list was written), and the paragraph on the three documents above is added.
+`robustness.md`: the Monte Carlo standard uncertainty of TN 1900 E11 is named with that of E13 among the
+withdrawn reference values, as `heavy-tail-targets.md` lists it.
+
+*For the next version of the program.* The program, its library and its guide are those of version 0.1.7 and are
+not changed here. To be changed with the next version: the sentence of the guide that the program "is validated
+against 284 published examples" (chapter 12; the 284 are project files, three of them constructed, and the word
+of these records is "verified", VIM 2.44); the status cells of the matrix rows EA-S13, which names F18 and not
+F21, and ISO5725-3-J.2, which does not name F101; and the points of D164 and D173.
+
+Records changed: `finding-classes.tsv`, `class-c-impact.tsv`, `recomputation-record.md`, `errata-check.md`,
+`robustness.md`, `validation-matrix.md`, `status.md`, `tools/research/article_stats.py`; written again by their scripts:
+`article-numbers.md`, `article-numbers.json`, `article-tables.md`, `findings-index.md`.
+
+Checked: `article_stats.py` (the counts above; the register against this log; the two indicator tables),
+`findings_index.py`, `article_figures.py` (the tables), and the four checks of the job `records`
+(`heavy_tail_targets.py --check --no-seeds`, `target_origins.py --check`: 1839 values, `derived_values.py --check`:
+98 values, `validation_verdicts.py --check`). `c1_recheck.py`, which writes the form of D108 and is not run by the
+job, has stopped at its count of thirteen settled findings since D159 (there are fourteen); it is left as it is,
+the form being a dated record. No code of the program, reference value, tolerance or test is changed.
