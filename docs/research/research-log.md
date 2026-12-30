@@ -7347,3 +7347,23 @@ Each was read again in Edition 6 of the document, and the summary tables were re
   list is not changed after its sending.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A message on note 6 of D149 (ISO/TC 158), recorded as received
+
+**D177. A message of the secretariat of ISO/TC 158 on note 6 of D149 was received; it is not an answer to the
+note and is recorded as received (2026-12-30).** Note 6 of D149 reported F42 (ISO 6143:2025, Annex B, Example 3)
+to the secretariat of ISO/TC 158 on 2026-12-21. On 2026-12-30 the author of the program had a message of the
+secretariat that concerns the note; the date of the e-mail itself was not recorded. The message is not addressed
+to the author and gives no answer to the note. It shows that the note has been received by the secretariat. A
+reply is entered in this log only with the consent of its sender (D161, D163). No consent was asked or given for
+this message, and its content is not entered: this entry records that it was received and from whom.
+
+*How it is counted.* Not among the replies to the notes. These remain five, as in D175: to notes 1 and 3, entered
+with their content (D163, D175), and to notes 7, 2 and 4, of which the log records only that they were received
+(D165, D167, D171). On note 5 (ISO/TC 69/SC 6) nothing has been received.
+
+*What it changes.* Nothing in the classes or in the counts. F42 stays a settled finding of class c1, also
+recomputed by a second person. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of them
+above 0.1 U.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.

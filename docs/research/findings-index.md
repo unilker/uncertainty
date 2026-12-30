@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (176)
+## Decisions (177)
 
 | D | Decision | Session |
 |---|---|---|
@@ -302,3 +302,4 @@ marked.
 | D174 | One sentence of D173 on F59 is restated: the printed u_c of K.7.20 follows from the printed c_i, the printed U does not (2026-12-30). | 2026-12-30 (session 29, continued) — The entries on UKAS M3003 read again in the document; F59, F60 and F61 corrected |
 | D175 | The reply of UKAS to note 3 of D149 is entered with its content: the three points are to be dealt with in the next edition of M3003 (2026-12-30). | 2026-12-30 (session 29, continued) — The reply of UKAS to note 3 of D149, entered with its content |
 | D176 | The list that note 3 of D149 offered, and that the reply of UKAS asked for (D175), was sent to UKAS on 2026-12-30. | 2026-12-30 (session 29, continued) — The list of smaller observations on UKAS M3003 was sent |
+| D177 | A message of the secretariat of ISO/TC 158 on note 6 of D149 was received; it is not an answer to the note and is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — A message on note 6 of D149 (ISO/TC 158), recorded as received |
