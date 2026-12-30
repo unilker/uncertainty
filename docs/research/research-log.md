@@ -7472,3 +7472,33 @@ Checked: `article_stats.py` (the counts above; the register against this log; th
 98 values, `validation_verdicts.py --check`). `c1_recheck.py`, which writes the form of D108 and is not run by the
 job, has stopped at its count of thirteen settled findings since D159 (there are fourteen); it is left as it is,
 the form being a dated record. No code of the program, reference value, tolerance or test is changed.
+
+## 2026-12-30 (session 29, continued) — Two records worded as the evidence supports
+
+**D180. The comparison with Suncal no longer says that the other project types "have no counterpart in Suncal",
+and the standalone table gives the narrower range of the indicator of F82 (2026-12-30).** Two statements of the
+records said more, or less, than the records themselves support.
+
+*1. `benchmark-suncal.md`.* Its first paragraph said that the project types that are not compared (top-down
+evaluation, proficiency testing, precision experiments, control charts, sampling, consensus values, error
+functions of weighing instruments) "have no counterpart in Suncal". The literature record of this work
+(`literature-review.md`) notes for Suncal a one-way analysis of variance that gives s_r and s_R, and the
+documentation of Suncal was not searched for control charts, sampling or the error of
+indication of weighing instruments. The sentence now says only that these project types are not compared. The
+reason given for the one skipped project of a compared type ("multicomponent conformity (no counterpart in
+Suncal)") is a statement about one function and stays. No number of the comparison changes: 164 projects.
+
+*2. `c1-standalone.tsv`, F82.* The column of the basis said "printed to one digit: 0.12 to 0.28 for a printed
+value in [4.5, 5.5)". `recomputation-record.md` gives the narrower range since D162: the example also prints the
+relative uncertainty, 0.003 %, of y_CO₂ = 200 345 µmol/mol, which restricts the value behind the printed 5 to
+between 5.0 and 5.5 µmol/mol, so that the relative change lies between 0.21 and 0.28 (5.009: 0.209; 5.5: 0.280).
+`c1_standalone.py` now writes this basis. The indicator itself, 0.21 from the printed 5 and the recomputed 3.96,
+and the value at the printed digits, 0.20, are unchanged, and so are the four findings above 0.1.
+
+Neither change touches a class, a count, a reference value or a result of the program.
+
+Records changed: `benchmark-suncal.md`, `tools/research/c1_standalone.py`; written again by its script:
+`c1-standalone.tsv`. `docs/research/findings-index.md` is written again with this entry.
+
+Checked: `c1_standalone.py` (run with warnings as errors; fourteen findings, four above 0.1 without rounding and
+five at the printed digits, as before) and `cg18/h34_error_function.py --check`.

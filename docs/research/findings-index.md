@@ -122,7 +122,7 @@ marked.
 | F102 | JCGM 102 9.4 and NIST TN 1900 E13 — Monte Carlo standard deviations with t₃ inputs (class n, Monte Carlo dispersion without a finite variance). | n | 2026-11-12 (session 25) — Third round of the pre-submission review |
 | F103 | EURAMET cg-18 H1.4 to H3.4 — the weights of the fit are cited as equation (C2.2-18b) (class b). | b | 2026-12-22 (session 27, continued) — EURAMET cg-18 H3.4: F98 settled; the equation cited for the weights of the fit (F103) |
 
-## Decisions (179)
+## Decisions (180)
 
 | D | Decision | Session |
 |---|---|---|
@@ -305,3 +305,4 @@ marked.
 | D177 | A message of the secretariat of ISO/TC 158 on note 6 of D149 was received; it is not an answer to the note and is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — A message on note 6 of D149 (ISO/TC 158), recorded as received |
 | D178 | The secretariat of ISO/TC 69/SC 6 acknowledged note 5 of D149; the message is not an answer to the note and is recorded as received (2026-12-30). | 2026-12-30 (session 29, continued) — An acknowledgement of note 5 of D149 (ISO/TC 69/SC 6), recorded as received |
 | D179 | F36, F45 and F46 are class c by the definitions of the classes; the count 227 is a count of rows of the verification matrix; a sentence of D178 is corrected (2026-12-30). | 2026-12-30 (session 29, continued) — Three findings classed c; what the 227 rows of the matrix are; records corrected |
+| D180 | The comparison with Suncal no longer says that the other project types "have no counterpart in Suncal", and the standalone table gives the narrower range of the indicator of F82 (2026-12-30). | 2026-12-30 (session 29, continued) — Two records worded as the evidence supports |

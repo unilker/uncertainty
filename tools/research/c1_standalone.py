@@ -455,8 +455,8 @@ def f82():
     close(u_2mg[i_co2], 4.50, 0.01)                    # the printed 5 would follow with u(r) = 2 mg
     return dict(F="F82", document="JCGM GUM-5 Example 4", quantity="u(y_CO2) / (µmol/mol)", printed="5",
                 recomputed=f"{u[i_co2]:.2f} (u(y_N2) = {u[i_n2]:.2f}, printed 5)", dy_over_U=None,
-                dU_over_U=(5 - u[i_co2]) / 5, basis="printed to one digit: 0.12 to 0.28 for a printed value in "
-                "[4.5, 5.5)", rounded="0.20")
+                dU_over_U=(5 - u[i_co2]) / 5, basis="printed to one digit; with the printed relative uncertainty, "
+                "0.003 %, the value behind it lies in [5.0, 5.5): 0.21 to 0.28", rounded="0.20")
 
 
 VANADIUM_1994 = [  # ISO 5725-3:1994 Table D.2 (with Cor 1:2001), levels 2–6, (y1, y2 on day 1, y3 on day 2), % V
