@@ -7367,3 +7367,26 @@ recomputed by a second person. The counts are as before: 102 findings, 14 settle
 above 0.1 U.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — An acknowledgement of note 5 of D149 (ISO/TC 69/SC 6), recorded as received
+
+**D178. The secretariat of ISO/TC 69/SC 6 acknowledged note 5 of D149; the message is not an answer to the note
+and is recorded as received (2026-12-30).** Note 5 of D149 reported F101 (ISO 5725-3:2023, Tables J.2 and J.5) and
+F39 (ISO 21748:2017, C.3) to the secretariat of ISO/TC 69/SC 6 on 2026-12-21. On 2026-12-30 the author of the
+program had a message of the secretariat, addressed to the author, that acknowledges the note; the date of the
+e-mail itself was not recorded. It gives no answer to the note. A reply is entered in this log only with the
+consent of its sender (D161, D163). No consent was asked or given for this message, and its content is not
+entered: this entry records that it was received and from whom.
+
+*How it is counted.* As the message of D177: not among the replies to the notes. These remain five: to notes 1
+and 3, entered with their content (D163, D175), and to notes 7, 2 and 4, of which the log records only that they
+were received (D165, D167, D171). With this entry something has been received on each of the seven notes of D149:
+the five replies and, from the secretariats of the two ISO committees, two messages that show that the notes were
+received (D177 and this entry). The sentence of D177 that nothing had been received on note 5 was true when it
+was written.
+
+*What it changes.* Nothing in the classes or in the counts. F39 and F101 stay settled findings of class c1, both
+also recomputed by a second person. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of
+them above 0.1 U.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
