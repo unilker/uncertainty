@@ -29,6 +29,11 @@ also printed by the author of the note, with a co-author, in Possolo and Iyer (2
 The check above had not found that article; it looked at what the issuing bodies list, not at later publications
 of the authors of the documents.
 
+Added on 2026-12-30 (research log D163): in a reply to the note of 2026-12-21 (D149, note 1) the author of NIST
+TN 1900 stated that both examples, E4 (F28) and E3 (F29), should be corrected in a future edition of the note. The
+reply is entered with the consent of its sender. A reply is not a published erratum: the row of the note in the
+table above stays "No erratum", and F29 stays among the findings not found as known.
+
 ### Earlier editions and sources
 
 Checked on 2026-12-18 (research log D127): whether a settled c1 finding is already present in an earlier edition of

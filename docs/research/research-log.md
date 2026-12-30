@@ -6855,3 +6855,36 @@ the paragraph of F28 in `recomputation-record.md`. The row of TN 1900 in `errata
 article in `literature-review.md` already had it right. Nothing else of D161 changes: the numbers of the table,
 the class of F28 and the limit of the errata record stand. The error was found on the day of D161, on reading the
 title pages of the two texts again, before any other text used the entry.
+
+## 2026-12-30 (session 29) — The first reply to the notes of D149: the author of NIST TN 1900
+
+**D163. The author of NIST TN 1900 replied to note 1 of D149 that both examples should be corrected in a future
+edition of the note; the reply is entered with the consent of its sender (2026-12-30).** Note 1 of D149 reported
+F28 (Example E4, the Pitot tube) and F29 (Example E3, the falling-ball viscometer) to the author of the note on
+2026-12-21. The reply came by e-mail and was with the author of the program on 2026-12-23, the day of D161; the
+date of the e-mail itself was not recorded. D161 said that the reply would be entered in this log only with the
+consent of its sender. The sender has given it, as the author of the program reported on 2026-12-30. The reply is
+summarised here, not quoted:
+
+- Both examples should be corrected in a future edition of NIST Technical Note 1900.
+- For Example E4 the reply points to a later article in which the example appears with the value that follows
+  from the equation. This is the article of D161 (Possolo and Iyer 2017). What was read there is in D161:
+  Sec. VII A 6 gives v = 57.48 m/s and u(v) = 0.35 m/s, where the note prints 40.64 m/s and 0.25 m/s.
+
+*What the reply changes.* Nothing in the classes or in the counts. D149 set the rule that a reply does not change
+the class of a finding, and the rule is applied here: F28 and F29 stay settled findings of class c1. The record
+of how each was checked also stays. F28 was reported earlier by another author (Delker 2021) and, as D161 found,
+the value that follows from the equation is in print in the later article. F29 has been recomputed by the author
+of the program only. That the author of a document states that an example should be corrected is neither a
+recomputation by a second person nor a published erratum; it is recorded as what D149 says a reply adds, namely
+what the issuing side states or plans. `errata-check.md` therefore keeps "No erratum" for the note and has the
+reply as an added paragraph. The counts are as before: 102 findings, 14 settled findings of class c1, 4 of them
+above 0.1 U.
+
+*The other notes.* This is the first reply entered in this log. Replies to notes 2 to 7 of D149 are entered in the
+same way, each with the consent of its sender.
+
+Records changed: `errata-check.md` (a paragraph on the reply) and `status.md`. In `literature-review.md` two rows
+are brought up to date with this entry: the older row of the article of D161 now says that the article was read
+in part, and the row of GUM Workbench states what the documentation of version 2.4 says about the Monte Carlo
+method (documentation read on 2026-12-17). `docs/research/findings-index.md` is written again with this entry.
