@@ -7084,3 +7084,40 @@ entry.
 
 Records changed: `tools/research/README.md` (the row of `gum5/` names the two new scripts), `status.md`.
 `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The list of further observations on JCGM GUM-5:2026 was sent
+
+**D170. The list that note 2 of D149 offered was sent to JCGM Working Group 1 on 2026-12-30, with the two
+observations on method of D169 (2026-12-30).** The author reported the sending on the same day. The list has sixteen
+items, ordered by example; each was read again in the document and recomputed before it was sent (D168, D169).
+
+| Items | Example | Finding | Subject |
+|---|---|---|---|
+| 1, 2 | 1 (pH) | F78, the two points that are not in note 2 | 1.10.3.5 gives the standard uncertainties of 1.8.1 with the estimate printed in 1.9 (7.0109); in 1.10.2.2 the value 0.0040 is the one without the uncertainties of the potentials |
+| 3, 4 | 4 (gas mixture) | F82, points 3 and 4 | y_H₂O of Table 4.6 (0.379 against 0.389 µmol/mol); four correlations of 4.3.6.9 |
+| 5, 6 | 5 (greenhouse gas inventory) | F84 | E₁ and the total of Table 5.2 against Table 5.1; u_rel(A) in 5.4.14 |
+| 7 | 9 (torque) | F83 | ν_eff of the weighted least-squares estimate, 13.3 against 14 |
+| 8 | 10 (particulate matter) | F80, point 2 | the acceptance limit for a producer's risk of 0.1 %, 0.221 against 0.22 mg/m³ |
+| 9 to 12 | 11 (area of a tumour section) | F85, points 2 to 4 | slips in the text; the factor 1/12 in the expression for χ²_obs; RMSR and the information criteria of Table 11.1; the Monte Carlo results for n = 5 and n = 7 |
+| 13, 14 | 12 (homogeneity) | F81 | the mode of τ; expression (12.5) |
+| 15 | 2 (benzo[a]pyrene) | F79 | eq. (2.3) against eq. (26) of the paper it cites; the procedure of that paper for the two areas |
+| 16 | 10 (particulate matter) | F80, points 1 and 3 | the standard deviation in the joint PDF; the last paragraph of 10.6.4 |
+
+- *Items 1 to 14* stand under the heading of their example. The list says of them that they are slips in the text,
+  rounding, and printed values that could not be reproduced but are not the reported result of an example.
+- *Items 15 and 16* stand under a heading of their own, "Two observations on method". The list says that they are
+  not slips, that the printed values follow from the printed formula and code, and that they concern the choice of a
+  formula and of a model.
+- *Scripts named in the list*, all on the main branch: `ex4_composition.py`, `ex9_bayes.py`, `ex10_risks.py`,
+  `ex11_fourier_area.py` and `ex12_posterior.py` of `tools/research/gum5/`, and `f79_formulas.py` and
+  `f79_coverage.py` of `tools/research/review/`. The two scripts of D168 and D169 print the same values and the
+  values of the other items.
+- *F79 and F80.* D150 recorded that F79 was not among the findings of the notes of D149. That stays true of the
+  notes; with this list F79 and the first and third points of F80 have been put to the working group as
+  observations on method. Their class stays m.
+- *The reply of D167.* The message that carried the list did not ask for consent to enter that reply here; its
+  content stays out of this log.
+- *What does not change.* No class and no count: 102 findings, 14 settled findings of class c1. The text of the
+  list is not changed after its sending.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
