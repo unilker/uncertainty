@@ -7311,3 +7311,39 @@ the log records only that they were received: to note 7 (D165), to note 2 (D167)
 
 Records changed: `errata-check.md` (a paragraph on the reply; a second copy of Edition 3 in the table of copies)
 and `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — The list of smaller observations on UKAS M3003 was sent
+
+**D176. The list that note 3 of D149 offered, and that the reply of UKAS asked for (D175), was sent to UKAS on
+2026-12-30.** The author reported the sending on the same day. The list has thirteen items under three headings.
+Each was read again in Edition 6 of the document, and the summary tables were recomputed, before it was sent
+(D173, D174). The list is addressed to the sender of the reply.
+
+| Items | Clause of M3003 | Finding | Subject |
+|---|---|---|---|
+| 1 | K.7.20 | F59 | the expanded uncertainty of the summary table: 51.9 µV printed, 51.7 µV from its rows; the printed pair is that of Editions 3 and 4 |
+| 2 | K.11.17 | F61 (D173) | u_c and U of the summary table: 0.086 38 °C and 0.172 76 °C printed, 0.086 35 °C and 0.1727 °C from its rows |
+| 3 | K.2.9, K.6.10, K.9.10 | F61 (D173) | last digits of single entries |
+| 4 | K.7.15 | F59 | the EMF at 1000 °C: 36 229.9 µV by the ratio of the text, 36 228.8 µV with the sensitivity of the budget |
+| 5 | K.8.5.1, K.8.16 | F60 | the uncertainty of the load: rectangular in the text, normal with divisor 2 in the table (43.1 ppm against 43.0 ppm) |
+| 6 | K.4.7, K.4.10 | F55 | degrees of freedom of the repeatability: 10 in the text, 9 in the table |
+| 7 | K.9.12 | F61 | the standard temperature: 293 K in the result, 293.15 K in the calculation |
+| 8 | K.3.9 | F61 (D173) | the heading of the column of standard uncertainties |
+| 9 | K.4.1 | F61 | the list of symbols |
+| 10 | K.11.10 | F61 (D173) | the cross-reference of the note |
+| 11 | L.3.19 | F61 | the heading of the budget |
+| 12 | L.3.15 | F61 | the function Q[a, b] as printed |
+| 13 | Appendix Q | F61 | the note after Q.1.3 |
+
+- *Headings.* Items 1 to 3 stand under "Totals of the summary tables", items 4 to 7 under "Text and summary
+  table", items 8 to 13 under "Symbols, formulae and cross-references". The list says that none of the items
+  changes a reported result.
+- *What the list names.* The example projects of the library (`library/`, files `m3003-*.json`), in which each
+  example can be opened and recomputed. It names no script; `tools/research/m3003/summary_tables.py` prints the
+  values of items 1 to 5.
+- *What is not in the list.* The two points of F61 withdrawn in D173, and differences of spelling and of the
+  numbering of clauses, which are too small for a list.
+- *What does not change.* No class and no count: 102 findings, 14 settled findings of class c1. The text of the
+  list is not changed after its sending.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
