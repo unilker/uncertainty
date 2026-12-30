@@ -6940,3 +6940,32 @@ findings, 14 settled findings of class c1, 4 of them above 0.1 U.
 (this entry).
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — An addition to note 7 of D149 was sent to EURAMET
+
+**D166. An addition to note 7 of D149 was sent to EURAMET on 2026-12-30; it corrects one sentence of the note and
+adds F103 (decision of the author of 2026-12-22).** D159 found that one sentence of note 7 was not exact, and
+recorded that nothing further had been sent. The author sent an addition of one page on 2026-12-30, after the reply
+of D165 had been received. It has two items:
+
+1. *Correction to item 3 of the note (H3.4).* The note says that with the recomputed a₁ and u(a₁) "U_gl(W) and
+   R_min do not change". This holds for U_gl(W) at its printed digits, not for the minimum weight. In H3.4/B the
+   minimum weight is 1 123.7 kg, and 2 542.9 kg with a safety factor of 2, where the guide prints 1 123 kg and
+   2 542 kg. In H3.4/A it is 6 951.2 kg with a safety factor of 2, where the guide prints 6 950 kg (between
+   6 950.9 kg and 6 951.5 kg for every rounding of the printed u(E_j)); without a safety factor it is 2 169 kg, as
+   printed. With the printed a₁ and u(a₁) the four printed minimum weights are reproduced. The addition leaves the
+   question of the note, how the printed a₁ and u(a₁) were obtained, as it was put; it does not say that F98 has
+   been settled since (D159).
+2. *The equation cited for the weights of the fit (F103).* The six examples H1.4/A to H3.4/B cite equation
+   (C2.2-18b) for the weights of the fit; in Appendix C2.2.2.2 the weights p_j = 1/u²(E_j) are equation (C2.2-18a).
+   No result is affected.
+
+The addition names the two scripts, `tools/research/c1_standalone.py` and
+`tools/research/cg18/h34_error_function.py`. On the day it was sent its numbers were compared with the output of
+`c1_standalone.py`: all agree. The observation of D159 on the term of creep and hysteresis is not in the addition;
+D159 calls it an observation and not an explanation.
+
+The addition changes no class and no count. It reports no further finding that concerns a final printed result:
+F98 was put to EURAMET in note 7 with the printed and the recomputed values, and F103 is of class b.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
