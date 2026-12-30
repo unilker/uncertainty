@@ -7121,3 +7121,22 @@ items, ordered by example; each was read again in the document and recomputed be
   list is not changed after its sending.
 
 Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
+
+## 2026-12-30 (session 29, continued) — A reply to note 4 of D149 (EA), recorded as received
+
+**D171. The Laboratory Committee of EA replied to note 4 of D149; the reply is recorded as received (2026-12-30).**
+Note 4 of D149 reported F21 (EA-4/02 M:2022, Example S13) to the Laboratory Committee of EA on 2026-12-21, through
+its secretary. A reply written on behalf of the committee was with the author of the program on 2026-12-30; the
+date of the e-mail itself was not recorded. A reply is entered in this log only with the consent of its sender
+(D161, D163). The sender of this reply has not given it so far, and its content is not entered: this entry records
+that the reply was received and from whom.
+
+*What it changes.* Nothing in the classes or in the counts, by the rule of D149. F21 stays a settled finding of
+class c1, also recomputed by a second person. The counts are as before: 102 findings, 14 settled findings of class
+c1, 4 of them above 0.1 U.
+
+*State of the notes.* Four replies to the seven notes of D149 are recorded so far: to note 1 (D163), to note 7
+(D165), to note 2 (D167) and to note 4 (this entry). The first is entered with its content; of the other three the
+log records only that they were received.
+
+Records changed: `status.md`. `docs/research/findings-index.md` is written again with this entry.
